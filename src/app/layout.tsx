@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
+import { cn } from "cn";
 
 const fontSans = Geist({
   variable: "--font-sans",
@@ -11,7 +12,7 @@ export const metadata: Metadata = {};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html className={`${fontSans.variable} h-full antialiased`} lang="es">
+    <html className={cn("h-full antialiased", fontSans.variable)} lang="es">
       <body>{children}</body>
     </html>
   );
