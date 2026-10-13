@@ -15,13 +15,13 @@ El presente documento describe el funcionamiento conceptual, el modelo de datos 
 ```mermaid
 erDiagram
     REVISION_OFICIAL {
-        BIGINT id PK
+        INT id PK
         DATETIME2 fecha_revision
-        BIGINT proceso_id FK
+        INT proceso_id FK
     }
 
     PROCESO {
-        BIGINT id PK
+        INT id PK
         VARCHAR(50) codigo
         NVARCHAR(255) nombre "Actividad fuente de daños"
         INT cantidad_personal "Cantidad de personas expuestas"
@@ -29,14 +29,14 @@ erDiagram
     }
 
     SUBPROCESO {
-        BIGINT id PK
+        INT id PK
         VARCHAR(50) codigo
         NVARCHAR(255) nombre
         NVARCHAR(MAX) descripcion
     }
 
     PELIGRO {
-        BIGINT id PK
+        INT id PK
         VARCHAR(50) codigo
         DATETIME2 fecha_revision
         INT dano_potencial_id FK
@@ -71,13 +71,13 @@ erDiagram
     }
 
     IMAGEN {
-        BIGINT id PK
+        INT id PK
         VARCHAR(2048) src
         NVARCHAR(255) alt
     }
 
     MEDIDA {
-        BIGINT id PK
+        INT id PK
         NVARCHAR(255) nombre
         NVARCHAR(MAX) descripcion
         VARCHAR(255) objetivo
@@ -88,29 +88,29 @@ erDiagram
     }
 
     PROCESO_COMPOSICION {
-        BIGINT proceso_id PK,FK "Revisión de proceso"
-        BIGINT subproceso_id PK,FK "Subproceso participante"
-        BIGINT peligro_id PK,FK "Revisión de peligro activa"
+        INT proceso_id PK,FK "Revisión de proceso"
+        INT subproceso_id PK,FK "Subproceso participante"
+        INT peligro_id PK,FK "Revisión de peligro activa"
     }
 
     PELIGRO_EPP {
-        BIGINT peligro_id PK,FK
+        INT peligro_id PK,FK
         INT epp_id PK,FK
     }
 
     PELIGRO_PROGRAMA_SEGURIDAD {
-        BIGINT peligro_id PK,FK
+        INT peligro_id PK,FK
         INT programa_id PK,FK
     }
 
     PELIGRO_IMAGEN {
-        BIGINT peligro_id PK,FK
-        BIGINT imagen_id PK,FK
+        INT peligro_id PK,FK
+        INT imagen_id PK,FK
     }
 
     PELIGRO_MEDIDA {
-        BIGINT peligro_id PK,FK
-        BIGINT medida_id PK,FK
+        INT peligro_id PK,FK
+        INT medida_id PK,FK
     }
 
     PROCESO ||--o{ REVISION_OFICIAL : "marcada formalmente como"

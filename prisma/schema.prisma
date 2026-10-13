@@ -8,9 +8,9 @@ datasource db {
 }
 
 model RevisionOficial {
-  id            BigInt   @id @default(autoincrement())
+  id            Int      @id @default(autoincrement())
   fechaRevision DateTime @map("fecha_revision")
-  procesoId     BigInt   @map("proceso_id")
+  procesoId     Int      @map("proceso_id")
 
   proceso Proceso @relation(fields: [procesoId], references: [id])
 
@@ -19,7 +19,7 @@ model RevisionOficial {
 }
 
 model Proceso {
-  id               BigInt   @id @default(autoincrement())
+  id               Int      @id @default(autoincrement())
   codigo           String   @db.VarChar(50)
   nombre           String   @db.NVarChar(255)
   cantidadPersonal Int      @map("cantidad_personal")
@@ -33,7 +33,7 @@ model Proceso {
 }
 
 model Subproceso {
-  id          BigInt  @id @default(autoincrement())
+  id          Int     @id @default(autoincrement())
   codigo      String  @db.VarChar(50)
   nombre      String  @db.NVarChar(255)
   descripcion String? @db.NVarChar(Max)
@@ -45,7 +45,7 @@ model Subproceso {
 }
 
 model Peligro {
-  id                  BigInt   @id @default(autoincrement())
+  id                  Int      @id @default(autoincrement())
   codigo              String   @db.VarChar(50)
   fechaRevision       DateTime @map("fecha_revision")
   danoPotencialId     Int      @map("dano_potencial_id")
@@ -109,7 +109,7 @@ model ProgramaCorporativoSeguridad {
 }
 
 model Imagen {
-  id  BigInt  @id @default(autoincrement())
+  id  Int     @id @default(autoincrement())
   src String  @db.VarChar(2048)
   alt String? @db.NVarChar(255)
 
@@ -119,7 +119,7 @@ model Imagen {
 }
 
 model Medida {
-  id                          BigInt    @id @default(autoincrement())
+  id                          Int       @id @default(autoincrement())
   nombre                      String    @db.NVarChar(255)
   descripcion                 String?   @db.NVarChar(Max)
   objetivo                    String    @db.VarChar(255)
@@ -134,9 +134,9 @@ model Medida {
 }
 
 model ProcesoComposicion {
-  procesoId    BigInt @map("proceso_id")
-  subprocesoId BigInt @map("subproceso_id")
-  peligroId    BigInt @map("peligro_id")
+  procesoId    Int @map("proceso_id")
+  subprocesoId Int @map("subproceso_id")
+  peligroId    Int @map("peligro_id")
 
   proceso    Proceso    @relation(fields: [procesoId], references: [id])
   subproceso Subproceso @relation(fields: [subprocesoId], references: [id])
@@ -149,8 +149,8 @@ model ProcesoComposicion {
 }
 
 model PeligroEpp {
-  peligroId BigInt @map("peligro_id")
-  eppId     Int    @map("epp_id")
+  peligroId Int @map("peligro_id")
+  eppId     Int @map("epp_id")
 
   peligro Peligro                    @relation(fields: [peligroId], references: [id])
   epp     ElementoProteccionPersonal @relation(fields: [eppId], references: [id])
@@ -161,8 +161,8 @@ model PeligroEpp {
 }
 
 model PeligroProgramaSeguridad {
-  peligroId  BigInt @map("peligro_id")
-  programaId Int    @map("programa_id")
+  peligroId  Int @map("peligro_id")
+  programaId Int @map("programa_id")
 
   peligro  Peligro                      @relation(fields: [peligroId], references: [id])
   programa ProgramaCorporativoSeguridad @relation(fields: [programaId], references: [id])
@@ -173,8 +173,8 @@ model PeligroProgramaSeguridad {
 }
 
 model PeligroImagen {
-  peligroId BigInt @map("peligro_id")
-  imagenId  BigInt @map("imagen_id")
+  peligroId Int @map("peligro_id")
+  imagenId  Int @map("imagen_id")
 
   peligro Peligro @relation(fields: [peligroId], references: [id])
   imagen  Imagen  @relation(fields: [imagenId], references: [id])
@@ -185,8 +185,8 @@ model PeligroImagen {
 }
 
 model PeligroMedida {
-  peligroId BigInt @map("peligro_id")
-  medidaId  BigInt @map("medida_id")
+  peligroId Int @map("peligro_id")
+  medidaId  Int @map("medida_id")
 
   peligro Peligro @relation(fields: [peligroId], references: [id])
   medida  Medida  @relation(fields: [medidaId], references: [id])
