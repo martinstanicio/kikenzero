@@ -6,3 +6,192 @@ generator client {
 datasource db {
   provider = "sqlserver"
 }
+
+model RevisionOficial {
+  id            BigInt   @id @default(autoincrement())
+  fechaRevision DateTime @map("fecha_revision")
+  procesoId     BigInt   @map("proceso_id")
+
+  proceso Proceso @relation(fields: [procesoId], references: [id])
+
+  @@index([procesoId])
+  @@map("REVISION_OFICIAL")
+}
+
+model Proceso {
+  id               BigInt   @id @default(autoincrement())
+  codigo           String   @db.VarChar(50)
+  nombre           String   @db.NVarChar(255)
+  cantidadPersonal Int      @map("cantidad_personal")
+  fechaRevision    DateTime @map("fecha_revision")
+
+  revisionesOficiales RevisionOficial[]
+  composiciones       ProcesoComposicion[]
+
+  @@index([codigo, fechaRevision])
+  @@map("PROCESO")
+}
+
+model Subproceso {
+  id          BigInt  @id @default(autoincrement())
+  codigo      String  @db.VarChar(50)
+  nombre      String  @db.NVarChar(255)
+  descripcion String? @db.NVarChar(Max)
+
+  composiciones ProcesoComposicion[]
+
+  @@index([codigo])
+  @@map("SUBPROCESO")
+}
+
+model Peligro {
+  id                  BigInt   @id @default(autoincrement())
+  codigo              String   @db.VarChar(50)
+  fechaRevision       DateTime @map("fecha_revision")
+  danoPotencialId     Int      @map("dano_potencial_id")
+  tipoTarea           String   @map("tipo_tarea") @db.VarChar(255)
+  controlesIngenieria String?  @map("controles_ingenieria") @db.NVarChar(Max)
+  comentarios         String?  @map("comentarios") @db.NVarChar(Max)
+  frecuencia          Int
+  probabilidad        Int
+  severidad           Int
+  consecuenciaId      Int      @map("consecuencia_id")
+
+  danoPotencial      DanoPotencial              @relation(fields: [danoPotencialId], references: [id])
+  consecuenciaLesion ConsecuenciaLesion         @relation(fields: [consecuenciaId], references: [id])
+  composiciones      ProcesoComposicion[]
+  peligroEpps        PeligroEpp[]
+  peligroProgramas   PeligroProgramaSeguridad[]
+  peligroImagenes    PeligroImagen[]
+  peligroMedidas     PeligroMedida[]
+
+  @@index([codigo, fechaRevision])
+  @@index([danoPotencialId])
+  @@index([consecuenciaId])
+  @@map("PELIGRO")
+}
+
+model DanoPotencial {
+  id          Int    @id @default(autoincrement())
+  descripcion String @db.NVarChar(255)
+
+  peligros Peligro[]
+
+  @@map("DANO_POTENCIAL")
+}
+
+model ConsecuenciaLesion {
+  id          Int    @id @default(autoincrement())
+  descripcion String @db.NVarChar(255)
+
+  peligros Peligro[]
+
+  @@map("CONSECUENCIA_LESION")
+}
+
+model ElementoProteccionPersonal {
+  id     Int    @id @default(autoincrement())
+  nombre String @db.NVarChar(255)
+
+  peligroEpps PeligroEpp[]
+
+  @@map("ELEMENTO_PROTECCION_PERSONAL")
+}
+
+model ProgramaCorporativoSeguridad {
+  id     Int    @id @default(autoincrement())
+  codigo Int
+  nombre String @db.NVarChar(255)
+
+  peligroProgramas PeligroProgramaSeguridad[]
+
+  @@map("PROGRAMA_CORPORATIVO_SEGURIDAD")
+}
+
+model Imagen {
+  id  BigInt  @id @default(autoincrement())
+  src String  @db.VarChar(2048)
+  alt String? @db.NVarChar(255)
+
+  peligroImagenes PeligroImagen[]
+
+  @@map("IMAGEN")
+}
+
+model Medida {
+  id                          BigInt    @id @default(autoincrement())
+  nombre                      String    @db.NVarChar(255)
+  descripcion                 String?   @db.NVarChar(Max)
+  objetivo                    String    @db.VarChar(255)
+  responsable                 String    @db.NVarChar(255)
+  fechaInicio                 DateTime  @map("fecha_inicio")
+  fechaImplementacionObjetivo DateTime  @map("fecha_implementacion_objetivo")
+  fechaImplementacionReal     DateTime? @map("fecha_implementacion_real")
+
+  peligroMedidas PeligroMedida[]
+
+  @@map("MEDIDA")
+}
+
+model ProcesoComposicion {
+  procesoId    BigInt @map("proceso_id")
+  subprocesoId BigInt @map("subproceso_id")
+  peligroId    BigInt @map("peligro_id")
+
+  proceso    Proceso    @relation(fields: [procesoId], references: [id])
+  subproceso Subproceso @relation(fields: [subprocesoId], references: [id])
+  peligro    Peligro    @relation(fields: [peligroId], references: [id])
+
+  @@id([procesoId, subprocesoId, peligroId])
+  @@index([subprocesoId])
+  @@index([peligroId])
+  @@map("PROCESO_COMPOSICION")
+}
+
+model PeligroEpp {
+  peligroId BigInt @map("peligro_id")
+  eppId     Int    @map("epp_id")
+
+  peligro Peligro                    @relation(fields: [peligroId], references: [id])
+  epp     ElementoProteccionPersonal @relation(fields: [eppId], references: [id])
+
+  @@id([peligroId, eppId])
+  @@index([eppId])
+  @@map("PELIGRO_EPP")
+}
+
+model PeligroProgramaSeguridad {
+  peligroId  BigInt @map("peligro_id")
+  programaId Int    @map("programa_id")
+
+  peligro  Peligro                      @relation(fields: [peligroId], references: [id])
+  programa ProgramaCorporativoSeguridad @relation(fields: [programaId], references: [id])
+
+  @@id([peligroId, programaId])
+  @@index([programaId])
+  @@map("PELIGRO_PROGRAMA_SEGURIDAD")
+}
+
+model PeligroImagen {
+  peligroId BigInt @map("peligro_id")
+  imagenId  BigInt @map("imagen_id")
+
+  peligro Peligro @relation(fields: [peligroId], references: [id])
+  imagen  Imagen  @relation(fields: [imagenId], references: [id])
+
+  @@id([peligroId, imagenId])
+  @@index([imagenId])
+  @@map("PELIGRO_IMAGEN")
+}
+
+model PeligroMedida {
+  peligroId BigInt @map("peligro_id")
+  medidaId  BigInt @map("medida_id")
+
+  peligro Peligro @relation(fields: [peligroId], references: [id])
+  medida  Medida  @relation(fields: [medidaId], references: [id])
+
+  @@id([peligroId, medidaId])
+  @@index([medidaId])
+  @@map("PELIGRO_MEDIDA")
+}
