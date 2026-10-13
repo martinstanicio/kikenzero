@@ -7,191 +7,191 @@ datasource db {
   provider = "sqlserver"
 }
 
-model RevisionOficial {
-  id            Int      @id @default(autoincrement())
-  fechaRevision DateTime @map("fecha_revision")
-  procesoId     Int      @map("proceso_id")
+model OfficialRevision {
+  id           Int      @id @default(autoincrement())
+  revisionDate DateTime @map("fecha_revision")
+  processId    Int      @map("proceso_id")
 
-  proceso Proceso @relation(fields: [procesoId], references: [id])
+  process Process @relation(fields: [processId], references: [id])
 
-  @@index([procesoId])
+  @@index([processId])
   @@map("REVISION_OFICIAL")
 }
 
-model Proceso {
-  id               Int      @id @default(autoincrement())
-  codigo           String   @db.VarChar(50)
-  nombre           String   @db.NVarChar(255)
-  cantidadPersonal Int      @map("cantidad_personal")
-  fechaRevision    DateTime @map("fecha_revision")
+model Process {
+  id             Int      @id @default(autoincrement())
+  code           String   @map("codigo") @db.VarChar(50)
+  name           String   @map("nombre") @db.NVarChar(255)
+  personnelCount Int      @map("cantidad_personal")
+  revisionDate   DateTime @map("fecha_revision")
 
-  revisionesOficiales RevisionOficial[]
-  composiciones       ProcesoComposicion[]
+  officialRevisions OfficialRevision[]
+  compositions      ProcessComposition[]
 
-  @@index([codigo, fechaRevision])
+  @@index([code, revisionDate])
   @@map("PROCESO")
 }
 
-model Subproceso {
+model Subprocess {
   id          Int     @id @default(autoincrement())
-  codigo      String  @db.VarChar(50)
-  nombre      String  @db.NVarChar(255)
-  descripcion String? @db.NVarChar(Max)
+  code        String  @map("codigo") @db.VarChar(50)
+  name        String  @map("nombre") @db.NVarChar(255)
+  description String? @map("descripcion") @db.NVarChar(Max)
 
-  composiciones ProcesoComposicion[]
+  compositions ProcessComposition[]
 
-  @@index([codigo])
+  @@index([code])
   @@map("SUBPROCESO")
 }
 
-model Peligro {
+model Hazard {
   id                  Int      @id @default(autoincrement())
-  codigo              String   @db.VarChar(50)
-  fechaRevision       DateTime @map("fecha_revision")
-  danoPotencialId     Int      @map("dano_potencial_id")
-  tipoTarea           String   @map("tipo_tarea") @db.VarChar(255)
-  controlesIngenieria String?  @map("controles_ingenieria") @db.NVarChar(Max)
-  comentarios         String?  @map("comentarios") @db.NVarChar(Max)
-  frecuencia          Int
-  probabilidad        Int
-  severidad           Int
-  consecuenciaId      Int      @map("consecuencia_id")
+  code                String   @map("codigo") @db.VarChar(50)
+  revisionDate        DateTime @map("fecha_revision")
+  potentialHarmId     Int      @map("dano_potencial_id")
+  taskType            String   @map("tipo_tarea") @db.VarChar(255)
+  engineeringControls String?  @map("controles_ingenieria") @db.NVarChar(Max)
+  comments            String?  @map("comentarios") @db.NVarChar(Max)
+  frequency           Int      @map("frecuencia")
+  probability         Int      @map("probabilidad")
+  severity            Int      @map("severidad")
+  consequenceId       Int      @map("consecuencia_id")
 
-  danoPotencial      DanoPotencial              @relation(fields: [danoPotencialId], references: [id])
-  consecuenciaLesion ConsecuenciaLesion         @relation(fields: [consecuenciaId], references: [id])
-  composiciones      ProcesoComposicion[]
-  peligroEpps        PeligroEpp[]
-  peligroProgramas   PeligroProgramaSeguridad[]
-  peligroImagenes    PeligroImagen[]
-  peligroMedidas     PeligroMedida[]
+  potentialHarm     PotentialHarm         @relation(fields: [potentialHarmId], references: [id])
+  injuryConsequence InjuryConsequence     @relation(fields: [consequenceId], references: [id])
+  compositions      ProcessComposition[]
+  hazardPPEs        HazardPPE[]
+  hazardPrograms    HazardSafetyProgram[]
+  hazardImages      HazardImage[]
+  hazardMeasures    HazardMeasure[]
 
-  @@index([codigo, fechaRevision])
-  @@index([danoPotencialId])
-  @@index([consecuenciaId])
+  @@index([code, revisionDate])
+  @@index([potentialHarmId])
+  @@index([consequenceId])
   @@map("PELIGRO")
 }
 
-model DanoPotencial {
+model PotentialHarm {
   id          Int    @id @default(autoincrement())
-  descripcion String @db.NVarChar(255)
+  description String @map("descripcion") @db.NVarChar(255)
 
-  peligros Peligro[]
+  hazards Hazard[]
 
   @@map("DANO_POTENCIAL")
 }
 
-model ConsecuenciaLesion {
+model InjuryConsequence {
   id          Int    @id @default(autoincrement())
-  descripcion String @db.NVarChar(255)
+  description String @map("descripcion") @db.NVarChar(255)
 
-  peligros Peligro[]
+  hazards Hazard[]
 
   @@map("CONSECUENCIA_LESION")
 }
 
-model ElementoProteccionPersonal {
-  id     Int    @id @default(autoincrement())
-  nombre String @db.NVarChar(255)
+model PersonalProtectiveEquipment {
+  id   Int    @id @default(autoincrement())
+  name String @map("nombre") @db.NVarChar(255)
 
-  peligroEpps PeligroEpp[]
+  hazardPPEs HazardPPE[]
 
   @@map("ELEMENTO_PROTECCION_PERSONAL")
 }
 
-model ProgramaCorporativoSeguridad {
-  id     Int    @id @default(autoincrement())
-  codigo Int
-  nombre String @db.NVarChar(255)
+model CorporateSafetyProgram {
+  id   Int    @id @default(autoincrement())
+  code Int    @map("codigo")
+  name String @map("nombre") @db.NVarChar(255)
 
-  peligroProgramas PeligroProgramaSeguridad[]
+  hazardPrograms HazardSafetyProgram[]
 
   @@map("PROGRAMA_CORPORATIVO_SEGURIDAD")
 }
 
-model Imagen {
+model Image {
   id  Int     @id @default(autoincrement())
   src String  @db.VarChar(2048)
   alt String? @db.NVarChar(255)
 
-  peligroImagenes PeligroImagen[]
+  hazardImages HazardImage[]
 
   @@map("IMAGEN")
 }
 
-model Medida {
-  id                          Int       @id @default(autoincrement())
-  nombre                      String    @db.NVarChar(255)
-  descripcion                 String?   @db.NVarChar(Max)
-  objetivo                    String    @db.VarChar(255)
-  responsable                 String    @db.NVarChar(255)
-  fechaInicio                 DateTime  @map("fecha_inicio")
-  fechaImplementacionObjetivo DateTime  @map("fecha_implementacion_objetivo")
-  fechaImplementacionReal     DateTime? @map("fecha_implementacion_real")
+model Measure {
+  id                       Int       @id @default(autoincrement())
+  name                     String    @map("nombre") @db.NVarChar(255)
+  description              String?   @map("descripcion") @db.NVarChar(Max)
+  objective                String    @map("objetivo") @db.VarChar(255)
+  responsible              String    @map("responsable") @db.NVarChar(255)
+  startDate                DateTime  @map("fecha_inicio")
+  targetImplementationDate DateTime  @map("fecha_implementacion_objetivo")
+  actualImplementationDate DateTime? @map("fecha_implementacion_real")
 
-  peligroMedidas PeligroMedida[]
+  hazardMeasures HazardMeasure[]
 
   @@map("MEDIDA")
 }
 
-model ProcesoComposicion {
-  procesoId    Int @map("proceso_id")
-  subprocesoId Int @map("subproceso_id")
-  peligroId    Int @map("peligro_id")
+model ProcessComposition {
+  processId    Int @map("proceso_id")
+  subprocessId Int @map("subproceso_id")
+  hazardId     Int @map("peligro_id")
 
-  proceso    Proceso    @relation(fields: [procesoId], references: [id])
-  subproceso Subproceso @relation(fields: [subprocesoId], references: [id])
-  peligro    Peligro    @relation(fields: [peligroId], references: [id])
+  process    Process    @relation(fields: [processId], references: [id])
+  subprocess Subprocess @relation(fields: [subprocessId], references: [id])
+  hazard     Hazard     @relation(fields: [hazardId], references: [id])
 
-  @@id([procesoId, subprocesoId, peligroId])
-  @@index([subprocesoId])
-  @@index([peligroId])
+  @@id([processId, subprocessId, hazardId])
+  @@index([subprocessId])
+  @@index([hazardId])
   @@map("PROCESO_COMPOSICION")
 }
 
-model PeligroEpp {
-  peligroId Int @map("peligro_id")
-  eppId     Int @map("epp_id")
+model HazardPPE {
+  hazardId Int @map("peligro_id")
+  ppeId    Int @map("epp_id")
 
-  peligro Peligro                    @relation(fields: [peligroId], references: [id])
-  epp     ElementoProteccionPersonal @relation(fields: [eppId], references: [id])
+  hazard Hazard                      @relation(fields: [hazardId], references: [id])
+  ppe    PersonalProtectiveEquipment @relation(fields: [ppeId], references: [id])
 
-  @@id([peligroId, eppId])
-  @@index([eppId])
+  @@id([hazardId, ppeId])
+  @@index([ppeId])
   @@map("PELIGRO_EPP")
 }
 
-model PeligroProgramaSeguridad {
-  peligroId  Int @map("peligro_id")
-  programaId Int @map("programa_id")
+model HazardSafetyProgram {
+  hazardId  Int @map("peligro_id")
+  programId Int @map("programa_id")
 
-  peligro  Peligro                      @relation(fields: [peligroId], references: [id])
-  programa ProgramaCorporativoSeguridad @relation(fields: [programaId], references: [id])
+  hazard  Hazard                 @relation(fields: [hazardId], references: [id])
+  program CorporateSafetyProgram @relation(fields: [programId], references: [id])
 
-  @@id([peligroId, programaId])
-  @@index([programaId])
+  @@id([hazardId, programId])
+  @@index([programId])
   @@map("PELIGRO_PROGRAMA_SEGURIDAD")
 }
 
-model PeligroImagen {
-  peligroId Int @map("peligro_id")
-  imagenId  Int @map("imagen_id")
+model HazardImage {
+  hazardId Int @map("peligro_id")
+  imageId  Int @map("imagen_id")
 
-  peligro Peligro @relation(fields: [peligroId], references: [id])
-  imagen  Imagen  @relation(fields: [imagenId], references: [id])
+  hazard Hazard @relation(fields: [hazardId], references: [id])
+  image  Image  @relation(fields: [imageId], references: [id])
 
-  @@id([peligroId, imagenId])
-  @@index([imagenId])
+  @@id([hazardId, imageId])
+  @@index([imageId])
   @@map("PELIGRO_IMAGEN")
 }
 
-model PeligroMedida {
-  peligroId Int @map("peligro_id")
-  medidaId  Int @map("medida_id")
+model HazardMeasure {
+  hazardId  Int @map("peligro_id")
+  measureId Int @map("medida_id")
 
-  peligro Peligro @relation(fields: [peligroId], references: [id])
-  medida  Medida  @relation(fields: [medidaId], references: [id])
+  hazard  Hazard  @relation(fields: [hazardId], references: [id])
+  measure Measure @relation(fields: [measureId], references: [id])
 
-  @@id([peligroId, medidaId])
-  @@index([medidaId])
+  @@id([hazardId, measureId])
+  @@index([measureId])
   @@map("PELIGRO_MEDIDA")
 }
