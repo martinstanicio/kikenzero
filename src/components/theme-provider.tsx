@@ -27,22 +27,17 @@ export function ThemeProvider({
   defaultTheme = "system",
 }: ThemeProviderProps) {
   const STORAGE_KEY = "theme";
-  const [theme, setTheme] = React.useState<Theme>(() => {
-    if (typeof window === "undefined") return defaultTheme;
+  const [theme, setTheme] = React.useState<Theme>(defaultTheme);
+  const [resolvedTheme, setResolvedTheme] =
+    React.useState<ResolvedTheme>("light");
 
+  React.useEffect(() => {
     try {
-      return (localStorage.getItem(STORAGE_KEY) as Theme) || defaultTheme;
-    } catch {
-      return defaultTheme;
-    }
-  });
+      const stored = localStorage.getItem(STORAGE_KEY) as Theme | null;
 
-  const [resolvedTheme, setResolvedTheme] = React.useState<ResolvedTheme>(() =>
-    typeof window === "undefined" ||
-    !document.documentElement.classList.contains("dark")
-      ? "light"
-      : "dark",
-  );
+      if (stored && stored !== defaultTheme) setTheme(stored);
+    } catch {}
+  }, [defaultTheme]);
 
   React.useEffect(() => {
     const root = document.documentElement;
