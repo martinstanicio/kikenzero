@@ -9,7 +9,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-export function ThemeToggle() {
+export function ThemeToggle(props: React.ComponentProps<typeof Tooltip>) {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
 
@@ -28,7 +28,7 @@ export function ThemeToggle() {
     : "Alternar tema";
 
   return (
-    <Tooltip>
+    <Tooltip {...props}>
       <TooltipTrigger
         aria-label={label}
         className="inline-flex"
