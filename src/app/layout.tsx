@@ -11,7 +11,10 @@ const fontSans = Geist({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {};
+export const metadata: Metadata = {
+  title: "Kikenzero | Sistema de Seguridad y Gestión de Riesgos",
+  description: "Plataforma para gestión de matrices de riesgo.",
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -26,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: themeInitializerScript }}
         />
       </head>
-      <body>
+      <body className="min-h-full">
         <ThemeProvider defaultTheme="system">
           <TooltipProvider>{children}</TooltipProvider>
         </ThemeProvider>
