@@ -9,7 +9,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-export function ThemeToggle(props: React.ComponentProps<typeof Tooltip>) {
+export function ThemeToggle(props: React.ComponentProps<typeof Button>) {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
 
@@ -28,11 +28,17 @@ export function ThemeToggle(props: React.ComponentProps<typeof Tooltip>) {
     : "Alternar tema";
 
   return (
-    <Tooltip {...props}>
+    <Tooltip>
       <TooltipTrigger
         aria-label={label}
-        className="inline-flex"
-        render={<Button onClick={toggleTheme} size="icon-sm" variant="ghost" />}
+        render={
+          <Button
+            onClick={toggleTheme}
+            size="icon"
+            variant="secondary"
+            {...props}
+          />
+        }
       >
         <IconSun className="not-dark:hidden size-4" />
         <IconMoon className="size-4 dark:hidden" />
