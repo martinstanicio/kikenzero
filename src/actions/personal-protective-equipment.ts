@@ -17,6 +17,7 @@ export type PPEFormData = z.infer<typeof ppeSchema>;
 export async function getPersonalProtectiveEquipments() {
   try {
     const items = await prisma.personalProtectiveEquipment.findMany();
+
     return { success: true, data: items };
   } catch (error) {
     return {
@@ -38,6 +39,7 @@ export async function createPersonalProtectiveEquipment(data: PPEFormData) {
       },
     });
     revalidatePath("/elementos-proteccion-personal");
+
     return { success: true, data: item };
   } catch (error) {
     if (error instanceof z.ZodError)
@@ -72,6 +74,7 @@ export async function updatePersonalProtectiveEquipment(
       },
     });
     revalidatePath("/elementos-proteccion-personal");
+
     return { success: true, data: item };
   } catch (error) {
     if (error instanceof z.ZodError)
@@ -99,6 +102,7 @@ export async function deletePersonalProtectiveEquipment(id: number) {
       where: { id },
     });
     revalidatePath("/elementos-proteccion-personal");
+
     return { success: true, data: null };
   } catch (error) {
     return {

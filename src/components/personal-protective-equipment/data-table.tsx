@@ -96,10 +96,12 @@ export function DataTable({
     const trimmedName = name.trim();
     if (!trimmedName) {
       setError("El nombre es obligatorio.");
+
       return;
     }
     if (trimmedName.length > 255) {
       setError("El nombre no puede superar los 255 caracteres.");
+
       return;
     }
 

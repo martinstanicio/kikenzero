@@ -17,6 +17,7 @@ export type InjuryConsequenceFormData = z.infer<typeof injuryConsequenceSchema>;
 export async function getInjuryConsequences() {
   try {
     const items = await prisma.injuryConsequence.findMany();
+
     return { success: true, data: items };
   } catch (error) {
     return {
@@ -38,6 +39,7 @@ export async function createInjuryConsequence(data: InjuryConsequenceFormData) {
       },
     });
     revalidatePath("/consecuencias-lesiones");
+
     return { success: true, data: item };
   } catch (error) {
     if (error instanceof z.ZodError)
@@ -72,6 +74,7 @@ export async function updateInjuryConsequence(
       },
     });
     revalidatePath("/consecuencias-lesiones");
+
     return { success: true, data: item };
   } catch (error) {
     if (error instanceof z.ZodError)
@@ -99,6 +102,7 @@ export async function deleteInjuryConsequence(id: number) {
       where: { id },
     });
     revalidatePath("/consecuencias-lesiones");
+
     return { success: true, data: null };
   } catch (error) {
     return {

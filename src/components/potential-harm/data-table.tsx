@@ -92,10 +92,12 @@ export function DataTable({ initialData }: DataTableProps<PotentialHarm>) {
     const trimmedDescription = description.trim();
     if (!trimmedDescription) {
       setError("La descripción es obligatoria.");
+
       return;
     }
     if (trimmedDescription.length > 255) {
       setError("La descripción no puede superar los 255 caracteres.");
+
       return;
     }
 

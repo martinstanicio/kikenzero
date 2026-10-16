@@ -23,6 +23,7 @@ export type CorporateSafetyProgramFormData = z.infer<
 export async function getCorporateSafetyPrograms() {
   try {
     const items = await prisma.corporateSafetyProgram.findMany();
+
     return { success: true, data: items };
   } catch (error) {
     return {
@@ -47,6 +48,7 @@ export async function createCorporateSafetyProgram(
       },
     });
     revalidatePath("/programas-seguridad");
+
     return { success: true, data: item };
   } catch (error) {
     if (error instanceof z.ZodError)
@@ -82,6 +84,7 @@ export async function updateCorporateSafetyProgram(
       },
     });
     revalidatePath("/programas-seguridad");
+
     return { success: true, data: item };
   } catch (error) {
     if (error instanceof z.ZodError)
@@ -109,6 +112,7 @@ export async function deleteCorporateSafetyProgram(id: number) {
       where: { id },
     });
     revalidatePath("/programas-seguridad");
+
     return { success: true, data: null };
   } catch (error) {
     return {

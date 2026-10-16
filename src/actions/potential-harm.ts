@@ -17,6 +17,7 @@ export type PotentialHarmFormData = z.infer<typeof potentialHarmSchema>;
 export async function getPotentialHarms() {
   try {
     const items = await prisma.potentialHarm.findMany();
+
     return { success: true, data: items };
   } catch (error) {
     return {
@@ -38,6 +39,7 @@ export async function createPotentialHarm(data: PotentialHarmFormData) {
       },
     });
     revalidatePath("/danos-potenciales");
+
     return { success: true, data: item };
   } catch (error) {
     if (error instanceof z.ZodError)
@@ -72,6 +74,7 @@ export async function updatePotentialHarm(
       },
     });
     revalidatePath("/danos-potenciales");
+
     return { success: true, data: item };
   } catch (error) {
     if (error instanceof z.ZodError)
@@ -99,6 +102,7 @@ export async function deletePotentialHarm(id: number) {
       where: { id },
     });
     revalidatePath("/danos-potenciales");
+
     return { success: true, data: null };
   } catch (error) {
     return {
