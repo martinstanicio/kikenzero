@@ -16,7 +16,7 @@ import {
   sortFn_text,
   tableFeatures,
 } from "@tanstack/react-table";
-import { Button } from "@/components/ui/button";
+import { DataTableActionButton } from "@/components/data-table-action-button";
 
 export const dataTableFeatures = tableFeatures({
   columnFilteringFeature,
@@ -54,24 +54,21 @@ export function createActionsColumn<TData extends RowData>({
     header: () => <div className="text-right">Acciones</div>,
     cell: ({ row }) => (
       <div className="flex items-center justify-end gap-2">
-        <Button
+        <DataTableActionButton
+          icon={IconPencil}
           onClick={() => onEdit(row.original)}
-          size="sm"
-          type="button"
           variant="outline"
         >
-          <IconPencil data-icon="inline-start" />
           Modificar
-        </Button>
-        <Button
+        </DataTableActionButton>
+
+        <DataTableActionButton
+          icon={IconTrash}
           onClick={() => onDelete(row.original)}
-          size="sm"
-          type="button"
           variant="destructive"
         >
-          <IconTrash data-icon="inline-start" />
           Eliminar
-        </Button>
+        </DataTableActionButton>
       </div>
     ),
   });
