@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import type { PersonalProtectiveEquipment } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import type { ActionResponse } from "@/lib/types";
 
 const ppeSchema = z.object({
   name: z
@@ -14,7 +16,9 @@ const ppeSchema = z.object({
 
 export type PPEFormData = z.infer<typeof ppeSchema>;
 
-export async function getPersonalProtectiveEquipments() {
+export async function getPersonalProtectiveEquipments(): Promise<
+  ActionResponse<PersonalProtectiveEquipment[]>
+> {
   try {
     const items = await prisma.personalProtectiveEquipment.findMany();
 
@@ -30,7 +34,9 @@ export async function getPersonalProtectiveEquipments() {
   }
 }
 
-export async function createPersonalProtectiveEquipment(data: PPEFormData) {
+export async function createPersonalProtectiveEquipment(
+  data: PPEFormData,
+): Promise<ActionResponse<PersonalProtectiveEquipment>> {
   try {
     const validated = ppeSchema.parse(data);
     const item = await prisma.personalProtectiveEquipment.create({
@@ -64,7 +70,7 @@ export async function createPersonalProtectiveEquipment(data: PPEFormData) {
 export async function updatePersonalProtectiveEquipment(
   id: number,
   data: PPEFormData,
-) {
+): Promise<ActionResponse<PersonalProtectiveEquipment>> {
   try {
     const validated = ppeSchema.parse(data);
     const item = await prisma.personalProtectiveEquipment.update({
@@ -96,7 +102,9 @@ export async function updatePersonalProtectiveEquipment(
   }
 }
 
-export async function deletePersonalProtectiveEquipment(id: number) {
+export async function deletePersonalProtectiveEquipment(
+  id: number,
+): Promise<ActionResponse<null>> {
   try {
     await prisma.personalProtectiveEquipment.delete({
       where: { id },

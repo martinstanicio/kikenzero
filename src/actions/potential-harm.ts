@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import type { PotentialHarm } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import type { ActionResponse } from "@/lib/types";
 
 const potentialHarmSchema = z.object({
   description: z
@@ -14,7 +16,9 @@ const potentialHarmSchema = z.object({
 
 export type PotentialHarmFormData = z.infer<typeof potentialHarmSchema>;
 
-export async function getPotentialHarms() {
+export async function getPotentialHarms(): Promise<
+  ActionResponse<PotentialHarm[]>
+> {
   try {
     const items = await prisma.potentialHarm.findMany();
 
@@ -30,7 +34,9 @@ export async function getPotentialHarms() {
   }
 }
 
-export async function createPotentialHarm(data: PotentialHarmFormData) {
+export async function createPotentialHarm(
+  data: PotentialHarmFormData,
+): Promise<ActionResponse<PotentialHarm>> {
   try {
     const validated = potentialHarmSchema.parse(data);
     const item = await prisma.potentialHarm.create({
@@ -64,7 +70,7 @@ export async function createPotentialHarm(data: PotentialHarmFormData) {
 export async function updatePotentialHarm(
   id: number,
   data: PotentialHarmFormData,
-) {
+): Promise<ActionResponse<PotentialHarm>> {
   try {
     const validated = potentialHarmSchema.parse(data);
     const item = await prisma.potentialHarm.update({
@@ -96,7 +102,9 @@ export async function updatePotentialHarm(
   }
 }
 
-export async function deletePotentialHarm(id: number) {
+export async function deletePotentialHarm(
+  id: number,
+): Promise<ActionResponse<null>> {
   try {
     await prisma.potentialHarm.delete({
       where: { id },

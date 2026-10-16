@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import type { CorporateSafetyProgram } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import type { ActionResponse } from "@/lib/types";
 
 const corporateSafetyProgramSchema = z.object({
   code: z.coerce
@@ -20,7 +22,9 @@ export type CorporateSafetyProgramFormData = z.infer<
   typeof corporateSafetyProgramSchema
 >;
 
-export async function getCorporateSafetyPrograms() {
+export async function getCorporateSafetyPrograms(): Promise<
+  ActionResponse<CorporateSafetyProgram[]>
+> {
   try {
     const items = await prisma.corporateSafetyProgram.findMany();
 
@@ -38,7 +42,7 @@ export async function getCorporateSafetyPrograms() {
 
 export async function createCorporateSafetyProgram(
   data: CorporateSafetyProgramFormData,
-) {
+): Promise<ActionResponse<CorporateSafetyProgram>> {
   try {
     const validated = corporateSafetyProgramSchema.parse(data);
     const item = await prisma.corporateSafetyProgram.create({
@@ -73,7 +77,7 @@ export async function createCorporateSafetyProgram(
 export async function updateCorporateSafetyProgram(
   id: number,
   data: CorporateSafetyProgramFormData,
-) {
+): Promise<ActionResponse<CorporateSafetyProgram>> {
   try {
     const validated = corporateSafetyProgramSchema.parse(data);
     const item = await prisma.corporateSafetyProgram.update({
@@ -106,7 +110,9 @@ export async function updateCorporateSafetyProgram(
   }
 }
 
-export async function deleteCorporateSafetyProgram(id: number) {
+export async function deleteCorporateSafetyProgram(
+  id: number,
+): Promise<ActionResponse<null>> {
   try {
     await prisma.corporateSafetyProgram.delete({
       where: { id },

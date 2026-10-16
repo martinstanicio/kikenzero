@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import type { InjuryConsequence } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import type { ActionResponse } from "@/lib/types";
 
 const injuryConsequenceSchema = z.object({
   description: z
@@ -14,7 +16,9 @@ const injuryConsequenceSchema = z.object({
 
 export type InjuryConsequenceFormData = z.infer<typeof injuryConsequenceSchema>;
 
-export async function getInjuryConsequences() {
+export async function getInjuryConsequences(): Promise<
+  ActionResponse<InjuryConsequence[]>
+> {
   try {
     const items = await prisma.injuryConsequence.findMany();
 
@@ -30,7 +34,9 @@ export async function getInjuryConsequences() {
   }
 }
 
-export async function createInjuryConsequence(data: InjuryConsequenceFormData) {
+export async function createInjuryConsequence(
+  data: InjuryConsequenceFormData,
+): Promise<ActionResponse<InjuryConsequence>> {
   try {
     const validated = injuryConsequenceSchema.parse(data);
     const item = await prisma.injuryConsequence.create({
@@ -64,7 +70,7 @@ export async function createInjuryConsequence(data: InjuryConsequenceFormData) {
 export async function updateInjuryConsequence(
   id: number,
   data: InjuryConsequenceFormData,
-) {
+): Promise<ActionResponse<InjuryConsequence>> {
   try {
     const validated = injuryConsequenceSchema.parse(data);
     const item = await prisma.injuryConsequence.update({
@@ -96,7 +102,9 @@ export async function updateInjuryConsequence(
   }
 }
 
-export async function deleteInjuryConsequence(id: number) {
+export async function deleteInjuryConsequence(
+  id: number,
+): Promise<ActionResponse<null>> {
   try {
     await prisma.injuryConsequence.delete({
       where: { id },
