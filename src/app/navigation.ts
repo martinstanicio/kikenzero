@@ -5,6 +5,7 @@ import {
   IconChartBarPopular,
   IconClipboardList,
   IconHierarchy,
+  IconListCheck,
   IconShieldCheck,
 } from "@tabler/icons-react";
 
@@ -24,6 +25,11 @@ export const mainNavigationItems: NavigationItem[] = [
     name: "Procesos",
     href: "/procesos",
     icon: IconHierarchy,
+  },
+  {
+    name: "Medidas",
+    href: "/medidas",
+    icon: IconListCheck,
   },
 ];
 
