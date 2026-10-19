@@ -4,6 +4,7 @@ import {
   IconBandage,
   IconChartBarPopular,
   IconClipboardList,
+  IconHierarchy,
   IconShieldCheck,
 } from "@tabler/icons-react";
 
@@ -18,6 +19,11 @@ export const mainNavigationItems: NavigationItem[] = [
     name: "Dashboard",
     href: "/",
     icon: IconChartBarPopular,
+  },
+  {
+    name: "Procesos",
+    href: "/procesos",
+    icon: IconHierarchy,
   },
 ];
 
