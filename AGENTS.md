@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+Any time you find an `if` or `for` statement with a single statement inside, omit the braces (ej. `if (condition) console.log("hello");`).
+
+Always leave a blank line before return statements, unless the return statement is the only statement in the block.
