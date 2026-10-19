@@ -173,6 +173,7 @@ export function DataTable({
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <Input
+          autoFocus
           className="max-w-sm"
           onChange={(event) => setGlobalFilter(event.target.value)}
           placeholder="Buscar por código, nombre o ID..."
