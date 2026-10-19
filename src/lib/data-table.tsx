@@ -34,14 +34,14 @@ export const dataTableFeatures = tableFeatures({
 
 export type DataTableFeatures = typeof dataTableFeatures;
 
-export interface DataTableProps<T extends RowData> {
+export type DataTableProps<T extends RowData> = {
   initialData: T[];
-}
+};
 
-export interface ActionsColumnProps<TData extends RowData> {
+export type ActionsColumnProps<TData extends RowData> = {
   onEdit: (item: TData) => void;
   onDelete: (item: TData) => void;
-}
+};
 
 export function createActionsColumn<TData extends RowData>({
   onEdit,

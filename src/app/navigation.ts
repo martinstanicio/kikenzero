@@ -9,11 +9,11 @@ import {
   IconShieldCheck,
 } from "@tabler/icons-react";
 
-export interface NavigationItem {
+export type NavigationItem = {
   name: string;
   href: string;
   icon: Icon;
-}
+};
 
 export const mainNavigationItems: NavigationItem[] = [
   {
