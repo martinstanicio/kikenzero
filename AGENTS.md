@@ -11,3 +11,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Any time you find an `if` or `for` statement with a single statement inside, omit the braces (ej. `if (condition) console.log("hello");`).
 
 Always leave a blank line before return statements, unless the return statement is the only statement in the block.
+
+Always prefer `type` over `interface` for type definitions, unless you need to use `extends` or `implements`, and it can't be expressed with a union type.
