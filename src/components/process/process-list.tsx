@@ -48,6 +48,7 @@ export function ProcessList({
             <IconSearch />
           </InputGroupAddon>
           <InputGroupInput
+            autoFocus
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por código o nombre..."
             value={search}
