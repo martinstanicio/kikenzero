@@ -4,7 +4,6 @@ import {
   IconHistory,
   IconUsers,
 } from "@tabler/icons-react";
-import { cn } from "cn";
 import Link from "next/link";
 import type * as React from "react";
 import { Badge } from "@/components/ui/badge";
@@ -23,34 +22,20 @@ export type ProcessCardProps = React.ComponentProps<typeof Card> & {
   process: Process;
 };
 
-export function ProcessCard({
-  className,
-  process,
-  ...props
-}: ProcessCardProps) {
+export function ProcessCard({ process, ...props }: ProcessCardProps) {
   return (
-    <Card
-      className={cn(
-        "flex flex-col justify-between transition-shadow hover:shadow-md",
-        className,
-      )}
-      {...props}
-    >
+    <Card {...props}>
       <CardHeader className="gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <Badge className="font-mono" variant="outline">
-            {process.code}
-          </Badge>
-        </div>
-        <CardTitle className="line-clamp-2 font-semibold text-base leading-snug">
-          {process.name}
-        </CardTitle>
+        <Badge className="font-mono" variant="outline">
+          {process.code}
+        </Badge>
+        <CardTitle className="line-clamp-2">{process.name}</CardTitle>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-2.5 text-muted-foreground">
+      <CardContent className="mt-auto text-muted-foreground">
         <div className="flex items-center gap-2">
           <IconUsers className="size-4 shrink-0" />
-          <span>
+          <span className="truncate">
             <span>Personal expuesto: </span>
             <strong className="font-medium text-foreground">
               {process.personnelCount}
@@ -59,7 +44,7 @@ export function ProcessCard({
         </div>
         <div className="flex items-center gap-2">
           <IconCalendar className="size-4 shrink-0" />
-          <span>
+          <span className="truncate">
             <span>Última revisión: </span>
             <strong className="font-medium text-foreground">
               {formatDate(process.revisionDate)}
@@ -68,7 +53,7 @@ export function ProcessCard({
         </div>
       </CardContent>
 
-      <CardFooter className="flex items-center gap-2 border-t">
+      <CardFooter className="gap-2 border-t">
         <Button
           className="flex-1"
           nativeButton={false}
