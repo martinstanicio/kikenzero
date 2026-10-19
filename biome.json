@@ -27,6 +27,14 @@
             "functions": ["cn", "twMerge", "clsx", "cva"]
           }
         }
+      },
+      "style": {
+        "useConsistentTypeDefinitions": {
+          "level": "error",
+          "options": {
+            "style": "type"
+          }
+        }
       }
     }
   },
