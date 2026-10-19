@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-type Theme = "dark" | "light" | "system";
+export type Theme = "system" | "light" | "dark";
 type ResolvedTheme = Omit<Theme, "system">;
 
 type ThemeProviderState = {

@@ -9,15 +9,19 @@ import {
   type NavigationItem,
   secondaryNavigationItems,
 } from "@/app/navigation";
+import { ThemeToggle } from "@/components/theme-toggle";
+
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 export function AppSidebar({
@@ -25,6 +29,7 @@ export function AppSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
+  const { state } = useSidebar();
 
   const renderMenuItem = (item: NavigationItem) => (
     <SidebarMenuItem key={item.name}>
@@ -77,6 +82,10 @@ export function AppSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+
+      <SidebarFooter>
+        <ThemeToggle state={state} />
+      </SidebarFooter>
     </Sidebar>
   );
 }
