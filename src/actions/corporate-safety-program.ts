@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+
 import type { CorporateSafetyProgram } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
@@ -18,9 +19,7 @@ const corporateSafetyProgramSchema = z.object({
     .max(255, "El nombre no puede superar los 255 caracteres"),
 });
 
-export type CorporateSafetyProgramFormData = z.infer<
-  typeof corporateSafetyProgramSchema
->;
+export type CorporateSafetyProgramFormData = z.infer<typeof corporateSafetyProgramSchema>;
 
 export async function getCorporateSafetyPrograms(): Promise<
   ActionResponse<CorporateSafetyProgram[]>
@@ -110,9 +109,7 @@ export async function updateCorporateSafetyProgram(
   }
 }
 
-export async function deleteCorporateSafetyProgram(
-  id: number,
-): Promise<ActionResponse<null>> {
+export async function deleteCorporateSafetyProgram(id: number): Promise<ActionResponse<null>> {
   try {
     await prisma.corporateSafetyProgram.delete({
       where: { id },

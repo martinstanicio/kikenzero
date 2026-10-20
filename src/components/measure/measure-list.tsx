@@ -3,24 +3,17 @@
 import { IconInbox, IconPlus, IconSearch } from "@tabler/icons-react";
 import { cn } from "cn";
 import { useMemo, useState } from "react";
+
 import { MeasureCard } from "@/components/measure/measure-card";
 import { Button } from "@/components/ui/button";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import type { Measure } from "@/generated/prisma/client";
 
 export type MeasureListProps = React.ComponentProps<"div"> & {
   initialData: Measure[];
 };
 
-export function MeasureList({
-  className,
-  initialData,
-  ...props
-}: MeasureListProps) {
+export function MeasureList({ className, initialData, ...props }: MeasureListProps) {
   const [search, setSearch] = useState("");
 
   const filteredMeasures = useMemo(() => {
@@ -63,18 +56,12 @@ export function MeasureList({
           ))}
         </div>
       ) : (
-        <div className="fade-in-50 flex min-h-75 animate-in flex-col items-center justify-center rounded-xl border border-dashed p-8 text-center">
+        <div className="flex min-h-75 animate-in flex-col items-center justify-center rounded-xl border border-dashed p-8 text-center fade-in-50">
           <div className="flex size-14 items-center justify-center rounded-full bg-muted/60 text-muted-foreground">
-            {search ? (
-              <IconSearch className="size-6" />
-            ) : (
-              <IconInbox className="size-6" />
-            )}
+            {search ? <IconSearch className="size-6" /> : <IconInbox className="size-6" />}
           </div>
-          <h3 className="mt-4 font-semibold text-base">
-            No se encontraron medidas
-          </h3>
-          <p className="mt-1 max-w-sm text-muted-foreground text-sm">
+          <h3 className="mt-4 text-base font-semibold">No se encontraron medidas</h3>
+          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
             {search
               ? `No hay medidas que coincidan con "${search}". Intenta con otro término de búsqueda.`
               : "Aún no se han registrado medidas en el sistema."}

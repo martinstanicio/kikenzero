@@ -12,15 +12,13 @@ export async function getProcesses(): Promise<ActionResponse<Process[]>> {
 
     const latestProcessesMap = new Map<string, Process>();
     for (const process of allProcesses)
-      if (!latestProcessesMap.has(process.code))
-        latestProcessesMap.set(process.code, process);
+      if (!latestProcessesMap.has(process.code)) latestProcessesMap.set(process.code, process);
 
-    const uniqueProcesses = Array.from(latestProcessesMap.values()).sort(
-      (a, b) =>
-        a.code.localeCompare(b.code, undefined, {
-          numeric: true,
-          sensitivity: "base",
-        }),
+    const uniqueProcesses = Array.from(latestProcessesMap.values()).sort((a, b) =>
+      a.code.localeCompare(b.code, undefined, {
+        numeric: true,
+        sensitivity: "base",
+      }),
     );
 
     return { success: true, data: uniqueProcesses };

@@ -5,6 +5,7 @@ import { useTable } from "@tanstack/react-table";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
+
 import {
   createPersonalProtectiveEquipment,
   deletePersonalProtectiveEquipment,
@@ -20,12 +21,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -38,18 +34,14 @@ import {
 import type { PersonalProtectiveEquipment } from "@/generated/prisma/client";
 import { type DataTableProps, dataTableFeatures } from "@/lib/data-table";
 
-export function DataTable({
-  initialData,
-}: DataTableProps<PersonalProtectiveEquipment>) {
+export function DataTable({ initialData }: DataTableProps<PersonalProtectiveEquipment>) {
   const router = useRouter();
   const [data, setData] = useState<PersonalProtectiveEquipment[]>(initialData);
   const [globalFilter, setGlobalFilter] = useState("");
 
   const [isOpen, setIsOpen] = useState(false);
-  const [editingItem, setEditingItem] =
-    useState<PersonalProtectiveEquipment | null>(null);
-  const [deletingItem, setDeletingItem] =
-    useState<PersonalProtectiveEquipment | null>(null);
+  const [editingItem, setEditingItem] = useState<PersonalProtectiveEquipment | null>(null);
+  const [deletingItem, setDeletingItem] = useState<PersonalProtectiveEquipment | null>(null);
 
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -116,9 +108,7 @@ export function DataTable({
       setIsSubmitting(false);
 
       if (result.success) {
-        setData((prev) =>
-          prev.map((item) => (item.id === editingItem.id ? result.data : item)),
-        );
+        setData((prev) => prev.map((item) => (item.id === editingItem.id ? result.data : item)));
         toast.success("Elemento actualizado con éxito.");
         setIsOpen(false);
         router.refresh();
@@ -185,9 +175,7 @@ export function DataTable({
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
                   <TableHead key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <table.FlexRender header={header} />
-                    )}
+                    {header.isPlaceholder ? null : <table.FlexRender header={header} />}
                   </TableHead>
                 ))}
               </TableRow>
@@ -196,10 +184,7 @@ export function DataTable({
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow
-                  data-state={row.getIsSelected() && "selected"}
-                  key={row.id}
-                >
+                <TableRow data-state={row.getIsSelected() && "selected"} key={row.id}>
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
                       <table.FlexRender cell={cell} />
@@ -275,10 +260,7 @@ export function DataTable({
               <Button disabled={isSubmitting} type="submit">
                 {isSubmitting ? (
                   <>
-                    <IconLoader
-                      className="animate-spin"
-                      data-icon="inline-start"
-                    />
+                    <IconLoader className="animate-spin" data-icon="inline-start" />
                     Guardando...
                   </>
                 ) : (
@@ -301,8 +283,8 @@ export function DataTable({
           <DialogHeader>
             <DialogTitle>Confirmar eliminación</DialogTitle>
             <DialogDescription>
-              ¿Está seguro de que desea eliminar el elemento "
-              {deletingItem?.name}"? Esta acción no se puede deshacer.
+              ¿Está seguro de que desea eliminar el elemento "{deletingItem?.name}"? Esta acción no
+              se puede deshacer.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -322,10 +304,7 @@ export function DataTable({
             >
               {isDeleting ? (
                 <>
-                  <IconLoader
-                    className="animate-spin"
-                    data-icon="inline-start"
-                  />
+                  <IconLoader className="animate-spin" data-icon="inline-start" />
                   Eliminando...
                 </>
               ) : (

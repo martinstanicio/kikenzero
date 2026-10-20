@@ -22,14 +22,10 @@ type ThemeProviderProps = {
   defaultTheme?: Theme;
 };
 
-export function ThemeProvider({
-  children,
-  defaultTheme = "system",
-}: ThemeProviderProps) {
+export function ThemeProvider({ children, defaultTheme = "system" }: ThemeProviderProps) {
   const STORAGE_KEY = "theme";
   const [theme, setTheme] = React.useState<Theme>(defaultTheme);
-  const [resolvedTheme, setResolvedTheme] =
-    React.useState<ResolvedTheme>("light");
+  const [resolvedTheme, setResolvedTheme] = React.useState<ResolvedTheme>("light");
 
   React.useEffect(() => {
     try {
@@ -60,8 +56,7 @@ export function ThemeProvider({
 
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     const handleChange = () => {
-      const currentStored =
-        (localStorage.getItem(STORAGE_KEY) as Theme) || defaultTheme;
+      const currentStored = (localStorage.getItem(STORAGE_KEY) as Theme) || defaultTheme;
 
       if (currentStored === "system") applyTheme("system");
     };
@@ -86,11 +81,7 @@ export function ThemeProvider({
     [theme, resolvedTheme],
   );
 
-  return (
-    <ThemeProviderContext.Provider value={value}>
-      {children}
-    </ThemeProviderContext.Provider>
-  );
+  return <ThemeProviderContext.Provider value={value}>{children}</ThemeProviderContext.Provider>;
 }
 
 export const useTheme = () => {

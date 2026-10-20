@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+
 import type { PersonalProtectiveEquipment } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
@@ -102,9 +103,7 @@ export async function updatePersonalProtectiveEquipment(
   }
 }
 
-export async function deletePersonalProtectiveEquipment(
-  id: number,
-): Promise<ActionResponse<null>> {
+export async function deletePersonalProtectiveEquipment(id: number): Promise<ActionResponse<null>> {
   try {
     await prisma.personalProtectiveEquipment.delete({
       where: { id },

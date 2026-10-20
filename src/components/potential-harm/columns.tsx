@@ -1,4 +1,5 @@
 import { createColumnHelper } from "@tanstack/react-table";
+
 import type { PotentialHarm } from "@/generated/prisma/client";
 import {
   type ActionsColumnProps,

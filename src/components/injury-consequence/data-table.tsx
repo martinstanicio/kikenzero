@@ -5,6 +5,7 @@ import { useTable } from "@tanstack/react-table";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
+
 import {
   createInjuryConsequence,
   deleteInjuryConsequence,
@@ -20,12 +21,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -44,12 +40,8 @@ export function DataTable({ initialData }: DataTableProps<InjuryConsequence>) {
   const [globalFilter, setGlobalFilter] = useState("");
 
   const [isOpen, setIsOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<InjuryConsequence | null>(
-    null,
-  );
-  const [deletingItem, setDeletingItem] = useState<InjuryConsequence | null>(
-    null,
-  );
+  const [editingItem, setEditingItem] = useState<InjuryConsequence | null>(null);
+  const [deletingItem, setDeletingItem] = useState<InjuryConsequence | null>(null);
 
   const [description, setDescription] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -118,9 +110,7 @@ export function DataTable({ initialData }: DataTableProps<InjuryConsequence>) {
       setIsSubmitting(false);
 
       if (result.success) {
-        setData((prev) =>
-          prev.map((item) => (item.id === editingItem.id ? result.data : item)),
-        );
+        setData((prev) => prev.map((item) => (item.id === editingItem.id ? result.data : item)));
         toast.success("Consecuencia / lesión actualizada con éxito.");
         setIsOpen(false);
         router.refresh();
@@ -161,10 +151,7 @@ export function DataTable({ initialData }: DataTableProps<InjuryConsequence>) {
       toast.success("Consecuencia / lesión eliminada con éxito.");
       setDeletingItem(null);
       router.refresh();
-    } else
-      toast.error(
-        result.data.message || "Error al eliminar la consecuencia / lesión.",
-      );
+    } else toast.error(result.data.message || "Error al eliminar la consecuencia / lesión.");
   };
 
   return (
@@ -190,9 +177,7 @@ export function DataTable({ initialData }: DataTableProps<InjuryConsequence>) {
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
                   <TableHead key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <table.FlexRender header={header} />
-                    )}
+                    {header.isPlaceholder ? null : <table.FlexRender header={header} />}
                   </TableHead>
                 ))}
               </TableRow>
@@ -201,10 +186,7 @@ export function DataTable({ initialData }: DataTableProps<InjuryConsequence>) {
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow
-                  data-state={row.getIsSelected() && "selected"}
-                  key={row.id}
-                >
+                <TableRow data-state={row.getIsSelected() && "selected"} key={row.id}>
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
                       <table.FlexRender cell={cell} />
@@ -236,9 +218,7 @@ export function DataTable({ initialData }: DataTableProps<InjuryConsequence>) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {editingItem
-                ? "Modificar Consecuencia / Lesión"
-                : "Crear Consecuencia / Lesión"}
+              {editingItem ? "Modificar Consecuencia / Lesión" : "Crear Consecuencia / Lesión"}
             </DialogTitle>
             <DialogDescription>
               {editingItem
@@ -250,9 +230,7 @@ export function DataTable({ initialData }: DataTableProps<InjuryConsequence>) {
           <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
             <FieldGroup>
               <Field data-invalid={!!error}>
-                <FieldLabel htmlFor="injury-description">
-                  Descripción
-                </FieldLabel>
+                <FieldLabel htmlFor="injury-description">Descripción</FieldLabel>
                 <Input
                   aria-invalid={!!error}
                   autoComplete="off"
@@ -282,10 +260,7 @@ export function DataTable({ initialData }: DataTableProps<InjuryConsequence>) {
               <Button disabled={isSubmitting} type="submit">
                 {isSubmitting ? (
                   <>
-                    <IconLoader
-                      className="animate-spin"
-                      data-icon="inline-start"
-                    />
+                    <IconLoader className="animate-spin" data-icon="inline-start" />
                     Guardando...
                   </>
                 ) : (
@@ -329,10 +304,7 @@ export function DataTable({ initialData }: DataTableProps<InjuryConsequence>) {
             >
               {isDeleting ? (
                 <>
-                  <IconLoader
-                    className="animate-spin"
-                    data-icon="inline-start"
-                  />
+                  <IconLoader className="animate-spin" data-icon="inline-start" />
                   Eliminando...
                 </>
               ) : (

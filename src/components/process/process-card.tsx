@@ -1,20 +1,10 @@
-import {
-  IconCalendar,
-  IconEye,
-  IconHistory,
-  IconUsers,
-} from "@tabler/icons-react";
+import { IconCalendar, IconEye, IconHistory, IconUsers } from "@tabler/icons-react";
 import Link from "next/link";
 import type * as React from "react";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Process } from "@/generated/prisma/client";
 import { formatDate } from "@/lib/util";
 
@@ -37,9 +27,7 @@ export function ProcessCard({ process, ...props }: ProcessCardProps) {
           <IconUsers className="size-4 shrink-0" />
           <span className="truncate">
             <span>Personal expuesto: </span>
-            <strong className="font-medium text-foreground">
-              {process.personnelCount}
-            </strong>
+            <strong className="font-medium text-foreground">{process.personnelCount}</strong>
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -57,9 +45,7 @@ export function ProcessCard({ process, ...props }: ProcessCardProps) {
         <Button
           className="flex-1"
           nativeButton={false}
-          render={
-            <Link href={`/procesos/${encodeURIComponent(process.code)}`} />
-          }
+          render={<Link href={`/procesos/${encodeURIComponent(process.code)}`} />}
           size="sm"
           variant="default"
         >
@@ -69,11 +55,7 @@ export function ProcessCard({ process, ...props }: ProcessCardProps) {
         <Button
           className="flex-1"
           nativeButton={false}
-          render={
-            <Link
-              href={`/procesos/${encodeURIComponent(process.code)}/revisiones`}
-            />
-          }
+          render={<Link href={`/procesos/${encodeURIComponent(process.code)}/revisiones`} />}
           size="sm"
           variant="outline"
         >

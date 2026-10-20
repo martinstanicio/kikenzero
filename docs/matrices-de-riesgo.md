@@ -139,7 +139,7 @@ erDiagram
     MEDIDA ||--o{ RIESGO_MEDIDA : "asociada a"
 ```
 
-## 3. Modelo de Inmutabilidad y Compartición Estructural (*Structural Sharing*)
+## 3. Modelo de Inmutabilidad y Compartición Estructural (_Structural Sharing_)
 
 ### 3.1. Principio de Inmutabilidad y Versionado
 
@@ -218,11 +218,13 @@ $$C = F + P + S$$
 
 Donde la frecuencia $F \in [1, 4]$, la probabilidad $P \in [1, 6]$, y la severidad $S \in [1, 10]$. Por tanto $3 \le C \le 20$.
 
-$$\text{Categoría} = \begin{cases}
+$$
+\text{Categoría} = \begin{cases}
 \textbf{I (Riesgo Bajo)} & \text{si } 3 \le C \le 7 \\
 \textbf{II (Riesgo Medio)} & \text{si } 8 \le C \le 11 \\
 \textbf{III (Riesgo Alto)} & \text{si } 12 \le C \le 20 \\
-\end{cases}$$
+\end{cases}
+$$
 
 ## 6. Segregación de Revisiones Internas vs. Revisiones Oficiales
 

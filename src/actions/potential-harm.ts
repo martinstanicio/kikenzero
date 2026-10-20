@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+
 import type { PotentialHarm } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
@@ -16,9 +17,7 @@ const potentialHarmSchema = z.object({
 
 export type PotentialHarmFormData = z.infer<typeof potentialHarmSchema>;
 
-export async function getPotentialHarms(): Promise<
-  ActionResponse<PotentialHarm[]>
-> {
+export async function getPotentialHarms(): Promise<ActionResponse<PotentialHarm[]>> {
   try {
     const items = await prisma.potentialHarm.findMany();
 
@@ -102,9 +101,7 @@ export async function updatePotentialHarm(
   }
 }
 
-export async function deletePotentialHarm(
-  id: number,
-): Promise<ActionResponse<null>> {
+export async function deletePotentialHarm(id: number): Promise<ActionResponse<null>> {
   try {
     await prisma.potentialHarm.delete({
       where: { id },

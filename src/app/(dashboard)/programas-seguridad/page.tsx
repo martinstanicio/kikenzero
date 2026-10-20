@@ -8,10 +8,10 @@ export default async function CorporateSafetyProgramPage() {
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
       <div>
-        <h1 className="font-semibold text-2xl tracking-tight">
+        <h1 className="text-2xl font-semibold tracking-tight">
           Programas Corporativos de Seguridad
         </h1>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Administración de programas corporativos de seguridad.
         </p>
       </div>

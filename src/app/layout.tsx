@@ -2,6 +2,7 @@ import "./globals.css";
 import { cn } from "cn";
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -25,10 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: inline blocking script required to prevent FOUC
-          dangerouslySetInnerHTML={{ __html: themeInitializerScript }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: themeInitializerScript }} />
       </head>
       <body className="min-h-full">
         <ThemeProvider defaultTheme="system">

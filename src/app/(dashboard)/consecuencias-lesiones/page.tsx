@@ -8,10 +8,8 @@ export default async function InjuryConsequencePage() {
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
       <div>
-        <h1 className="font-semibold text-2xl tracking-tight">
-          Consecuencias / Lesiones
-        </h1>
-        <p className="text-muted-foreground text-sm">
+        <h1 className="text-2xl font-semibold tracking-tight">Consecuencias / Lesiones</h1>
+        <p className="text-sm text-muted-foreground">
           Administración de consecuencias y lesiones para la matriz de riesgos.
         </p>
       </div>

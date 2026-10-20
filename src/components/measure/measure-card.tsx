@@ -1,6 +1,7 @@
 import { IconCalendar, IconEye, IconUser } from "@tabler/icons-react";
 import Link from "next/link";
 import type * as React from "react";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,9 +35,7 @@ export function MeasureCard({ measure, ...props }: MeasureCardProps) {
         <Badge variant={variant}>{status}</Badge>
         <CardTitle className="line-clamp-2">{measure.name}</CardTitle>
         {measure.description && (
-          <CardDescription className="line-clamp-2">
-            {measure.description}
-          </CardDescription>
+          <CardDescription className="line-clamp-2">{measure.description}</CardDescription>
         )}
       </CardHeader>
 
@@ -45,9 +44,7 @@ export function MeasureCard({ measure, ...props }: MeasureCardProps) {
           <IconUser className="size-4 shrink-0" />
           <span className="truncate">
             <span>Responsable: </span>
-            <strong className="font-medium text-foreground">
-              {measure.responsible}
-            </strong>
+            <strong className="font-medium text-foreground">{measure.responsible}</strong>
           </span>
         </div>
 

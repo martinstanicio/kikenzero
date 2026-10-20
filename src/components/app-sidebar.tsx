@@ -4,13 +4,13 @@ import { IconShield } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type * as React from "react";
+
 import {
   mainNavigationItems,
   type NavigationItem,
   secondaryNavigationItems,
 } from "@/app/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
-
 import {
   Sidebar,
   SidebarContent,
@@ -34,9 +34,7 @@ export function AppSidebar({
   const renderMenuItem = (item: NavigationItem) => (
     <SidebarMenuItem key={item.name}>
       <SidebarMenuButton
-        isActive={
-          item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)
-        }
+        isActive={item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)}
         render={<Link href={item.href} />}
         tooltip={item.name}
       >
@@ -51,15 +49,11 @@ export function AppSidebar({
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              render={<Link href="/" />}
-              size="lg"
-              tooltip="Kikenzero"
-            >
+            <SidebarMenuButton render={<Link href="/" />} size="lg" tooltip="Kikenzero">
               <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
                 <IconShield />
               </div>
-              <span className="truncate text-left font-semibold text-lg leading-tight">
+              <span className="truncate text-left text-lg leading-tight font-semibold">
                 Kikenzero
               </span>
             </SidebarMenuButton>
@@ -76,9 +70,7 @@ export function AppSidebar({
 
         <SidebarGroup className="mt-auto">
           <SidebarGroupContent>
-            <SidebarMenu>
-              {secondaryNavigationItems.map(renderMenuItem)}
-            </SidebarMenu>
+            <SidebarMenu>{secondaryNavigationItems.map(renderMenuItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>

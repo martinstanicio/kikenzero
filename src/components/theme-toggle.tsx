@@ -1,21 +1,13 @@
 "use client";
 
-import {
-  type Icon,
-  IconDeviceDesktop,
-  IconMoon,
-  IconSun,
-} from "@tabler/icons-react";
+import { type Icon, IconDeviceDesktop, IconMoon, IconSun } from "@tabler/icons-react";
 import { cn } from "cn";
 import * as React from "react";
+
 import { type Theme, useTheme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 type ThemeOption = {
   value: Theme;
@@ -51,11 +43,7 @@ export type ThemeToggleProps = React.ComponentProps<typeof Button> & {
   state?: "expanded" | "collapsed";
 };
 
-export function ThemeToggle({
-  className,
-  state = "expanded",
-  ...props
-}: ThemeToggleProps) {
+export function ThemeToggle({ className, state = "expanded", ...props }: ThemeToggleProps) {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
 
@@ -81,9 +69,7 @@ export function ThemeToggle({
       <Tooltip>
         <TooltipTrigger
           aria-label="Cambiar tema"
-          render={
-            <Button onClick={cycleTheme} variant="secondary" {...props} />
-          }
+          render={<Button onClick={cycleTheme} variant="secondary" {...props} />}
         >
           <CollapsedIcon />
         </TooltipTrigger>
@@ -105,9 +91,7 @@ export function ThemeToggle({
                 <Button
                   className={cn(
                     "flex-1",
-                    isActive
-                      ? "bg-accent text-accent-foreground"
-                      : "text-muted-foreground",
+                    isActive ? "bg-accent text-accent-foreground" : "text-muted-foreground",
                   )}
                   onClick={() => setTheme(option.value)}
                   variant="outline"

@@ -1,4 +1,5 @@
 import { createColumnHelper } from "@tanstack/react-table";
+
 import type { CorporateSafetyProgram } from "@/generated/prisma/client";
 import {
   type ActionsColumnProps,
@@ -8,10 +9,7 @@ import {
 
 export type ColumnsProps = ActionsColumnProps<CorporateSafetyProgram>;
 
-const columnHelper = createColumnHelper<
-  DataTableFeatures,
-  CorporateSafetyProgram
->();
+const columnHelper = createColumnHelper<DataTableFeatures, CorporateSafetyProgram>();
 
 export const createColumns = ({ onEdit, onDelete }: ColumnsProps) =>
   columnHelper.columns([
