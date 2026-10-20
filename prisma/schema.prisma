@@ -149,17 +149,18 @@ model Measure {
 }
 
 model ProcessComposition {
-  processId    Int @map("proceso_id")
-  subprocessId Int @map("subproceso_id")
-  hazardId     Int @map("peligro_id")
-  riskId       Int @map("riesgo_id")
+  id           Int  @id @default(autoincrement())
+  processId    Int  @map("proceso_id")
+  subprocessId Int  @map("subproceso_id")
+  hazardId     Int? @map("peligro_id")
+  riskId       Int? @map("riesgo_id")
 
-  process    Process    @relation(fields: [processId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  subprocess Subprocess @relation(fields: [subprocessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  hazard     Hazard     @relation(fields: [hazardId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  risk       Risk       @relation(fields: [riskId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  process    Process     @relation(fields: [processId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  subprocess Subprocess  @relation(fields: [subprocessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  hazard     Hazard?     @relation(fields: [hazardId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  risk       Risk?       @relation(fields: [riskId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@id([processId, subprocessId, hazardId, riskId])
+  @@index([processId])
   @@index([subprocessId])
   @@index([hazardId])
   @@index([riskId])

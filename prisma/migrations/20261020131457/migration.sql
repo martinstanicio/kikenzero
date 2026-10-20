@@ -106,11 +106,12 @@ CREATE TABLE [dbo].[MEDIDA] (
 
 -- CreateTable
 CREATE TABLE [dbo].[PROCESO_COMPOSICION] (
+    [id] INT NOT NULL IDENTITY(1,1),
     [proceso_id] INT NOT NULL,
     [subproceso_id] INT NOT NULL,
-    [peligro_id] INT NOT NULL,
-    [riesgo_id] INT NOT NULL,
-    CONSTRAINT [PROCESO_COMPOSICION_pkey] PRIMARY KEY CLUSTERED ([proceso_id],[subproceso_id],[peligro_id],[riesgo_id])
+    [peligro_id] INT,
+    [riesgo_id] INT,
+    CONSTRAINT [PROCESO_COMPOSICION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
@@ -164,6 +165,9 @@ CREATE NONCLUSTERED INDEX [RIESGO_dano_potencial_id_idx] ON [dbo].[RIESGO]([dano
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [RIESGO_consecuencia_id_idx] ON [dbo].[RIESGO]([consecuencia_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [PROCESO_COMPOSICION_proceso_id_idx] ON [dbo].[PROCESO_COMPOSICION]([proceso_id]);
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [PROCESO_COMPOSICION_subproceso_id_idx] ON [dbo].[PROCESO_COMPOSICION]([subproceso_id]);

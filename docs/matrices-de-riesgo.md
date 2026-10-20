@@ -95,10 +95,11 @@ erDiagram
     }
 
     PROCESO_COMPOSICION {
-        INT proceso_id PK,FK "Revisión de proceso"
-        INT subproceso_id PK,FK "Subproceso participante"
-        INT peligro_id PK,FK "Peligro participante"
-        INT riesgo_id PK,FK "Revisión de riesgo activa"
+        INT id PK
+        INT proceso_id FK "Revisión de proceso"
+        INT subproceso_id FK "Subproceso participante"
+        INT peligro_id FK "Peligro participante (opcional)"
+        INT riesgo_id FK "Revisión de riesgo activa (opcional)"
     }
 
     RIESGO_EPP {
@@ -124,8 +125,8 @@ erDiagram
     PROCESO ||--o{ REVISION_OFICIAL : "marcada formalmente como"
     PROCESO ||--|{ PROCESO_COMPOSICION : "define matriz en"
     SUBPROCESO ||--o{ PROCESO_COMPOSICION : "reutilizado en"
-    PELIGRO ||--o{ PROCESO_COMPOSICION : "reutilizado en"
-    RIESGO ||--o{ PROCESO_COMPOSICION : "reutilizado en"
+    PELIGRO ||--o{ PROCESO_COMPOSICION : "asociado en"
+    RIESGO ||--o{ PROCESO_COMPOSICION : "asociado en"
     PELIGRO ||--|{ RIESGO : "origina (1 a N)"
     DANO_POTENCIAL ||--o{ RIESGO : "define evento de"
     CONSECUENCIA_LESION ||--o{ RIESGO : "consecuencia evaluada"
@@ -150,9 +151,10 @@ El modelo separa las entidades descriptivas estables de aquellas sujetas a evolu
 
 ### 3.2. Tabla de Composición (`PROCESO_COMPOSICION`)
 
-Para evitar duplicar entidades completas en cascada cuando solo cambia un elemento, el sistema utiliza el patrón de **compartición estructural** mediante la tabla cuádruple `PROCESO_COMPOSICION`:
+Para evitar duplicar entidades completas en cascada cuando solo cambia un elemento, el sistema utiliza el patrón de **compartición estructural** mediante la tabla `PROCESO_COMPOSICION`:
 
-- Una revisión específica de `PROCESO` define su matriz completa declarando las tuplas `(proceso_id, subproceso_id, peligro_id, riesgo_id)`.
+- Una revisión específica de `PROCESO` define su matriz completa declarando las tuplas `(id, proceso_id, subproceso_id, peligro_id?, riesgo_id?)`. Cuenta con una clave primaria autoincremental (`id`) y permite que `peligro_id` y `riesgo_id` sean opcionales (`NULL`).
+- **Construcción Progresiva:** Esta flexibilidad permite registrar subprocesos y peligros en el proceso antes de que se hayan evaluado riesgos formales, sin romper la integridad relacional ni el modelo de inmutabilidad.
 - **Reutilización de Subprocesos y Peligros:** Cuando un riesgo se reevalúa o actualiza sus medidas, se crea una nueva versión de `RIESGO` y una nueva versión de `PROCESO`, pero el `SUBPROCESO` y el `PELIGRO` existentes se reutilizan directamente sin duplicarse.
 - **Múltiples Riesgos por Peligro:** Un mismo peligro (ej. "Trabajo en altura") puede originar múltiples registros de `RIESGO` (ej. "Caída de personas", "Caída de herramientas") asociados bajo el mismo `peligro_id`.
 - **Reutilización ante cambios en Subprocesos:** Si se modifica la descripción de un subproceso creando una nueva fila, los peligros y riesgos existentes se asocian al nuevo subproceso en la nueva composición sin recrearse.
