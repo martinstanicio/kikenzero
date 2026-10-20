@@ -1,5 +1,6 @@
 import { cn } from "cn";
 
+import { AppBreadcrumbs } from "@/components/app-breadcrumbs";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
@@ -14,7 +15,7 @@ export function AppHeader({ className, ...props }: React.ComponentProps<"header"
     >
       <SidebarTrigger />
       <Separator className="h-4 data-vertical:self-auto" orientation="vertical" />
-      {/* breadcrumbs */}
+      <AppBreadcrumbs />
     </header>
   );
 }
