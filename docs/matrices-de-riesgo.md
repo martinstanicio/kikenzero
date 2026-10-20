@@ -4,8 +4,8 @@
 
 El presente documento describe el funcionamiento conceptual, el modelo de datos y las reglas de negocio para el módulo de **Matrices de Riesgo**. El sistema permite:
 
-1. Gestionar la jerarquía de **Procesos**, **Subprocesos** y **Peligros**.
-2. Evaluar cuantitativamente el nivel de riesgo inicial y proyectado.
+1. Gestionar la jerarquía de **Procesos**, **Subprocesos**, **Peligros** y **Riesgos**.
+2. Evaluar cuantitativamente el nivel de riesgo inicial y proyectado para cada peligro.
 3. Gestionar dinámicamente el **Plan de Acción** en función de los plazos temporales de las medidas.
 4. Garantizar **trazabilidad histórica absoluta** mediante entidades inmutables.
 5. Separar las revisiones operativas internas del registro de **Revisiones Oficiales** para auditorías.
@@ -23,7 +23,7 @@ erDiagram
     PROCESO {
         INT id PK
         VARCHAR(50) codigo
-        NVARCHAR(255) nombre "Actividad fuente de daños"
+        NVARCHAR(255) nombre "Actividad productiva"
         INT cantidad_personal "Cantidad de personas expuestas"
         DATETIME2 fecha_revision
     }
@@ -38,15 +38,23 @@ erDiagram
     PELIGRO {
         INT id PK
         VARCHAR(50) codigo
-        DATETIME2 fecha_revision
-        INT dano_potencial_id FK
+        NVARCHAR(255) nombre "Fuente o condición de peligro"
+        NVARCHAR(MAX) descripcion
         VARCHAR(255) tipo_tarea
         NVARCHAR(MAX) controles_ingenieria "Controles técnicos de ingeniería"
         NVARCHAR(MAX) comentarios "Observaciones y notas"
-        INT frecuencia "1 a 4"
-        INT probabilidad "1 a 6"
-        INT severidad "1 a 10"
+    }
+
+    RIESGO {
+        INT id PK
+        VARCHAR(50) codigo
+        DATETIME2 fecha_revision
+        INT peligro_id FK
+        INT dano_potencial_id FK
         INT consecuencia_id FK
+        TINYINT frecuencia "1 a 4"
+        TINYINT probabilidad "1 a 6"
+        TINYINT severidad "1 a 10"
     }
 
     DANO_POTENCIAL {
@@ -80,7 +88,6 @@ erDiagram
         INT id PK
         NVARCHAR(255) nombre
         NVARCHAR(MAX) descripcion
-        VARCHAR(255) objetivo
         NVARCHAR(255) responsable
         DATETIME2 fecha_inicio
         DATETIME2 fecha_implementacion_objetivo
@@ -90,11 +97,12 @@ erDiagram
     PROCESO_COMPOSICION {
         INT proceso_id PK,FK "Revisión de proceso"
         INT subproceso_id PK,FK "Subproceso participante"
-        INT peligro_id PK,FK "Revisión de peligro activa"
+        INT peligro_id PK,FK "Peligro participante"
+        INT riesgo_id PK,FK "Revisión de riesgo activa"
     }
 
-    PELIGRO_EPP {
-        INT peligro_id PK,FK
+    RIESGO_EPP {
+        INT riesgo_id PK,FK
         INT epp_id PK,FK
     }
 
@@ -108,8 +116,8 @@ erDiagram
         INT imagen_id PK,FK
     }
 
-    PELIGRO_MEDIDA {
-        INT peligro_id PK,FK
+    RIESGO_MEDIDA {
+        INT riesgo_id PK,FK
         INT medida_id PK,FK
     }
 
@@ -117,62 +125,64 @@ erDiagram
     PROCESO ||--|{ PROCESO_COMPOSICION : "define matriz en"
     SUBPROCESO ||--o{ PROCESO_COMPOSICION : "reutilizado en"
     PELIGRO ||--o{ PROCESO_COMPOSICION : "reutilizado en"
-    DANO_POTENCIAL ||--o{ PELIGRO : "define daño de"
-    CONSECUENCIA_LESION ||--o{ PELIGRO : "consecuencia evaluada"
-    PELIGRO ||--o{ PELIGRO_EPP : "requiere"
-    ELEMENTO_PROTECCION_PERSONAL ||--o{ PELIGRO_EPP : "asignado a"
+    RIESGO ||--o{ PROCESO_COMPOSICION : "reutilizado en"
+    PELIGRO ||--|{ RIESGO : "origina (1 a N)"
+    DANO_POTENCIAL ||--o{ RIESGO : "define evento de"
+    CONSECUENCIA_LESION ||--o{ RIESGO : "consecuencia evaluada"
+    RIESGO ||--o{ RIESGO_EPP : "requiere"
+    ELEMENTO_PROTECCION_PERSONAL ||--o{ RIESGO_EPP : "asignado a"
     PELIGRO ||--o{ PELIGRO_PROGRAMA_SEGURIDAD : "aplica control adm."
     PROGRAMA_CORPORATIVO_SEGURIDAD ||--o{ PELIGRO_PROGRAMA_SEGURIDAD : "asociado a"
     PELIGRO ||--o{ PELIGRO_IMAGEN : "documenta con"
     IMAGEN ||--o{ PELIGRO_IMAGEN : "asignada a"
-    PELIGRO ||--o{ PELIGRO_MEDIDA : "asigna iniciativa"
-    MEDIDA ||--o{ PELIGRO_MEDIDA : "asociada a"
+    RIESGO ||--o{ RIESGO_MEDIDA : "asigna iniciativa"
+    MEDIDA ||--o{ RIESGO_MEDIDA : "asociada a"
 ```
 
 ## 3. Modelo de Inmutabilidad y Compartición Estructural (*Structural Sharing*)
 
-### 3.1. Principio de Inmutabilidad
+### 3.1. Principio de Inmutabilidad y Versionado
 
-Las entidades troncales del análisis de riesgos (**`PROCESO`**, **`SUBPROCESO`** y **`PELIGRO`**) son estrictamente **inmutables**:
+El modelo separa las entidades descriptivas estables de aquellas sujetas a evolución cuantitativa y temporal:
 
-- **Ningún registro existente se edita (`UPDATE`) ni se borra (`DELETE`)**.
-- Cada cambio, modificación de parámetros, agregado de controles o reevaluación técnica genera una **nueva fila** en la tabla correspondiente.
-- Las diferentes versiones de una misma entidad se agrupan mediante su `codigo` y se ordenan por su `fecha_revision`.
+- **Entidades Versionadas (`PROCESO` y `RIESGO`):** Cuentan con `fecha_revision` y `codigo`. Son estrictamente inmutables: **ningún registro existente se edita (`UPDATE`) ni se borra (`DELETE`)**. Cada nueva evaluación técnica o ajuste de medidas genera una nueva fila con la fecha correspondiente.
+- **Entidades Descriptivas Reutilizables (`SUBPROCESO` y `PELIGRO`):** Actúan como catálogos descriptivos estables de las estaciones y fuentes de peligro identificadas. Se referencian por su `id` en la composición. Si alguna de ellas sufriera una redefinición estructural profunda, se crea una nueva fila con su nuevo `id`, preservando intactos los registros históricos de los procesos que apuntaban a la versión previa.
 
 ### 3.2. Tabla de Composición (`PROCESO_COMPOSICION`)
 
-Para evitar duplicar entidades completas en cascada cuando solo cambia un elemento, el sistema utiliza el patrón de **compartición estructural** mediante la tabla ternaria `PROCESO_COMPOSICION`:
+Para evitar duplicar entidades completas en cascada cuando solo cambia un elemento, el sistema utiliza el patrón de **compartición estructural** mediante la tabla cuádruple `PROCESO_COMPOSICION`:
 
-- Una revisión específica de `PROCESO` define su matriz completa declarando las tuplas `(proceso_id, subproceso_id, peligro_id)`.
-- **Reutilización de Subprocesos:** Si se modifica un peligro, se crea una nueva versión de `PELIGRO` y una nueva versión de `PROCESO`, pero el `SUBPROCESO` existente se reutiliza sin duplicarse.
-- **Reutilización de Peligros:** Si se modifica la descripción de un subproceso, se crea una nueva versión de `SUBPROCESO` y de `PROCESO`, pero todos los peligros intactos se asocian directamente al nuevo subproceso sin recrearse.
+- Una revisión específica de `PROCESO` define su matriz completa declarando las tuplas `(proceso_id, subproceso_id, peligro_id, riesgo_id)`.
+- **Reutilización de Subprocesos y Peligros:** Cuando un riesgo se reevalúa o actualiza sus medidas, se crea una nueva versión de `RIESGO` y una nueva versión de `PROCESO`, pero el `SUBPROCESO` y el `PELIGRO` existentes se reutilizan directamente sin duplicarse.
+- **Múltiples Riesgos por Peligro:** Un mismo peligro (ej. "Trabajo en altura") puede originar múltiples registros de `RIESGO` (ej. "Caída de personas", "Caída de herramientas") asociados bajo el mismo `peligro_id`.
+- **Reutilización ante cambios en Subprocesos:** Si se modifica la descripción de un subproceso creando una nueva fila, los peligros y riesgos existentes se asocian al nuevo subproceso en la nueva composición sin recrearse.
 
 ## 4. Dinámica de Evaluación de Riesgos y Plan de Acción
 
-### 4.1. Concepto de Evaluación Única por Peligro
+### 4.1. Concepto de Evaluación Única por Riesgo
 
-Cada fila de `PELIGRO` almacena la frecuencia ($F$), probabilidad ($P$), severidad ($S$) y consecuencia o lesión del riesgo asociado.
+Cada fila de `RIESGO` almacena la frecuencia ($F$), probabilidad ($P$), severidad ($S$), daño potencial y consecuencia o lesión del riesgo asociado.
 
-Esta evaluación de riesgo en una revisión de peligro representa el **nivel de riesgo estimado asumiendo que todas las medidas asociadas a dicha revisión están implementadas**.
+Esta evaluación de riesgo representa el **nivel de riesgo estimado asumiendo que todas las medidas asociadas a dicha revisión están implementadas**.
 
-### 4.2. Flujo del "Día 0" (Alta Inicial de un Peligro)
+### 4.2. Flujo del "Día 0" (Alta Inicial de un Riesgo)
 
-Cuando se identifica un peligro por primera vez:
+Cuando se identifica un riesgo por primera vez:
 
-1. Se crea la **Revisión 1** del peligro con su evaluación cuantitativa de partida y **sin ninguna medida asociada**.
+1. Se crea la **Revisión 1** del riesgo con su evaluación cuantitativa de partida y **sin ninguna medida asociada**.
 2. Al tener cero medidas pendientes, todas sus medidas están implementadas por definición. Esta versión establece formalmente la **línea base de Riesgo Actual**.
 
 ### 4.3. Flujo de Mejora Continua y Plan de Acción
 
-Cuando el equipo de HSE planifica medidas para mitigar ese peligro:
+Cuando el equipo de HSE planifica medidas para mitigar ese riesgo:
 
-1. Se crea una **nueva revisión** del peligro (mismo `codigo`, nueva `fecha_revision`).
-2. Se vinculan a través de `PELIGRO_MEDIDA` las nuevas medidas a implementar, con sus fechas futuras de implementación objetivo.
-3. Se genera una nueva revisión de `PROCESO` vinculando este nuevo peligro.
+1. Se crea una **nueva revisión** del riesgo (mismo `codigo`, nueva `fecha_revision`).
+2. Se vinculan a través de `RIESGO_MEDIDA` las nuevas medidas a implementar, con sus fechas futuras de implementación objetivo.
+3. Se genera una nueva revisión de `PROCESO` vinculando este nuevo riesgo en `PROCESO_COMPOSICION`.
 
 ### 4.4. Proyección Dinámica de la Matriz a una Fecha de Corte $T$
 
-Al consultar la matriz de riesgo a una fecha/hora de corte $T$, el sistema evalúa el estado de cada peligro y clasifica sus columnas de forma dinámica.
+Al consultar la matriz de riesgo a una fecha/hora de corte $T$, el sistema evalúa el estado de cada riesgo y clasifica sus columnas de forma dinámica.
 
 ```mermaid
 flowchart TD
@@ -198,7 +208,7 @@ flowchart TD
 ### 4.5. Regla de Cumplimiento Parcial
 
 - Si un plan de acción consta de múltiples medidas y **solo se completan algunas**, el riesgo formal vigente **se mantiene en el Riesgo Actual previo**. El sistema no asume reducciones intermedias automáticas.
-- Si el equipo de seguridad desea reconocer formalmente una mejora intermedia antes de terminar todas las medidas, debe realizar una **nueva revisión explícita** del peligro.
+- Si el equipo de seguridad desea reconocer formalmente una mejora intermedia antes de terminar todas las medidas, debe realizar una **nueva revisión explícita** del riesgo.
 
 ## 5. Fórmulas de Cálculo del Riesgo
 
@@ -239,12 +249,11 @@ Las **revisiones internas** trabajan directamente con `PROCESO`. Es el espacio d
 
 Las **revisiones oficiales** trabajan con `REVISION_OFICIAL`. Son un marcador inmutable que vincula una fecha con un `proceso_id` específico. Permite que se audite la evolución formal año a año (o tan frecuente como se desee) sin verse abrumado por las decenas de micro-revisiones intermedias.
 
-## 8. Reglas de Validación en la Capa de Aplicación
+## 7. Reglas de Validación en la Capa de Aplicación
 
 Debido a que el motor de base de datos es MSSQL Server y no utiliza tipos `ENUM` nativos, las siguientes reglas de integridad deben ser **garantizadas por la capa de aplicación**:
 
 - El `PELIGRO.tipo_tarea` solo puede ser `RUTINARIA`, `NO_RUTINARIA` o `EMERGENCIA`
-- El `MEDIDA.objetivo` puede ser `ELIMINACION_RIESGO` o `SUSTITUCION_PROCESO`
-- Los valores numéricos relacionados a la evaluación de riesgo deben respetar los rangos definidos en [5. Fórmulas de Cálculo del Riesgo](#5-fórmulas-de-cálculo-del-riesgo).
+- Los valores numéricos relacionados a la evaluación de riesgo (`RIESGO.frecuencia`, `RIESGO.probabilidad`, `RIESGO.severidad`) deben respetar los rangos definidos en [5. Fórmulas de Cálculo del Riesgo](#5-fórmulas-de-cálculo-del-riesgo).
 
 Además, al gestionar medidas, la fechas de implementación objetivo y real deben ser posteriores a la fecha de inicio de la medida.
