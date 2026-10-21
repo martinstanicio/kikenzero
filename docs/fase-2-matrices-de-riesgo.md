@@ -1,4 +1,4 @@
-# Módulo de Matrices de Riesgo
+# Fase 2 (Matrices de Riesgo)
 
 ## 1. Introducción y Alcance
 
