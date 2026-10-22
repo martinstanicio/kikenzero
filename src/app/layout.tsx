@@ -1,12 +1,11 @@
 import "./globals.css";
 import { cn } from "cn";
 import type { Metadata } from "next";
+import { ThemeProvider } from "next-themes";
 import { Geist } from "next/font/google";
 
-import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { themeInitializerScript } from "@/lib/theme-initializer";
 
 const fontSans = Geist({
   variable: "--font-sans",
@@ -25,11 +24,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="es"
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitializerScript }} />
-      </head>
       <body className="min-h-full">
-        <ThemeProvider defaultTheme="system">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          disableTransitionOnChange
+          enableSystem
+        >
           <TooltipProvider>{children}</TooltipProvider>
           <Toaster />
         </ThemeProvider>

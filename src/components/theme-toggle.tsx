@@ -2,12 +2,14 @@
 
 import { type Icon, IconDeviceDesktop, IconMoon, IconSun } from "@tabler/icons-react";
 import { cn } from "cn";
+import { useTheme } from "next-themes";
 import * as React from "react";
 
-import { type Theme, useTheme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
+export type Theme = "system" | "light" | "dark";
 
 type ThemeOption = {
   value: Theme;
@@ -51,10 +53,12 @@ export function ThemeToggle({ className, state = "expanded", ...props }: ThemeTo
     setMounted(true);
   }, []);
 
-  const currentTheme = mounted ? theme : "system";
+  const currentTheme = (mounted && theme ? theme : "system") as Theme;
 
   const cycleTheme = () => {
-    setTheme(nextTheme[currentTheme]);
+    const current = (theme as Theme) || "system";
+
+    setTheme(nextTheme[current] ?? "system");
   };
 
   const CollapsedIcon = React.useMemo(() => {
