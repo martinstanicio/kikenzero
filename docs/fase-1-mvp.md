@@ -16,15 +16,16 @@ El objetivo central de esta primera etapa es sustituir el registro disperso en p
 3. **Observaciones Rápidas de Seguridad en Planta (Hallazgos y Casi Incidentes):**
    - Canal abierto para **cualquier empleado de la planta (TM, TL, GL, etc.)** para reportar de forma ágil condiciones inseguras (ej. riesgo de tropiezo en un pasillo) o casi-incidentes / _near miss_ (ej. operador que casi se aprieta un dedo en una maniobra repetitiva).
 4. **Motor Único de Acciones (Action Management - Núcleo Central):**
-   - Registro unificado de iniciativas y contramedidas con responsable, fechas límite y evidencias de implementación.
-   - Arquitectura de **tablas intermedias / puente** para vincular acciones a sus distintos orígenes (_Incidentes_, _Evaluaciones BOS_ y _Observaciones Rápidas_ en Fase 1; extensible a _Matrices de Riesgo_ y _Auditorías_ en Fase 2).
+   - **Desacoplamiento Estructural mediante Tablas Intermedias:** La entidad `ACCION` se mantiene agnóstica de sus orígenes, vinculándose a través de tablas puente (`INCIDENTE_ACCION`, `BOS_EVALUACION_ACCION`, `OBSERVACION_ACCION`).
+   - **Restricción de Origen Único:** Cada acción correctiva responde de manera unívoca a **una sola fuente de origen** (un _Incidente_, una _Evaluación BOS_ o una _Observación Rápida_). Un evento puede originar múltiples acciones ($1:N$), pero cada acción está vinculada exclusivamente a un único evento origen, garantizando trazabilidad causal estricta.
+   - **Historial Inmutable mediante Puntero a la Versión Actual (_Current Version Pointer_):** La cabecera `ACCION` mantiene la identidad y el puntero a la versión activa (`version_actual_id`), mientras que cada edición genera una fila inalterable en `ACCION_VERSION`.
    - **Gobernanza Estricta de Cierre:** Los responsables implementan y adjuntan evidencias, pero **exclusivamente el personal de HSE tiene potestad para aprobar o rechazar el cierre formal de las acciones**.
 5. **Landing "Mi Perfil de Seguridad" y Dashboard Básico:**
    - Vista de entrada con _Indicadores Leading_ (BOS ejecutadas, observaciones reportadas, acciones pendientes vs. cerradas y alertas de acciones vencidas) segmentada según rol (TM: propio; TL/GL: equipo a cargo; HSE/Gerencia: planta completa).
 
 ## 2. Diagrama Entidad-Relación (DER)
 
-El siguiente diagrama detalla el modelo relacional implementado en Microsoft SQL Server a través de Prisma ORM, incorporando la reutilización de entidades maestras compartidas con el módulo de matrices de riesgo.
+El siguiente diagrama detalla el modelo relacional implementado en Microsoft SQL Server a través de Prisma ORM, manteniendo el desacoplamiento mediante tablas intermedias, la restricción de origen único y el patrón de versionado con puntero a la versión actual.
 
 ```mermaid
 erDiagram
@@ -55,6 +56,12 @@ erDiagram
     ACCION {
         INT id PK
         VARCHAR(50) codigo UK
+        INT version_actual_id FK
+    }
+
+    ACCION_VERSION {
+        INT id PK
+        INT accion_id FK
         NVARCHAR(255) titulo
         NVARCHAR(MAX) descripcion
         INT responsable_id FK
@@ -64,9 +71,8 @@ erDiagram
         VARCHAR(30) estado "PENDIENTE, EN_PROGRESO, EN_REVISION, CERRADA, RECHAZADA"
         NVARCHAR(MAX) evidencia
         NVARCHAR(MAX) observaciones_aprobador
-        INT aprobador_id FK
-        DATETIME2 created_at
-        DATETIME2 updated_at
+        INT modified_por_id FK
+        DATETIME2 modificado_en
     }
 
     INCIDENTE {
@@ -93,7 +99,7 @@ erDiagram
         BIT caso_privacidad
         BIT fuera_de_instalaciones
         VARCHAR(20) gravedad "BAJO, MEDIO, ALTO"
-        DATETIME2 created_at
+        DATETIME2 modificado_en
     }
 
     CLASIFICACION_INCIDENTE {
@@ -127,7 +133,7 @@ erDiagram
         NVARCHAR(MAX) descripcion
         INT creador_id FK
         BIT activa
-        DATETIME2 created_at
+        DATETIME2 modificado_en
     }
 
     BOS_ITEM {
@@ -145,7 +151,7 @@ erDiagram
         DATETIME2 fecha_evaluacion
         DECIMAL(3,2) puntaje_promedio "Promedio escala 1-5"
         NVARCHAR(MAX) comentarios
-        DATETIME2 created_at
+        DATETIME2 modificado_en
     }
 
     BOS_RESPUESTA_ITEM {
@@ -163,26 +169,28 @@ erDiagram
         NVARCHAR(255) area_especifica
         INT dano_potencial_id FK
         NVARCHAR(MAX) descripcion
-        DATETIME2 created_at
+        DATETIME2 modificado_en
     }
 
     INCIDENTE_ACCION {
-        INT incidente_id PK,FK
+        INT incidente_id FK
         INT accion_id PK,FK
     }
 
     BOS_EVALUACION_ACCION {
-        INT evaluacion_id PK,FK
+        INT evaluacion_id FK
         INT accion_id PK,FK
     }
 
     OBSERVACION_ACCION {
-        INT observacion_id PK,FK
+        INT observacion_id FK
         INT accion_id PK,FK
     }
 
-    EMPLEADO ||--o{ ACCION : "responsable de ejecutar"
-    EMPLEADO ||--o{ ACCION : "aprueba formalmente (HSE)"
+    EMPLEADO ||--o{ ACCION : "crea acción"
+    EMPLEADO ||--o{ ACCION_VERSION : "responsable de ejecutar"
+    EMPLEADO ||--o{ ACCION_VERSION : "modifica/genera versión"
+    EMPLEADO ||--o{ ACCION_VERSION : "aprueba formalmente (HSE)"
     EMPLEADO ||--o{ INCIDENTE : "informa incidente"
     EMPLEADO ||--o{ INCIDENTE : "gerente responsable"
     EMPLEADO ||--o{ INCIDENTE_INVOLUCRADO : "lesionado o involucrado"
@@ -208,14 +216,17 @@ erDiagram
     BOS_EVALUACION ||--|{ BOS_RESPUESTA_ITEM : "contiene puntajes 1-5"
     BOS_ITEM ||--o{ BOS_RESPUESTA_ITEM : "puntuado en"
 
-    INCIDENTE ||--o{ INCIDENTE_ACCION : "origina iniciativa en"
-    ACCION ||--o{ INCIDENTE_ACCION : "mitiga incidente en"
+    INCIDENTE ||--o{ INCIDENTE_ACCION : "origina iniciativas en"
+    ACCION ||--o| INCIDENTE_ACCION : "vinculada a incidente mediante"
 
-    BOS_EVALUACION ||--o{ BOS_EVALUACION_ACCION : "origina corrección por baja frecuencia"
-    ACCION ||--o{ BOS_EVALUACION_ACCION : "corrige conducta evaluada en"
+    BOS_EVALUACION ||--o{ BOS_EVALUACION_ACCION : "origina corrección en"
+    ACCION ||--o| BOS_EVALUACION_ACCION : "vinculada a evaluación mediante"
 
     OBSERVACION_RAPIDA ||--o{ OBSERVACION_ACCION : "origina contramedida en"
-    ACCION ||--o{ OBSERVACION_ACCION : "elimina peligro detectado en"
+    ACCION ||--o| OBSERVACION_ACCION : "vinculada a observación mediante"
+
+    ACCION ||--|{ ACCION_VERSION : "contiene historial de versiones"
+    ACCION_VERSION ||--o| ACCION : "apuntada como versión vigente"
 ```
 
 ## 3. Modelo de Datos y Patrones Arquitectónicos
@@ -254,36 +265,45 @@ Para fomentar la cultura preventiva y el reporte espontáneo desde las bases ope
 - Cualquier empleado (`TM`, `TL`, `GL`, etc.) dispone de un acceso rápido ("Reportar Observación") en su móvil o terminal de planta.
 - Permite registrar rápidamente **condiciones inseguras**, como riesgos físicos en las instalaciones, equipos de protección personal inadecuados o faltantes, etc.
 
-### 3.4. Motor Único de Acciones con Gobernanza Exclusiva de HSE
+### 3.4. Motor Único de Acciones: Tablas Intermedias, Origen Único y Versionado
 
-El motor de acciones implementa el desacoplamiento mediante tablas intermedias (`INCIDENTE_ACCION`, `BOS_EVALUACION_ACCION`, `OBSERVACION_ACCION`):
+El motor de acciones implementa una arquitectura desacoplada para auditoría forense y alta velocidad de consulta:
 
-- **Independencia Total:** La entidad `ACCION` centraliza el seguimiento sin llenarse de columnas nulas.
-- **Trazabilidad de Cierre:** El campo `aprobador_id` está restringido estrictamente a empleados cuyo rol sea **HSE**. Ningún Team Leader, Group Leader u Operario puede autorizar el cierre definitivo de una acción.
+- **Desacoplamiento Estructural mediante Tablas Intermedias:**
+  - La tabla `ACCION` no contiene columnas de claves foráneas hacia módulos particulares (`incidente_id`, etc.), preservando su independencia absoluta.
+  - Las relaciones se canalizan mediante tablas puente: `INCIDENTE_ACCION`, `BOS_EVALUACION_ACCION`, `OBSERVACION_ACCION`.
+- **Garantía de Origen Único:**
+  - En cada tabla intermedia, la columna `accion_id` actúa como **clave primaria y restricción de unicidad (`UNIQUE`)**. Esto asegura matemáticamente que un incidente puede originar múltiples acciones ($1:N$), pero una acción nunca puede vincularse a más de un incidente.
+  - A nivel de sistema, se garantiza exclusividad inter-tabla: una acción solo puede registrarse en **una única tabla intermedia** (su origen excluyente).
+- **Patrón Puntero a la Versión Actual (_Current Version Pointer_):**
+  - **Cabecera (`ACCION`):** Representa la identidad estable de la acción (`codigo`, `creador_id`, `modificado_en`). Contiene la clave foránea `version_actual_id` que apunta directamente a la versión vigente en `ACCION_VERSION`.
+  - **Historial Inmutable (`ACCION_VERSION`):** Cada modificación (cambio de estado, reasignación de responsable, reprogramación de fecha objetivo o carga de evidencia) inserta una nueva fila.
+  - **Consultas Óptimas sin Subqueries:** Las pantallas de "Mi Perfil", "Dashboard" y "Open Issues" obtienen la foto vigente mediante un simple `JOIN` indexado entre `ACCION` y `ACCION_VERSION` a través de `version_actual_id`, sin necesidad de calcular `MAX(modificado_en)` para obtener la versión más reciente.
+  - **Resolución de Dependencia Circular:** En el alta inicial, la operación se ejecuta en una transacción atómica: se crea la cabecera `ACCION` con `version_actual_id = NULL`, se inserta la primera versión en `ACCION_VERSION`, y se actualiza el puntero de la cabecera con el ID recién generado.
 
 ## 4. Dinámica y Flujos de Negocio
 
-### 4.1. Ciclo de Vida de las Acciones y Flujo de Aprobación HSE
+### 4.1. Ciclo de Vida de las Acciones y Generación de Versiones
 
-El ciclo de vida de cada contramedida garantiza que ninguna acción se dé por cerrada sin el visto bueno técnico de seguridad e higiene:
+Cada evento o transición en el ciclo de vida de una acción genera una nueva versión inmutable vinculada a su cabecera estable:
 
 ```mermaid
 sequenceDiagram
-    participant O as Origen (Incidente / BOS / Obs)
+    participant O as Origen Único (Incidente / BOS / Observación)
     participant R as Responsable (TM / TL / GL)
     participant BD as Motor de Acciones (Kikenzero)
     participant HSE as Equipo de HSE
 
-    O->>BD: Se genera Acción (Estado: PENDIENTE, Due Date fijado)
-    R->>BD: Inicia trabajo en planta (Estado: EN_PROGRESO)
+    O->>BD: Alta de Acción (Crea ACCION + INCIDENTE_ACCION + Versión 1 PENDIENTE)
+    R->>BD: Inicia trabajo en planta (Crea Versión 2 EN_PROGRESO)
     Note over R: Aplica contramedida física o administrativa
-    R->>BD: Sube evidencias y descripción (Estado: EN_REVISION)
-    
+    R->>BD: Carga evidencia de solución (Crea Versión 3 EN_REVISION)
+
     HSE->>BD: Audita la evidencia en piso o sistema
     alt Evidencia satisfactoria y eficaz
-        HSE->>BD: Aprueba cierre formal (Estado: CERRADA, aprobador_id registrado)
+        HSE->>BD: Aprueba acción (Crea Versión 4 CERRADA)
     else Evidencia insuficiente o ineficaz
-        HSE->>BD: Rechaza cierre con feedback técnico (Estado: RECHAZADA -> EN_PROGRESO)
+        HSE->>BD: Rechaza acción (Crea Versión 4 RECHAZADA)
     end
 ```
 
@@ -306,25 +326,30 @@ Por ejemplo, `26.10.21_TBAR(FA)T`.
 
 El sistema establece una política de accesos por rol (RBAC) donde la autoridad de cierre y el diseño metodológico quedan rigurosamente custodiados por **HSE**:
 
-| Funcionalidad / Módulo | TM | TL / GL | HSE |
-| :--- | :---: | :---: | :---: |
-| **Mi Perfil:** Visualización de KPIs | Propio | Propio + Equipo | Planta |
-| **Reportar Observación Rápida** | ✅ | ✅ | ✅ |
-| **BOS:** Crear o editar plantillas y escalas | ❌ | ✅ | ✅ |
-| **BOS:** Ejecutar y calificar a sus TM (1-5) | ❌ | ✅ | ✅ |
-| **Safety AMP:** Carga de nuevos incidentes | ❌ | ✅ | ✅ |
-| **Motor de Acciones:** Aprobar o rechazar cierre de acciones | ❌ | ❌ | ✅ |
+| Funcionalidad / Módulo                                       |   TM   |     TL / GL     |  HSE   |
+| :----------------------------------------------------------- | :----: | :-------------: | :----: |
+| **Mi Perfil:** Visualización de KPIs                         | Propio | Propio + Equipo | Planta |
+| **Reportar Observación Rápida**                              |   ✅   |       ✅        |   ✅   |
+| **BOS:** Crear o editar plantillas y escalas                 |   ❌   |       ✅        |   ✅   |
+| **BOS:** Ejecutar y calificar a sus TM (1-5)                 |   ❌   |       ✅        |   ✅   |
+| **Safety AMP:** Carga de nuevos incidentes                   |   ❌   |       ✅        |   ✅   |
+| **Motor de Acciones:** Aprobar o rechazar cierre de acciones |   ❌   |       ❌        |   ✅   |
 
 ## 7. Reglas de Validación en la Capa de Aplicación
 
 Las siguientes directivas deben ser verificadas en las Server Actions de Next.js antes de persistir los cambios en Microsoft SQL Server:
 
-1. **Exclusividad de Aprobación de Acciones:**
-   - La transición del estado a `CERRADA` o `RECHAZADA` debe comprobar que el usuario autenticado posea rol `HSE`. Cualquier intento de otro rol genera un error de autorización.
-2. **Validación de Respuestas BOS:**
+1. **Exclusividad de Origen Único en Tablas Intermedias:**
+   - Una `ACCION` solo puede existir en **una única tabla intermedia** (`INCIDENTE_ACCION`, `OBSERVACION_ACCION` o `BOS_EVALUACION_ACCION`).
+   - En cada tabla intermedia, la columna `accion_id` debe ser única, imposibilitando que una misma acción pertenezca a múltiples incidentes, observaciones o evaluaciones simultáneamente.
+2. **Inmutabilidad de Versiones:**
+   - Ninguna fila existente en `ACCION_VERSION` puede ser modificada (`UPDATE`) ni eliminada (`DELETE`). Cualquier cambio en una acción debe ejecutarse como un `INSERT` en `ACCION_VERSION` y una actualización del puntero `version_actual_id` en `ACCION`.
+3. **Exclusividad de Aprobación de Acciones:**
+   - La transición del estado a `CERRADA` o `RECHAZADA` en una nueva `ACCION_VERSION` debe comprobar que el usuario autenticado (`modificad_por_id`) posea rol `HSE`. Cualquier intento de otro rol genera un error de autorización.
+4. **Validación de Respuestas BOS:**
    - Toda respuesta en `BOS_RESPUESTA_ITEM` debe tener un valor entero estricto entre 1 y 5.
    - Un evaluador no puede evaluarse a sí mismo (`evaluador_id != observado_id`).
-3. **Integridad de Clasificaciones de Incidentes:**
+5. **Integridad de Clasificaciones de Incidentes:**
    - Todo incidente debe asociar al menos una clasificación válida de la tabla maestra `CLASIFICACION_INCIDENTE` mediante la tabla intermedia `INCIDENTE_CLASIFICACION`.
-4. **Validación de Daño Potencial en Observaciones:**
+6. **Validación de Daño Potencial en Observaciones:**
    - El campo `dano_potencial_id` debe corresponder a un registro existente en la tabla maestra `DANO_POTENCIAL`.
