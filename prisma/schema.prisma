@@ -216,19 +216,73 @@ model RiskMeasure {
 }
 
 model Employee {
-  id                 Int     @id @default(autoincrement())
-  legajo             String  @unique @map("legajo") @db.VarChar(50)
-  name               String  @map("nombre") @db.NVarChar(255)
-  lastName           String  @map("apellido") @db.NVarChar(255)
-  email              String? @unique @map("email") @db.NVarChar(255)
-  position           String  @map("posicion") @db.NVarChar(255)
-  organizationalUnit String  @map("unidad_organizativa") @db.NVarChar(255)
-  status             String  @default("Activo") @map("status_ocupacion") @db.VarChar(50)
-  passwordHash       String? @map("password_hash") @db.NVarChar(255)
+  id                 Int      @id @default(autoincrement())
+  legajo             String   @unique @map("legajo") @db.VarChar(50)
+  name               String   @map("nombre") @db.NVarChar(255)
+  lastName           String   @map("apellido") @db.NVarChar(255)
+  email              String   @unique @map("email") @db.NVarChar(255)
+  emailVerified      Boolean  @default(false) @map("email_verificado")
+  image              String?  @map("imagen") @db.NVarChar(255)
+  position           String   @map("posicion") @db.NVarChar(255)
+  organizationalUnit String   @map("unidad_organizativa") @db.NVarChar(255)
+  status             String   @default("Activo") @map("status_ocupacion") @db.VarChar(50)
+  createdAt          DateTime @default(now()) @map("creado_en")
+  updatedAt          DateTime @updatedAt @map("actualizado_en")
+
+  sessions Session[]
+  accounts Account[]
 
   @@index([legajo])
   @@index([email])
   @@map("EMPLEADO")
+}
+
+model Session {
+  id        String   @id @db.VarChar(50)
+  expiresAt DateTime @map("expira_en")
+  token     String   @unique @map("token") @db.NVarChar(255)
+  createdAt DateTime @default(now()) @map("creado_en")
+  updatedAt DateTime @updatedAt @map("actualizado_en")
+  ipAddress String?  @map("direccion_ip") @db.VarChar(50)
+  userAgent String?  @map("agente_usuario") @db.NVarChar(255)
+  userId    Int      @map("user_id")
+
+  user Employee @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("SESION")
+}
+
+model Account {
+  id                    String    @id @db.VarChar(50)
+  accountId             String    @map("cuenta_id") @db.NVarChar(255)
+  providerId            String    @map("proveedor_id") @db.VarChar(50)
+  userId                Int       @map("user_id")
+  accessToken           String?   @map("access_token") @db.NVarChar(Max)
+  refreshToken          String?   @map("refresh_token") @db.NVarChar(Max)
+  idToken               String?   @map("id_token") @db.NVarChar(Max)
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
+  scope                 String?   @map("scope") @db.NVarChar(255)
+  password              String?   @map("password") @db.NVarChar(255)
+  createdAt             DateTime  @default(now()) @map("creado_en")
+  updatedAt             DateTime  @updatedAt @map("actualizado_en")
+
+  user Employee @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("CUENTA")
+}
+
+model Verification {
+  id         String    @id @db.VarChar(50)
+  identifier String    @map("identificador") @db.NVarChar(255)
+  value      String    @map("valor") @db.NVarChar(255)
+  expiresAt  DateTime  @map("expira_en")
+  createdAt  DateTime? @default(now()) @map("creado_en")
+  updatedAt  DateTime? @updatedAt @map("actualizado_en")
+
+  @@map("VERIFICACION")
 }
 
 model Role {
