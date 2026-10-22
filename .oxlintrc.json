@@ -9,7 +9,20 @@
     "shadcn/no-unknown-classes": "error",
     "shadcn/require-static-classes": "error",
     "sort-imports": ["error", { "ignoreDeclarationSort": true }],
-    "typescript/consistent-type-definitions": ["error", "type"]
+    "typescript/consistent-type-definitions": ["error", "type"],
+    "shadcn/no-restyle": [
+      "error",
+      {
+        "allow": ["*"],
+        "contracts": [
+          {
+            "pattern": "^Button$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          }
+        ]
+      }
+    ]
   },
   "overrides": [
     {

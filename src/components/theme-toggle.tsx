@@ -95,12 +95,9 @@ export function ThemeToggle({ className, state = "expanded", ...props }: ThemeTo
               aria-label={option.label}
               render={
                 <Button
-                  className={cn(
-                    "flex-1",
-                    isActive ? "bg-accent text-accent-foreground" : "text-muted-foreground",
-                  )}
+                  className="flex-1"
                   onClick={() => setTheme(option.value)}
-                  variant="outline"
+                  variant={isActive ? "secondary" : "outline"}
                 />
               }
             >
