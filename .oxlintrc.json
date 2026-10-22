@@ -2,23 +2,21 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "jsPlugins": ["@shadcn/lint"],
   "rules": {
-    "typescript/consistent-type-definitions": ["error", "type"],
-    "shadcn/no-raw-colors": "error",
+    "curly": ["error", "multi-line"],
     "shadcn/no-arbitrary-values": "error",
     "shadcn/no-inline-styles": "error",
+    "shadcn/no-raw-colors": "error",
     "shadcn/no-unknown-classes": "error",
-    "shadcn/require-static-classes": "error"
+    "shadcn/require-static-classes": "error",
+    "sort-imports": ["error", { "ignoreDeclarationSort": true }],
+    "typescript/consistent-type-definitions": ["error", "type"]
   },
   "overrides": [
     {
       "files": ["src/components/ui/**"],
       "rules": {
-        "shadcn/no-restyle": "off",
-        "shadcn/no-raw-colors": "off",
         "shadcn/no-arbitrary-values": "off",
-        "shadcn/no-inline-styles": "off",
-        "shadcn/no-unknown-classes": "off",
-        "shadcn/require-static-classes": "off"
+        "shadcn/no-restyle": "off"
       }
     }
   ]

@@ -1,5 +1,6 @@
 import { IconPencil, IconTrash } from "@tabler/icons-react";
 import {
+  type RowData,
   columnFilteringFeature,
   columnVisibilityFeature,
   createColumnHelper,
@@ -8,7 +9,6 @@ import {
   createSortedRowModel,
   filterFn_includesString,
   globalFilteringFeature,
-  type RowData,
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,

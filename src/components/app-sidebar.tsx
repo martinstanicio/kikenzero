@@ -6,8 +6,8 @@ import { usePathname } from "next/navigation";
 import type * as React from "react";
 
 import {
-  mainNavigationItems,
   type NavigationItem,
+  mainNavigationItems,
   secondaryNavigationItems,
 } from "@/app/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";

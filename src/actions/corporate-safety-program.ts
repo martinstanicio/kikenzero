@@ -54,7 +54,7 @@ export async function createCorporateSafetyProgram(
 
     return { success: true, data: item };
   } catch (error) {
-    if (error instanceof z.ZodError)
+    if (error instanceof z.ZodError) {
       return {
         success: false,
         data: {
@@ -62,6 +62,7 @@ export async function createCorporateSafetyProgram(
           errors: error.issues,
         },
       };
+    }
 
     return {
       success: false,
@@ -90,7 +91,7 @@ export async function updateCorporateSafetyProgram(
 
     return { success: true, data: item };
   } catch (error) {
-    if (error instanceof z.ZodError)
+    if (error instanceof z.ZodError) {
       return {
         success: false,
         data: {
@@ -98,6 +99,7 @@ export async function updateCorporateSafetyProgram(
           errors: error.issues,
         },
       };
+    }
 
     return {
       success: false,

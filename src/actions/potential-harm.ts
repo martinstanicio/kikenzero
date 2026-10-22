@@ -47,7 +47,7 @@ export async function createPotentialHarm(
 
     return { success: true, data: item };
   } catch (error) {
-    if (error instanceof z.ZodError)
+    if (error instanceof z.ZodError) {
       return {
         success: false,
         data: {
@@ -55,6 +55,7 @@ export async function createPotentialHarm(
           errors: error.issues,
         },
       };
+    }
 
     return {
       success: false,
@@ -82,7 +83,7 @@ export async function updatePotentialHarm(
 
     return { success: true, data: item };
   } catch (error) {
-    if (error instanceof z.ZodError)
+    if (error instanceof z.ZodError) {
       return {
         success: false,
         data: {
@@ -90,6 +91,7 @@ export async function updatePotentialHarm(
           errors: error.issues,
         },
       };
+    }
 
     return {
       success: false,

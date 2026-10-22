@@ -91,13 +91,15 @@ export function DataTable({ initialData }: DataTableProps<CorporateSafetyProgram
     const newErrors: { code?: string; name?: string } = {};
 
     const parsedCode = Number.parseInt(code, 10);
-    if (Number.isNaN(parsedCode) || parsedCode <= 0)
+    if (Number.isNaN(parsedCode) || parsedCode <= 0) {
       newErrors.code = "El código debe ser un número entero positivo.";
+    }
 
     const trimmedName = name.trim();
     if (!trimmedName) newErrors.name = "El nombre es obligatorio.";
-    else if (trimmedName.length > 255)
+    else if (trimmedName.length > 255) {
       newErrors.name = "El nombre no puede superar los 255 caracteres.";
+    }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -149,8 +151,9 @@ export function DataTable({ initialData }: DataTableProps<CorporateSafetyProgram
       toast.success("Programa corporativo de seguridad eliminado con éxito.");
       setDeletingItem(null);
       router.refresh();
-    } else
+    } else {
       toast.error(result.data.message || "Error al eliminar el programa corporativo de seguridad.");
+    }
   };
 
   return (

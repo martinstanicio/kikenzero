@@ -3,8 +3,8 @@ import { createColumnHelper } from "@tanstack/react-table";
 import type { PersonalProtectiveEquipment } from "@/generated/prisma/client";
 import {
   type ActionsColumnProps,
-  createActionsColumn,
   type DataTableFeatures,
+  createActionsColumn,
 } from "@/lib/data-table";
 
 export type ColumnsProps = ActionsColumnProps<PersonalProtectiveEquipment>;

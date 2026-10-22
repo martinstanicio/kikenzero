@@ -1,6 +1,6 @@
 "use client";
 
-import { cva, type VariantProps } from "class-variance-authority";
+import { type VariantProps, cva } from "class-variance-authority";
 import { cn } from "cn";
 import type * as React from "react";
 
@@ -86,6 +86,7 @@ function InputGroupButton({
   }) {
   return (
     <Button
+      // oxlint-disable-next-line shadcn/require-static-classes
       className={cn(inputGroupButtonVariants({ size }), className)}
       data-size={size}
       type={type}

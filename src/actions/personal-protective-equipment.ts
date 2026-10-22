@@ -49,7 +49,7 @@ export async function createPersonalProtectiveEquipment(
 
     return { success: true, data: item };
   } catch (error) {
-    if (error instanceof z.ZodError)
+    if (error instanceof z.ZodError) {
       return {
         success: false,
         data: {
@@ -57,6 +57,7 @@ export async function createPersonalProtectiveEquipment(
           errors: error.issues,
         },
       };
+    }
 
     return {
       success: false,
@@ -84,7 +85,7 @@ export async function updatePersonalProtectiveEquipment(
 
     return { success: true, data: item };
   } catch (error) {
-    if (error instanceof z.ZodError)
+    if (error instanceof z.ZodError) {
       return {
         success: false,
         data: {
@@ -92,6 +93,7 @@ export async function updatePersonalProtectiveEquipment(
           errors: error.issues,
         },
       };
+    }
 
     return {
       success: false,

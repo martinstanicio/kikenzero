@@ -11,8 +11,9 @@ export async function getProcesses(): Promise<ActionResponse<Process[]>> {
     });
 
     const latestProcessesMap = new Map<string, Process>();
-    for (const process of allProcesses)
+    for (const process of allProcesses) {
       if (!latestProcessesMap.has(process.code)) latestProcessesMap.set(process.code, process);
+    }
 
     const uniqueProcesses = Array.from(latestProcessesMap.values()).sort((a, b) =>
       a.code.localeCompare(b.code, undefined, {

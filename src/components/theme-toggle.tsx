@@ -59,12 +59,13 @@ export function ThemeToggle({ className, state = "expanded", ...props }: ThemeTo
 
   const CollapsedIcon = React.useMemo(() => {
     if (currentTheme === "light") return IconSun;
+
     if (currentTheme === "dark") return IconMoon;
 
     return IconDeviceDesktop;
   }, [currentTheme]);
 
-  if (state === "collapsed")
+  if (state === "collapsed") {
     return (
       <Tooltip>
         <TooltipTrigger
@@ -76,6 +77,7 @@ export function ThemeToggle({ className, state = "expanded", ...props }: ThemeTo
         <TooltipContent side="right">Cambiar tema</TooltipContent>
       </Tooltip>
     );
+  }
 
   return (
     <ButtonGroup className={cn("w-full", className)}>

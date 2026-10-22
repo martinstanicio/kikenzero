@@ -16,9 +16,7 @@ const DrawerContext = React.createContext<DrawerContextProps | null>(null);
 function useDrawer() {
   const context = React.useContext(DrawerContext);
 
-  if (!context) {
-    throw new Error("useDrawer must be used within a Drawer.");
-  }
+  if (!context) throw new Error("useDrawer must be used within a Drawer.");
 
   return context;
 }

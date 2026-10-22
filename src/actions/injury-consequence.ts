@@ -47,7 +47,7 @@ export async function createInjuryConsequence(
 
     return { success: true, data: item };
   } catch (error) {
-    if (error instanceof z.ZodError)
+    if (error instanceof z.ZodError) {
       return {
         success: false,
         data: {
@@ -55,6 +55,7 @@ export async function createInjuryConsequence(
           errors: error.issues,
         },
       };
+    }
 
     return {
       success: false,
@@ -82,7 +83,7 @@ export async function updateInjuryConsequence(
 
     return { success: true, data: item };
   } catch (error) {
-    if (error instanceof z.ZodError)
+    if (error instanceof z.ZodError) {
       return {
         success: false,
         data: {
@@ -90,6 +91,7 @@ export async function updateInjuryConsequence(
           errors: error.issues,
         },
       };
+    }
 
     return {
       success: false,
