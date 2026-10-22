@@ -10,6 +10,7 @@ import {
   mainNavigationItems,
   secondaryNavigationItems,
 } from "@/app/navigation";
+import { AppUser } from "@/components/app-user";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
   Sidebar,
@@ -77,6 +78,7 @@ export function AppSidebar({
 
       <SidebarFooter>
         <ThemeToggle state={state} />
+        <AppUser />
       </SidebarFooter>
     </Sidebar>
   );
