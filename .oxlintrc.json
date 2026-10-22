@@ -22,6 +22,14 @@
         "contracts": [
           {
             "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size", "w", "min-w", "max-w"],
+            "message": {
+              "layout": "\"{{className}}\" is not allowed on <{{component}}>: <{{component}}> owns its size. Use a size ({{sizes}}), or margin here or gap on the parent for space around it. Add a size {{where}} only if the design explicitly calls for one."
+            },
+            "pattern": "^Avatar$"
+          },
+          {
+            "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"],
             "pattern": "^Badge$"
           },
