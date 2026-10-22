@@ -16,9 +16,7 @@ export function ProcessCard({ process, ...props }: ProcessCardProps) {
   return (
     <Card {...props}>
       <CardHeader className="gap-2">
-        <Badge className="font-mono" variant="outline">
-          {process.code}
-        </Badge>
+        <Badge variant="outline">{process.code}</Badge>
         <CardTitle className="line-clamp-2">{process.name}</CardTitle>
       </CardHeader>
 

@@ -1,29 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "jsPlugins": ["@shadcn/lint"],
-  "rules": {
-    "curly": ["error", "multi-line"],
-    "shadcn/no-arbitrary-values": "error",
-    "shadcn/no-inline-styles": "error",
-    "shadcn/no-raw-colors": "error",
-    "shadcn/no-unknown-classes": "error",
-    "shadcn/require-static-classes": "error",
-    "sort-imports": ["error", { "ignoreDeclarationSort": true }],
-    "typescript/consistent-type-definitions": ["error", "type"],
-    "shadcn/no-restyle": [
-      "error",
-      {
-        "allow": ["*"],
-        "contracts": [
-          {
-            "pattern": "^Button$",
-            "allow": ["layout"],
-            "deny": ["h", "min-h", "max-h", "size"]
-          }
-        ]
-      }
-    ]
-  },
   "overrides": [
     {
       "files": ["src/components/ui/**"],
@@ -32,5 +9,33 @@
         "shadcn/no-restyle": "off"
       }
     }
-  ]
+  ],
+  "rules": {
+    "curly": ["error", "multi-line"],
+    "shadcn/no-arbitrary-values": "error",
+    "shadcn/no-inline-styles": "error",
+    "shadcn/no-raw-colors": "error",
+    "shadcn/no-restyle": [
+      "error",
+      {
+        "allow": ["*"],
+        "contracts": [
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^Badge$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^Button$"
+          }
+        ]
+      }
+    ],
+    "shadcn/no-unknown-classes": "error",
+    "shadcn/require-static-classes": "error",
+    "sort-imports": ["error", { "ignoreDeclarationSort": true }],
+    "typescript/consistent-type-definitions": ["error", "type"]
+  }
 }
