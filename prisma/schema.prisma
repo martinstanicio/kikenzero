@@ -155,10 +155,10 @@ model ProcessComposition {
   hazardId     Int? @map("peligro_id")
   riskId       Int? @map("riesgo_id")
 
-  process    Process     @relation(fields: [processId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  subprocess Subprocess  @relation(fields: [subprocessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  hazard     Hazard?     @relation(fields: [hazardId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  risk       Risk?       @relation(fields: [riskId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  process    Process    @relation(fields: [processId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  subprocess Subprocess @relation(fields: [subprocessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  hazard     Hazard?    @relation(fields: [hazardId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  risk       Risk?      @relation(fields: [riskId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([processId])
   @@index([subprocessId])
@@ -213,4 +213,69 @@ model RiskMeasure {
   @@id([riskId, measureId])
   @@index([measureId])
   @@map("RIESGO_MEDIDA")
+}
+
+model Employee {
+  id                 Int     @id @default(autoincrement())
+  legajo             String  @unique @map("legajo") @db.VarChar(50)
+  name               String  @map("nombre") @db.NVarChar(255)
+  lastName           String  @map("apellido") @db.NVarChar(255)
+  email              String? @unique @map("email") @db.NVarChar(255)
+  position           String  @map("posicion") @db.NVarChar(255)
+  organizationalUnit String  @map("unidad_organizativa") @db.NVarChar(255)
+  status             String  @default("Activo") @map("status_ocupacion") @db.VarChar(50)
+  passwordHash       String? @map("password_hash") @db.NVarChar(255)
+
+  @@index([legajo])
+  @@index([email])
+  @@map("EMPLEADO")
+}
+
+model Role {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique @map("nombre") @db.NVarChar(255)
+  description String? @map("descripcion") @db.NVarChar(255)
+
+  rules       RoleRule[]
+  permissions RolePermission[]
+
+  @@map("ROL")
+}
+
+model RoleRule {
+  id       Int    @id @default(autoincrement())
+  roleId   Int    @map("rol_id")
+  field    String @map("campo") @db.VarChar(50)
+  operator String @map("operador") @db.VarChar(50)
+  value    String @map("valor") @db.NVarChar(255)
+
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@index([roleId])
+  @@map("REGLA_ROL")
+}
+
+model Permission {
+  module      String  @map("modulo") @db.VarChar(50)
+  action      String  @map("accion") @db.VarChar(50)
+  name        String  @map("nombre") @db.NVarChar(255)
+  description String? @map("descripcion") @db.NVarChar(255)
+
+  roles RolePermission[]
+
+  @@id([module, action])
+  @@map("PERMISO")
+}
+
+model RolePermission {
+  roleId           Int    @map("rol_id")
+  permissionModule String @map("permiso_modulo") @db.VarChar(50)
+  permissionAction String @map("permiso_accion") @db.VarChar(50)
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionModule, permissionAction], references: [module, action], onDelete: Cascade)
+
+  @@id([roleId, permissionModule, permissionAction])
+  @@index([permissionModule, permissionAction])
+  @@map("ROL_PERMISO")
 }
