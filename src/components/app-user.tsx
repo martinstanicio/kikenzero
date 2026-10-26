@@ -22,14 +22,14 @@ import {
 import { getInitials } from "@/lib/util";
 
 const user = {
-  name: "Juan Pérez",
+  displayName: "Juan Pérez",
   role: "Administrador",
   image: "",
 };
 
 export function AppUser() {
   const { isMobile } = useSidebar();
-  const initials = getInitials(user.name);
+  const initials = getInitials(user.displayName);
 
   return (
     <SidebarMenu>
@@ -37,11 +37,11 @@ export function AppUser() {
         <DropdownMenu>
           <DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
             <Avatar>
-              {user.image && <AvatarImage alt={user.name} src={user.image} />}
+              {user.image && <AvatarImage alt={user.displayName} src={user.image} />}
               <AvatarFallback>{initials}</AvatarFallback>
             </Avatar>
             <div className="grid flex-1 leading-tight">
-              <span className="truncate text-sm font-medium">{user.name}</span>
+              <span className="truncate text-sm font-medium">{user.displayName}</span>
               <span className="truncate text-xs text-muted-foreground">{user.role}</span>
             </div>
             <IconSelector />
@@ -54,11 +54,11 @@ export function AppUser() {
               <DropdownMenuLabel>
                 <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                   <Avatar size="lg">
-                    {user.image && <AvatarImage alt={user.name} src={user.image} />}
+                    {user.image && <AvatarImage alt={user.displayName} src={user.image} />}
                     <AvatarFallback>{initials}</AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 leading-tight">
-                    <span className="truncate text-sm font-medium">{user.name}</span>
+                    <span className="truncate text-sm font-medium">{user.displayName}</span>
                     <span className="truncate text-xs text-muted-foreground">{user.role}</span>
                   </div>
                 </div>

@@ -217,9 +217,8 @@ model RiskMeasure {
 
 model Employee {
   id                 Int      @id @default(autoincrement())
-  legajo             String   @unique @map("legajo") @db.VarChar(50)
-  name               String   @map("nombre") @db.NVarChar(255)
-  lastName           String   @map("apellido") @db.NVarChar(255)
+  username           String   @unique @map("legajo") @db.VarChar(50)
+  displayName        String   @map("nombre") @db.NVarChar(255)
   email              String   @unique @map("email") @db.NVarChar(255)
   emailVerified      Boolean  @default(false) @map("email_verificado")
   image              String?  @map("imagen") @db.NVarChar(255)
@@ -232,7 +231,7 @@ model Employee {
   sessions Session[]
   accounts Account[]
 
-  @@index([legajo])
+  @@index([username])
   @@index([email])
   @@map("EMPLEADO")
 }
