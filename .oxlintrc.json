@@ -46,6 +46,21 @@
           {
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^ButtonGroup$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^ButtonGroupSeparator$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^ButtonGroupText$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
             "pattern": "^Card$"
           },
           {
