@@ -248,6 +248,41 @@
           {
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^Input$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^InputGroup$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^InputGroupAddon$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^InputGroupButton$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^InputGroupInput$"
+          },
+          {
+            "allow": ["layout", "typography"],
+            "deny": ["font-*", "h", "min-h", "max-h", "size"],
+            "pattern": "^InputGroupText$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^InputGroupTextarea$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
             "pattern": "^Tooltip$"
           },
           {
