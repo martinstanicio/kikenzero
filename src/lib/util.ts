@@ -7,10 +7,10 @@ export function formatDate(date: Date): string {
   });
 }
 
-export function getInitials(displayName: string): string {
-  if (!displayName) return "?";
+export function getInitials(name: string): string {
+  if (!name) return "?";
 
-  const words = displayName.trim().split(/\s+/);
+  const words = name.trim().split(/\s+/);
 
   const initials =
     words.length === 1 ? words[0].slice(0, 2) : words[0][0] + words[words.length - 1][0];
