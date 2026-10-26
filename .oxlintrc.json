@@ -130,6 +130,74 @@
           {
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^DropdownMenu$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^DropdownMenuCheckboxItem$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^DropdownMenuContent$"
+          },
+          {
+            "allow": ["layout", "spacing"],
+            "pattern": "^DropdownMenuGroup$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^DropdownMenuItem$"
+          },
+          {
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"],
+            "pattern": "^DropdownMenuLabel$"
+          },
+          {
+            "allow": ["layout", "spacing"],
+            "pattern": "^DropdownMenuRadioGroup$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^DropdownMenuRadioItem$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^DropdownMenuSeparator$"
+          },
+          {
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"],
+            "pattern": "^DropdownMenuShortcut$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^DropdownMenuSub$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^DropdownMenuSubContent$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^DropdownMenuSubTrigger$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^DropdownMenuTrigger$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
             "pattern": "^Tooltip$"
           },
           {
