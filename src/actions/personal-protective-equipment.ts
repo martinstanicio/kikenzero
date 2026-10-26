@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { cacheTag, revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 
 import type { PersonalProtectiveEquipment } from "@/generated/prisma/client";
@@ -20,6 +20,9 @@ export type PPEFormData = z.infer<typeof ppeSchema>;
 export async function getPersonalProtectiveEquipments(): Promise<
   ActionResponse<PersonalProtectiveEquipment[]>
 > {
+  "use cache";
+  cacheTag("personal-protective-equipment");
+
   try {
     const items = await prisma.personalProtectiveEquipment.findMany();
 
@@ -45,6 +48,7 @@ export async function createPersonalProtectiveEquipment(
         name: validated.name,
       },
     });
+    updateTag("personal-protective-equipment");
     revalidatePath("/elementos-proteccion-personal");
 
     return { success: true, data: item };
@@ -81,6 +85,7 @@ export async function updatePersonalProtectiveEquipment(
         name: validated.name,
       },
     });
+    updateTag("personal-protective-equipment");
     revalidatePath("/elementos-proteccion-personal");
 
     return { success: true, data: item };
@@ -110,6 +115,7 @@ export async function deletePersonalProtectiveEquipment(id: number): Promise<Act
     await prisma.personalProtectiveEquipment.delete({
       where: { id },
     });
+    updateTag("personal-protective-equipment");
     revalidatePath("/elementos-proteccion-personal");
 
     return { success: true, data: null };

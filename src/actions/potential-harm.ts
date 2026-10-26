@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { cacheTag, revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 
 import type { PotentialHarm } from "@/generated/prisma/client";
@@ -18,6 +18,9 @@ const potentialHarmSchema = z.object({
 export type PotentialHarmFormData = z.infer<typeof potentialHarmSchema>;
 
 export async function getPotentialHarms(): Promise<ActionResponse<PotentialHarm[]>> {
+  "use cache";
+  cacheTag("potential-harms");
+
   try {
     const items = await prisma.potentialHarm.findMany();
 
@@ -43,6 +46,7 @@ export async function createPotentialHarm(
         description: validated.description,
       },
     });
+    updateTag("potential-harms");
     revalidatePath("/danos-potenciales");
 
     return { success: true, data: item };
@@ -79,6 +83,7 @@ export async function updatePotentialHarm(
         description: validated.description,
       },
     });
+    updateTag("potential-harms");
     revalidatePath("/danos-potenciales");
 
     return { success: true, data: item };
@@ -108,6 +113,7 @@ export async function deletePotentialHarm(id: number): Promise<ActionResponse<nu
     await prisma.potentialHarm.delete({
       where: { id },
     });
+    updateTag("potential-harms");
     revalidatePath("/danos-potenciales");
 
     return { success: true, data: null };

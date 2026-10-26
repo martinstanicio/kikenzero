@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { cacheTag, revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 
 import type { InjuryConsequence } from "@/generated/prisma/client";
@@ -18,6 +18,9 @@ const injuryConsequenceSchema = z.object({
 export type InjuryConsequenceFormData = z.infer<typeof injuryConsequenceSchema>;
 
 export async function getInjuryConsequences(): Promise<ActionResponse<InjuryConsequence[]>> {
+  "use cache";
+  cacheTag("injury-consequences");
+
   try {
     const items = await prisma.injuryConsequence.findMany();
 
@@ -43,6 +46,7 @@ export async function createInjuryConsequence(
         description: validated.description,
       },
     });
+    updateTag("injury-consequences");
     revalidatePath("/consecuencias-lesiones");
 
     return { success: true, data: item };
@@ -79,6 +83,7 @@ export async function updateInjuryConsequence(
         description: validated.description,
       },
     });
+    updateTag("injury-consequences");
     revalidatePath("/consecuencias-lesiones");
 
     return { success: true, data: item };
@@ -108,6 +113,7 @@ export async function deleteInjuryConsequence(id: number): Promise<ActionRespons
     await prisma.injuryConsequence.delete({
       where: { id },
     });
+    updateTag("injury-consequences");
     revalidatePath("/consecuencias-lesiones");
 
     return { success: true, data: null };

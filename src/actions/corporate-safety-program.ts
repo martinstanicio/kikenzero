@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { cacheTag, revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 
 import type { CorporateSafetyProgram } from "@/generated/prisma/client";
@@ -24,6 +24,9 @@ export type CorporateSafetyProgramFormData = z.infer<typeof corporateSafetyProgr
 export async function getCorporateSafetyPrograms(): Promise<
   ActionResponse<CorporateSafetyProgram[]>
 > {
+  "use cache";
+  cacheTag("corporate-safety-programs");
+
   try {
     const items = await prisma.corporateSafetyProgram.findMany();
 
@@ -50,6 +53,7 @@ export async function createCorporateSafetyProgram(
         name: validated.name,
       },
     });
+    updateTag("corporate-safety-programs");
     revalidatePath("/programas-seguridad");
 
     return { success: true, data: item };
@@ -87,6 +91,7 @@ export async function updateCorporateSafetyProgram(
         name: validated.name,
       },
     });
+    updateTag("corporate-safety-programs");
     revalidatePath("/programas-seguridad");
 
     return { success: true, data: item };
@@ -116,6 +121,7 @@ export async function deleteCorporateSafetyProgram(id: number): Promise<ActionRe
     await prisma.corporateSafetyProgram.delete({
       where: { id },
     });
+    updateTag("corporate-safety-programs");
     revalidatePath("/programas-seguridad");
 
     return { success: true, data: null };
