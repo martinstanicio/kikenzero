@@ -198,10 +198,7 @@ export function DataTable({ initialData }: DataTableProps<CorporateSafetyProgram
               ))
             ) : (
               <TableRow>
-                <TableCell
-                  className="h-24 text-center text-muted-foreground"
-                  colSpan={columns.length}
-                >
+                <TableCell className="h-24 text-center" colSpan={columns.length}>
                   No se encontraron resultados.
                 </TableCell>
               </TableRow>
