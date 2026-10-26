@@ -20,15 +20,15 @@ export function ProcessCard({ process, ...props }: ProcessCardProps) {
         <CardTitle className="line-clamp-2">{process.name}</CardTitle>
       </CardHeader>
 
-      <CardContent className="mt-auto text-muted-foreground">
-        <div className="flex items-center gap-2">
+      <CardContent className="mt-auto">
+        <div className="flex items-center gap-2 text-muted-foreground">
           <IconUsers className="size-4 shrink-0" />
           <span className="truncate">
             <span>Personal expuesto: </span>
             <strong className="font-medium text-foreground">{process.personnelCount}</strong>
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 text-muted-foreground">
           <IconCalendar className="size-4 shrink-0" />
           <span className="truncate">
             <span>Última revisión: </span>

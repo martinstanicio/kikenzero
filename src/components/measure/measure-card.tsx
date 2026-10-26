@@ -39,8 +39,8 @@ export function MeasureCard({ measure, ...props }: MeasureCardProps) {
         )}
       </CardHeader>
 
-      <CardContent className="mt-auto text-muted-foreground">
-        <div className="flex items-center gap-2">
+      <CardContent className="mt-auto">
+        <div className="flex items-center gap-2 text-muted-foreground">
           <IconUser className="size-4 shrink-0" />
           <span className="truncate">
             <span>Responsable: </span>
@@ -49,7 +49,7 @@ export function MeasureCard({ measure, ...props }: MeasureCardProps) {
         </div>
 
         {measure.actualImplementationDate ? (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 text-muted-foreground">
             <IconCalendar className="size-4 shrink-0" />
             <span className="truncate">
               <span>Fecha de implementación: </span>
@@ -60,7 +60,7 @@ export function MeasureCard({ measure, ...props }: MeasureCardProps) {
           </div>
         ) : (
           <>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 text-muted-foreground">
               <IconCalendar className="size-4 shrink-0" />
               <span className="truncate">
                 <span>Fecha inicio: </span>
@@ -70,7 +70,7 @@ export function MeasureCard({ measure, ...props }: MeasureCardProps) {
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 text-muted-foreground">
               <IconCalendar className="size-4 shrink-0" />
               <span className="truncate">
                 <span>Implementación objetivo: </span>

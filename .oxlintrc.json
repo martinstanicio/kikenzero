@@ -46,6 +46,37 @@
           {
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^Card$"
+          },
+          {
+            "allow": ["layout"],
+            "pattern": "^CardAction$"
+          },
+          {
+            "allow": ["layout", "spacing"],
+            "pattern": "^CardContent$"
+          },
+          {
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"],
+            "pattern": "^CardDescription$"
+          },
+          {
+            "allow": ["layout", "spacing", "border-t"],
+            "pattern": "^CardFooter$"
+          },
+          {
+            "allow": ["layout", "spacing", "border-b"],
+            "pattern": "^CardHeader$"
+          },
+          {
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"],
+            "pattern": "^CardTitle$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
             "pattern": "^Tooltip$"
           },
           {
