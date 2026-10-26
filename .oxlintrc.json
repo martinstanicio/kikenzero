@@ -198,6 +198,56 @@
           {
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^Field$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^FieldContent$"
+          },
+          {
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"],
+            "pattern": "^FieldDescription$"
+          },
+          {
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"],
+            "pattern": "^FieldError$"
+          },
+          {
+            "allow": ["layout", "spacing"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^FieldGroup$"
+          },
+          {
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"],
+            "pattern": "^FieldLabel$"
+          },
+          {
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"],
+            "pattern": "^FieldLegend$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^FieldSeparator$"
+          },
+          {
+            "allow": ["layout", "spacing"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^FieldSet$"
+          },
+          {
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"],
+            "pattern": "^FieldTitle$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
             "pattern": "^Tooltip$"
           },
           {
