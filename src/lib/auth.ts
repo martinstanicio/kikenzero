@@ -1,6 +1,8 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { username } from "better-auth/plugins/username";
+import { headers } from "next/headers";
+import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
 
@@ -41,3 +43,20 @@ export const auth = betterAuth({
 });
 
 export type Session = typeof auth.$Infer.Session;
+export type User = typeof auth.$Infer.Session.user;
+
+export const getCurrentSession = cache(async (): Promise<Session | null> => {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  return session;
+});
+
+export const getCurrentUser = cache(async (): Promise<User> => {
+  const session = await getCurrentSession();
+
+  if (!session?.user) throw new Error("Usuario no autenticado.");
+
+  return session.user;
+});
