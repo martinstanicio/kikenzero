@@ -1,6 +1,6 @@
 import { defineConfig } from "prisma/config";
 
-import { env } from "@/lib/env";
+import { env } from "./src/lib/env";
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
