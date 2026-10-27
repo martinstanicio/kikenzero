@@ -1,10 +1,13 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { admin } from "better-auth/plugins";
 import { username } from "better-auth/plugins/username";
 import { headers } from "next/headers";
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
+
+import { ac, roles } from "./permissions";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "sqlserver" }),
@@ -38,6 +41,12 @@ export const auth = betterAuth({
       immutableUsername: true,
       usernameValidator: (val) => /^\d+$/.test(val),
       usernameNormalization: (val) => Number(val) as any,
+    }),
+    admin({
+      ac,
+      roles,
+      defaultRole: "tm",
+      adminRoles: ["admin"],
     }),
   ],
 });

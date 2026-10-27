@@ -216,17 +216,21 @@ model RiskMeasure {
 }
 
 model Employee {
-  id                 Int      @id @default(autoincrement())
-  username           Int      @unique @map("legajo")
-  name               String   @map("nombre") @db.NVarChar(255)
-  email              String   @unique @map("email") @db.NVarChar(255)
-  emailVerified      Boolean  @default(false) @map("email_verificado")
-  image              String?  @map("imagen") @db.NVarChar(255)
-  position           String   @map("posicion") @db.NVarChar(255)
-  organizationalUnit String   @map("unidad_organizativa") @db.NVarChar(255)
-  status             String   @default("Activo") @map("status_ocupacion") @db.VarChar(50)
-  createdAt          DateTime @default(now()) @map("creado_en")
-  updatedAt          DateTime @updatedAt @map("actualizado_en")
+  id                 Int       @id @default(autoincrement())
+  username           Int       @unique @map("legajo")
+  name               String    @map("nombre") @db.NVarChar(255)
+  email              String    @unique @map("email") @db.NVarChar(255)
+  emailVerified      Boolean   @default(false) @map("email_verificado")
+  image              String?   @map("imagen") @db.NVarChar(255)
+  position           String    @map("posicion") @db.NVarChar(255)
+  organizationalUnit String    @map("unidad_organizativa") @db.NVarChar(255)
+  status             String    @default("Activo") @map("status_ocupacion") @db.VarChar(50)
+  role               String?   @default("tm") @map("rol") @db.VarChar(50)
+  banned             Boolean?  @default(false) @map("banned")
+  banReason          String?   @map("ban_reason") @db.NVarChar(255)
+  banExpires         DateTime? @map("ban_expires")
+  createdAt          DateTime  @default(now()) @map("creado_en")
+  updatedAt          DateTime  @updatedAt @map("actualizado_en")
 
   sessions Session[]
   accounts Account[]
@@ -238,14 +242,15 @@ model Employee {
 }
 
 model Session {
-  id        Int      @id @default(autoincrement())
-  expiresAt DateTime @map("expira_en")
-  token     String   @unique @map("token") @db.NVarChar(255)
-  createdAt DateTime @default(now()) @map("creado_en")
-  updatedAt DateTime @updatedAt @map("actualizado_en")
-  ipAddress String?  @map("direccion_ip") @db.VarChar(50)
-  userAgent String?  @map("agente_usuario") @db.NVarChar(255)
-  userId    Int      @map("user_id")
+  id             Int      @id @default(autoincrement())
+  expiresAt      DateTime @map("expira_en")
+  token          String   @unique @map("token") @db.NVarChar(255)
+  createdAt      DateTime @default(now()) @map("creado_en")
+  updatedAt      DateTime @updatedAt @map("actualizado_en")
+  ipAddress      String?  @map("direccion_ip") @db.VarChar(50)
+  userAgent      String?  @map("agente_usuario") @db.NVarChar(255)
+  userId         Int      @map("user_id")
+  impersonatedBy String?  @map("impersonated_by") @db.NVarChar(255)
 
   user Employee @relation(fields: [userId], references: [id], onDelete: Cascade)
 
