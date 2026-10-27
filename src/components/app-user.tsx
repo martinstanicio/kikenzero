@@ -2,7 +2,9 @@
 
 import { IconBell, IconLogout2, IconSelector, IconSettings, IconUser } from "@tabler/icons-react";
 import { cn } from "cn";
+import { useRouter } from "next/navigation";
 
+import { signOut, useSession } from "@/auth/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -19,16 +21,44 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getInitials } from "@/lib/util";
 
-const user = {
-  name: "Juan Pérez",
-  role: "Administrador",
-  image: "",
-};
-
 export function AppUser() {
+  const router = useRouter();
   const { isMobile } = useSidebar();
+  const { data: session, isPending } = useSession();
+
+  const handleSignOut = async () => {
+    await signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          router.push("/login");
+          router.refresh();
+        },
+      },
+    });
+  };
+
+  if (isPending) {
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton size="lg">
+            <Skeleton className="size-8" />
+            <div className="grid flex-1 gap-1 leading-tight">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-3 w-16" />
+            </div>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
+  }
+
+  if (!session?.user) return null;
+
+  const { user } = session;
   const initials = getInitials(user.name);
 
   return (
@@ -42,7 +72,9 @@ export function AppUser() {
             </Avatar>
             <div className="grid flex-1 leading-tight">
               <span className="truncate text-sm font-medium">{user.name}</span>
-              <span className="truncate text-xs text-muted-foreground">{user.role}</span>
+              <span className="truncate text-xs text-muted-foreground">
+                {user.role ?? user.position}
+              </span>
             </div>
             <IconSelector />
           </DropdownMenuTrigger>
@@ -59,7 +91,9 @@ export function AppUser() {
                   </Avatar>
                   <div className="grid flex-1 leading-tight">
                     <span className="truncate text-sm font-medium">{user.name}</span>
-                    <span className="truncate text-xs text-muted-foreground">{user.role}</span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      {user.role ?? user.position}
+                    </span>
                   </div>
                 </div>
               </DropdownMenuLabel>
@@ -81,7 +115,7 @@ export function AppUser() {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={handleSignOut}>
                 <IconLogout2 />
                 <span>Cerrar sesión</span>
               </DropdownMenuItem>
