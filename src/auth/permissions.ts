@@ -31,3 +31,18 @@ export const roles = {
 } as const;
 
 export type UserRole = keyof typeof roles;
+
+export const roleLabels: Record<UserRole, string> = {
+  tm: "Team Member",
+  tl: "Team Leader",
+  gl: "Group Leader",
+  hse: "HSE",
+  management: "Gerencia",
+  admin: "Administrador",
+};
+
+export const getRoleLabel = (role?: string | null): string => {
+  if (!role) return "";
+
+  return roleLabels[role as UserRole] ?? role;
+};

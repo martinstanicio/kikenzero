@@ -5,6 +5,7 @@ import { cn } from "cn";
 import { useRouter } from "next/navigation";
 
 import { signOut, useSession } from "@/auth/client";
+import { getRoleLabel } from "@/auth/permissions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -73,7 +74,7 @@ export function AppUser() {
             <div className="grid flex-1 leading-tight">
               <span className="truncate text-sm font-medium">{user.name}</span>
               <span className="truncate text-xs text-muted-foreground">
-                {user.role ?? user.position}
+                {getRoleLabel(user.role) || user.role || user.position}
               </span>
             </div>
             <IconSelector />
@@ -92,7 +93,7 @@ export function AppUser() {
                   <div className="grid flex-1 leading-tight">
                     <span className="truncate text-sm font-medium">{user.name}</span>
                     <span className="truncate text-xs text-muted-foreground">
-                      {user.role ?? user.position}
+                      {getRoleLabel(user.role) || user.role || user.position}
                     </span>
                   </div>
                 </div>
