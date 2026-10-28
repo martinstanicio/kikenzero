@@ -236,6 +236,10 @@ model Employee {
   accounts Account[]
   roles    EmployeeRole[]
 
+  managedIncidents     Incident[]                 @relation("IncidentManager")
+  incidentInvolvements IncidentEmployeeInvolved[]
+  incidentWitnesses    IncidentEmployeeWitness[]
+
   @@index([username])
   @@index([email])
   @@map("EMPLEADO")
@@ -336,4 +340,233 @@ model RolePermission {
   @@id([roleId, permissionModule, permissionAction])
   @@index([permissionModule, permissionAction])
   @@map("ROL_PERMISO")
+}
+
+model Incident {
+  id               Int      @id @default(autoincrement())
+  title            String   @map("titulo") @db.VarChar(50)
+  description      String   @map("descripcion") @db.NVarChar(Max)
+  incidentDateTime DateTime @map("fecha_hora_incidente")
+  reportDateTime   DateTime @map("fecha_hora_informe")
+  location         String   @map("ubicacion") @db.NVarChar(255)
+  area             String?  @map("area") @db.NVarChar(255)
+  department       String   @map("departamento") @db.NVarChar(255)
+  managerId        Int      @map("gerente_responsable_id")
+  machineEquipment String   @map("maquina_equipo") @db.NVarChar(255)
+  severityId       Int      @map("severidad_id")
+
+  shopAxisId           Int     @map("shop_axis_id")
+  operationProcedureId Int     @map("operation_procedure_id")
+  workClassificationId Int     @map("work_classification_id")
+  degreeOfInjuryId     Int     @map("degree_of_injury_id")
+  yokotenRankId        Int     @map("yokoten_rank_id")
+  employmentTypeId     Int     @map("employment_type_id")
+  workFrequencyId      Int     @map("work_frequency_id")
+  jobTypeId            Int     @map("job_type_id")
+  workstationName      String  @map("nombre_estacion_trabajo") @db.NVarChar(255)
+  isGrabable           Boolean @map("es_grabable")
+  isPrivacyCase        Boolean @map("es_caso_privacidad")
+  isOffsite            Boolean @map("es_fuera_instalaciones")
+
+  manager            Employee            @relation("IncidentManager", fields: [managerId], references: [id])
+  shopAxis           ShopAxis?           @relation(fields: [shopAxisId], references: [id])
+  operationProcedure OperationProcedure? @relation(fields: [operationProcedureId], references: [id])
+  workClassification WorkClassification? @relation(fields: [workClassificationId], references: [id])
+  degreeOfInjury     DegreeOfInjury?     @relation(fields: [degreeOfInjuryId], references: [id])
+  yokotenRank        YokotenRank?        @relation(fields: [yokotenRankId], references: [id])
+  employmentType     EmploymentType?     @relation(fields: [employmentTypeId], references: [id])
+  workFrequency      WorkFrequency?      @relation(fields: [workFrequencyId], references: [id])
+  jobType            JobType?            @relation(fields: [jobTypeId], references: [id])
+  severity           Severity?           @relation(fields: [severityId], references: [id])
+
+  involvedEmployees      IncidentEmployeeInvolved[]
+  witnessEmployees       IncidentEmployeeWitness[]
+  involvedExternalPeople IncidentExternalInvolved[]
+  witnessExternalPeople  IncidentExternalWitness[]
+  classifications        IncidentClassification[]
+  attachments            IncidentAttachment[]
+
+  @@map("INCIDENTE")
+}
+
+model Severity {
+  id   Int    @id @default(autoincrement())
+  code String @unique @map("codigo") @db.VarChar(5)
+  name String @map("nombre") @db.NVarChar(255)
+
+  incidents Incident[]
+
+  @@map("SEVERIDAD")
+}
+
+model ShopAxis {
+  id   Int    @id @default(autoincrement())
+  name String @map("nombre") @db.NVarChar(255)
+
+  incidents Incident[]
+
+  @@map("SHOP_AXIS")
+}
+
+model OperationProcedure {
+  id   Int    @id @default(autoincrement())
+  name String @map("nombre") @db.NVarChar(255)
+
+  incidents Incident[]
+
+  @@map("OPERATION_PROCEDURE")
+}
+
+model WorkClassification {
+  id   Int    @id @default(autoincrement())
+  name String @map("nombre") @db.NVarChar(255)
+
+  incidents Incident[]
+
+  @@map("WORK_CLASSIFICATION")
+}
+
+model DegreeOfInjury {
+  id   Int    @id @default(autoincrement())
+  name String @map("nombre") @db.NVarChar(255)
+
+  incidents Incident[]
+
+  @@map("DEGREE_OF_INJURY")
+}
+
+model YokotenRank {
+  id   Int    @id @default(autoincrement())
+  name String @map("nombre") @db.NVarChar(255)
+
+  incidents Incident[]
+
+  @@map("YOKOTEN_RANK")
+}
+
+model EmploymentType {
+  id   Int    @id @default(autoincrement())
+  name String @map("nombre") @db.NVarChar(255)
+
+  incidents Incident[]
+
+  @@map("EMPLOYMENT_TYPE")
+}
+
+model WorkFrequency {
+  id   Int    @id @default(autoincrement())
+  name String @map("nombre") @db.NVarChar(255)
+
+  incidents Incident[]
+
+  @@map("WORK_FREQUENCY")
+}
+
+model JobType {
+  id   Int    @id @default(autoincrement())
+  name String @map("nombre") @db.NVarChar(255)
+
+  incidents Incident[]
+
+  @@map("JOB_TYPE")
+}
+
+model Classification {
+  id   Int    @id @default(autoincrement())
+  name String @map("nombre") @db.NVarChar(255)
+
+  incidentClassifications IncidentClassification[]
+
+  @@map("CLASIFICACION")
+}
+
+model IncidentClassification {
+  incidentId       Int @map("incidente_id")
+  classificationId Int @map("clasificacion_id")
+
+  incident       Incident       @relation(fields: [incidentId], references: [id])
+  classification Classification @relation(fields: [classificationId], references: [id])
+
+  @@id([incidentId, classificationId])
+  @@map("INCIDENTE_CLASIFICACION")
+}
+
+model IncidentEmployeeInvolved {
+  incidentId Int @map("incidente_id")
+  employeeId Int @map("empleado_id")
+
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([incidentId, employeeId])
+  @@map("INCIDENTE_EMPLEADO_INVOLUCRADO")
+}
+
+model IncidentEmployeeWitness {
+  incidentId Int @map("incidente_id")
+  employeeId Int @map("empleado_id")
+
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([incidentId, employeeId])
+  @@map("INCIDENTE_EMPLEADO_TESTIGO")
+}
+
+model ExternalPerson {
+  id        Int     @id @default(autoincrement())
+  firstName String  @map("nombre") @db.NVarChar(255)
+  lastName  String  @map("apellido") @db.NVarChar(255)
+  phone     String? @map("telefono") @db.VarChar(50)
+  email     String? @map("email") @db.NVarChar(255)
+  notes     String? @map("observaciones") @db.NVarChar(Max)
+
+  involvedIncidents IncidentExternalInvolved[]
+  witnessIncidents  IncidentExternalWitness[]
+
+  @@map("PERSONA_EXTERNA")
+}
+
+model IncidentExternalInvolved {
+  incidentId       Int @map("incidente_id")
+  externalPersonId Int @map("persona_externa_id")
+
+  incident       Incident       @relation(fields: [incidentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  externalPerson ExternalPerson @relation(fields: [externalPersonId], references: [id])
+
+  @@id([incidentId, externalPersonId])
+  @@map("INCIDENTE_PERSONA_EXTERNA_INVOLUCRADO")
+}
+
+model IncidentExternalWitness {
+  incidentId       Int @map("incidente_id")
+  externalPersonId Int @map("persona_externa_id")
+
+  incident       Incident       @relation(fields: [incidentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  externalPerson ExternalPerson @relation(fields: [externalPersonId], references: [id])
+
+  @@id([incidentId, externalPersonId])
+  @@map("INCIDENTE_PERSONA_EXTERNA_TESTIGO")
+}
+
+model File {
+  id       Int     @id @default(autoincrement())
+  path     String  @map("ruta") @db.NVarChar(2048)
+  name     String  @map("nombre") @db.NVarChar(255)
+  mimeType String? @map("mime_type") @db.NVarChar(255)
+
+  incidentAttachments IncidentAttachment[]
+
+  @@map("ARCHIVO")
+}
+
+model IncidentAttachment {
+  incidentId Int @map("incidente_id")
+  fileId     Int @map("archivo_id")
+
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  file     File     @relation(fields: [fileId], references: [id])
+
+  @@id([incidentId, fileId])
+  @@map("INCIDENTE_ARCHIVO")
 }
