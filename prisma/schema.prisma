@@ -53,10 +53,10 @@ model Hazard {
   engineeringControls String? @map("controles_ingenieria") @db.NVarChar(Max)
   comments            String? @map("comentarios") @db.NVarChar(Max)
 
-  risks                Risk[]
-  compositions         ProcessComposition[]
-  hazardSafetyPrograms HazardSafetyProgram[]
-  hazardImages         HazardImage[]
+  risks          Risk[]
+  compositions   ProcessComposition[]
+  safetyPrograms CorporateSafetyProgram[]
+  attachments    File[]
 
   @@index([code])
   @@map("PELIGRO")
@@ -73,12 +73,12 @@ model Risk {
   probability     Int      @map("probabilidad") @db.TinyInt
   severity        Int      @map("severidad") @db.TinyInt
 
-  hazard            Hazard               @relation(fields: [hazardId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  potentialHarm     PotentialHarm        @relation(fields: [potentialHarmId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  injuryConsequence InjuryConsequence    @relation(fields: [consequenceId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  compositions      ProcessComposition[]
-  riskPPEs          RiskPPE[]
-  riskMeasures      RiskMeasure[]
+  hazard                      Hazard                        @relation(fields: [hazardId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  potentialHarm               PotentialHarm                 @relation(fields: [potentialHarmId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  injuryConsequence           InjuryConsequence             @relation(fields: [consequenceId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  compositions                ProcessComposition[]
+  personalProtectiveEquipment PersonalProtectiveEquipment[]
+  measures                    Measure[]
 
   @@index([code, revisionDate])
   @@index([hazardId])
@@ -109,7 +109,7 @@ model PersonalProtectiveEquipment {
   id   Int    @id @default(autoincrement())
   name String @map("nombre") @db.NVarChar(255)
 
-  riskPPEs RiskPPE[]
+  risks Risk[]
 
   @@map("ELEMENTO_PROTECCION_PERSONAL")
 }
@@ -119,19 +119,9 @@ model CorporateSafetyProgram {
   code Int    @map("codigo")
   name String @map("nombre") @db.NVarChar(255)
 
-  hazardSafetyPrograms HazardSafetyProgram[]
+  hazards Hazard[]
 
   @@map("PROGRAMA_CORPORATIVO_SEGURIDAD")
-}
-
-model Image {
-  id  Int     @id @default(autoincrement())
-  src String  @db.VarChar(2048)
-  alt String? @db.NVarChar(255)
-
-  hazardImages HazardImage[]
-
-  @@map("IMAGEN")
 }
 
 model Measure {
@@ -143,7 +133,7 @@ model Measure {
   targetImplementationDate DateTime  @map("fecha_implementacion_objetivo")
   actualImplementationDate DateTime? @map("fecha_implementacion_real")
 
-  riskMeasures RiskMeasure[]
+  risks Risk[]
 
   @@map("MEDIDA")
 }
@@ -167,54 +157,6 @@ model ProcessComposition {
   @@map("PROCESO_COMPOSICION")
 }
 
-model RiskPPE {
-  riskId Int @map("riesgo_id")
-  ppeId  Int @map("epp_id")
-
-  risk Risk                        @relation(fields: [riskId], references: [id])
-  ppe  PersonalProtectiveEquipment @relation(fields: [ppeId], references: [id])
-
-  @@id([riskId, ppeId])
-  @@index([ppeId])
-  @@map("RIESGO_EPP")
-}
-
-model HazardSafetyProgram {
-  hazardId  Int @map("peligro_id")
-  programId Int @map("programa_id")
-
-  hazard  Hazard                 @relation(fields: [hazardId], references: [id])
-  program CorporateSafetyProgram @relation(fields: [programId], references: [id])
-
-  @@id([hazardId, programId])
-  @@index([programId])
-  @@map("PELIGRO_PROGRAMA_SEGURIDAD")
-}
-
-model HazardImage {
-  hazardId Int @map("peligro_id")
-  imageId  Int @map("imagen_id")
-
-  hazard Hazard @relation(fields: [hazardId], references: [id])
-  image  Image  @relation(fields: [imageId], references: [id])
-
-  @@id([hazardId, imageId])
-  @@index([imageId])
-  @@map("PELIGRO_IMAGEN")
-}
-
-model RiskMeasure {
-  riskId    Int @map("riesgo_id")
-  measureId Int @map("medida_id")
-
-  risk    Risk    @relation(fields: [riskId], references: [id])
-  measure Measure @relation(fields: [measureId], references: [id])
-
-  @@id([riskId, measureId])
-  @@index([measureId])
-  @@map("RIESGO_MEDIDA")
-}
-
 model Employee {
   id                 Int       @id @default(autoincrement())
   username           Int       @unique @map("legajo")
@@ -234,15 +176,15 @@ model Employee {
 
   sessions Session[]
   accounts Account[]
-  roles    EmployeeRole[]
+  roles    Role[]
 
-  managedIncidents   Incident[]                 @relation("IncidentManager")
-  involvedIncidents  IncidentEmployeeInvolved[]
-  witnessedIncidents IncidentEmployeeWitness[]
-  createdIncidents   Incident[]                 @relation("IncidentCreatedBy")
-  deletedIncidents   Incident[]                 @relation("IncidentDeletedBy")
-  createdFiles       File[]                     @relation("FileCreatedBy")
-  deletedFiles       File[]                     @relation("FileDeletedBy")
+  managedIncidents   Incident[] @relation("IncidentManager")
+  involvedIncidents  Incident[] @relation("IncidentInvolvedEmployees")
+  witnessedIncidents Incident[] @relation("IncidentWitnessEmployees")
+  createdIncidents   Incident[] @relation("IncidentCreatedBy")
+  deletedIncidents   Incident[] @relation("IncidentDeletedBy")
+  createdFiles       File[]     @relation("FileCreatedBy")
+  deletedFiles       File[]     @relation("FileDeletedBy")
 
   @@index([username])
   @@index([email])
@@ -303,7 +245,7 @@ model Role {
   name        String @unique @map("nombre") @db.NVarChar(255)
   description String @map("descripcion") @db.NVarChar(255)
 
-  employees   EmployeeRole[]
+  employees   Employee[]
   permissions RolePermission[]
 
   @@map("ROL")
@@ -319,18 +261,6 @@ model Permission {
 
   @@id([module, action])
   @@map("PERMISO")
-}
-
-model EmployeeRole {
-  employeeId Int @map("empleado_id")
-  roleId     Int @map("rol_id")
-
-  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  role     Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
-
-  @@id([employeeId, roleId])
-  @@index([roleId])
-  @@map("EMPLEADO_ROL")
 }
 
 model RolePermission {
@@ -391,12 +321,12 @@ model Incident {
   creator Employee  @relation("IncidentCreatedBy", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
   deleter Employee? @relation("IncidentDeletedBy", fields: [deletedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  involvedEmployees      IncidentEmployeeInvolved[]
-  witnessEmployees       IncidentEmployeeWitness[]
-  involvedExternalPeople IncidentExternalInvolved[]
-  witnessExternalPeople  IncidentExternalWitness[]
-  classifications        IncidentClassification[]
-  attachments            IncidentAttachment[]
+  involvedEmployees      Employee[]       @relation("IncidentInvolvedEmployees")
+  witnessEmployees       Employee[]       @relation("IncidentWitnessEmployees")
+  involvedExternalPeople ExternalPerson[] @relation("IncidentInvolvedExternalPeople")
+  witnessExternalPeople  ExternalPerson[] @relation("IncidentWitnessExternalPeople")
+  classifications        Classification[]
+  attachments            File[]
 
   @@map("INCIDENTE")
 }
@@ -487,42 +417,9 @@ model Classification {
   id   Int    @id @default(autoincrement())
   name String @map("nombre") @db.NVarChar(255)
 
-  incidentClassifications IncidentClassification[]
+  incidents Incident[]
 
   @@map("CLASIFICACION")
-}
-
-model IncidentClassification {
-  incidentId       Int @map("incidente_id")
-  classificationId Int @map("clasificacion_id")
-
-  incident       Incident       @relation(fields: [incidentId], references: [id])
-  classification Classification @relation(fields: [classificationId], references: [id])
-
-  @@id([incidentId, classificationId])
-  @@map("INCIDENTE_CLASIFICACION")
-}
-
-model IncidentEmployeeInvolved {
-  incidentId Int @map("incidente_id")
-  employeeId Int @map("empleado_id")
-
-  incident Incident @relation(fields: [incidentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  employee Employee @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-
-  @@id([incidentId, employeeId])
-  @@map("INCIDENTE_EMPLEADO_INVOLUCRADO")
-}
-
-model IncidentEmployeeWitness {
-  incidentId Int @map("incidente_id")
-  employeeId Int @map("empleado_id")
-
-  incident Incident @relation(fields: [incidentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  employee Employee @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-
-  @@id([incidentId, employeeId])
-  @@map("INCIDENTE_EMPLEADO_TESTIGO")
 }
 
 model ExternalPerson {
@@ -533,32 +430,10 @@ model ExternalPerson {
   email     String? @map("email") @db.NVarChar(255)
   notes     String? @map("observaciones") @db.NVarChar(Max)
 
-  involvedIncidents IncidentExternalInvolved[]
-  witnessIncidents  IncidentExternalWitness[]
+  involvedIncidents Incident[] @relation("IncidentInvolvedExternalPeople")
+  witnessIncidents  Incident[] @relation("IncidentWitnessExternalPeople")
 
   @@map("PERSONA_EXTERNA")
-}
-
-model IncidentExternalInvolved {
-  incidentId       Int @map("incidente_id")
-  externalPersonId Int @map("persona_externa_id")
-
-  incident       Incident       @relation(fields: [incidentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  externalPerson ExternalPerson @relation(fields: [externalPersonId], references: [id])
-
-  @@id([incidentId, externalPersonId])
-  @@map("INCIDENTE_PERSONA_EXTERNA_INVOLUCRADO")
-}
-
-model IncidentExternalWitness {
-  incidentId       Int @map("incidente_id")
-  externalPersonId Int @map("persona_externa_id")
-
-  incident       Incident       @relation(fields: [incidentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  externalPerson ExternalPerson @relation(fields: [externalPersonId], references: [id])
-
-  @@id([incidentId, externalPersonId])
-  @@map("INCIDENTE_PERSONA_EXTERNA_TESTIGO")
 }
 
 model File {
@@ -575,18 +450,8 @@ model File {
   creator Employee  @relation("FileCreatedBy", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
   deleter Employee? @relation("FileDeletedBy", fields: [deletedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  incidentAttachments IncidentAttachment[]
+  incidents Incident[]
+  hazards   Hazard[]
 
   @@map("ARCHIVO")
-}
-
-model IncidentAttachment {
-  incidentId Int @map("incidente_id")
-  fileId     Int @map("archivo_id")
-
-  incident Incident @relation(fields: [incidentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  file     File     @relation(fields: [fileId], references: [id])
-
-  @@id([incidentId, fileId])
-  @@map("INCIDENTE_ARCHIVO")
 }
