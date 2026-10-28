@@ -236,9 +236,13 @@ model Employee {
   accounts Account[]
   roles    EmployeeRole[]
 
-  managedIncidents     Incident[]                 @relation("IncidentManager")
-  incidentInvolvements IncidentEmployeeInvolved[]
-  incidentWitnesses    IncidentEmployeeWitness[]
+  managedIncidents   Incident[]                 @relation("IncidentManager")
+  involvedIncidents  IncidentEmployeeInvolved[]
+  witnessedIncidents IncidentEmployeeWitness[]
+  createdIncidents   Incident[]                 @relation("IncidentCreatedBy")
+  deletedIncidents   Incident[]                 @relation("IncidentDeletedBy")
+  createdFiles       File[]                     @relation("FileCreatedBy")
+  deletedFiles       File[]                     @relation("FileDeletedBy")
 
   @@index([username])
   @@index([email])
@@ -378,6 +382,14 @@ model Incident {
   workFrequency      WorkFrequency?      @relation(fields: [workFrequencyId], references: [id])
   jobType            JobType?            @relation(fields: [jobTypeId], references: [id])
   severity           Severity?           @relation(fields: [severityId], references: [id])
+
+  createdAt DateTime  @default(now()) @map("creado_en")
+  createdBy Int       @map("creado_por_id")
+  deletedAt DateTime? @map("eliminado_en")
+  deletedBy Int?      @map("eliminado_por_id")
+
+  creator Employee  @relation("IncidentCreatedBy", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  deleter Employee? @relation("IncidentDeletedBy", fields: [deletedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   involvedEmployees      IncidentEmployeeInvolved[]
   witnessEmployees       IncidentEmployeeWitness[]
@@ -554,6 +566,14 @@ model File {
   path     String  @map("ruta") @db.NVarChar(2048)
   name     String  @map("nombre") @db.NVarChar(255)
   mimeType String? @map("mime_type") @db.NVarChar(255)
+
+  createdAt DateTime  @default(now()) @map("creado_en")
+  createdBy Int       @map("creado_por_id")
+  deletedAt DateTime? @map("eliminado_en")
+  deletedBy Int?      @map("eliminado_por_id")
+
+  creator Employee  @relation("FileCreatedBy", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  deleter Employee? @relation("FileDeletedBy", fields: [deletedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   incidentAttachments IncidentAttachment[]
 
