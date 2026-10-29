@@ -1,0 +1,37 @@
+import z from "zod";
+
+export const incidentFormSchema = z.object({
+  type: z.enum(["T", "E"]),
+  description: z.string().trim().min(1, "La descripción es obligatoria"),
+  incidentDateTime: z.coerce.date(),
+  reportDateTime: z.coerce.date(),
+  location: z.string().trim().min(1, "La ubicación es obligatoria"),
+  area: z.string().trim().optional(),
+  department: z.string().trim().min(1, "El departamento es obligatorio"),
+  managerId: z.coerce.number().int().positive("El gerente es obligatorio"),
+  machineEquipment: z.string().trim().min(1, "Máquina/Equipo es obligatorio"),
+  workstationName: z.string().trim().min(1, "Workstation es obligatorio"),
+  severityId: z.coerce.number().int().positive("Severidad es obligatoria"),
+
+  shopAxisId: z.coerce.number().int().positive(),
+  operationProcedureId: z.coerce.number().int().positive(),
+  workClassificationId: z.coerce.number().int().positive(),
+  degreeOfInjuryId: z.coerce.number().int().positive(),
+  yokotenRankId: z.coerce.number().int().positive(),
+  employmentTypeId: z.coerce.number().int().positive(),
+  workFrequencyId: z.coerce.number().int().positive(),
+  jobTypeId: z.coerce.number().int().positive(),
+
+  isGrabable: z.boolean(),
+  isPrivacyCase: z.boolean(),
+  isOffsite: z.boolean(),
+
+  involvedEmployeesIds: z.array(z.coerce.number().int().positive()).default([]),
+  witnessEmployeesIds: z.array(z.coerce.number().int().positive()).default([]),
+  involvedExternalPeopleIds: z.array(z.coerce.number().int().positive()).default([]),
+  witnessExternalPeopleIds: z.array(z.coerce.number().int().positive()).default([]),
+  classificationsIds: z.array(z.coerce.number().int().positive()).default([]),
+  attachmentsIds: z.array(z.coerce.number().int().positive()).default([]),
+});
+
+export type IncidentForm = z.infer<typeof incidentFormSchema>;
