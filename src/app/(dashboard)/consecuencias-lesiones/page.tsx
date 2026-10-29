@@ -1,5 +1,5 @@
-import { getInjuryConsequences } from "@/actions/injury-consequence";
 import { DataTable } from "@/components/injury-consequence/data-table";
+import { getInjuryConsequences } from "@/modules/injury-consequence";
 
 export default async function InjuryConsequencePage() {
   const result = await getInjuryConsequences();

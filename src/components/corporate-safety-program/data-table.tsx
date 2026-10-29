@@ -6,11 +6,6 @@ import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import {
-  createCorporateSafetyProgram,
-  deleteCorporateSafetyProgram,
-  updateCorporateSafetyProgram,
-} from "@/actions/corporate-safety-program";
 import { createColumns } from "@/components/corporate-safety-program/columns";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +28,11 @@ import {
 } from "@/components/ui/table";
 import type { CorporateSafetyProgram } from "@/generated/prisma/client";
 import { type DataTableProps, dataTableFeatures } from "@/lib/data-table";
+import {
+  createCorporateSafetyProgram,
+  deleteCorporateSafetyProgram,
+  updateCorporateSafetyProgram,
+} from "@/modules/corporate-safety-program";
 
 export function DataTable({ initialData }: DataTableProps<CorporateSafetyProgram>) {
   const router = useRouter();

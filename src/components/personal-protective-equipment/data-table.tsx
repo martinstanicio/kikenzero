@@ -6,11 +6,6 @@ import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import {
-  createPersonalProtectiveEquipment,
-  deletePersonalProtectiveEquipment,
-  updatePersonalProtectiveEquipment,
-} from "@/actions/personal-protective-equipment";
 import { createColumns } from "@/components/personal-protective-equipment/columns";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +28,11 @@ import {
 } from "@/components/ui/table";
 import type { PersonalProtectiveEquipment } from "@/generated/prisma/client";
 import { type DataTableProps, dataTableFeatures } from "@/lib/data-table";
+import {
+  createPersonalProtectiveEquipment,
+  deletePersonalProtectiveEquipment,
+  updatePersonalProtectiveEquipment,
+} from "@/modules/personal-protective-equipment";
 
 export function DataTable({ initialData }: DataTableProps<PersonalProtectiveEquipment>) {
   const router = useRouter();

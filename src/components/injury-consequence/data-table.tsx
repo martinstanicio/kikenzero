@@ -6,11 +6,6 @@ import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import {
-  createInjuryConsequence,
-  deleteInjuryConsequence,
-  updateInjuryConsequence,
-} from "@/actions/injury-consequence";
 import { createColumns } from "@/components/injury-consequence/columns";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +28,11 @@ import {
 } from "@/components/ui/table";
 import type { InjuryConsequence } from "@/generated/prisma/client";
 import { type DataTableProps, dataTableFeatures } from "@/lib/data-table";
+import {
+  createInjuryConsequence,
+  deleteInjuryConsequence,
+  updateInjuryConsequence,
+} from "@/modules/injury-consequence";
 
 export function DataTable({ initialData }: DataTableProps<InjuryConsequence>) {
   const router = useRouter();

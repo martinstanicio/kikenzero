@@ -1,5 +1,5 @@
-import { getPersonalProtectiveEquipments } from "@/actions/personal-protective-equipment";
 import { DataTable } from "@/components/personal-protective-equipment/data-table";
+import { getPersonalProtectiveEquipments } from "@/modules/personal-protective-equipment";
 
 export default async function PersonalProtectiveEquipmentPage() {
   const result = await getPersonalProtectiveEquipments();

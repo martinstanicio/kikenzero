@@ -1,5 +1,5 @@
-import { getPotentialHarms } from "@/actions/potential-harm";
 import { DataTable } from "@/components/potential-harm/data-table";
+import { getPotentialHarms } from "@/modules/potential-harm";
 
 export default async function PotentialHarmPage() {
   const result = await getPotentialHarms();

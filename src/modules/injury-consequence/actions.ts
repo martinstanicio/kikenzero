@@ -7,15 +7,7 @@ import type { InjuryConsequence } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 
-const injuryConsequenceSchema = z.object({
-  description: z
-    .string()
-    .trim()
-    .min(1, "La descripción es obligatoria")
-    .max(255, "La descripción no puede superar los 255 caracteres"),
-});
-
-export type InjuryConsequenceFormData = z.infer<typeof injuryConsequenceSchema>;
+import { InjuryConsequenceForm, injuryConsequenceFormSchema } from "./types";
 
 export async function getInjuryConsequences(): Promise<ActionResponse<InjuryConsequence[]>> {
   "use cache";
@@ -37,10 +29,10 @@ export async function getInjuryConsequences(): Promise<ActionResponse<InjuryCons
 }
 
 export async function createInjuryConsequence(
-  data: InjuryConsequenceFormData,
+  data: InjuryConsequenceForm,
 ): Promise<ActionResponse<InjuryConsequence>> {
   try {
-    const validated = injuryConsequenceSchema.parse(data);
+    const validated = injuryConsequenceFormSchema.parse(data);
     const item = await prisma.injuryConsequence.create({
       data: {
         description: validated.description,
@@ -73,10 +65,10 @@ export async function createInjuryConsequence(
 
 export async function updateInjuryConsequence(
   id: number,
-  data: InjuryConsequenceFormData,
+  data: InjuryConsequenceForm,
 ): Promise<ActionResponse<InjuryConsequence>> {
   try {
-    const validated = injuryConsequenceSchema.parse(data);
+    const validated = injuryConsequenceFormSchema.parse(data);
     const item = await prisma.injuryConsequence.update({
       where: { id },
       data: {

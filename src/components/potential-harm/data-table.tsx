@@ -6,11 +6,6 @@ import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import {
-  createPotentialHarm,
-  deletePotentialHarm,
-  updatePotentialHarm,
-} from "@/actions/potential-harm";
 import { createColumns } from "@/components/potential-harm/columns";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +28,11 @@ import {
 } from "@/components/ui/table";
 import type { PotentialHarm } from "@/generated/prisma/client";
 import { type DataTableProps, dataTableFeatures } from "@/lib/data-table";
+import {
+  createPotentialHarm,
+  deletePotentialHarm,
+  updatePotentialHarm,
+} from "@/modules/potential-harm";
 
 export function DataTable({ initialData }: DataTableProps<PotentialHarm>) {
   const router = useRouter();

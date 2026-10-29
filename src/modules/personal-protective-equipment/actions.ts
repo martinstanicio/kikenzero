@@ -7,15 +7,7 @@ import type { PersonalProtectiveEquipment } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 
-const ppeSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, "El nombre es obligatorio")
-    .max(255, "El nombre no puede superar los 255 caracteres"),
-});
-
-export type PPEFormData = z.infer<typeof ppeSchema>;
+import { personalProtectiveEquipmentForm, personalProtectiveEquipmentFormSchema } from "./types";
 
 export async function getPersonalProtectiveEquipments(): Promise<
   ActionResponse<PersonalProtectiveEquipment[]>
@@ -39,10 +31,10 @@ export async function getPersonalProtectiveEquipments(): Promise<
 }
 
 export async function createPersonalProtectiveEquipment(
-  data: PPEFormData,
+  data: personalProtectiveEquipmentForm,
 ): Promise<ActionResponse<PersonalProtectiveEquipment>> {
   try {
-    const validated = ppeSchema.parse(data);
+    const validated = personalProtectiveEquipmentFormSchema.parse(data);
     const item = await prisma.personalProtectiveEquipment.create({
       data: {
         name: validated.name,
@@ -75,10 +67,10 @@ export async function createPersonalProtectiveEquipment(
 
 export async function updatePersonalProtectiveEquipment(
   id: number,
-  data: PPEFormData,
+  data: personalProtectiveEquipmentForm,
 ): Promise<ActionResponse<PersonalProtectiveEquipment>> {
   try {
-    const validated = ppeSchema.parse(data);
+    const validated = personalProtectiveEquipmentFormSchema.parse(data);
     const item = await prisma.personalProtectiveEquipment.update({
       where: { id },
       data: {

@@ -7,19 +7,7 @@ import type { CorporateSafetyProgram } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 
-const corporateSafetyProgramSchema = z.object({
-  code: z.coerce
-    .number()
-    .int("El código debe ser un número entero")
-    .positive("El código debe ser positivo"),
-  name: z
-    .string()
-    .trim()
-    .min(1, "El nombre es obligatorio")
-    .max(255, "El nombre no puede superar los 255 caracteres"),
-});
-
-export type CorporateSafetyProgramFormData = z.infer<typeof corporateSafetyProgramSchema>;
+import { CorporateSafetyProgramForm, corporateSafetyProgramFormSchema } from "./types";
 
 export async function getCorporateSafetyPrograms(): Promise<
   ActionResponse<CorporateSafetyProgram[]>
@@ -43,10 +31,10 @@ export async function getCorporateSafetyPrograms(): Promise<
 }
 
 export async function createCorporateSafetyProgram(
-  data: CorporateSafetyProgramFormData,
+  data: CorporateSafetyProgramForm,
 ): Promise<ActionResponse<CorporateSafetyProgram>> {
   try {
-    const validated = corporateSafetyProgramSchema.parse(data);
+    const validated = corporateSafetyProgramFormSchema.parse(data);
     const item = await prisma.corporateSafetyProgram.create({
       data: {
         code: validated.code,
@@ -80,10 +68,10 @@ export async function createCorporateSafetyProgram(
 
 export async function updateCorporateSafetyProgram(
   id: number,
-  data: CorporateSafetyProgramFormData,
+  data: CorporateSafetyProgramForm,
 ): Promise<ActionResponse<CorporateSafetyProgram>> {
   try {
-    const validated = corporateSafetyProgramSchema.parse(data);
+    const validated = corporateSafetyProgramFormSchema.parse(data);
     const item = await prisma.corporateSafetyProgram.update({
       where: { id },
       data: {

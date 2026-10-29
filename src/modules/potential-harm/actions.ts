@@ -7,15 +7,7 @@ import type { PotentialHarm } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 
-const potentialHarmSchema = z.object({
-  description: z
-    .string()
-    .trim()
-    .min(1, "La descripción es obligatoria")
-    .max(255, "La descripción no puede superar los 255 caracteres"),
-});
-
-export type PotentialHarmFormData = z.infer<typeof potentialHarmSchema>;
+import { PotentialHarmForm, potentialHarmFormSchema } from "./types";
 
 export async function getPotentialHarms(): Promise<ActionResponse<PotentialHarm[]>> {
   "use cache";
@@ -37,10 +29,10 @@ export async function getPotentialHarms(): Promise<ActionResponse<PotentialHarm[
 }
 
 export async function createPotentialHarm(
-  data: PotentialHarmFormData,
+  data: PotentialHarmForm,
 ): Promise<ActionResponse<PotentialHarm>> {
   try {
-    const validated = potentialHarmSchema.parse(data);
+    const validated = potentialHarmFormSchema.parse(data);
     const item = await prisma.potentialHarm.create({
       data: {
         description: validated.description,
@@ -73,10 +65,10 @@ export async function createPotentialHarm(
 
 export async function updatePotentialHarm(
   id: number,
-  data: PotentialHarmFormData,
+  data: PotentialHarmForm,
 ): Promise<ActionResponse<PotentialHarm>> {
   try {
-    const validated = potentialHarmSchema.parse(data);
+    const validated = potentialHarmFormSchema.parse(data);
     const item = await prisma.potentialHarm.update({
       where: { id },
       data: {
