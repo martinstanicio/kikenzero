@@ -1,10 +1,6 @@
 import type { Measure } from "@/generated/prisma/client";
 
-export enum MeasureStatus {
-  IMPLEMENTADA = "Implementada",
-  PENDIENTE = "Pendiente",
-  VENCIDA = "Vencida",
-}
+import { MeasureStatus } from "./types";
 
 export function getMeasureStatus(measure: Measure): MeasureStatus {
   if (measure.actualImplementationDate) return MeasureStatus.IMPLEMENTADA;

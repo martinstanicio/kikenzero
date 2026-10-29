@@ -1,5 +1,5 @@
-import { getMeasures } from "@/actions/measure";
 import { MeasureList } from "@/components/measure/measure-list";
+import { getMeasures } from "@/modules/measures";
 
 export const metadata = {
   title: "Medidas | Kikenzero",
