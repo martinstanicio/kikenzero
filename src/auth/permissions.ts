@@ -21,14 +21,7 @@ export const admin = ac.newRole({
   ...adminAc.statements,
 });
 
-export const roles = {
-  tm,
-  tl,
-  gl,
-  hse,
-  management,
-  admin,
-} as const;
+export const roles = { tm, tl, gl, hse, management, admin } as const;
 
 export type UserRole = keyof typeof roles;
 
