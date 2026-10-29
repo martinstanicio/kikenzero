@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "prebuild": "npm run permissions:generate",
     "start": "next start",
     "lint": "oxlint --fix",
     "format": "oxfmt --write",
     "check": "oxlint --fix && oxfmt --write",
+    "permissions:generate": "ts-node src/scripts/generate-permissions.ts",
     "prisma:format": "prisma format",
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate"
@@ -51,6 +53,7 @@
     "oxlint": "^1.89.0",
     "prisma": "^7.10.0",
     "tailwindcss": "^4",
+    "ts-node": "^10.9.2",
     "typescript": "^5"
   }
 }

@@ -7,8 +7,8 @@ import type { Incident } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 
-import { IncidentForm, incidentFormSchema } from "./types";
-import { generateTitle } from "./util";
+import { IncidentForm, incidentFormSchema } from "../types";
+import { generateTitle } from "../util";
 
 export async function createIncident(
   data: IncidentForm,
