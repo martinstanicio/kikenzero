@@ -279,6 +279,7 @@ model RolePermission {
 model Incident {
   id               Int      @id @default(autoincrement())
   title            String   @map("titulo") @db.VarChar(50)
+  type             String   @map("tipo") @db.Char(1)
   description      String   @map("descripcion") @db.NVarChar(Max)
   incidentDateTime DateTime @map("fecha_hora_incidente")
   reportDateTime   DateTime @map("fecha_hora_informe")
