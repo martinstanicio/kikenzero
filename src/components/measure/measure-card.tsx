@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/card";
 import type { Measure } from "@/generated/prisma/client";
 import { formatDate } from "@/lib/util";
-import { MeasureStatus, getMeasureStatus } from "@/modules/measures";
+import { MeasureStatus, getMeasureStatus } from "@/modules/measure";
 
 export type MeasureCardProps = React.ComponentProps<typeof Card> & {
   measure: Measure;
