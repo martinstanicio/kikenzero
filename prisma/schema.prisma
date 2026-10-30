@@ -302,7 +302,7 @@ model Incident {
   isPrivacyCase        Boolean @map("es_caso_privacidad")
   isOffsite            Boolean @map("es_fuera_instalaciones")
 
-  manager            Employee            @relation("IncidentManager", fields: [managerId], references: [id])
+  manager            Employee            @relation("IncidentManager", fields: [managerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   shopAxis           ShopAxis?           @relation(fields: [shopAxisId], references: [id])
   operationProcedure OperationProcedure? @relation(fields: [operationProcedureId], references: [id])
   workClassification WorkClassification? @relation(fields: [workClassificationId], references: [id])
