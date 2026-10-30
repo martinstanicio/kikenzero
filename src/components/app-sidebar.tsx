@@ -3,13 +3,14 @@
 import { IconShield } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type * as React from "react";
+import { useEffect, useState } from "react";
 
 import {
   type NavigationItem,
   mainNavigationItems,
   secondaryNavigationItems,
 } from "@/app/navigation";
+import { authClient, useSession } from "@/auth/client";
 import { AppUser } from "@/components/app-user";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
@@ -31,6 +32,70 @@ export function AppSidebar({
 }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
   const { state } = useSidebar();
+  const { data: session, isPending } = useSession();
+  const [visibleMainNavigationItems, setVisibleMainNavigationItems] = useState<NavigationItem[]>(
+    [],
+  );
+  const [visibleSecondaryNavigationItems, setVisibleSecondaryNavigationItems] = useState<
+    NavigationItem[]
+  >([]);
+  const [isCheckingPermissions, setIsCheckingPermissions] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function checkPermissions() {
+      if (isPending) return;
+
+      if (!session?.user) {
+        if (isMounted) {
+          setVisibleMainNavigationItems([]);
+          setVisibleSecondaryNavigationItems([]);
+          setIsCheckingPermissions(false);
+        }
+
+        return;
+      }
+
+      const filterItems = async (items: NavigationItem[]) => {
+        const itemChecks = await Promise.all(
+          items.map(async (item) => {
+            if (Object.keys(item.permissions).length === 0) return item;
+
+            try {
+              const res = await authClient.admin.hasPermission({
+                permissions: item.permissions,
+                userId: session.user.id,
+              });
+
+              if (res.data?.success) return item;
+            } catch {}
+
+            return null;
+          }),
+        );
+
+        return itemChecks.filter((item): item is NavigationItem => item !== null);
+      };
+
+      const [filteredMain, filteredSecondary] = await Promise.all([
+        filterItems(mainNavigationItems),
+        filterItems(secondaryNavigationItems),
+      ]);
+
+      if (!isMounted) return;
+
+      setVisibleMainNavigationItems(filteredMain);
+      setVisibleSecondaryNavigationItems(filteredSecondary);
+      setIsCheckingPermissions(false);
+    }
+
+    void checkPermissions();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [session?.user?.id, isPending]);
 
   const renderMenuItem = (item: NavigationItem) => (
     <SidebarMenuItem key={item.name}>
@@ -63,17 +128,21 @@ export function AppSidebar({
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent className="flex flex-col gap-2">
-            <SidebarMenu>{mainNavigationItems.map(renderMenuItem)}</SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {!isCheckingPermissions && visibleMainNavigationItems.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupContent className="flex flex-col gap-2">
+              <SidebarMenu>{visibleMainNavigationItems.map(renderMenuItem)}</SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
 
-        <SidebarGroup className="mt-auto">
-          <SidebarGroupContent>
-            <SidebarMenu>{secondaryNavigationItems.map(renderMenuItem)}</SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {!isCheckingPermissions && visibleSecondaryNavigationItems.length > 0 && (
+          <SidebarGroup className="mt-auto">
+            <SidebarGroupContent>
+              <SidebarMenu>{visibleSecondaryNavigationItems.map(renderMenuItem)}</SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
       </SidebarContent>
 
       <SidebarFooter>

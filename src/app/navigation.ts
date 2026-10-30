@@ -1,9 +1,12 @@
-import { type Icon, IconChartBarPopular } from "@tabler/icons-react";
+import { type Icon, IconChartBarPopular, IconFall } from "@tabler/icons-react";
+
+import type { Permissions } from "@/auth/permissions";
 
 export type NavigationItem = {
   name: string;
   href: string;
   icon: Icon;
+  permissions: Permissions;
 };
 
 export const mainNavigationItems: NavigationItem[] = [
@@ -11,6 +14,13 @@ export const mainNavigationItems: NavigationItem[] = [
     name: "Dashboard",
     href: "/",
     icon: IconChartBarPopular,
+    permissions: {},
+  },
+  {
+    name: "Incidents",
+    href: "/incidentes",
+    icon: IconFall,
+    permissions: { incident: ["read"] },
   },
   // {
   //   name: "Procesos",
