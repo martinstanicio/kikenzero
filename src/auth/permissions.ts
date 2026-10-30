@@ -10,21 +10,37 @@ export const statement = {
 
 export const ac = createAccessControl(statement);
 
-export const tm = ac.newRole({});
+export const tm = ac.newRole({
+  incident: ["read"],
+});
 
-export const tl = ac.newRole({});
+export const tl = ac.newRole({
+  ...tm.statements,
+});
 
-export const gl = ac.newRole({});
+export const gl = ac.newRole({
+  ...tl.statements,
+});
 
-export const hse = ac.newRole({});
+export const hse = ac.newRole({
+  ...tm.statements,
+});
 
-export const management = ac.newRole({});
+export const management = ac.newRole({
+  ...tm.statements,
+});
 
 export const admin = ac.newRole({
   ...adminAc.statements,
 });
 
 export const roles = { tm, tl, gl, hse, management, admin } as const;
+
+type Statements = typeof statement;
+
+export type Permissions = {
+  readonly [K in keyof Statements]?: Statements[K][number][] | undefined;
+};
 
 export type UserRole = keyof typeof roles;
 
