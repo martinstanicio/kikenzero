@@ -8,7 +8,7 @@ import type { ActionResponse } from "@/lib/types";
 import { withPermission } from "@/lib/with-permission";
 
 export const deleteIncident = withPermission(
-  "incident:delete",
+  { incident: ["delete"] },
   async (id: number, deletedBy: number): Promise<ActionResponse<Incident>> => {
     try {
       const incident = await prisma.incident.update({

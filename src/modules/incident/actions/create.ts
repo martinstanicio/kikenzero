@@ -12,7 +12,7 @@ import { IncidentForm, incidentFormSchema } from "../types";
 import { generateTitle } from "../util";
 
 export const createIncident = withPermission(
-  "incident:create",
+  { incident: ["create"] },
   async (data: IncidentForm, createdBy: number): Promise<ActionResponse<Incident>> => {
     "use cache";
     cacheTag("incidents");

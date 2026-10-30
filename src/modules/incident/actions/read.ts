@@ -8,7 +8,7 @@ import type { ActionResponse } from "@/lib/types";
 import { withPermission } from "@/lib/with-permission";
 
 export const getIncidents = withPermission(
-  "incident:read",
+  { incident: ["read"] },
   async (): Promise<ActionResponse<Incident[]>> => {
     "use cache";
     cacheTag("incidents");
@@ -32,7 +32,7 @@ export const getIncidents = withPermission(
 );
 
 export const getIncident = withPermission(
-  "incident:read",
+  { incident: ["read"] },
   async (id: number): Promise<ActionResponse<Incident>> => {
     "use cache";
     cacheTag("incidents");
