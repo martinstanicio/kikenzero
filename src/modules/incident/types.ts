@@ -4,7 +4,6 @@ export const incidentFormSchema = z.object({
   type: z.enum(["T", "E"]),
   description: z.string().trim().min(1, "La descripción es obligatoria"),
   incidentDateTime: z.coerce.date(),
-  reportDateTime: z.coerce.date(),
   location: z.string().trim().min(1, "La ubicación es obligatoria"),
   area: z.string().trim().optional(),
   department: z.string().trim().min(1, "El departamento es obligatorio"),

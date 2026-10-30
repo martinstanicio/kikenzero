@@ -282,7 +282,6 @@ model Incident {
   type             String   @map("tipo") @db.Char(1)
   description      String   @map("descripcion") @db.NVarChar(Max)
   incidentDateTime DateTime @map("fecha_hora_incidente")
-  reportDateTime   DateTime @map("fecha_hora_informe")
   location         String   @map("ubicacion") @db.NVarChar(255)
   area             String?  @map("area") @db.NVarChar(255)
   department       String   @map("departamento") @db.NVarChar(255)
