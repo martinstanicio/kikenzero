@@ -3,12 +3,11 @@
 import { cacheTag, revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 
-import type { Incident } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { withPermission } from "@/lib/with-permission";
 
-import { IncidentForm, incidentFormSchema } from "../types";
+import { Incident, IncidentForm, incidentFormSchema } from "../types";
 import { generateTitle } from "../util";
 
 export const createIncident = withPermission(

@@ -2,10 +2,11 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 
-import type { Incident } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { withPermission } from "@/lib/with-permission";
+
+import type { Incident } from "../types";
 
 export const deleteIncident = withPermission(
   { incident: ["delete"] },

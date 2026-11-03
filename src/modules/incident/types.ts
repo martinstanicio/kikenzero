@@ -1,5 +1,7 @@
 import z from "zod";
 
+import type { Prisma } from "@/generated/prisma/client";
+
 export const incidentFormSchema = z.object({
   type: z.enum(["T", "E"]),
   description: z.string().trim().min(1, "La descripción es obligatoria"),
@@ -34,3 +36,12 @@ export const incidentFormSchema = z.object({
 });
 
 export type IncidentForm = z.infer<typeof incidentFormSchema>;
+
+export type { Incident } from "@/generated/prisma/client";
+
+export type IncidentWithCreatorSeverity = Prisma.IncidentGetPayload<{
+  include: {
+    creator: true;
+    severity: true;
+  };
+}>;
