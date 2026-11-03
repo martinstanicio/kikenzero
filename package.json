@@ -14,6 +14,7 @@
     "permissions:generate": "ts-node src/scripts/generate-permissions.ts",
     "prisma:format": "prisma format",
     "prisma:generate": "prisma generate",
+    "prisma:seed": "tsx prisma/seed.ts",
     "prisma:validate": "prisma validate"
   },
   "dependencies": {
@@ -54,6 +55,7 @@
     "prisma": "^7.10.0",
     "tailwindcss": "^4",
     "ts-node": "^10.9.2",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }
