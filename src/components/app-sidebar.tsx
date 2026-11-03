@@ -25,6 +25,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function AppSidebar({
   collapsible = "icon",
@@ -128,20 +129,56 @@ export function AppSidebar({
       </SidebarHeader>
 
       <SidebarContent>
-        {!isCheckingPermissions && visibleMainNavigationItems.length > 0 && (
-          <SidebarGroup>
-            <SidebarGroupContent className="flex flex-col gap-2">
-              <SidebarMenu>{visibleMainNavigationItems.map(renderMenuItem)}</SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
+        {isCheckingPermissions ? (
+          <>
+            <SidebarGroup>
+              <SidebarGroupContent className="flex flex-col gap-2">
+                <SidebarMenu>
+                  {Array.from({ length: 5 }, (_, index) => (
+                    <SidebarMenuItem key={index}>
+                      <SidebarMenuButton className="pointer-events-none">
+                        <Skeleton className="size-4 shrink-0" />
+                        <Skeleton className="h-4 w-32" />
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
 
-        {!isCheckingPermissions && visibleSecondaryNavigationItems.length > 0 && (
-          <SidebarGroup className="mt-auto">
-            <SidebarGroupContent>
-              <SidebarMenu>{visibleSecondaryNavigationItems.map(renderMenuItem)}</SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+            <SidebarGroup className="mt-auto">
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {Array.from({ length: 2 }, (_, index) => (
+                    <SidebarMenuItem key={index}>
+                      <SidebarMenuButton className="pointer-events-none">
+                        <Skeleton className="size-4 shrink-0" />
+                        <Skeleton className="h-4 w-24" />
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </>
+        ) : (
+          <>
+            {visibleMainNavigationItems.length > 0 && (
+              <SidebarGroup>
+                <SidebarGroupContent className="flex flex-col gap-2">
+                  <SidebarMenu>{visibleMainNavigationItems.map(renderMenuItem)}</SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            )}
+
+            {visibleSecondaryNavigationItems.length > 0 && (
+              <SidebarGroup className="mt-auto">
+                <SidebarGroupContent>
+                  <SidebarMenu>{visibleSecondaryNavigationItems.map(renderMenuItem)}</SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            )}
+          </>
         )}
       </SidebarContent>
 
