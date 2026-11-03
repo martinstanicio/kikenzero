@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Process } from "@/generated/prisma/client";
-import { formatDate } from "@/lib/util";
+import { formatDate } from "@/lib/datetime";
 
 export type ProcessCardProps = React.ComponentProps<typeof Card> & {
   process: Process;
