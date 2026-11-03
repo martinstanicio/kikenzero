@@ -28,11 +28,9 @@ import {
 } from "@/components/ui/table";
 import type { PersonalProtectiveEquipment } from "@/generated/prisma/client";
 import { type DataTableProps, dataTableFeatures } from "@/lib/data-table";
-import {
-  createPersonalProtectiveEquipment,
-  deletePersonalProtectiveEquipment,
-  updatePersonalProtectiveEquipment,
-} from "@/modules/personal-protective-equipment";
+import { createPersonalProtectiveEquipment } from "@/modules/personal-protective-equipment/actions/create";
+import { deletePersonalProtectiveEquipment } from "@/modules/personal-protective-equipment/actions/delete";
+import { updatePersonalProtectiveEquipment } from "@/modules/personal-protective-equipment/actions/update";
 
 export function DataTable({ initialData }: DataTableProps<PersonalProtectiveEquipment>) {
   const router = useRouter();

@@ -28,11 +28,9 @@ import {
 } from "@/components/ui/table";
 import type { CorporateSafetyProgram } from "@/generated/prisma/client";
 import { type DataTableProps, dataTableFeatures } from "@/lib/data-table";
-import {
-  createCorporateSafetyProgram,
-  deleteCorporateSafetyProgram,
-  updateCorporateSafetyProgram,
-} from "@/modules/corporate-safety-program";
+import { createCorporateSafetyProgram } from "@/modules/corporate-safety-program/actions/create";
+import { deleteCorporateSafetyProgram } from "@/modules/corporate-safety-program/actions/delete";
+import { updateCorporateSafetyProgram } from "@/modules/corporate-safety-program/actions/update";
 
 export function DataTable({ initialData }: DataTableProps<CorporateSafetyProgram>) {
   const router = useRouter();

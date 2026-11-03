@@ -1,5 +1,5 @@
 import { DataTable } from "@/components/corporate-safety-program/data-table";
-import { getCorporateSafetyPrograms } from "@/modules/corporate-safety-program";
+import { getCorporateSafetyPrograms } from "@/modules/corporate-safety-program/actions/read";
 
 export default async function CorporateSafetyProgramPage() {
   const result = await getCorporateSafetyPrograms();

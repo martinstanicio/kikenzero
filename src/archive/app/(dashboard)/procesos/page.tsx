@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { ProcessList } from "@/components/process/process-list";
-import { getProcesses } from "@/modules/process";
+import { getProcesses } from "@/modules/process/actions/read";
 
 export const metadata: Metadata = {
   title: "Procesos | Kikenzero",

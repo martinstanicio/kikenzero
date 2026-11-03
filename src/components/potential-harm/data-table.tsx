@@ -28,11 +28,9 @@ import {
 } from "@/components/ui/table";
 import type { PotentialHarm } from "@/generated/prisma/client";
 import { type DataTableProps, dataTableFeatures } from "@/lib/data-table";
-import {
-  createPotentialHarm,
-  deletePotentialHarm,
-  updatePotentialHarm,
-} from "@/modules/potential-harm";
+import { createPotentialHarm } from "@/modules/potential-harm/actions/create";
+import { deletePotentialHarm } from "@/modules/potential-harm/actions/delete";
+import { updatePotentialHarm } from "@/modules/potential-harm/actions/update";
 
 export function DataTable({ initialData }: DataTableProps<PotentialHarm>) {
   const router = useRouter();

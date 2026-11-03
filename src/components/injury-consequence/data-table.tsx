@@ -28,11 +28,9 @@ import {
 } from "@/components/ui/table";
 import type { InjuryConsequence } from "@/generated/prisma/client";
 import { type DataTableProps, dataTableFeatures } from "@/lib/data-table";
-import {
-  createInjuryConsequence,
-  deleteInjuryConsequence,
-  updateInjuryConsequence,
-} from "@/modules/injury-consequence";
+import { createInjuryConsequence } from "@/modules/injury-consequence/actions/create";
+import { deleteInjuryConsequence } from "@/modules/injury-consequence/actions/delete";
+import { updateInjuryConsequence } from "@/modules/injury-consequence/actions/update";
 
 export function DataTable({ initialData }: DataTableProps<InjuryConsequence>) {
   const router = useRouter();
