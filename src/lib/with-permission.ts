@@ -1,4 +1,6 @@
-import { authClient } from "@/auth/client";
+import { headers } from "next/headers";
+
+import { auth, getCurrentSession } from "@/auth";
 import type { Permissions } from "@/auth/permissions";
 
 export function withPermission<Args extends unknown[], Return>(
@@ -6,16 +8,19 @@ export function withPermission<Args extends unknown[], Return>(
   handler: (...args: Args) => Return,
 ): (...args: Args) => Promise<Awaited<Return>> {
   return async (...args: Args): Promise<Awaited<Return>> => {
-    const session = authClient.useSession();
+    const session = await getCurrentSession();
 
-    if (!session.data) throw new Error("Unauthorized: no session found.");
+    if (!session) throw new Error("Unauthorized: no session found.");
 
-    const res = await authClient.admin.hasPermission({
-      permissions,
-      userId: session.data.user.id,
+    const res = await auth.api.userHasPermission({
+      body: {
+        permissions,
+        userId: session.user.id,
+      },
+      headers: await headers(),
     });
 
-    if (!res.data?.success) throw new Error("Unauthorized: missing permissions.");
+    if (!res?.success) throw new Error("Unauthorized: missing permissions.");
 
     return await handler(...args);
   };
