@@ -129,57 +129,39 @@ export function AppSidebar({
       </SidebarHeader>
 
       <SidebarContent>
-        {isCheckingPermissions ? (
-          <>
-            <SidebarGroup>
-              <SidebarGroupContent className="flex flex-col gap-2">
-                <SidebarMenu>
-                  {Array.from({ length: 5 }, (_, index) => (
+        <SidebarGroup>
+          <SidebarGroupContent className="flex flex-col gap-2">
+            <SidebarMenu>
+              {isCheckingPermissions
+                ? Array.from({ length: 5 }, (_, index) => (
                     <SidebarMenuItem key={index}>
                       <SidebarMenuButton className="pointer-events-none">
                         <Skeleton className="size-4 shrink-0" />
                         <Skeleton className="h-4 w-32" />
                       </SidebarMenuButton>
                     </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
+                  ))
+                : visibleMainNavigationItems.map(renderMenuItem)}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
 
-            <SidebarGroup className="mt-auto">
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {Array.from({ length: 2 }, (_, index) => (
+        <SidebarGroup className="mt-auto">
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {isCheckingPermissions
+                ? Array.from({ length: 2 }, (_, index) => (
                     <SidebarMenuItem key={index}>
                       <SidebarMenuButton className="pointer-events-none">
                         <Skeleton className="size-4 shrink-0" />
                         <Skeleton className="h-4 w-24" />
                       </SidebarMenuButton>
                     </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </>
-        ) : (
-          <>
-            {visibleMainNavigationItems.length > 0 && (
-              <SidebarGroup>
-                <SidebarGroupContent className="flex flex-col gap-2">
-                  <SidebarMenu>{visibleMainNavigationItems.map(renderMenuItem)}</SidebarMenu>
-                </SidebarGroupContent>
-              </SidebarGroup>
-            )}
-
-            {visibleSecondaryNavigationItems.length > 0 && (
-              <SidebarGroup className="mt-auto">
-                <SidebarGroupContent>
-                  <SidebarMenu>{visibleSecondaryNavigationItems.map(renderMenuItem)}</SidebarMenu>
-                </SidebarGroupContent>
-              </SidebarGroup>
-            )}
-          </>
-        )}
+                  ))
+                : visibleSecondaryNavigationItems.map(renderMenuItem)}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter>

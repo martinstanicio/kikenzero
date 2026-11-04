@@ -6,7 +6,11 @@
     },
     "better-auth-docs": {
       "command": "npx",
-      "args": ["-y","auth@latest", "mcp"]
+      "args": ["-y", "auth@latest", "mcp"]
+    },
+    "shadcn": {
+      "command": "npx",
+      "args": ["-y", "shadcn@latest", "mcp"]
     }
   }
 }
