@@ -4,183 +4,424 @@ import { prisma } from "@/lib/prisma";
 async function main() {
   console.log("Iniciando seed de datos...");
 
-  // 1. Empleados
-  const creator = await auth.api.signUpEmail({
-    body: {
-      name: "John Doe",
-      email: "john.doe@kikenzero.com",
-      username: "12345678",
-      password: "12345678",
-      position: "Supervisor HSE",
-      organizationalUnit: "Seguridad e Higiene",
-    },
+  async function getOrCreateEmployee(body: {
+    name: string;
+    email: string;
+    username: string;
+    password: string;
+    position: string;
+    organizationalUnit: string;
+  }) {
+    const existing = await prisma.employee.findUnique({
+      where: { email: body.email },
+    });
+
+    if (existing) return { user: existing };
+
+    return await auth.api.signUpEmail({ body });
+  }
+
+  async function getOrCreateExternalPerson(data: {
+    firstName: string;
+    lastName: string;
+    phone: string;
+    email: string;
+    notes?: string;
+  }) {
+    const existing = await prisma.externalPerson.findFirst({
+      where: { email: data.email },
+    });
+
+    if (existing) return existing;
+
+    return await prisma.externalPerson.create({ data });
+  }
+
+  // 1. Empleados del sistema y de planta
+  const creator = await getOrCreateEmployee({
+    name: "John Doe",
+    email: "john.doe@kikenzero.com",
+    username: "12345678",
+    password: "12345678",
+    position: "Supervisor HSE",
+    organizationalUnit: "Seguridad e Higiene",
   });
 
-  const manager = await auth.api.signUpEmail({
-    body: {
-      name: "Carlos Gómez",
-      email: "carlos.gomez@kikenzero.com",
-      username: "87654321",
-      password: "87654321",
-      position: "Gerente de Planta",
-      organizationalUnit: "Dirección de Operaciones",
-    },
+  const manager = await getOrCreateEmployee({
+    name: "Carlos Gómez",
+    email: "carlos.gomez@kikenzero.com",
+    username: "87654321",
+    password: "87654321",
+    position: "Gerente de Planta",
+    organizationalUnit: "Dirección de Operaciones",
   });
 
-  // 2. Severidades
+  const emp1 = await getOrCreateEmployee({
+    name: "Lucas Benítez",
+    email: "lucas.benitez@kikenzero.com",
+    username: "20345678",
+    password: "Password123!",
+    position: "Operario de Montaje",
+    organizationalUnit: "Ensamble Final",
+  });
+
+  const emp2 = await getOrCreateEmployee({
+    name: "Mariana Costa",
+    email: "mariana.costa@kikenzero.com",
+    username: "20345679",
+    password: "Password123!",
+    position: "Técnica Electromecánica",
+    organizationalUnit: "Mantenimiento General",
+  });
+
+  const emp3 = await getOrCreateEmployee({
+    name: "Diego Fernández",
+    email: "diego.fernandez@kikenzero.com",
+    username: "20345680",
+    password: "Password123!",
+    position: "Conductor de Autoelevador",
+    organizationalUnit: "Logística y Almacén",
+  });
+
+  const emp4 = await getOrCreateEmployee({
+    name: "Sofía Romero",
+    email: "sofia.romero@kikenzero.com",
+    username: "20345681",
+    password: "Password123!",
+    position: "Inspectora de Calidad",
+    organizationalUnit: "Control Metrológico",
+  });
+
+  const emp5 = await getOrCreateEmployee({
+    name: "Javier Morales",
+    email: "javier.morales@kikenzero.com",
+    username: "20345682",
+    password: "Password123!",
+    position: "Soldador Especialista",
+    organizationalUnit: "Soldadura y Carrocería",
+  });
+
+  const emp6 = await getOrCreateEmployee({
+    name: "Valentina Rossi",
+    email: "valentina.rossi@kikenzero.com",
+    username: "20345683",
+    password: "Password123!",
+    position: "Operaria de Prensa",
+    organizationalUnit: "Estampado y Prensas",
+  });
+
+  // 2. Personas externas
+  const ext1 = await getOrCreateExternalPerson({
+    firstName: "Roberto",
+    lastName: "Méndez",
+    phone: "+54 11 4455-1234",
+    email: "roberto.mendez@translog.com",
+    notes: "Chofer de transporte logístico externo - TransLog",
+  });
+
+  const ext2 = await getOrCreateExternalPerson({
+    firstName: "Gabriela",
+    lastName: "Álvarez",
+    phone: "+54 11 4455-5678",
+    email: "gabriela.alvarez@techserv.com",
+    notes: "Supervisora de mantenimiento mecánico tercerizado - TechServ",
+  });
+
+  const ext3 = await getOrCreateExternalPerson({
+    firstName: "Esteban",
+    lastName: "Castro",
+    phone: "+54 11 4455-9012",
+    email: "esteban.castro@limpiezaplus.com",
+    notes: "Operario de saneamiento industrial y descontaminación - Limpieza Plus",
+  });
+
+  const ext4 = await getOrCreateExternalPerson({
+    firstName: "Laura",
+    lastName: "Gutiérrez",
+    phone: "+54 11 4455-3456",
+    email: "laura.gutierrez@robotica.com",
+    notes: "Ingeniera de integración de robótica industrial - Robótica Avanzada",
+  });
+
+  const ext5 = await getOrCreateExternalPerson({
+    firstName: "Marcelo",
+    lastName: "Vega",
+    phone: "+54 11 4455-7890",
+    email: "marcelo.vega@neumatech.com",
+    notes: "Técnico especialista en fluidos y redes neumáticas - NeumaTech",
+  });
+
+  const ext6 = await getOrCreateExternalPerson({
+    firstName: "Natalia",
+    lastName: "Suárez",
+    phone: "+54 11 4455-2345",
+    email: "natalia.suarez@safetyaudit.com",
+    notes: "Auditora externa de seguridad e higiene laboral - SafetyAudit Corp",
+  });
+
+  // 3. Severidades
   const severityCritical = await prisma.severity.upsert({
     where: { code: "S1" },
-    update: { name: "Severidad 1 - Crítica" },
-    create: { code: "S1", name: "Severidad 1 - Crítica" },
+    update: { name: "Crítica" },
+    create: { code: "S1", name: "Crítica" },
   });
 
   const severityMajor = await prisma.severity.upsert({
     where: { code: "S2" },
-    update: { name: "Severidad 2 - Grave" },
-    create: { code: "S2", name: "Severidad 2 - Grave" },
+    update: { name: "Grave" },
+    create: { code: "S2", name: "Grave" },
   });
 
   const severityModerate = await prisma.severity.upsert({
     where: { code: "S3" },
-    update: { name: "Severidad 3 - Moderada" },
-    create: { code: "S3", name: "Severidad 3 - Moderada" },
+    update: { name: "Moderada" },
+    create: { code: "S3", name: "Moderada" },
   });
 
   const severityMinor = await prisma.severity.upsert({
     where: { code: "S4" },
-    update: { name: "Severidad 4 - Leve" },
-    create: { code: "S4", name: "Severidad 4 - Leve" },
+    update: { name: "Leve" },
+    create: { code: "S4", name: "Leve" },
   });
 
-  // 3. Ejes de Taller (Shop Axis)
-  const shopAssembly = await prisma.shopAxis.create({ data: { name: "Línea de Ensamble" } });
+  // 4. Ejes de Taller (Shop Axis)
+  const shopAssembly =
+    (await prisma.shopAxis.findFirst({ where: { name: "Línea de Ensamble" } })) ??
+    (await prisma.shopAxis.create({ data: { name: "Línea de Ensamble" } }));
 
-  const shopStamping = await prisma.shopAxis.create({ data: { name: "Estampado y Prensas" } });
+  const shopStamping =
+    (await prisma.shopAxis.findFirst({ where: { name: "Estampado y Prensas" } })) ??
+    (await prisma.shopAxis.create({ data: { name: "Estampado y Prensas" } }));
 
-  const shopWelding = await prisma.shopAxis.create({ data: { name: "Soldadura y Carrocería" } });
+  const shopWelding =
+    (await prisma.shopAxis.findFirst({ where: { name: "Soldadura y Carrocería" } })) ??
+    (await prisma.shopAxis.create({ data: { name: "Soldadura y Carrocería" } }));
 
-  const shopPainting = await prisma.shopAxis.create({ data: { name: "Pintura" } });
+  const shopPainting =
+    (await prisma.shopAxis.findFirst({ where: { name: "Pintura" } })) ??
+    (await prisma.shopAxis.create({ data: { name: "Pintura" } }));
 
-  const shopLogistics = await prisma.shopAxis.create({ data: { name: "Logística y Almacén" } });
+  const shopLogistics =
+    (await prisma.shopAxis.findFirst({ where: { name: "Logística y Almacén" } })) ??
+    (await prisma.shopAxis.create({ data: { name: "Logística y Almacén" } }));
 
-  // 4. Procedimientos de Operación
-  const procStandard = await prisma.operationProcedure.create({
-    data: { name: "Operación Estándar (SOP)" },
-  });
+  // 5. Procedimientos de Operación
+  const procStandard =
+    (await prisma.operationProcedure.findFirst({ where: { name: "Operación Estándar (SOP)" } })) ??
+    (await prisma.operationProcedure.create({
+      data: { name: "Operación Estándar (SOP)" },
+    }));
 
-  const procNonStandard = await prisma.operationProcedure.create({
-    data: { name: "Operación No Estándar" },
-  });
+  const procNonStandard =
+    (await prisma.operationProcedure.findFirst({ where: { name: "Operación No Estándar" } })) ??
+    (await prisma.operationProcedure.create({
+      data: { name: "Operación No Estándar" },
+    }));
 
-  const procPreventive = await prisma.operationProcedure.create({
-    data: { name: "Mantenimiento Preventivo" },
-  });
+  const procPreventive =
+    (await prisma.operationProcedure.findFirst({ where: { name: "Mantenimiento Preventivo" } })) ??
+    (await prisma.operationProcedure.create({
+      data: { name: "Mantenimiento Preventivo" },
+    }));
 
-  const procCorrective = await prisma.operationProcedure.create({
-    data: { name: "Mantenimiento Correctivo" },
-  });
+  const procCorrective =
+    (await prisma.operationProcedure.findFirst({ where: { name: "Mantenimiento Correctivo" } })) ??
+    (await prisma.operationProcedure.create({
+      data: { name: "Mantenimiento Correctivo" },
+    }));
 
-  // 5. Clasificaciones de Trabajo
-  const workRoutine = await prisma.workClassification.create({
-    data: { name: "Trabajo de Rutina" },
-  });
+  // 6. Clasificaciones de Trabajo
+  const workRoutine =
+    (await prisma.workClassification.findFirst({ where: { name: "Trabajo de Rutina" } })) ??
+    (await prisma.workClassification.create({
+      data: { name: "Trabajo de Rutina" },
+    }));
 
-  const workNonRoutine = await prisma.workClassification.create({
-    data: { name: "Trabajo No Rutinario" },
-  });
+  const workNonRoutine =
+    (await prisma.workClassification.findFirst({ where: { name: "Trabajo No Rutinario" } })) ??
+    (await prisma.workClassification.create({
+      data: { name: "Trabajo No Rutinario" },
+    }));
 
-  const workSetup = await prisma.workClassification.create({
-    data: { name: "Puesta a Punto" },
-  });
+  const workSetup =
+    (await prisma.workClassification.findFirst({ where: { name: "Puesta a Punto" } })) ??
+    (await prisma.workClassification.create({
+      data: { name: "Puesta a Punto" },
+    }));
 
-  const workCleaning = await prisma.workClassification.create({
-    data: { name: "Limpieza y Despeje" },
-  });
+  const workCleaning =
+    (await prisma.workClassification.findFirst({ where: { name: "Limpieza y Despeje" } })) ??
+    (await prisma.workClassification.create({
+      data: { name: "Limpieza y Despeje" },
+    }));
 
-  // 6. Grados de Lesión
-  const injuryNone = await prisma.degreeOfInjury.create({
-    data: { name: "Sin Lesión (Casi Accidente)" },
-  });
+  // 7. Grados de Lesión
+  const injuryNone =
+    (await prisma.degreeOfInjury.findFirst({ where: { name: "Sin Lesión (Casi Accidente)" } })) ??
+    (await prisma.degreeOfInjury.create({
+      data: { name: "Sin Lesión (Casi Accidente)" },
+    }));
 
-  const injuryFirstAid = await prisma.degreeOfInjury.create({
-    data: { name: "Primeros Auxilios" },
-  });
+  const injuryFirstAid =
+    (await prisma.degreeOfInjury.findFirst({ where: { name: "Primeros Auxilios" } })) ??
+    (await prisma.degreeOfInjury.create({
+      data: { name: "Primeros Auxilios" },
+    }));
 
-  const injuryMedical = await prisma.degreeOfInjury.create({
-    data: { name: "Tratamiento Médico Sin Días Perdidos" },
-  });
+  const injuryMedical =
+    (await prisma.degreeOfInjury.findFirst({ where: { name: "Tratamiento Sin Días Perdidos" } })) ??
+    (await prisma.degreeOfInjury.create({
+      data: { name: "Tratamiento Médico Sin Días Perdidos" },
+    }));
 
-  const injuryLostTime = await prisma.degreeOfInjury.create({
-    data: { name: "Con Días Perdidos (LTI)" },
-  });
+  const injuryLostTime =
+    (await prisma.degreeOfInjury.findFirst({ where: { name: "Con Días Perdidos (LTI)" } })) ??
+    (await prisma.degreeOfInjury.create({
+      data: { name: "Con Días Perdidos (LTI)" },
+    }));
 
-  // 7. Rangos Yokoten
-  const yokotenPlant = await prisma.yokotenRank.create({
-    data: { name: "Rango A - Planta Completa" },
-  });
+  // 8. Rangos Yokoten
+  const yokotenPlant =
+    (await prisma.yokotenRank.findFirst({ where: { name: "Rango A - Planta Completa" } })) ??
+    (await prisma.yokotenRank.create({
+      data: { name: "Rango A - Planta Completa" },
+    }));
 
-  const yokotenProcess = await prisma.yokotenRank.create({
-    data: { name: "Rango B - Proceso Similar" },
-  });
+  const yokotenProcess =
+    (await prisma.yokotenRank.findFirst({ where: { name: "Rango B - Proceso Similar" } })) ??
+    (await prisma.yokotenRank.create({
+      data: { name: "Rango B - Proceso Similar" },
+    }));
 
-  const yokotenArea = await prisma.yokotenRank.create({
-    data: { name: "Rango C - Misma Área" },
-  });
+  const yokotenArea =
+    (await prisma.yokotenRank.findFirst({ where: { name: "Rango C - Misma Área" } })) ??
+    (await prisma.yokotenRank.create({
+      data: { name: "Rango C - Misma Área" },
+    }));
 
-  const yokotenWorkstation = await prisma.yokotenRank.create({
-    data: { name: "Rango D - Puesto Específico" },
-  });
+  const yokotenWorkstation =
+    (await prisma.yokotenRank.findFirst({ where: { name: "Rango D - Puesto Específico" } })) ??
+    (await prisma.yokotenRank.create({
+      data: { name: "Rango D - Puesto Específico" },
+    }));
 
-  // 8. Tipos de Empleo
-  const empPermanent = await prisma.employmentType.create({ data: { name: "Efectivo Planta" } });
+  // 9. Tipos de Empleo
+  const empPermanent =
+    (await prisma.employmentType.findFirst({ where: { name: "Efectivo Planta" } })) ??
+    (await prisma.employmentType.create({ data: { name: "Efectivo Planta" } }));
 
-  const empContractor = await prisma.employmentType.create({ data: { name: "Contratista" } });
+  const empContractor =
+    (await prisma.employmentType.findFirst({ where: { name: "Contratista" } })) ??
+    (await prisma.employmentType.create({ data: { name: "Contratista" } }));
 
-  const empTemporary = await prisma.employmentType.create({ data: { name: "Temporal" } });
+  const empTemporary =
+    (await prisma.employmentType.findFirst({ where: { name: "Temporal" } })) ??
+    (await prisma.employmentType.create({ data: { name: "Temporal" } }));
 
-  // 9. Frecuencia de Trabajo
-  const freqDaily = await prisma.workFrequency.create({ data: { name: "Diaria / Turno" } });
+  // 10. Frecuencia de Trabajo
+  const freqDaily =
+    (await prisma.workFrequency.findFirst({ where: { name: "Diaria / Turno" } })) ??
+    (await prisma.workFrequency.create({ data: { name: "Diaria / Turno" } }));
 
-  const freqWeekly = await prisma.workFrequency.create({ data: { name: "Semanal" } });
+  const freqWeekly =
+    (await prisma.workFrequency.findFirst({ where: { name: "Semanal" } })) ??
+    (await prisma.workFrequency.create({ data: { name: "Semanal" } }));
 
-  const freqOccasional = await prisma.workFrequency.create({ data: { name: "Ocasional" } });
+  const freqOccasional =
+    (await prisma.workFrequency.findFirst({ where: { name: "Ocasional" } })) ??
+    (await prisma.workFrequency.create({ data: { name: "Ocasional" } }));
 
-  // 10. Tipos de Puesto de Trabajo
-  const jobOperator = await prisma.jobType.create({ data: { name: "Operario de Producción" } });
+  // 11. Tipos de Puesto de Trabajo
+  const jobOperator =
+    (await prisma.jobType.findFirst({ where: { name: "Operario de Producción" } })) ??
+    (await prisma.jobType.create({ data: { name: "Operario de Producción" } }));
 
-  const jobTechnician = await prisma.jobType.create({ data: { name: "Técnico Electromecánico" } });
+  const jobTechnician =
+    (await prisma.jobType.findFirst({ where: { name: "Técnico Electromecánico" } })) ??
+    (await prisma.jobType.create({ data: { name: "Técnico Electromecánico" } }));
 
-  const jobForklift = await prisma.jobType.create({ data: { name: "Conductor de Autoelevador" } });
+  const jobForklift =
+    (await prisma.jobType.findFirst({ where: { name: "Conductor de Autoelevador" } })) ??
+    (await prisma.jobType.create({ data: { name: "Conductor de Autoelevador" } }));
 
-  const jobQuality = await prisma.jobType.create({ data: { name: "Inspector de Calidad" } });
+  const jobQuality =
+    (await prisma.jobType.findFirst({ where: { name: "Inspector de Calidad" } })) ??
+    (await prisma.jobType.create({ data: { name: "Inspector de Calidad" } }));
 
-  // 11. Clasificaciones
-  const classPinch = await prisma.classification.create({
-    data: { name: "Atrapamiento / Pellizco" },
-  });
+  // 12. Clasificaciones
+  const classPinch =
+    (await prisma.classification.findFirst({ where: { name: "Atrapamiento / Pellizco" } })) ??
+    (await prisma.classification.create({
+      data: { name: "Atrapamiento / Pellizco" },
+    }));
 
-  const classSlip = await prisma.classification.create({
-    data: { name: "Caída al mismo nivel" },
-  });
+  const classSlip =
+    (await prisma.classification.findFirst({ where: { name: "Caída al mismo nivel" } })) ??
+    (await prisma.classification.create({
+      data: { name: "Caída al mismo nivel" },
+    }));
 
-  const classImpact = await prisma.classification.create({
-    data: { name: "Golpe por o contra objeto" },
-  });
+  const classImpact =
+    (await prisma.classification.findFirst({ where: { name: "Golpe por o contra objeto" } })) ??
+    (await prisma.classification.create({
+      data: { name: "Golpe por o contra objeto" },
+    }));
 
-  const classThermal = await prisma.classification.create({
-    data: { name: "Contacto térmico" },
-  });
+  const classThermal =
+    (await prisma.classification.findFirst({ where: { name: "Contacto térmico" } })) ??
+    (await prisma.classification.create({
+      data: { name: "Contacto térmico" },
+    }));
 
-  const classChemical = await prisma.classification.create({
-    data: { name: "Contacto con sustancia química" },
-  });
+  const classChemical =
+    (await prisma.classification.findFirst({
+      where: { name: "Contacto con sustancia química" },
+    })) ??
+    (await prisma.classification.create({
+      data: { name: "Contacto con sustancia química" },
+    }));
 
-  const classErgonomic = await prisma.classification.create({
-    data: { name: "Sobreesfuerzo postural" },
-  });
+  const classErgonomic =
+    (await prisma.classification.findFirst({
+      where: { name: "Sobreesfuerzo postural" },
+    })) ??
+    (await prisma.classification.create({
+      data: { name: "Sobreesfuerzo postural" },
+    }));
 
-  // 12. Lista de Incidentes Ficticios
+  // 13. Colección variada de Incidentes
   const incidentsData = [
+    {
+      title: "26.11.04_TBAR(S2)T",
+      type: "T",
+      description:
+        "Desprendimiento de perno de fijación en brazo neumático durante ajuste de torque en celda de montaje de bastidor. Contusión en mano derecha asistida en centro médico interno.",
+      incidentDateTime: new Date("2026-11-04T08:30:00.000Z"),
+      location: "Línea de Bastidores - Puesto 08",
+      area: "Ensamble Final",
+      department: "Chasis y Montaje",
+      managerId: Number(manager.user.id),
+      machineEquipment: "Manipulador Neumático Dalmec PM-02",
+      severityId: severityMajor.id,
+      shopAxisId: shopAssembly.id,
+      operationProcedureId: procCorrective.id,
+      workClassificationId: workRoutine.id,
+      degreeOfInjuryId: injuryFirstAid.id,
+      yokotenRankId: yokotenProcess.id,
+      employmentTypeId: empPermanent.id,
+      workFrequencyId: freqDaily.id,
+      jobTypeId: jobOperator.id,
+      workstationName: "Estación 08 - Bastidor y Eje Trasero",
+      isGrabable: false,
+      isPrivacyCase: false,
+      isOffsite: false,
+      createdBy: Number(creator.user.id),
+      classifications: [classImpact.id, classPinch.id],
+      involvedEmployees: [Number(emp1.user.id), Number(emp5.user.id)],
+      involvedExternalPeople: [ext5.id],
+      witnessEmployees: [Number(emp4.user.id)],
+      witnessExternalPeople: [ext4.id],
+    },
     {
       title: "26.11.02_TBAR(S4)T",
       type: "T",
@@ -207,6 +448,10 @@ async function main() {
       isOffsite: false,
       createdBy: Number(creator.user.id),
       classifications: [classPinch.id],
+      involvedEmployees: [Number(emp1.user.id)],
+      involvedExternalPeople: [ext2.id],
+      witnessEmployees: [Number(emp2.user.id)],
+      witnessExternalPeople: [ext3.id],
     },
     {
       title: "26.10.31_TBAR(S3)T",
@@ -234,6 +479,10 @@ async function main() {
       isOffsite: false,
       createdBy: Number(creator.user.id),
       classifications: [classSlip.id],
+      involvedEmployees: [Number(emp6.user.id)],
+      involvedExternalPeople: [ext3.id],
+      witnessEmployees: [Number(emp3.user.id)],
+      witnessExternalPeople: [ext5.id],
     },
     {
       title: "26.10.28_TBAR(S3)T",
@@ -261,6 +510,10 @@ async function main() {
       isOffsite: false,
       createdBy: Number(creator.user.id),
       classifications: [classThermal.id],
+      involvedEmployees: [Number(emp5.user.id)],
+      involvedExternalPeople: [ext4.id],
+      witnessEmployees: [Number(emp4.user.id)],
+      witnessExternalPeople: [ext2.id],
     },
     {
       title: "26.10.25_TBAR(S2)E",
@@ -288,12 +541,16 @@ async function main() {
       isOffsite: false,
       createdBy: Number(creator.user.id),
       classifications: [classImpact.id],
+      involvedEmployees: [Number(emp3.user.id)],
+      involvedExternalPeople: [ext1.id],
+      witnessEmployees: [Number(emp1.user.id)],
+      witnessExternalPeople: [ext6.id],
     },
     {
       title: "26.10.22_TBAR(S4)T",
       type: "T",
       description:
-        "Desprendimiento de manguera flexible de aire comprimido por rotura de abrazadera en la línea de ensamble de puertas. La línea fue detenida de inmediato sin consecuencias para el personal.",
+        "Desprendimiento de manguera flexible de aire comprimido por rotura de abrazadera en la línea de ensamble de puertas. La línea fue detenida de inmediato sin consecuencias para el personal. (Reporte desestimado y eliminado por duplicación en el relevo de turno).",
       incidentDateTime: new Date("2026-10-22T08:10:00.000Z"),
       location: "Línea de Puertas - Estación 6",
       area: "Ensamble",
@@ -314,7 +571,13 @@ async function main() {
       isPrivacyCase: false,
       isOffsite: false,
       createdBy: Number(creator.user.id),
+      deletedAt: new Date("2026-10-23T11:00:00.000Z"),
+      deletedBy: Number(manager.user.id),
       classifications: [classImpact.id],
+      involvedEmployees: [Number(emp2.user.id)],
+      involvedExternalPeople: [ext5.id],
+      witnessEmployees: [Number(emp1.user.id)],
+      witnessExternalPeople: [ext4.id],
     },
     {
       title: "26.10.19_TBAR(S3)T",
@@ -342,6 +605,10 @@ async function main() {
       isOffsite: false,
       createdBy: Number(creator.user.id),
       classifications: [classErgonomic.id],
+      involvedEmployees: [Number(emp1.user.id)],
+      involvedExternalPeople: [ext1.id],
+      witnessEmployees: [Number(emp5.user.id)],
+      witnessExternalPeople: [ext6.id],
     },
     {
       title: "26.10.15_TBAR(S2)T",
@@ -369,12 +636,16 @@ async function main() {
       isOffsite: false,
       createdBy: Number(creator.user.id),
       classifications: [classImpact.id],
+      involvedEmployees: [Number(emp5.user.id), Number(emp1.user.id)],
+      involvedExternalPeople: [ext2.id],
+      witnessEmployees: [Number(emp2.user.id)],
+      witnessExternalPeople: [ext3.id],
     },
     {
       title: "26.10.12_TBAR(S4)T",
       type: "T",
       description:
-        "Salpicadura de disolvente desengrasante en antiparras de protección durante la limpieza de cabina de pintura. El equipo de protección personal impidió el contacto ocular directo.",
+        "Salpicadura de disolvente desengrasante en antiparras de protección durante la limpieza de cabina de pintura. El equipo de protección personal impidió el contacto ocular directo. (Eliminado del registro de incidentes al corroborarse cumplimiento preventivo e integrarse al plan de observaciones).",
       incidentDateTime: new Date("2026-10-12T10:05:00.000Z"),
       location: "Cabina de Pintura #2",
       area: "Pintura",
@@ -395,7 +666,13 @@ async function main() {
       isPrivacyCase: false,
       isOffsite: false,
       createdBy: Number(creator.user.id),
+      deletedAt: new Date("2026-10-13T17:00:00.000Z"),
+      deletedBy: Number(creator.user.id),
       classifications: [classChemical.id],
+      involvedEmployees: [Number(emp6.user.id)],
+      involvedExternalPeople: [ext3.id],
+      witnessEmployees: [Number(emp4.user.id)],
+      witnessExternalPeople: [ext5.id],
     },
     {
       title: "26.10.08_TBAR(S4)E",
@@ -420,9 +697,13 @@ async function main() {
       workstationName: "Portón 5 - Ingreso de Proveedores",
       isGrabable: false,
       isPrivacyCase: false,
-      isOffsite: false,
+      isOffsite: true,
       createdBy: Number(creator.user.id),
       classifications: [classImpact.id],
+      involvedEmployees: [Number(emp3.user.id)],
+      involvedExternalPeople: [ext1.id],
+      witnessEmployees: [Number(emp1.user.id)],
+      witnessExternalPeople: [ext6.id],
     },
     {
       title: "26.10.04_TBAR(S3)T",
@@ -450,6 +731,10 @@ async function main() {
       isOffsite: false,
       createdBy: Number(creator.user.id),
       classifications: [classImpact.id],
+      involvedEmployees: [Number(emp4.user.id)],
+      involvedExternalPeople: [ext4.id],
+      witnessEmployees: [Number(emp2.user.id)],
+      witnessExternalPeople: [ext2.id],
     },
     {
       title: "26.09.29_TBAR(S1)T",
@@ -477,6 +762,10 @@ async function main() {
       isOffsite: false,
       createdBy: Number(creator.user.id),
       classifications: [classPinch.id],
+      involvedEmployees: [Number(emp6.user.id)],
+      involvedExternalPeople: [ext5.id],
+      witnessEmployees: [Number(emp5.user.id)],
+      witnessExternalPeople: [ext4.id],
     },
     {
       title: "26.09.22_TBAR(S4)T",
@@ -504,20 +793,160 @@ async function main() {
       isOffsite: false,
       createdBy: Number(creator.user.id),
       classifications: [classSlip.id],
+      involvedEmployees: [Number(emp2.user.id)],
+      involvedExternalPeople: [ext2.id],
+      witnessEmployees: [Number(emp3.user.id)],
+      witnessExternalPeople: [ext3.id],
+    },
+    {
+      title: "26.09.15_TBAR(S1)E",
+      type: "E",
+      description:
+        "Fuga repentina de vapor a alta presión en tubería de suministro aéreo en playón de descarga externa mientras camión cisterna efectuaba maniobra de desacople. Evacuación preventiva inmediata.",
+      incidentDateTime: new Date("2026-09-15T11:15:00.000Z"),
+      location: "Playón de Descarga de Combustibles",
+      area: "Servicios de Planta",
+      department: "Energías y Fluidos",
+      managerId: Number(manager.user.id),
+      machineEquipment: "Caldera Industrial y Red de Vapor V-12",
+      severityId: severityCritical.id,
+      shopAxisId: shopLogistics.id,
+      operationProcedureId: procStandard.id,
+      workClassificationId: workRoutine.id,
+      degreeOfInjuryId: injuryNone.id,
+      yokotenRankId: yokotenPlant.id,
+      employmentTypeId: empContractor.id,
+      workFrequencyId: freqOccasional.id,
+      jobTypeId: jobTechnician.id,
+      workstationName: "Plataforma de Descarga #1",
+      isGrabable: true,
+      isPrivacyCase: false,
+      isOffsite: true,
+      createdBy: Number(creator.user.id),
+      classifications: [classThermal.id],
+      involvedEmployees: [Number(emp3.user.id)],
+      involvedExternalPeople: [ext1.id, ext5.id],
+      witnessEmployees: [Number(emp2.user.id)],
+      witnessExternalPeople: [ext6.id],
+    },
+    {
+      title: "26.09.10_TBAR(S2)E",
+      type: "E",
+      description:
+        "Colisión a baja velocidad entre transporte de proveedor logístico y contenedor de residuos fuera de instalaciones. (Anulado del registro activo fabril por haber ocurrido fuera del predio fabril bajo jurisdicción comunal).",
+      incidentDateTime: new Date("2026-09-10T14:20:00.000Z"),
+      location: "Ruta de Enlace Portón 3 a Colectora",
+      area: "Acceso Perimetral",
+      department: "Logística Externa",
+      managerId: Number(manager.user.id),
+      machineEquipment: "Camión de Carga Pesada Mercedes Benz",
+      severityId: severityMajor.id,
+      shopAxisId: shopLogistics.id,
+      operationProcedureId: procStandard.id,
+      workClassificationId: workRoutine.id,
+      degreeOfInjuryId: injuryNone.id,
+      yokotenRankId: yokotenArea.id,
+      employmentTypeId: empContractor.id,
+      workFrequencyId: freqDaily.id,
+      jobTypeId: jobForklift.id,
+      workstationName: "Colectora Acceso Sur",
+      isGrabable: false,
+      isPrivacyCase: false,
+      isOffsite: true,
+      createdBy: Number(creator.user.id),
+      deletedAt: new Date("2026-09-11T09:30:00.000Z"),
+      deletedBy: Number(manager.user.id),
+      classifications: [classImpact.id],
+      involvedEmployees: [Number(emp3.user.id)],
+      involvedExternalPeople: [ext1.id],
+      witnessEmployees: [Number(emp4.user.id)],
+      witnessExternalPeople: [ext6.id],
+    },
+    {
+      title: "26.09.05_TBAR(S3)E",
+      type: "E",
+      description:
+        "Reporte preliminar por emanación de vapores en cabina de mezcla de pintura. (Eliminado del sistema tras comprobarse que se trataba de una prueba programada de extracción previamente aprobada y no un incidente real).",
+      incidentDateTime: new Date("2026-09-05T16:00:00.000Z"),
+      location: "Laboratorio de Mezcla de Tintas",
+      area: "Pintura",
+      department: "Laboratorio Químico",
+      managerId: Number(manager.user.id),
+      machineEquipment: "Campana Extractora de Gases CE-04",
+      severityId: severityModerate.id,
+      shopAxisId: shopPainting.id,
+      operationProcedureId: procNonStandard.id,
+      workClassificationId: workNonRoutine.id,
+      degreeOfInjuryId: injuryNone.id,
+      yokotenRankId: yokotenWorkstation.id,
+      employmentTypeId: empContractor.id,
+      workFrequencyId: freqWeekly.id,
+      jobTypeId: jobOperator.id,
+      workstationName: "Cabina de Formulación Química",
+      isGrabable: false,
+      isPrivacyCase: false,
+      isOffsite: false,
+      createdBy: Number(creator.user.id),
+      deletedAt: new Date("2026-09-06T12:00:00.000Z"),
+      deletedBy: Number(creator.user.id),
+      classifications: [classChemical.id],
+      involvedEmployees: [Number(emp1.user.id)],
+      involvedExternalPeople: [ext3.id],
+      witnessEmployees: [Number(emp6.user.id)],
+      witnessExternalPeople: [ext2.id],
     },
   ];
 
   for (const incident of incidentsData) {
-    const { classifications, ...incidentData } = incident;
+    const {
+      classifications,
+      involvedEmployees,
+      involvedExternalPeople,
+      witnessEmployees,
+      witnessExternalPeople,
+      deletedAt,
+      deletedBy,
+      ...incidentData
+    } = incident;
+
+    const existing = await prisma.incident.findFirst({
+      where: { title: incident.title },
+    });
+
+    if (existing) {
+      await prisma.incident.delete({
+        where: { id: existing.id },
+      });
+    }
 
     await prisma.incident.create({
       data: {
         ...incidentData,
+        deletedAt,
+        deletedBy,
         classifications: {
           connect: classifications.map((id) => ({ id })),
         },
+        involvedEmployees: {
+          connect: involvedEmployees.map((id) => ({ id })),
+        },
+        involvedExternalPeople: {
+          connect: involvedExternalPeople.map((id) => ({ id })),
+        },
+        witnessEmployees: {
+          connect: witnessEmployees.map((id) => ({ id })),
+        },
+        witnessExternalPeople: {
+          connect: witnessExternalPeople.map((id) => ({ id })),
+        },
       },
-      include: { classifications: true },
+      include: {
+        classifications: true,
+        involvedEmployees: true,
+        involvedExternalPeople: true,
+        witnessEmployees: true,
+        witnessExternalPeople: true,
+      },
     });
 
     console.log(`Incidente creado: ${incident.title}`);
