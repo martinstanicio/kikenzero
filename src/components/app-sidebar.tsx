@@ -2,8 +2,7 @@
 
 import { IconShield } from "@tabler/icons-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 import {
   type NavigationItem,
@@ -11,6 +10,7 @@ import {
   secondaryNavigationItems,
 } from "@/app/navigation";
 import { authClient, useSession } from "@/auth/client";
+import { AppSidebarMenuItem } from "@/components/app-sidebar-menu-item";
 import { AppUser } from "@/components/app-user";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
@@ -31,7 +31,6 @@ export function AppSidebar({
   collapsible = "icon",
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
-  const pathname = usePathname();
   const { state } = useSidebar();
   const { data: session, isPending } = useSession();
   const [visibleMainNavigationItems, setVisibleMainNavigationItems] = useState<NavigationItem[]>(
@@ -98,19 +97,6 @@ export function AppSidebar({
     };
   }, [session?.user?.id, isPending]);
 
-  const renderMenuItem = (item: NavigationItem) => (
-    <SidebarMenuItem key={item.name}>
-      <SidebarMenuButton
-        isActive={item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)}
-        render={<Link href={item.href} />}
-        tooltip={item.name}
-      >
-        <item.icon />
-        <span>{item.name}</span>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
-  );
-
   return (
     <Sidebar collapsible={collapsible} {...props}>
       <SidebarHeader>
@@ -141,7 +127,11 @@ export function AppSidebar({
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   ))
-                : visibleMainNavigationItems.map(renderMenuItem)}
+                : visibleMainNavigationItems.map((item) => (
+                    <Suspense key={item.name}>
+                      <AppSidebarMenuItem item={item} />
+                    </Suspense>
+                  ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -158,7 +148,11 @@ export function AppSidebar({
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   ))
-                : visibleSecondaryNavigationItems.map(renderMenuItem)}
+                : visibleSecondaryNavigationItems.map((item) => (
+                    <Suspense key={item.name}>
+                      <AppSidebarMenuItem item={item} />
+                    </Suspense>
+                  ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
