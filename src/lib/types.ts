@@ -1,3 +1,5 @@
+import { useSession } from "@/auth/client";
+
 export type ActionResponse<T = void> =
   | { success: true; data: T }
   | {
@@ -7,3 +9,5 @@ export type ActionResponse<T = void> =
         errors: unknown[];
       };
     };
+
+export type User = NonNullable<ReturnType<typeof useSession>["data"]>["user"];
