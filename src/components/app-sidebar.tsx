@@ -11,7 +11,7 @@ import {
 } from "@/app/navigation";
 import { authClient, useSession } from "@/auth/client";
 import { AppSidebarMenuItem } from "@/components/app-sidebar-menu-item";
-import { AppUser } from "@/components/app-user";
+import { AppSidebarUser } from "@/components/app-sidebar-user";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
   Sidebar,
@@ -160,7 +160,7 @@ export function AppSidebar({
 
       <SidebarFooter>
         <ThemeToggle state={state} />
-        <AppUser />
+        <AppSidebarUser />
       </SidebarFooter>
     </Sidebar>
   );

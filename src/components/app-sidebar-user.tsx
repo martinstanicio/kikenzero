@@ -25,7 +25,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { getInitials } from "@/lib/util";
 
-export function AppUser() {
+export function AppSidebarUser() {
   const router = useRouter();
   const { isMobile } = useSidebar();
   const { data: session, isPending } = useSession();
