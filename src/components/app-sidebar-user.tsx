@@ -25,7 +25,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { getInitials } from "@/lib/util";
 
-export function AppSidebarUser() {
+export function AppSidebarUser(props: React.ComponentProps<typeof SidebarMenu>) {
   const router = useRouter();
   const { isMobile } = useSidebar();
   const { data: session, isPending } = useSession();
@@ -63,7 +63,7 @@ export function AppSidebarUser() {
   const initials = getInitials(user.name);
 
   return (
-    <SidebarMenu>
+    <SidebarMenu {...props}>
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
