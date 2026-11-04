@@ -5,9 +5,7 @@ import { cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { withPermission } from "@/lib/with-permission";
-import type { IncidentWithCreatorSeverity } from "@/modules/incident/types";
-
-import type { Incident } from "../types";
+import type { IncidentWithCreatorSeverity, IncidentWithDetails } from "@/modules/incident/types";
 
 export const getIncidents = withPermission(
   { incident: ["read"] },
@@ -42,14 +40,44 @@ export const getIncidents = withPermission(
 
 export const getIncident = withPermission(
   { incident: ["read"] },
-  async (id: number): Promise<ActionResponse<Incident>> => {
+  async (id: number): Promise<ActionResponse<IncidentWithDetails>> => {
     "use cache";
     cacheTag("incidents");
 
     try {
-      const incident = await prisma.incident.findFirstOrThrow({
-        where: { id, deletedAt: null },
+      const incident = await prisma.incident.findUnique({
+        where: { id },
+        include: {
+          creator: true,
+          deleter: true,
+          severity: true,
+          manager: true,
+          involvedEmployees: true,
+          involvedExternalPeople: true,
+          attachments: true,
+          classifications: true,
+          witnessEmployees: true,
+          witnessExternalPeople: true,
+          shopAxis: true,
+          operationProcedure: true,
+          workClassification: true,
+          degreeOfInjury: true,
+          yokotenRank: true,
+          employmentType: true,
+          workFrequency: true,
+          jobType: true,
+        },
       });
+
+      if (!incident) {
+        return {
+          success: false,
+          data: {
+            message: "Incidente no encontrado",
+            errors: ["Incidente no encontrado"],
+          },
+        };
+      }
 
       return { success: true, data: incident };
     } catch (error) {

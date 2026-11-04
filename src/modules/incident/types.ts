@@ -45,3 +45,26 @@ export type IncidentWithCreatorSeverity = Prisma.IncidentGetPayload<{
     severity: true;
   };
 }>;
+
+export type IncidentWithDetails = Prisma.IncidentGetPayload<{
+  include: {
+    creator: true;
+    deleter: true;
+    severity: true;
+    manager: true;
+    involvedEmployees: true;
+    involvedExternalPeople: true;
+    attachments: true;
+    classifications: true;
+    witnessEmployees: true;
+    witnessExternalPeople: true;
+    shopAxis: true;
+    operationProcedure: true;
+    workClassification: true;
+    degreeOfInjury: true;
+    yokotenRank: true;
+    employmentType: true;
+    workFrequency: true;
+    jobType: true;
+  };
+}>;
