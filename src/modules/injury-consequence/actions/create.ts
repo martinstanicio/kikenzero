@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import type { InjuryConsequence } from "@/generated/prisma/client";
@@ -19,7 +19,6 @@ export async function createInjuryConsequence(
         description: validated.description,
       },
     });
-    updateTag("injury-consequences");
     revalidatePath("/consecuencias-lesiones");
 
     return { success: true, data: item };

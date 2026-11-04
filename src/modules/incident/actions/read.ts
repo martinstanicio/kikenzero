@@ -1,6 +1,6 @@
 "use server";
 
-import { cacheTag } from "next/cache";
+import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
@@ -9,10 +9,7 @@ import type { IncidentWithCreatorSeverity, IncidentWithDetails } from "@/modules
 
 export const getIncidents = withPermission(
   { incident: ["read"] },
-  async (): Promise<ActionResponse<IncidentWithCreatorSeverity[]>> => {
-    "use cache";
-    cacheTag("incidents");
-
+  cache(async (): Promise<ActionResponse<IncidentWithCreatorSeverity[]>> => {
     try {
       const incidents = await prisma.incident.findMany({
         where: { deletedAt: null },
@@ -35,15 +32,12 @@ export const getIncidents = withPermission(
         },
       };
     }
-  },
+  }),
 );
 
 export const getIncident = withPermission(
   { incident: ["read"] },
-  async (id: number): Promise<ActionResponse<IncidentWithDetails>> => {
-    "use cache";
-    cacheTag("incidents");
-
+  cache(async (id: number): Promise<ActionResponse<IncidentWithDetails>> => {
     try {
       const incident = await prisma.incident.findUnique({
         where: { id },
@@ -89,5 +83,5 @@ export const getIncident = withPermission(
         },
       };
     }
-  },
+  }),
 );

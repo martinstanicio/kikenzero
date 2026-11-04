@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
@@ -20,7 +20,6 @@ export const deleteIncident = withPermission(
         },
       });
 
-      updateTag("incidents");
       revalidatePath("/incidentes");
 
       return { success: true, data: incident };

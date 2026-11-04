@@ -1,15 +1,12 @@
 "use server";
 
-import { cacheTag } from "next/cache";
+import { cache } from "react";
 
 import type { Measure } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 
-export async function getMeasures(): Promise<ActionResponse<Measure[]>> {
-  "use cache";
-  cacheTag("measures");
-
+export const getMeasures = cache(async (): Promise<ActionResponse<Measure[]>> => {
   try {
     const measures = await prisma.measure.findMany({
       orderBy: { id: "asc" },
@@ -25,4 +22,4 @@ export async function getMeasures(): Promise<ActionResponse<Measure[]>> {
       },
     };
   }
-}
+});

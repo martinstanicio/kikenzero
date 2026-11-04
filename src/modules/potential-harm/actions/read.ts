@@ -1,15 +1,12 @@
 "use server";
 
-import { cacheTag } from "next/cache";
+import { cache } from "react";
 
 import type { PotentialHarm } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 
-export async function getPotentialHarms(): Promise<ActionResponse<PotentialHarm[]>> {
-  "use cache";
-  cacheTag("potential-harms");
-
+export const getPotentialHarms = cache(async (): Promise<ActionResponse<PotentialHarm[]>> => {
   try {
     const items = await prisma.potentialHarm.findMany();
 
@@ -23,4 +20,4 @@ export async function getPotentialHarms(): Promise<ActionResponse<PotentialHarm[
       },
     };
   }
-}
+});

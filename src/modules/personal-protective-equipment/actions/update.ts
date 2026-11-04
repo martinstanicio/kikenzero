@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import type { PersonalProtectiveEquipment } from "@/generated/prisma/client";
@@ -21,7 +21,6 @@ export async function updatePersonalProtectiveEquipment(
         name: validated.name,
       },
     });
-    updateTag("personal-protective-equipment");
     revalidatePath("/elementos-proteccion-personal");
 
     return { success: true, data: item };

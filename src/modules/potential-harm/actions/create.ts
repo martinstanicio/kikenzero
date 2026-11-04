@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import type { PotentialHarm } from "@/generated/prisma/client";
@@ -19,7 +19,6 @@ export async function createPotentialHarm(
         description: validated.description,
       },
     });
-    updateTag("potential-harms");
     revalidatePath("/danos-potenciales");
 
     return { success: true, data: item };

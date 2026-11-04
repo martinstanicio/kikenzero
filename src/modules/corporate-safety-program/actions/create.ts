@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import type { CorporateSafetyProgram } from "@/generated/prisma/client";
@@ -20,7 +20,6 @@ export async function createCorporateSafetyProgram(
         name: validated.name,
       },
     });
-    updateTag("corporate-safety-programs");
     revalidatePath("/programas-seguridad");
 
     return { success: true, data: item };

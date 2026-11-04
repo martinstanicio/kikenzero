@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
@@ -10,7 +10,6 @@ export async function deleteCorporateSafetyProgram(id: number): Promise<ActionRe
     await prisma.corporateSafetyProgram.delete({
       where: { id },
     });
-    updateTag("corporate-safety-programs");
     revalidatePath("/programas-seguridad");
 
     return { success: true, data: null };

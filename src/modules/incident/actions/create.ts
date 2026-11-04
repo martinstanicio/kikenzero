@@ -1,6 +1,6 @@
 "use server";
 
-import { cacheTag, revalidatePath, updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
@@ -13,9 +13,6 @@ import { generateTitle } from "../util";
 export const createIncident = withPermission(
   { incident: ["create"] },
   async (data: IncidentForm, createdBy: number): Promise<ActionResponse<Incident>> => {
-    "use cache";
-    cacheTag("incidents");
-
     try {
       const validated = incidentFormSchema.parse(data);
       const title = await generateTitle(validated);
@@ -46,7 +43,6 @@ export const createIncident = withPermission(
         },
       });
 
-      updateTag("incidents");
       revalidatePath("/incidentes");
 
       return { success: true, data: incident };

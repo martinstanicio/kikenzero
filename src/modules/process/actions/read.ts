@@ -1,15 +1,12 @@
 "use server";
 
-import { cacheTag } from "next/cache";
+import { cache } from "react";
 
 import type { Process } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 
-export async function getProcesses(): Promise<ActionResponse<Process[]>> {
-  "use cache";
-  cacheTag("processes");
-
+export const getProcesses = cache(async (): Promise<ActionResponse<Process[]>> => {
   try {
     const allProcesses = await prisma.process.findMany({
       orderBy: [{ revisionDate: "desc" }, { id: "desc" }],
@@ -37,4 +34,4 @@ export async function getProcesses(): Promise<ActionResponse<Process[]>> {
       },
     };
   }
-}
+});
