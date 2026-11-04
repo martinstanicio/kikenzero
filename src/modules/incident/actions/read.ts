@@ -37,10 +37,10 @@ export const getIncidents = withPermission(
 
 export const getIncident = withPermission(
   { incident: ["read"] },
-  cache(async (id: number): Promise<ActionResponse<IncidentWithDetails>> => {
+  cache(async (title: string): Promise<ActionResponse<IncidentWithDetails>> => {
     try {
-      const incident = await prisma.incident.findUnique({
-        where: { id },
+      const incident = await prisma.incident.findFirst({
+        where: { title },
         include: {
           creator: true,
           deleter: true,
