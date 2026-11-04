@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { forbidden } from "next/navigation";
 
-import { IncidentList } from "@/components/incident-list";
+import { IncidentList } from "@/components/incident/incident-list";
 import { hasPermissions } from "@/lib/has-permissions";
 
 export const metadata: Metadata = {

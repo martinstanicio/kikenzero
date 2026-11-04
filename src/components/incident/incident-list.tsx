@@ -4,7 +4,7 @@ import { IconAlertCircle, IconInbox, IconPlus, IconRefresh } from "@tabler/icons
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { IncidentCard } from "@/components/incident-card";
+import { IncidentCard } from "@/components/incident/incident-card";
 import { Button } from "@/components/ui/button";
 import {
   Card,
