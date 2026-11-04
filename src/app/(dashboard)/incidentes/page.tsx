@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "Listado de incidentes reportados en la planta.",
 };
 
-export default async function IncidentesPage() {
+export default async function IncidentsPage() {
   if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
 
   return (
