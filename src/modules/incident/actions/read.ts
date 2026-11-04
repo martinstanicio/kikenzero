@@ -1,16 +1,17 @@
 "use server";
 
-import { notFound } from "next/navigation";
+import { forbidden, notFound } from "next/navigation";
 import { cache } from "react";
 
+import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { withPermission } from "@/lib/with-permission";
 import type { IncidentWithCreatorSeverity, IncidentWithDetails } from "@/modules/incident/types";
 
-export const getIncidents = withPermission(
-  { incident: ["read"] },
-  cache(async (): Promise<ActionResponse<IncidentWithCreatorSeverity[]>> => {
+export const getIncidents = cache(
+  async (): Promise<ActionResponse<IncidentWithCreatorSeverity[]>> => {
+    if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
+
     try {
       const incidents = await prisma.incident.findMany({
         where: { deletedAt: null },
@@ -33,12 +34,13 @@ export const getIncidents = withPermission(
         },
       };
     }
-  }),
+  },
 );
 
-export const getIncident = withPermission(
-  { incident: ["read"] },
-  cache(async (title: string): Promise<ActionResponse<IncidentWithDetails>> => {
+export const getIncident = cache(
+  async (title: string): Promise<ActionResponse<IncidentWithDetails>> => {
+    if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
+
     let incident;
 
     try {
@@ -78,5 +80,5 @@ export const getIncident = withPermission(
     if (!incident) notFound();
 
     return { success: true, data: incident };
-  }),
+  },
 );

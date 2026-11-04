@@ -1,36 +1,39 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { forbidden } from "next/navigation";
 
+import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { withPermission } from "@/lib/with-permission";
 
 import type { Incident } from "../types";
 
-export const deleteIncident = withPermission(
-  { incident: ["delete"] },
-  async (id: number, deletedBy: number): Promise<ActionResponse<Incident>> => {
-    try {
-      const incident = await prisma.incident.update({
-        where: { id, deletedAt: null, deletedBy: null },
-        data: {
-          deletedBy,
-          deletedAt: new Date(),
-        },
-      });
+export const deleteIncident = async (
+  id: number,
+  deletedBy: number,
+): Promise<ActionResponse<Incident>> => {
+  if (!(await hasPermissions({ incident: ["delete"] }))) forbidden();
 
-      revalidatePath("/incidentes");
+  try {
+    const incident = await prisma.incident.update({
+      where: { id, deletedAt: null, deletedBy: null },
+      data: {
+        deletedBy,
+        deletedAt: new Date(),
+      },
+    });
 
-      return { success: true, data: incident };
-    } catch (error) {
-      return {
-        success: false,
-        data: {
-          message: "Error al eliminar el incidente",
-          errors: [error],
-        },
-      };
-    }
-  },
-);
+    revalidatePath("/incidentes");
+
+    return { success: true, data: incident };
+  } catch (error) {
+    return {
+      success: false,
+      data: {
+        message: "Error al eliminar el incidente",
+        errors: [error],
+      },
+    };
+  }
+};

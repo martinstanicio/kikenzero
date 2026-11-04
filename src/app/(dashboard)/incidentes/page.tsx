@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { forbidden } from "next/navigation";
 
 import { IncidentList } from "@/components/incident-list";
+import { hasPermissions } from "@/lib/has-permissions";
 
 export const metadata: Metadata = {
   title: "Incidentes | Kikenzero",
   description: "Listado de incidentes reportados en la planta.",
 };
 
-export default function IncidentesPage() {
+export default async function IncidentesPage() {
+  if (!(await hasPermissions({ incident: ["create"] }))) forbidden();
+
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
       <div className="flex flex-col gap-1">
