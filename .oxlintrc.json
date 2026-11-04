@@ -549,6 +549,51 @@
             "pattern": "^InputGroupTextarea$"
           },
           {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^Item$"
+          },
+          {
+            "allow": ["layout"],
+            "pattern": "^ItemActions$"
+          },
+          {
+            "allow": ["layout", "spacing"],
+            "pattern": "^ItemContent$"
+          },
+          {
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"],
+            "pattern": "^ItemDescription$"
+          },
+          {
+            "allow": ["layout", "spacing"],
+            "pattern": "^ItemFooter$"
+          },
+          {
+            "allow": ["layout", "spacing"],
+            "pattern": "^ItemGroup$"
+          },
+          {
+            "allow": ["layout", "spacing"],
+            "pattern": "^ItemHeader$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^ItemMedia$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^ItemSeparator$"
+          },
+          {
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"],
+            "pattern": "^ItemTitle$"
+          },
+          {
             "pattern": "^Kbd$",
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"]
