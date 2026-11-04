@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function IncidentesPage() {
-  if (!(await hasPermissions({ incident: ["create"] }))) forbidden();
+  if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
