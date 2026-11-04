@@ -1,5 +1,6 @@
 "use server";
 
+import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
@@ -38,8 +39,10 @@ export const getIncidents = withPermission(
 export const getIncident = withPermission(
   { incident: ["read"] },
   cache(async (title: string): Promise<ActionResponse<IncidentWithDetails>> => {
+    let incident;
+
     try {
-      const incident = await prisma.incident.findFirst({
+      incident = await prisma.incident.findFirst({
         where: { title },
         include: {
           creator: true,
@@ -62,18 +65,6 @@ export const getIncident = withPermission(
           jobType: true,
         },
       });
-
-      if (!incident) {
-        return {
-          success: false,
-          data: {
-            message: "Incidente no encontrado",
-            errors: ["Incidente no encontrado"],
-          },
-        };
-      }
-
-      return { success: true, data: incident };
     } catch (error) {
       return {
         success: false,
@@ -83,5 +74,9 @@ export const getIncident = withPermission(
         },
       };
     }
+
+    if (!incident) notFound();
+
+    return { success: true, data: incident };
   }),
 );
