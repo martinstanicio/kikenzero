@@ -17,7 +17,7 @@ export const mainNavigationItems: NavigationItem[] = [
     permissions: {},
   },
   {
-    name: "Incidents",
+    name: "Incidentes",
     href: "/incidentes",
     icon: IconFall,
     permissions: { incident: ["read"] },
