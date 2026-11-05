@@ -35,7 +35,9 @@ export function User({ showAction = true, user, ...props }: UserProps) {
         </Avatar>
       </ItemMedia>
       <ItemContent>
-        <ItemTitle>{user.name}</ItemTitle>
+        <ItemTitle className="block">
+          {user.name} <span className="text-muted-foreground">(#{user.username})</span>
+        </ItemTitle>
         <ItemDescription>{getRoleLabel(user.role) || user.role || user.position}</ItemDescription>
       </ItemContent>
       {showAction && (
