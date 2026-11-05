@@ -95,6 +95,20 @@ export function IncidentIntroduction({ incident, ...props }: IncidentIntroductio
             </Item>
           ))}
         </ItemGroup>
+
+        {incident.classifications.length > 0 && (
+          <div className="flex flex-col gap-3">
+            <span className="text-xs font-medium text-muted-foreground">Clasificaciones</span>
+
+            <div className="flex flex-wrap gap-2">
+              {incident.classifications.map((classification) => (
+                <Badge key={classification.id} variant="secondary">
+                  {classification.name}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        )}
       </CardContent>
 
       <CardFooter className="flex-col items-stretch gap-4 border-t">
