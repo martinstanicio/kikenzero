@@ -4,6 +4,7 @@ import Link from "next/link";
 import { forbidden } from "next/navigation";
 
 import { IncidentIntroduction } from "@/components/incident/incident-introduction";
+import { IncidentPeople } from "@/components/incident/incident-people";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { getIncident } from "@/modules/incident/actions/read";
@@ -47,6 +48,7 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
 
       <div className="flex flex-col gap-6">
         <IncidentIntroduction incident={incident} />
+        <IncidentPeople className="flex-1" incident={incident} />
       </div>
     </div>
   );
