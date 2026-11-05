@@ -868,6 +868,11 @@
             "allow": ["layout"]
           },
           {
+            "pattern": "^Switch$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size", "w", "min-w", "max-w"]
+          },
+          {
             "pattern": "^Table$",
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"]
