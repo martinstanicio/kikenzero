@@ -10,6 +10,7 @@ import {
   Card,
   CardAction,
   CardContent,
+  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -119,35 +120,31 @@ export function IncidentList() {
         </div>
       ) : error ? (
         <Card>
-          <CardContent className="flex flex-col items-center justify-center gap-4 py-8 text-center">
+          <CardHeader>
             <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
               <IconAlertCircle className="size-6" />
             </div>
-            <div className="flex flex-col gap-1">
-              <h3 className="text-lg font-semibold text-foreground">Error al cargar incidentes</h3>
-              <p className="text-sm text-muted-foreground">{error}</p>
-            </div>
-            <Button onClick={fetchIncidents} size="sm" variant="outline">
-              <IconRefresh data-icon="inline-start" />
-              <span>Reintentar</span>
-            </Button>
-          </CardContent>
+            <CardTitle>Error al cargar incidentes</CardTitle>
+            {error && <CardDescription>{error}</CardDescription>}
+            <CardAction>
+              <Button size="sm" onClick={fetchIncidents}>
+                <IconRefresh />
+                <span>Reintentar</span>
+              </Button>
+            </CardAction>
+          </CardHeader>
         </Card>
       ) : incidents.length === 0 ? (
         <Card>
-          <CardContent className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+          <CardHeader>
             <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <IconInbox className="size-6" />
             </div>
-            <div className="flex flex-col gap-1">
-              <h3 className="text-lg font-semibold text-foreground">
-                No hay incidentes reportados
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                Actualmente no existen incidentes registrados en el sistema.
-              </p>
-            </div>
-          </CardContent>
+            <CardTitle>No hay incidentes reportados</CardTitle>
+            <CardDescription>
+              Actualmente no existen incidentes registrados en el sistema.
+            </CardDescription>
+          </CardHeader>
         </Card>
       ) : (
         <>

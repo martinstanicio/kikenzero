@@ -15,7 +15,7 @@ export function IncidentPeople({ incident, ...props }: IncidentPeopleProps) {
         <CardTitle className="text-lg">Personas involucradas</CardTitle>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-6">
+      <CardContent>
         <div className="flex flex-col gap-2">
           <span className="text-xs font-medium text-muted-foreground">Gerente responsable</span>
           <User user={incident.manager as unknown as UserData} />
