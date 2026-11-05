@@ -1,6 +1,5 @@
 import { ExternalPerson } from "@/components/external-person";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { User } from "@/components/user";
 import type { User as UserData } from "@/lib/types";
 import { IncidentWithDetails } from "@/modules/incident/types";
@@ -22,8 +21,6 @@ export function IncidentPeople({ incident, ...props }: IncidentPeopleProps) {
           <User user={incident.manager as unknown as UserData} />
         </div>
 
-        <Separator />
-
         <div className="flex flex-col gap-3">
           <span className="text-xs font-medium text-muted-foreground">Personas involucradas</span>
 
@@ -37,8 +34,6 @@ export function IncidentPeople({ incident, ...props }: IncidentPeopleProps) {
             ))}
           </div>
         </div>
-
-        <Separator />
 
         <div className="flex flex-col gap-3">
           <span className="text-xs font-medium text-muted-foreground">Testigos del incidente</span>
