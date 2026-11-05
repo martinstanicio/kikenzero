@@ -139,7 +139,7 @@
             "pattern": "^Card$"
           },
           {
-            "allow": ["layout"],
+            "allow": ["layout", "gap"],
             "pattern": "^CardAction$"
           },
           {

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 
+import { IncidentIntroduction } from "@/components/incident/incident-introduction";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { getIncident } from "@/modules/incident/actions/read";
@@ -28,6 +29,8 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
 
   if (!response.success) throw new Error(response.data.message);
 
+  const incident = response.data;
+
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
       <div className="flex items-center justify-between gap-4">
@@ -40,6 +43,10 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
           <IconArrowLeft />
           <span>Volver a incidentes</span>
         </Button>
+      </div>
+
+      <div className="flex flex-col gap-6">
+        <IncidentIntroduction incident={incident} />
       </div>
     </div>
   );
