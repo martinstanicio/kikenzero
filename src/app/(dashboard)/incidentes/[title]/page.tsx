@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 
+import { IncidentDetails } from "@/components/incident/incident-details";
 import { IncidentIntroduction } from "@/components/incident/incident-introduction";
 import { IncidentPeople } from "@/components/incident/incident-people";
 import { Button } from "@/components/ui/button";
@@ -46,9 +47,10 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
         </Button>
       </div>
 
-      <div className="flex flex-col gap-6">
-        <IncidentIntroduction incident={incident} />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <IncidentIntroduction className="flex-1" incident={incident} />
         <IncidentPeople className="flex-1" incident={incident} />
+        <IncidentDetails className="flex-1 lg:col-span-2" incident={incident} />
       </div>
     </div>
   );
