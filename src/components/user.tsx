@@ -1,38 +1,62 @@
 "use client";
 
+import { IconUser } from "@tabler/icons-react";
 import Link from "next/link";
 
 import { getRoleLabel } from "@/auth/permissions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { User as UserData } from "@/lib/types";
 import { getInitials } from "@/lib/util";
 
-export type UserProps = Omit<React.ComponentProps<typeof Button>, "href"> & {
+export type UserProps = Omit<React.ComponentProps<typeof Item>, "href"> & {
+  showAction?: boolean;
   user: UserData;
 };
 
-export function User({ user, ...props }: UserProps) {
+export function User({ showAction = true, user, ...props }: UserProps) {
   const initials = getInitials(user.name);
 
   return (
-    <Button
-      nativeButton={false}
-      render={<Link href={user.username ? `/empleados/${user.username}` : "#"} />}
-      size="lg"
-      variant="ghost"
-      {...props}
-    >
-      <Avatar size="sm">
-        {user.image && <AvatarImage alt={user.name} src={user.image} />}
-        <AvatarFallback>{initials}</AvatarFallback>
-      </Avatar>
-      <span className="truncate leading-tight">
-        {user.name}{" "}
-        <span className="text-muted-foreground">
-          ({getRoleLabel(user.role) || user.role || user.position})
-        </span>
-      </span>
-    </Button>
+    <Item size="xs" variant="outline" {...props}>
+      <ItemMedia>
+        <Avatar>
+          {user.image && <AvatarImage src={user.image} />}
+          <AvatarFallback>{initials}</AvatarFallback>
+        </Avatar>
+      </ItemMedia>
+      <ItemContent>
+        <ItemTitle>{user.name}</ItemTitle>
+        <ItemDescription>{getRoleLabel(user.role) || user.role || user.position}</ItemDescription>
+      </ItemContent>
+      {showAction && (
+        <ItemActions>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  nativeButton={false}
+                  render={<Link href={user.username ? `/empleados/${user.username}` : "#"} />}
+                  size="icon"
+                  variant="outline"
+                >
+                  <IconUser />
+                </Button>
+              }
+            />
+            <TooltipContent>Ver empleado</TooltipContent>
+          </Tooltip>
+        </ItemActions>
+      )}
+    </Item>
   );
 }
