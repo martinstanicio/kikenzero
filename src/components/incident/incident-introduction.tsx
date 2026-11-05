@@ -84,7 +84,7 @@ export function IncidentIntroduction({ incident, ...props }: IncidentIntroductio
       <CardContent>
         <ItemGroup>
           {items.map((item) => (
-            <Item key={item.title} size="xs">
+            <Item key={item.title} size="sm">
               <ItemMedia variant="icon">
                 <item.icon />
               </ItemMedia>
