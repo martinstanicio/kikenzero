@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 
+import { getCurrentUser } from "@/auth";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
+import { IncidentDeleteButton } from "@/components/incident-delete-button";
 import { IncidentDetails } from "@/components/incident/incident-details";
 import { IncidentIntroduction } from "@/components/incident/incident-introduction";
 import { IncidentPeople } from "@/components/incident/incident-people";
@@ -28,7 +30,11 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
   if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
 
   const { title } = await params;
-  const response = await getIncident(title);
+  const [response, user, canDelete] = await Promise.all([
+    getIncident(title),
+    getCurrentUser(),
+    hasPermissions({ incident: ["delete"] }),
+  ]);
 
   if (!response.success) throw new Error(response.data.message);
 
@@ -37,8 +43,9 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
       <BreadcrumbTitle title={incident.title} />
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Button
+          className="w-full sm:w-auto"
           nativeButton={false}
           render={<Link href="/incidentes" />}
           size="sm"
@@ -47,6 +54,10 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
           <IconArrowLeft />
           <span>Volver a incidentes</span>
         </Button>
+
+        {!incident.deletedAt && canDelete && (
+          <IncidentDeleteButton currentUserId={Number(user.id)} incidentId={incident.id} />
+        )}
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">

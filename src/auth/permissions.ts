@@ -24,7 +24,7 @@ export const gl = ac.newRole({
 
 export const hse = ac.newRole({
   ...tm.statements,
-  incident: ["read", "create"],
+  incident: ["create", "read", "delete"],
 });
 
 export const management = ac.newRole({
