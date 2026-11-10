@@ -17,9 +17,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       className="group"
       icons={{
-        success: <IconCircleCheck className="size-4" />,
+        success: <IconCircleCheck className="size-4 text-success" />,
         info: <IconInfoCircle className="size-4" />,
-        warning: <IconAlertTriangle className="size-4" />,
+        warning: <IconAlertTriangle className="size-4 text-warning" />,
         error: <IconAlertOctagon className="size-4 text-destructive" />,
         loading: <IconLoader className="size-4 animate-spin" />,
       }}
