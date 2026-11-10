@@ -30,7 +30,11 @@ import { IncidentWithCreatorSeverity } from "@/modules/incident/types";
 
 const ITEMS_PER_PAGE = 6;
 
-export function IncidentList() {
+type IncidentListProps = {
+  canCreate?: boolean;
+};
+
+export function IncidentList({ canCreate = false }: IncidentListProps) {
   const [incidents, setIncidents] = useState<IncidentWithCreatorSeverity[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -81,12 +85,14 @@ export function IncidentList() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-end">
-        <Button nativeButton={false} render={<Link href="/incidentes/nuevo" />}>
-          <IconPlus />
-          <span>Nuevo incidente</span>
-        </Button>
-      </div>
+      {canCreate && (
+        <div className="flex items-center justify-end">
+          <Button nativeButton={false} render={<Link href="/incidentes/nuevo" />}>
+            <IconPlus />
+            <span>Nuevo incidente</span>
+          </Button>
+        </div>
+      )}
 
       {isLoading ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">

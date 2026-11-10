@@ -12,6 +12,8 @@ export const metadata: Metadata = {
 export default async function IncidentsPage() {
   if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
 
+  const canCreate = await hasPermissions({ incident: ["create"] });
+
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
       <div className="flex flex-col gap-1">
@@ -21,7 +23,7 @@ export default async function IncidentsPage() {
         </p>
       </div>
 
-      <IncidentList />
+      <IncidentList canCreate={canCreate} />
     </div>
   );
 }
