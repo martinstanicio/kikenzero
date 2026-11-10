@@ -7,6 +7,7 @@ export type NavigationItem = {
   href: string;
   icon: Icon;
   permissions: Permissions;
+  matchFullPath?: boolean;
 };
 
 export const mainNavigationItems: NavigationItem[] = [
@@ -15,6 +16,7 @@ export const mainNavigationItems: NavigationItem[] = [
     href: "/",
     icon: IconChartBarPopular,
     permissions: {},
+    matchFullPath: true,
   },
   {
     name: "Incidentes",
@@ -25,3 +27,5 @@ export const mainNavigationItems: NavigationItem[] = [
 ];
 
 export const secondaryNavigationItems: NavigationItem[] = [];
+
+export const allNavigationItems = [...mainNavigationItems, ...secondaryNavigationItems];

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 
+import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { IncidentDetails } from "@/components/incident/incident-details";
 import { IncidentIntroduction } from "@/components/incident/incident-introduction";
 import { IncidentPeople } from "@/components/incident/incident-people";
@@ -35,6 +36,7 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
+      <BreadcrumbTitle title={incident.title} />
       <div className="flex items-center justify-between gap-4">
         <Button
           nativeButton={false}

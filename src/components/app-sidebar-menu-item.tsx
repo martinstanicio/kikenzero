@@ -13,13 +13,13 @@ type AppSidebarMenuItemProps = React.ComponentProps<typeof SidebarMenuItem> & {
 export function AppSidebarMenuItem({ item, ...props }: AppSidebarMenuItemProps) {
   const pathname = usePathname();
 
+  const isActive = item.matchFullPath
+    ? pathname === item.href
+    : pathname === item.href || pathname.startsWith(`${item.href}/`);
+
   return (
     <SidebarMenuItem {...props}>
-      <SidebarMenuButton
-        isActive={item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)}
-        render={<Link href={item.href} />}
-        tooltip={item.name}
-      >
+      <SidebarMenuButton isActive={isActive} render={<Link href={item.href} />} tooltip={item.name}>
         <item.icon />
         <span>{item.name}</span>
       </SidebarMenuButton>
