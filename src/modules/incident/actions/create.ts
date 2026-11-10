@@ -21,28 +21,38 @@ export const createIncident = async (
     const validated = incidentFormSchema.parse(data);
     const title = await generateTitle(validated);
 
+    const {
+      involvedEmployeesIds,
+      witnessEmployeesIds,
+      involvedExternalPeopleIds,
+      witnessExternalPeopleIds,
+      classificationsIds,
+      attachmentsIds,
+      ...incidentData
+    } = validated;
+
     const incident = await prisma.incident.create({
       data: {
-        ...validated,
+        ...incidentData,
         title,
         createdBy,
         involvedEmployees: {
-          connect: validated.involvedEmployeesIds.map((id) => ({ id })),
+          connect: involvedEmployeesIds.map((id) => ({ id })),
         },
         witnessEmployees: {
-          connect: validated.witnessEmployeesIds.map((id) => ({ id })),
+          connect: witnessEmployeesIds.map((id) => ({ id })),
         },
         involvedExternalPeople: {
-          connect: validated.involvedExternalPeopleIds.map((id) => ({ id })),
+          connect: involvedExternalPeopleIds.map((id) => ({ id })),
         },
         witnessExternalPeople: {
-          connect: validated.witnessExternalPeopleIds.map((id) => ({ id })),
+          connect: witnessExternalPeopleIds.map((id) => ({ id })),
         },
         classifications: {
-          connect: validated.classificationsIds.map((id) => ({ id })),
+          connect: classificationsIds.map((id) => ({ id })),
         },
         attachments: {
-          connect: validated.attachmentsIds.map((id) => ({ id })),
+          connect: attachmentsIds.map((id) => ({ id })),
         },
       },
     });
