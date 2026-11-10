@@ -8,9 +8,10 @@ import { ExternalPerson as ExternalPersonData } from "@/generated/prisma/client"
 
 export type ExternalPersonProps = Omit<React.ComponentProps<typeof Item>, "href"> & {
   person: ExternalPersonData;
+  showActions?: boolean;
 };
 
-export function ExternalPerson({ person, ...props }: ExternalPersonProps) {
+export function ExternalPerson({ person, showActions = true, ...props }: ExternalPersonProps) {
   return (
     <Item size="sm" variant="outline" {...props}>
       <ItemMedia variant="icon">
@@ -20,41 +21,43 @@ export function ExternalPerson({ person, ...props }: ExternalPersonProps) {
         <ItemTitle>{person.name}</ItemTitle>
         {person.notes && <ItemDescription>{person.notes}</ItemDescription>}
 
-        <div>
-          {person.phone && (
-            <>
+        {showActions && (person.phone || person.email) && (
+          <div>
+            {person.phone && (
+              <>
+                <Button
+                  nativeButton={false}
+                  render={<Link href={`tel:${person.phone}`} />}
+                  size="xs"
+                  variant="link"
+                >
+                  <IconBrandWhatsapp />
+                  WhatsApp
+                </Button>
+                <Button
+                  nativeButton={false}
+                  render={<Link href={`tel:${person.phone}`} />}
+                  size="xs"
+                  variant="link"
+                >
+                  <IconPhone />
+                  {person.phone}
+                </Button>
+              </>
+            )}
+            {person.email && (
               <Button
                 nativeButton={false}
-                render={<Link href={`tel:${person.phone}`} />}
+                render={<Link href={`mailto:${person.email}`} />}
                 size="xs"
                 variant="link"
               >
-                <IconBrandWhatsapp />
-                WhatsApp
+                <IconMail />
+                {person.email}
               </Button>
-              <Button
-                nativeButton={false}
-                render={<Link href={`tel:${person.phone}`} />}
-                size="xs"
-                variant="link"
-              >
-                <IconPhone />
-                {person.phone}
-              </Button>
-            </>
-          )}
-          {person.email && (
-            <Button
-              nativeButton={false}
-              render={<Link href={`mailto:${person.email}`} />}
-              size="xs"
-              variant="link"
-            >
-              <IconMail />
-              {person.email}
-            </Button>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </ItemContent>
     </Item>
   );
