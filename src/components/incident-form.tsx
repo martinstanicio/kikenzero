@@ -48,6 +48,7 @@ import {
 export type IncidentFormData = {
   classifications: Array<{ id: number; name: string }>;
   degreeOfInjuries: Array<{ id: number; name: string }>;
+  departments: Array<{ code: string; id: number; name: string }>;
   employees: Array<{
     email: string;
     id: number;
@@ -86,7 +87,7 @@ type FormState = {
   attachmentsIds: number[];
   classificationsIds: number[];
   degreeOfInjuryId: number | undefined;
-  department: string;
+  departmentId: number | undefined;
   description: string;
   employmentTypeId: number | undefined;
   incidentDateTime: Date;
@@ -127,7 +128,7 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
     incidentDateTime: new Date(),
     location: "",
     area: "",
-    department: "",
+    departmentId: undefined,
     managerId: undefined,
     machineEquipment: "",
     workstationName: "",
@@ -276,16 +277,17 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
         </CardHeader>
         <CardContent>
           <FieldGroup className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <Field data-invalid={!!errors.department}>
-              <FieldLabel htmlFor="department">Departamento *</FieldLabel>
-              <Input
+            <Field data-invalid={!!errors.departmentId}>
+              <FieldLabel htmlFor="departmentId">Departamento *</FieldLabel>
+              <SingleCombobox
                 disabled={isSubmitting}
-                id="department"
-                onChange={(e) => setFieldValue("department", e.target.value)}
-                placeholder="Ej. Producción"
-                value={formData.department}
+                getLabel={(item) => item.name}
+                items={data.departments}
+                onChange={(val) => setFieldValue("departmentId", val)}
+                placeholder="Seleccionar departamento..."
+                value={formData.departmentId}
               />
-              {errors.department && <FieldError>{errors.department}</FieldError>}
+              {errors.departmentId && <FieldError>{errors.departmentId}</FieldError>}
             </Field>
 
             <Field data-invalid={!!errors.area}>

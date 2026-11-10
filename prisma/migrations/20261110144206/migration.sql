@@ -207,7 +207,7 @@ CREATE TABLE [dbo].[INCIDENTE] (
     [fecha_hora_incidente] DATETIME2 NOT NULL,
     [ubicacion] NVARCHAR(255) NOT NULL,
     [area] NVARCHAR(255),
-    [departamento] NVARCHAR(255) NOT NULL,
+    [departamento_id] INT NOT NULL,
     [gerente_responsable_id] INT NOT NULL,
     [maquina_equipo] NVARCHAR(255) NOT NULL,
     [severidad_id] INT NOT NULL,
@@ -228,6 +228,15 @@ CREATE TABLE [dbo].[INCIDENTE] (
     [eliminado_en] DATETIME2,
     [eliminado_por_id] INT,
     CONSTRAINT [INCIDENTE_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[DEPARTAMENTO] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [codigo] VARCHAR(50) NOT NULL,
+    [nombre] NVARCHAR(255) NOT NULL,
+    CONSTRAINT [DEPARTAMENTO_pkey] PRIMARY KEY CLUSTERED ([id]),
+    CONSTRAINT [DEPARTAMENTO_codigo_key] UNIQUE NONCLUSTERED ([codigo])
 );
 
 -- CreateTable
@@ -521,6 +530,9 @@ ALTER TABLE [dbo].[ROL_PERMISO] ADD CONSTRAINT [ROL_PERMISO_rol_id_fkey] FOREIGN
 
 -- AddForeignKey
 ALTER TABLE [dbo].[ROL_PERMISO] ADD CONSTRAINT [ROL_PERMISO_permiso_modulo_permiso_accion_fkey] FOREIGN KEY ([permiso_modulo], [permiso_accion]) REFERENCES [dbo].[PERMISO]([modulo],[accion]) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_departamento_id_fkey] FOREIGN KEY ([departamento_id]) REFERENCES [dbo].[DEPARTAMENTO]([id]) ON DELETE NO ACTION ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_gerente_responsable_id_fkey] FOREIGN KEY ([gerente_responsable_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;

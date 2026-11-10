@@ -8,7 +8,7 @@ export const incidentFormSchema = z.object({
   incidentDateTime: z.coerce.date(),
   location: z.string().trim().min(1, "La ubicación es obligatoria"),
   area: z.string().trim().optional(),
-  department: z.string().trim().min(1, "El departamento es obligatorio"),
+  departmentId: z.coerce.number().int().positive("El departamento es obligatorio"),
   managerId: z.coerce.number().int().positive("El gerente es obligatorio"),
   machineEquipment: z.string().trim().min(1, "Máquina/Equipo es obligatorio"),
   workstationName: z.string().trim().min(1, "Workstation es obligatorio"),
@@ -37,12 +37,13 @@ export const incidentFormSchema = z.object({
 
 export type IncidentForm = z.infer<typeof incidentFormSchema>;
 
-export type { Incident } from "@/generated/prisma/client";
+export type { Department, Incident } from "@/generated/prisma/client";
 
 export type IncidentWithCreatorSeverity = Prisma.IncidentGetPayload<{
   include: {
     creator: true;
     severity: true;
+    department: true;
   };
 }>;
 
@@ -51,6 +52,7 @@ export type IncidentWithDetails = Prisma.IncidentGetPayload<{
     creator: true;
     deleter: true;
     severity: true;
+    department: true;
     manager: true;
     involvedEmployees: true;
     involvedExternalPeople: true;

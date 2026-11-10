@@ -284,7 +284,7 @@ model Incident {
   incidentDateTime DateTime @map("fecha_hora_incidente")
   location         String   @map("ubicacion") @db.NVarChar(255)
   area             String?  @map("area") @db.NVarChar(255)
-  department       String   @map("departamento") @db.NVarChar(255)
+  departmentId     Int      @map("departamento_id")
   managerId        Int      @map("gerente_responsable_id")
   machineEquipment String   @map("maquina_equipo") @db.NVarChar(255)
   severityId       Int      @map("severidad_id")
@@ -302,6 +302,7 @@ model Incident {
   isPrivacyCase        Boolean @map("es_caso_privacidad")
   isOffsite            Boolean @map("es_fuera_instalaciones")
 
+  department         Department          @relation(fields: [departmentId], references: [id])
   manager            Employee            @relation("IncidentManager", fields: [managerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   shopAxis           ShopAxis?           @relation(fields: [shopAxisId], references: [id])
   operationProcedure OperationProcedure? @relation(fields: [operationProcedureId], references: [id])
@@ -329,6 +330,16 @@ model Incident {
   attachments            File[]
 
   @@map("INCIDENTE")
+}
+
+model Department {
+  id   Int    @id @default(autoincrement())
+  code String @unique @map("codigo") @db.VarChar(50)
+  name String @map("nombre") @db.NVarChar(255)
+
+  incidents Incident[]
+
+  @@map("DEPARTAMENTO")
 }
 
 model Severity {

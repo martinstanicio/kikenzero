@@ -18,6 +18,7 @@ export const getIncidents = cache(
         include: {
           creator: true,
           severity: true,
+          department: true,
         },
         orderBy: {
           incidentDateTime: "desc",
@@ -50,6 +51,7 @@ export const getIncident = cache(
           creator: true,
           deleter: true,
           severity: true,
+          department: true,
           manager: true,
           involvedEmployees: true,
           involvedExternalPeople: true,

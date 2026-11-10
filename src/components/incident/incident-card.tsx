@@ -45,7 +45,7 @@ export function IncidentCard({ incident, ...props }: IncidentCardProps) {
 
           <div className="flex items-center gap-1">
             <IconBuilding className="size-3.5 shrink-0" />
-            <span>{incident.department}</span>
+            <span>{incident.department.name}</span>
           </div>
 
           {incident.creator && (

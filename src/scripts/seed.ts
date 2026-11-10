@@ -472,7 +472,98 @@ async function main() {
     deletedBy: Number(manager.user.id),
   });
 
-  // 14. Colección variada de Incidentes
+  // 14. Departamentos
+  const deptChassis = await prisma.department.upsert({
+    where: { code: "DEP-CHAS-MONT" },
+    update: { name: "Chasis y Montaje" },
+    create: { code: "DEP-CHAS-MONT", name: "Chasis y Montaje" },
+  });
+
+  const deptPresses = await prisma.department.upsert({
+    where: { code: "DEP-PRENSAS" },
+    update: { name: "Prensas" },
+    create: { code: "DEP-PRENSAS", name: "Prensas" },
+  });
+
+  const deptWelding = await prisma.department.upsert({
+    where: { code: "DEP-SOLDADURA" },
+    update: { name: "Soldadura" },
+    create: { code: "DEP-SOLDADURA", name: "Soldadura" },
+  });
+
+  const deptWarehouses = await prisma.department.upsert({
+    where: { code: "DEP-ALM-SECU" },
+    update: { name: "Almacenes y Secuenciado" },
+    create: { code: "DEP-ALM-SECU", name: "Almacenes y Secuenciado" },
+  });
+
+  const deptSecAssembly = await prisma.department.upsert({
+    where: { code: "DEP-ENS-SEC" },
+    update: { name: "Ensamble Secundario" },
+    create: { code: "DEP-ENS-SEC", name: "Ensamble Secundario" },
+  });
+
+  const deptPowertrain = await prisma.department.upsert({
+    where: { code: "DEP-TREN-MOT" },
+    update: { name: "Tren Motriz" },
+    create: { code: "DEP-TREN-MOT", name: "Tren Motriz" },
+  });
+
+  const deptTrimFinal = await prisma.department.upsert({
+    where: { code: "DEP-TRIM-FIN" },
+    update: { name: "Trim & Final" },
+    create: { code: "DEP-TRIM-FIN", name: "Trim & Final" },
+  });
+
+  const deptColor = await prisma.department.upsert({
+    where: { code: "DEP-APL-COLOR" },
+    update: { name: "Aplicación de Color" },
+    create: { code: "DEP-APL-COLOR", name: "Aplicación de Color" },
+  });
+
+  const deptYards = await prisma.department.upsert({
+    where: { code: "DEP-PAT-ACC" },
+    update: { name: "Patios y Accesos" },
+    create: { code: "DEP-PAT-ACC", name: "Patios y Accesos" },
+  });
+
+  const deptMetrology = await prisma.department.upsert({
+    where: { code: "DEP-CTRL-MET" },
+    update: { name: "Control Metrológico" },
+    create: { code: "DEP-CTRL-MET", name: "Control Metrológico" },
+  });
+
+  const deptStamping = await prisma.department.upsert({
+    where: { code: "DEP-ESTAMP-AUTO" },
+    update: { name: "Estampado Automotriz" },
+    create: { code: "DEP-ESTAMP-AUTO", name: "Estampado Automotriz" },
+  });
+
+  const deptAuxServices = await prisma.department.upsert({
+    where: { code: "DEP-SERV-AUX" },
+    update: { name: "Servicios Auxiliares" },
+    create: { code: "DEP-SERV-AUX", name: "Servicios Auxiliares" },
+  });
+
+  const deptEnergyFluids = await prisma.department.upsert({
+    where: { code: "DEP-ENERG-FLUID" },
+    update: { name: "Energías y Fluidos" },
+    create: { code: "DEP-ENERG-FLUID", name: "Energías y Fluidos" },
+  });
+
+  const deptExtLogistics = await prisma.department.upsert({
+    where: { code: "DEP-LOG-EXT" },
+    update: { name: "Logística Externa" },
+    create: { code: "DEP-LOG-EXT", name: "Logística Externa" },
+  });
+
+  const deptChemLab = await prisma.department.upsert({
+    where: { code: "DEP-LAB-QUIM" },
+    update: { name: "Laboratorio Químico" },
+    create: { code: "DEP-LAB-QUIM", name: "Laboratorio Químico" },
+  });
+
+  // 15. Colección variada de Incidentes
   const incidentsData = [
     {
       title: "26.11.04_TBAR(S2)T",
@@ -482,7 +573,7 @@ async function main() {
       incidentDateTime: new Date("2026-11-04T08:30:00.000Z"),
       location: "Línea de Bastidores - Puesto 08",
       area: "Ensamble Final",
-      department: "Chasis y Montaje",
+      departmentId: deptChassis.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Manipulador Neumático Dalmec PM-02",
       severityId: severityMajor.id,
@@ -514,7 +605,7 @@ async function main() {
       incidentDateTime: new Date("2026-11-02T14:30:00.000Z"),
       location: "Nave Principal - Bahía 4",
       area: "Ensamble Final",
-      department: "Chasis y Montaje",
+      departmentId: deptChassis.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Cinta Transportadora de Rodillos TR-04",
       severityId: severityMinor.id,
@@ -546,7 +637,7 @@ async function main() {
       incidentDateTime: new Date("2026-10-31T09:15:00.000Z"),
       location: "Sector Estampado - Pasillo Central",
       area: "Estampado",
-      department: "Prensas",
+      departmentId: deptPresses.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Prensa Hidráulica Tándem 800T",
       severityId: severityModerate.id,
@@ -578,7 +669,7 @@ async function main() {
       incidentDateTime: new Date("2026-10-28T16:45:00.000Z"),
       location: "Celda Robótica CR-03",
       area: "Carrocería",
-      department: "Soldadura",
+      departmentId: deptWelding.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Robot de Soldadura por Punto Kuka #3",
       severityId: severityModerate.id,
@@ -610,7 +701,7 @@ async function main() {
       incidentDateTime: new Date("2026-10-25T11:20:00.000Z"),
       location: "Almacén Central - Rack F-08",
       area: "Logística",
-      department: "Almacenes y Secuenciado",
+      departmentId: deptWarehouses.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Autoelevador Retráctil Linde #2",
       severityId: severityMajor.id,
@@ -642,7 +733,7 @@ async function main() {
       incidentDateTime: new Date("2026-10-22T08:10:00.000Z"),
       location: "Línea de Puertas - Estación 6",
       area: "Ensamble",
-      department: "Ensamble Secundario",
+      departmentId: deptSecAssembly.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Red Neumática Sector Puertas",
       severityId: severityMinor.id,
@@ -676,7 +767,7 @@ async function main() {
       incidentDateTime: new Date("2026-10-19T15:00:00.000Z"),
       location: "Sector Premontaje Motor",
       area: "Ensamble",
-      department: "Tren Motriz",
+      departmentId: deptPowertrain.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Mesa de Trabajo Giratoria M-01",
       severityId: severityModerate.id,
@@ -708,7 +799,7 @@ async function main() {
       incidentDateTime: new Date("2026-10-15T13:40:00.000Z"),
       location: "Línea de Acabado - Puesto 21",
       area: "Ensamble Final",
-      department: "Trim & Final",
+      departmentId: deptTrimFinal.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Transportador Aéreo EMS-02",
       severityId: severityMajor.id,
@@ -740,7 +831,7 @@ async function main() {
       incidentDateTime: new Date("2026-10-12T10:05:00.000Z"),
       location: "Cabina de Pintura #2",
       area: "Pintura",
-      department: "Aplicación de Color",
+      departmentId: deptColor.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Sistema de Purga de Pistolas Automáticas",
       severityId: severityMinor.id,
@@ -774,7 +865,7 @@ async function main() {
       incidentDateTime: new Date("2026-10-08T17:30:00.000Z"),
       location: "Playón de Maniobras - Portón 5",
       area: "Logística Exterior",
-      department: "Patios y Accesos",
+      departmentId: deptYards.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Autoelevador Diesel Toyota 3.0T",
       severityId: severityMinor.id,
@@ -806,7 +897,7 @@ async function main() {
       incidentDateTime: new Date("2026-10-04T12:00:00.000Z"),
       location: "Cabina de Medición CMM",
       area: "Calidad",
-      department: "Control Metrológico",
+      departmentId: deptMetrology.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Máquina de Medición por Coordenadas Zeiss",
       severityId: severityModerate.id,
@@ -838,7 +929,7 @@ async function main() {
       incidentDateTime: new Date("2026-09-29T18:50:00.000Z"),
       location: "Línea de Estampado Mayor",
       area: "Prensas",
-      department: "Estampado Automotriz",
+      departmentId: deptStamping.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Alimentador Automatizado de Chapa AL-01",
       severityId: severityCritical.id,
@@ -870,7 +961,7 @@ async function main() {
       incidentDateTime: new Date("2026-09-22T08:45:00.000Z"),
       location: "Subestación Eléctrica SE-02",
       area: "Mantenimiento General",
-      department: "Servicios Auxiliares",
+      departmentId: deptAuxServices.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Tablero Eléctrico General de Distribución",
       severityId: severityMinor.id,
@@ -902,7 +993,7 @@ async function main() {
       incidentDateTime: new Date("2026-09-15T11:15:00.000Z"),
       location: "Playón de Descarga de Combustibles",
       area: "Servicios de Planta",
-      department: "Energías y Fluidos",
+      departmentId: deptEnergyFluids.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Caldera Industrial y Red de Vapor V-12",
       severityId: severityCritical.id,
@@ -934,7 +1025,7 @@ async function main() {
       incidentDateTime: new Date("2026-09-10T14:20:00.000Z"),
       location: "Ruta de Enlace Portón 3 a Colectora",
       area: "Acceso Perimetral",
-      department: "Logística Externa",
+      departmentId: deptExtLogistics.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Camión de Carga Pesada Mercedes Benz",
       severityId: severityMajor.id,
@@ -968,7 +1059,7 @@ async function main() {
       incidentDateTime: new Date("2026-09-05T16:00:00.000Z"),
       location: "Laboratorio de Mezcla de Tintas",
       area: "Pintura",
-      department: "Laboratorio Químico",
+      departmentId: deptChemLab.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Campana Extractora de Gases CE-04",
       severityId: severityModerate.id,

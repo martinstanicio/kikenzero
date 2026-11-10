@@ -34,6 +34,7 @@ export default async function NewIncidentPage() {
     jobTypes,
     classifications,
     files,
+    departments,
   ] = await Promise.all([
     prisma.employee.findMany({
       select: {
@@ -84,9 +85,13 @@ export default async function NewIncidentPage() {
       where: { deletedAt: null },
       select: { id: true, name: true, mimeType: true },
     }),
+    prisma.department.findMany({
+      select: { id: true, name: true, code: true },
+    }),
   ]);
 
   const data = {
+    departments,
     employees,
     externalPeople,
     severities,

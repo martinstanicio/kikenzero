@@ -42,7 +42,7 @@ export function IncidentIntroduction({ incident, ...props }: IncidentIntroductio
     {
       title: "Departamento",
       icon: IconBuilding,
-      content: incident.department,
+      content: incident.department.name,
     },
     {
       title: "Ubicación",
