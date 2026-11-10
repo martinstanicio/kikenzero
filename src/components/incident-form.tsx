@@ -1,6 +1,6 @@
 "use client";
 
-import { IconAlertCircle, IconLoader } from "@tabler/icons-react";
+import { IconAlertCircle, IconFile, IconLoader } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -10,6 +10,13 @@ import { DateTimePicker } from "@/components/datetime-picker";
 import { ExternalPerson } from "@/components/external-person";
 import { MultiCombobox } from "@/components/multi-combobox";
 import { SingleCombobox } from "@/components/single-combobox";
+import {
+  Attachment,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+  AttachmentTitle,
+} from "@/components/ui/attachment";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -585,6 +592,19 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
                 items={data.files}
                 onChange={(vals) => setFieldValue("attachmentsIds", vals)}
                 placeholder="Seleccionar archivos adjuntos..."
+                renderOption={(file) => (
+                  <Attachment className="w-full">
+                    <AttachmentMedia variant="icon">
+                      <IconFile />
+                    </AttachmentMedia>
+                    <AttachmentContent>
+                      <AttachmentTitle>{file.name}</AttachmentTitle>
+                      {file.mimeType && (
+                        <AttachmentDescription>{file.mimeType}</AttachmentDescription>
+                      )}
+                    </AttachmentContent>
+                  </Attachment>
+                )}
                 values={formData.attachmentsIds}
               />
               {errors.attachmentsIds && <FieldError>{errors.attachmentsIds}</FieldError>}

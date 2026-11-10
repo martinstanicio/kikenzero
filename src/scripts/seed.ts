@@ -36,6 +36,23 @@ async function main() {
     return await prisma.externalPerson.create({ data });
   }
 
+  async function getOrCreateFile(data: {
+    name: string;
+    path: string;
+    mimeType?: string;
+    createdBy: number;
+    deletedAt?: Date | null;
+    deletedBy?: number | null;
+  }) {
+    const existing = await prisma.file.findFirst({
+      where: { path: data.path },
+    });
+
+    if (existing) return existing;
+
+    return await prisma.file.create({ data });
+  }
+
   // 1. Empleados del sistema y de planta
   const creator = await getOrCreateEmployee({
     name: "John Doe",
@@ -382,7 +399,80 @@ async function main() {
       data: { name: "Sobreesfuerzo postural" },
     }));
 
-  // 13. Colección variada de Incidentes
+  // 13. Archivos (Files)
+  const file1 = await getOrCreateFile({
+    name: "informe-preliminar-cinta-tr04.pdf",
+    path: "/uploads/incidents/informe-preliminar-cinta-tr04.pdf",
+    mimeType: "application/pdf",
+    createdBy: Number(creator.user.id),
+  });
+
+  const file2 = await getOrCreateFile({
+    name: "foto-rodillo-atrapamiento.jpg",
+    path: "/uploads/incidents/foto-rodillo-atrapamiento.jpg",
+    mimeType: "image/jpeg",
+    createdBy: Number(creator.user.id),
+  });
+
+  const file3 = await getOrCreateFile({
+    name: "registro-derrame-aceite-prensa.png",
+    path: "/uploads/incidents/registro-derrame-aceite-prensa.png",
+    mimeType: "image/png",
+    createdBy: Number(emp6.user.id),
+  });
+
+  const file4 = await getOrCreateFile({
+    name: "certificado-medico-lti.pdf",
+    path: "/uploads/medical/certificado-medico-lti.pdf",
+    mimeType: "application/pdf",
+    createdBy: Number(creator.user.id),
+  });
+
+  const file5 = await getOrCreateFile({
+    name: "evaluacion-ergonomica-puesto03.pdf",
+    path: "/uploads/ergonomics/evaluacion-ergonomica-puesto03.pdf",
+    mimeType: "application/pdf",
+    createdBy: Number(creator.user.id),
+  });
+
+  const file6 = await getOrCreateFile({
+    name: "acta-inspeccion-calidad-cmm.pdf",
+    path: "/uploads/quality/acta-inspeccion-calidad-cmm.pdf",
+    mimeType: "application/pdf",
+    createdBy: Number(emp4.user.id),
+  });
+
+  const file7 = await getOrCreateFile({
+    name: "declaracion-testigo-logistica.docx",
+    path: "/uploads/witnesses/declaracion-testigo-logistica.docx",
+    mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    createdBy: Number(manager.user.id),
+  });
+
+  const file8 = await getOrCreateFile({
+    name: "peritaje-valvula-vapor.pdf",
+    path: "/uploads/technical/peritaje-valvula-vapor.pdf",
+    mimeType: "application/pdf",
+    createdBy: Number(emp2.user.id),
+  });
+
+  const file9 = await getOrCreateFile({
+    name: "foto-danio-paragolpes.jpg",
+    path: "/uploads/incidents/foto-danio-paragolpes.jpg",
+    mimeType: "image/jpeg",
+    createdBy: Number(creator.user.id),
+  });
+
+  const file10 = await getOrCreateFile({
+    name: "adjunto-anulado-duplicado.pdf",
+    path: "/uploads/temp/adjunto-anulado-duplicado.pdf",
+    mimeType: "application/pdf",
+    createdBy: Number(creator.user.id),
+    deletedAt: new Date("2026-10-24T12:00:00.000Z"),
+    deletedBy: Number(manager.user.id),
+  });
+
+  // 14. Colección variada de Incidentes
   const incidentsData = [
     {
       title: "26.11.04_TBAR(S2)T",
@@ -414,6 +504,7 @@ async function main() {
       involvedExternalPeople: [ext5.id],
       witnessEmployees: [Number(emp4.user.id)],
       witnessExternalPeople: [ext4.id],
+      attachments: [],
     },
     {
       title: "26.11.02_TBAR(S4)T",
@@ -445,6 +536,7 @@ async function main() {
       involvedExternalPeople: [ext2.id],
       witnessEmployees: [Number(emp2.user.id)],
       witnessExternalPeople: [ext3.id],
+      attachments: [file1.id, file2.id],
     },
     {
       title: "26.10.31_TBAR(S3)T",
@@ -476,6 +568,7 @@ async function main() {
       involvedExternalPeople: [ext3.id],
       witnessEmployees: [Number(emp3.user.id)],
       witnessExternalPeople: [ext5.id],
+      attachments: [file3.id],
     },
     {
       title: "26.10.28_TBAR(S3)T",
@@ -507,6 +600,7 @@ async function main() {
       involvedExternalPeople: [ext4.id],
       witnessEmployees: [Number(emp4.user.id)],
       witnessExternalPeople: [ext2.id],
+      attachments: [],
     },
     {
       title: "26.10.25_TBAR(S2)E",
@@ -538,6 +632,7 @@ async function main() {
       involvedExternalPeople: [ext1.id],
       witnessEmployees: [Number(emp1.user.id)],
       witnessExternalPeople: [ext6.id],
+      attachments: [file4.id, file7.id],
     },
     {
       title: "26.10.22_TBAR(S4)T",
@@ -571,6 +666,7 @@ async function main() {
       involvedExternalPeople: [ext5.id],
       witnessEmployees: [Number(emp1.user.id)],
       witnessExternalPeople: [ext4.id],
+      attachments: [file10.id],
     },
     {
       title: "26.10.19_TBAR(S3)T",
@@ -602,6 +698,7 @@ async function main() {
       involvedExternalPeople: [ext1.id],
       witnessEmployees: [Number(emp5.user.id)],
       witnessExternalPeople: [ext6.id],
+      attachments: [file5.id],
     },
     {
       title: "26.10.15_TBAR(S2)T",
@@ -633,6 +730,7 @@ async function main() {
       involvedExternalPeople: [ext2.id],
       witnessEmployees: [Number(emp2.user.id)],
       witnessExternalPeople: [ext3.id],
+      attachments: [file9.id],
     },
     {
       title: "26.10.12_TBAR(S4)T",
@@ -666,6 +764,7 @@ async function main() {
       involvedExternalPeople: [ext3.id],
       witnessEmployees: [Number(emp4.user.id)],
       witnessExternalPeople: [ext5.id],
+      attachments: [],
     },
     {
       title: "26.10.08_TBAR(S4)E",
@@ -697,6 +796,7 @@ async function main() {
       involvedExternalPeople: [ext1.id],
       witnessEmployees: [Number(emp1.user.id)],
       witnessExternalPeople: [ext6.id],
+      attachments: [],
     },
     {
       title: "26.10.04_TBAR(S3)T",
@@ -728,6 +828,7 @@ async function main() {
       involvedExternalPeople: [ext4.id],
       witnessEmployees: [Number(emp2.user.id)],
       witnessExternalPeople: [ext2.id],
+      attachments: [file6.id],
     },
     {
       title: "26.09.29_TBAR(S1)T",
@@ -759,6 +860,7 @@ async function main() {
       involvedExternalPeople: [ext5.id],
       witnessEmployees: [Number(emp5.user.id)],
       witnessExternalPeople: [ext4.id],
+      attachments: [],
     },
     {
       title: "26.09.22_TBAR(S4)T",
@@ -790,6 +892,7 @@ async function main() {
       involvedExternalPeople: [ext2.id],
       witnessEmployees: [Number(emp3.user.id)],
       witnessExternalPeople: [ext3.id],
+      attachments: [],
     },
     {
       title: "26.09.15_TBAR(S1)E",
@@ -821,6 +924,7 @@ async function main() {
       involvedExternalPeople: [ext1.id, ext5.id],
       witnessEmployees: [Number(emp2.user.id)],
       witnessExternalPeople: [ext6.id],
+      attachments: [file8.id],
     },
     {
       title: "26.09.10_TBAR(S2)E",
@@ -854,6 +958,7 @@ async function main() {
       involvedExternalPeople: [ext1.id],
       witnessEmployees: [Number(emp4.user.id)],
       witnessExternalPeople: [ext6.id],
+      attachments: [],
     },
     {
       title: "26.09.05_TBAR(S3)E",
@@ -887,6 +992,7 @@ async function main() {
       involvedExternalPeople: [ext3.id],
       witnessEmployees: [Number(emp6.user.id)],
       witnessExternalPeople: [ext2.id],
+      attachments: [],
     },
   ];
 
@@ -897,6 +1003,7 @@ async function main() {
       involvedExternalPeople,
       witnessEmployees,
       witnessExternalPeople,
+      attachments,
       deletedAt,
       deletedBy,
       ...incidentData
@@ -932,6 +1039,9 @@ async function main() {
         witnessExternalPeople: {
           connect: witnessExternalPeople.map((id) => ({ id })),
         },
+        attachments: {
+          connect: attachments.map((id) => ({ id })),
+        },
       },
       include: {
         classifications: true,
@@ -939,6 +1049,7 @@ async function main() {
         involvedExternalPeople: true,
         witnessEmployees: true,
         witnessExternalPeople: true,
+        attachments: true,
       },
     });
 
