@@ -41,6 +41,48 @@
             "deny": ["h", "min-h", "max-h", "size"]
           },
           {
+            "pattern": "^Attachment$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^AttachmentAction$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^AttachmentActions$",
+            "allow": ["layout"]
+          },
+          {
+            "pattern": "^AttachmentContent$",
+            "allow": ["layout", "spacing"]
+          },
+          {
+            "pattern": "^AttachmentDescription$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
+          },
+          {
+            "pattern": "^AttachmentGroup$",
+            "allow": ["layout", "spacing"]
+          },
+          {
+            "pattern": "^AttachmentMedia$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^AttachmentTitle$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
+          },
+          {
+            "pattern": "^AttachmentTrigger$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size", "w", "min-w", "max-w"],
             "message": {
@@ -132,6 +174,16 @@
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"],
             "pattern": "^ButtonGroupText$"
+          },
+          {
+            "allow": ["layout", "spacing"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^Calendar$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^CalendarDayButton$"
           },
           {
             "allow": ["layout"],
@@ -638,6 +690,35 @@
           },
           {
             "pattern": "^PaginationPrevious$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^Popover$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^PopoverContent$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^PopoverDescription$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
+          },
+          {
+            "pattern": "^PopoverHeader$",
+            "allow": ["layout", "spacing"]
+          },
+          {
+            "pattern": "^PopoverTitle$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
+          },
+          {
+            "pattern": "^PopoverTrigger$",
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"]
           },
