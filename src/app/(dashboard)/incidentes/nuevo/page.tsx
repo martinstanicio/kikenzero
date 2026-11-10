@@ -4,6 +4,7 @@ import Link from "next/link";
 import { forbidden } from "next/navigation";
 
 import { getCurrentUser } from "@/auth";
+import { IncidentForm } from "@/components/incident-form";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
@@ -121,7 +122,7 @@ export default async function NewIncidentPage() {
         </p>
       </div>
 
-      {/* <IncidentForm currentUserId={Number(user.id)} data={data} /> */}
+      <IncidentForm currentUserId={Number(user.id)} data={data} />
     </div>
   );
 }
