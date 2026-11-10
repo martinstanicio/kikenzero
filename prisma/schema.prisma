@@ -423,12 +423,11 @@ model Classification {
 }
 
 model ExternalPerson {
-  id        Int     @id @default(autoincrement())
-  firstName String  @map("nombre") @db.NVarChar(255)
-  lastName  String  @map("apellido") @db.NVarChar(255)
-  phone     String? @map("telefono") @db.VarChar(50)
-  email     String? @map("email") @db.NVarChar(255)
-  notes     String? @map("observaciones") @db.NVarChar(Max)
+  id    Int     @id @default(autoincrement())
+  name  String  @map("nombre") @db.NVarChar(255)
+  phone String? @map("telefono") @db.VarChar(50)
+  email String? @map("email") @db.NVarChar(255)
+  notes String? @map("observaciones") @db.NVarChar(Max)
 
   involvedIncidents Incident[] @relation("IncidentInvolvedExternalPeople")
   witnessIncidents  Incident[] @relation("IncidentWitnessExternalPeople")

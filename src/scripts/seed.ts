@@ -22,8 +22,7 @@ async function main() {
   }
 
   async function getOrCreateExternalPerson(data: {
-    firstName: string;
-    lastName: string;
+    name: string;
     phone: string;
     email: string;
     notes?: string;
@@ -112,48 +111,42 @@ async function main() {
 
   // 2. Personas externas
   const ext1 = await getOrCreateExternalPerson({
-    firstName: "Roberto",
-    lastName: "Méndez",
+    name: "Roberto Méndez",
     phone: "+54 11 4455-1234",
     email: "roberto.mendez@translog.com",
     notes: "Chofer de transporte logístico externo - TransLog",
   });
 
   const ext2 = await getOrCreateExternalPerson({
-    firstName: "Gabriela",
-    lastName: "Álvarez",
+    name: "Gabriela Álvarez",
     phone: "+54 11 4455-5678",
     email: "gabriela.alvarez@techserv.com",
     notes: "Supervisora de mantenimiento mecánico tercerizado - TechServ",
   });
 
   const ext3 = await getOrCreateExternalPerson({
-    firstName: "Esteban",
-    lastName: "Castro",
+    name: "Esteban Castro",
     phone: "+54 11 4455-9012",
     email: "esteban.castro@limpiezaplus.com",
     notes: "Operario de saneamiento industrial y descontaminación - Limpieza Plus",
   });
 
   const ext4 = await getOrCreateExternalPerson({
-    firstName: "Laura",
-    lastName: "Gutiérrez",
+    name: "Laura Gutiérrez",
     phone: "+54 11 4455-3456",
     email: "laura.gutierrez@robotica.com",
     notes: "Ingeniera de integración de robótica industrial - Robótica Avanzada",
   });
 
   const ext5 = await getOrCreateExternalPerson({
-    firstName: "Marcelo",
-    lastName: "Vega",
+    name: "Marcelo Vega",
     phone: "+54 11 4455-7890",
     email: "marcelo.vega@neumatech.com",
     notes: "Técnico especialista en fluidos y redes neumáticas - NeumaTech",
   });
 
   const ext6 = await getOrCreateExternalPerson({
-    firstName: "Natalia",
-    lastName: "Suárez",
+    name: "Natalia Suárez",
     phone: "+54 11 4455-2345",
     email: "natalia.suarez@safetyaudit.com",
     notes: "Auditora externa de seguridad e higiene laboral - SafetyAudit Corp",

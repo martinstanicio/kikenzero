@@ -17,9 +17,7 @@ export function ExternalPerson({ person, ...props }: ExternalPersonProps) {
         <IconUser />
       </ItemMedia>
       <ItemContent>
-        <ItemTitle>
-          {person.firstName} {person.lastName}
-        </ItemTitle>
+        <ItemTitle>{person.name}</ItemTitle>
         {person.notes && <ItemDescription>{person.notes}</ItemDescription>}
 
         <div>
