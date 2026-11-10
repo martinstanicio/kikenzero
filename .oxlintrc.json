@@ -41,6 +41,59 @@
             "deny": ["h", "min-h", "max-h", "size"]
           },
           {
+            "pattern": "^AlertDialog$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^AlertDialogAction$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^AlertDialogCancel$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^AlertDialogContent$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^AlertDialogDescription$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
+          },
+          {
+            "pattern": "^AlertDialogFooter$",
+            "allow": ["layout", "spacing"]
+          },
+          {
+            "pattern": "^AlertDialogHeader$",
+            "allow": ["layout", "spacing"]
+          },
+          {
+            "pattern": "^AlertDialogMedia$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^AlertDialogOverlay$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^AlertDialogTitle$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
+          },
+          {
+            "pattern": "^AlertDialogTrigger$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
             "pattern": "^Attachment$",
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"]
