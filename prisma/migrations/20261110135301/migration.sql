@@ -306,7 +306,6 @@ CREATE TABLE [dbo].[CLASIFICACION] (
 CREATE TABLE [dbo].[PERSONA_EXTERNA] (
     [id] INT NOT NULL IDENTITY(1,1),
     [nombre] NVARCHAR(255) NOT NULL,
-    [apellido] NVARCHAR(255) NOT NULL,
     [telefono] VARCHAR(50),
     [email] NVARCHAR(255),
     [observaciones] NVARCHAR(max),
