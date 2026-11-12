@@ -37,6 +37,7 @@ export const auth = betterAuth({
   emailAndPassword: { enabled: true },
   plugins: [
     username({
+      minUsernameLength: 1,
       displayUsername: false,
       immutableUsername: true,
       usernameValidator: (val) => /^\d+$/.test(val),

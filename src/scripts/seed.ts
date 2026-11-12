@@ -11,14 +11,60 @@ async function main() {
     password: string;
     position: string;
     organizationalUnit: string;
+    role?: string;
   }) {
-    const existing = await prisma.employee.findUnique({
+    const legajo = Number(body.username);
+
+    const existingByEmail = await prisma.employee.findUnique({
       where: { email: body.email },
     });
 
-    if (existing) return { user: existing };
+    const existingByUsername = await prisma.employee.findUnique({
+      where: { username: legajo },
+    });
 
-    return await auth.api.signUpEmail({ body });
+    const existing = existingByEmail ?? existingByUsername;
+
+    if (existing) {
+      const updated = await prisma.employee.update({
+        where: { id: existing.id },
+        data: {
+          name: body.name,
+          email: body.email,
+          username: legajo,
+          position: body.position,
+          organizationalUnit: body.organizationalUnit,
+          role: body.role ?? existing.role ?? "tm",
+        },
+      });
+
+      try {
+        await auth.api.setUserPassword({
+          body: {
+            userId: String(existing.id),
+            newPassword: body.password,
+          },
+        });
+      } catch {
+        // Ignorar si falla la sincronización de contraseña
+      }
+
+      return { user: updated };
+    }
+
+    const { role, ...signUpBody } = body;
+    const res = await auth.api.signUpEmail({ body: signUpBody });
+
+    if (role) {
+      const updated = await prisma.employee.update({
+        where: { id: Number(res.user.id) },
+        data: { role },
+      });
+
+      return { user: updated };
+    }
+
+    return res;
   }
 
   async function getOrCreateExternalPerson(data: {
@@ -54,76 +100,94 @@ async function main() {
   }
 
   // 1. Empleados del sistema y de planta
-  const creator = await getOrCreateEmployee({
+  const admin = await getOrCreateEmployee({
+    name: "Administrador",
+    email: "admin@kikenzero.com",
+    username: "1",
+    password: "12345678",
+    position: "Administrador del Sistema",
+    organizationalUnit: "Sistemas / IT",
+    role: "admin",
+  });
+
+  const hse = await getOrCreateEmployee({
     name: "John Doe",
     email: "john.doe@kikenzero.com",
-    username: "12345678",
+    username: "2",
     password: "12345678",
     position: "Supervisor HSE",
     organizationalUnit: "Seguridad e Higiene",
+    role: "hse",
   });
 
   const manager = await getOrCreateEmployee({
     name: "Carlos Gómez",
     email: "carlos.gomez@kikenzero.com",
-    username: "87654321",
-    password: "87654321",
+    username: "3",
+    password: "12345678",
     position: "Gerente de Planta",
     organizationalUnit: "Dirección de Operaciones",
+    role: "management",
   });
 
-  const emp1 = await getOrCreateEmployee({
+  const tm1 = await getOrCreateEmployee({
     name: "Lucas Benítez",
     email: "lucas.benitez@kikenzero.com",
-    username: "20345678",
-    password: "Password123!",
+    username: "4",
+    password: "12345678",
     position: "Operario de Montaje",
     organizationalUnit: "Ensamble Final",
+    role: "tm",
   });
 
-  const emp2 = await getOrCreateEmployee({
+  const tl = await getOrCreateEmployee({
     name: "Mariana Costa",
     email: "mariana.costa@kikenzero.com",
-    username: "20345679",
-    password: "Password123!",
+    username: "5",
+    password: "12345678",
     position: "Técnica Electromecánica",
     organizationalUnit: "Mantenimiento General",
+    role: "tl",
   });
 
-  const emp3 = await getOrCreateEmployee({
+  const tm2 = await getOrCreateEmployee({
     name: "Diego Fernández",
     email: "diego.fernandez@kikenzero.com",
-    username: "20345680",
-    password: "Password123!",
+    username: "6",
+    password: "12345678",
     position: "Conductor de Autoelevador",
     organizationalUnit: "Logística y Almacén",
+    role: "tm",
   });
 
-  const emp4 = await getOrCreateEmployee({
+  const tm3 = await getOrCreateEmployee({
     name: "Sofía Romero",
     email: "sofia.romero@kikenzero.com",
-    username: "20345681",
-    password: "Password123!",
+    username: "7",
+    password: "12345678",
     position: "Inspectora de Calidad",
     organizationalUnit: "Control Metrológico",
+    role: "tm",
   });
 
-  const emp5 = await getOrCreateEmployee({
+  const tm5 = await getOrCreateEmployee({
     name: "Javier Morales",
     email: "javier.morales@kikenzero.com",
-    username: "20345682",
-    password: "Password123!",
+    username: "8",
+    password: "12345678",
     position: "Soldador Especialista",
     organizationalUnit: "Soldadura y Carrocería",
+    role: "tm",
   });
 
-  const emp6 = await getOrCreateEmployee({
+  const tm6 = await getOrCreateEmployee({
     name: "Valentina Rossi",
     email: "valentina.rossi@kikenzero.com",
-    username: "20345683",
-    password: "Password123!",
+    username: "9",
+    password: "12345678",
     position: "Operaria de Prensa",
     organizationalUnit: "Estampado y Prensas",
+    role: "tm",
   });
 
   // 2. Personas externas
@@ -404,42 +468,42 @@ async function main() {
     name: "informe-preliminar-cinta-tr04.pdf",
     path: "/uploads/incidents/informe-preliminar-cinta-tr04.pdf",
     mimeType: "application/pdf",
-    createdBy: Number(creator.user.id),
+    createdBy: Number(hse.user.id),
   });
 
   const file2 = await getOrCreateFile({
     name: "foto-rodillo-atrapamiento.jpg",
     path: "/uploads/incidents/foto-rodillo-atrapamiento.jpg",
     mimeType: "image/jpeg",
-    createdBy: Number(creator.user.id),
+    createdBy: Number(hse.user.id),
   });
 
   const file3 = await getOrCreateFile({
     name: "registro-derrame-aceite-prensa.png",
     path: "/uploads/incidents/registro-derrame-aceite-prensa.png",
     mimeType: "image/png",
-    createdBy: Number(emp6.user.id),
+    createdBy: Number(tm6.user.id),
   });
 
   const file4 = await getOrCreateFile({
     name: "certificado-medico-lti.pdf",
     path: "/uploads/medical/certificado-medico-lti.pdf",
     mimeType: "application/pdf",
-    createdBy: Number(creator.user.id),
+    createdBy: Number(hse.user.id),
   });
 
   const file5 = await getOrCreateFile({
     name: "evaluacion-ergonomica-puesto03.pdf",
     path: "/uploads/ergonomics/evaluacion-ergonomica-puesto03.pdf",
     mimeType: "application/pdf",
-    createdBy: Number(creator.user.id),
+    createdBy: Number(hse.user.id),
   });
 
   const file6 = await getOrCreateFile({
     name: "acta-inspeccion-calidad-cmm.pdf",
     path: "/uploads/quality/acta-inspeccion-calidad-cmm.pdf",
     mimeType: "application/pdf",
-    createdBy: Number(emp4.user.id),
+    createdBy: Number(tm3.user.id),
   });
 
   const file7 = await getOrCreateFile({
@@ -453,21 +517,21 @@ async function main() {
     name: "peritaje-valvula-vapor.pdf",
     path: "/uploads/technical/peritaje-valvula-vapor.pdf",
     mimeType: "application/pdf",
-    createdBy: Number(emp2.user.id),
+    createdBy: Number(tl.user.id),
   });
 
   const file9 = await getOrCreateFile({
     name: "foto-danio-paragolpes.jpg",
     path: "/uploads/incidents/foto-danio-paragolpes.jpg",
     mimeType: "image/jpeg",
-    createdBy: Number(creator.user.id),
+    createdBy: Number(hse.user.id),
   });
 
   const file10 = await getOrCreateFile({
     name: "adjunto-anulado-duplicado.pdf",
     path: "/uploads/temp/adjunto-anulado-duplicado.pdf",
     mimeType: "application/pdf",
-    createdBy: Number(creator.user.id),
+    createdBy: Number(hse.user.id),
     deletedAt: new Date("2026-10-24T12:00:00.000Z"),
     deletedBy: Number(manager.user.id),
   });
@@ -648,11 +712,11 @@ async function main() {
       isGrabable: false,
       isPrivacyCase: false,
       isOffsite: false,
-      createdBy: Number(creator.user.id),
+      createdBy: Number(hse.user.id),
       classifications: [classImpact.id, classPinch.id],
-      involvedEmployees: [Number(emp1.user.id), Number(emp5.user.id)],
+      involvedEmployees: [Number(tm1.user.id), Number(tm5.user.id)],
       involvedExternalPeople: [ext5.id],
-      witnessEmployees: [Number(emp4.user.id)],
+      witnessEmployees: [Number(tm3.user.id)],
       witnessExternalPeople: [ext4.id],
       attachments: [],
     },
@@ -680,11 +744,11 @@ async function main() {
       isGrabable: false,
       isPrivacyCase: false,
       isOffsite: false,
-      createdBy: Number(creator.user.id),
+      createdBy: Number(hse.user.id),
       classifications: [classPinch.id],
-      involvedEmployees: [Number(emp1.user.id)],
+      involvedEmployees: [Number(tm1.user.id)],
       involvedExternalPeople: [ext2.id],
-      witnessEmployees: [Number(emp2.user.id)],
+      witnessEmployees: [Number(tl.user.id)],
       witnessExternalPeople: [ext3.id],
       attachments: [file1.id, file2.id],
     },
@@ -712,11 +776,11 @@ async function main() {
       isGrabable: false,
       isPrivacyCase: false,
       isOffsite: false,
-      createdBy: Number(creator.user.id),
+      createdBy: Number(hse.user.id),
       classifications: [classSlip.id],
-      involvedEmployees: [Number(emp6.user.id)],
+      involvedEmployees: [Number(tm6.user.id)],
       involvedExternalPeople: [ext3.id],
-      witnessEmployees: [Number(emp3.user.id)],
+      witnessEmployees: [Number(tm2.user.id)],
       witnessExternalPeople: [ext5.id],
       attachments: [file3.id],
     },
@@ -744,11 +808,11 @@ async function main() {
       isGrabable: false,
       isPrivacyCase: false,
       isOffsite: false,
-      createdBy: Number(creator.user.id),
+      createdBy: Number(hse.user.id),
       classifications: [classThermal.id],
-      involvedEmployees: [Number(emp5.user.id)],
+      involvedEmployees: [Number(tm5.user.id)],
       involvedExternalPeople: [ext4.id],
-      witnessEmployees: [Number(emp4.user.id)],
+      witnessEmployees: [Number(tm3.user.id)],
       witnessExternalPeople: [ext2.id],
       attachments: [],
     },
@@ -776,11 +840,11 @@ async function main() {
       isGrabable: true,
       isPrivacyCase: false,
       isOffsite: false,
-      createdBy: Number(creator.user.id),
+      createdBy: Number(hse.user.id),
       classifications: [classImpact.id],
-      involvedEmployees: [Number(emp3.user.id)],
+      involvedEmployees: [Number(tm2.user.id)],
       involvedExternalPeople: [ext1.id],
-      witnessEmployees: [Number(emp1.user.id)],
+      witnessEmployees: [Number(tm1.user.id)],
       witnessExternalPeople: [ext6.id],
       attachments: [file4.id, file7.id],
     },
@@ -808,13 +872,13 @@ async function main() {
       isGrabable: false,
       isPrivacyCase: false,
       isOffsite: false,
-      createdBy: Number(creator.user.id),
+      createdBy: Number(hse.user.id),
       deletedAt: new Date("2026-10-23T11:00:00.000Z"),
       deletedBy: Number(manager.user.id),
       classifications: [classImpact.id],
-      involvedEmployees: [Number(emp2.user.id)],
+      involvedEmployees: [Number(tl.user.id)],
       involvedExternalPeople: [ext5.id],
-      witnessEmployees: [Number(emp1.user.id)],
+      witnessEmployees: [Number(tm1.user.id)],
       witnessExternalPeople: [ext4.id],
       attachments: [file10.id],
     },
@@ -842,11 +906,11 @@ async function main() {
       isGrabable: false,
       isPrivacyCase: true,
       isOffsite: false,
-      createdBy: Number(creator.user.id),
+      createdBy: Number(hse.user.id),
       classifications: [classErgonomic.id],
-      involvedEmployees: [Number(emp1.user.id)],
+      involvedEmployees: [Number(tm1.user.id)],
       involvedExternalPeople: [ext1.id],
-      witnessEmployees: [Number(emp5.user.id)],
+      witnessEmployees: [Number(tm5.user.id)],
       witnessExternalPeople: [ext6.id],
       attachments: [file5.id],
     },
@@ -874,11 +938,11 @@ async function main() {
       isGrabable: true,
       isPrivacyCase: false,
       isOffsite: false,
-      createdBy: Number(creator.user.id),
+      createdBy: Number(hse.user.id),
       classifications: [classImpact.id],
-      involvedEmployees: [Number(emp5.user.id), Number(emp1.user.id)],
+      involvedEmployees: [Number(tm5.user.id), Number(tm1.user.id)],
       involvedExternalPeople: [ext2.id],
-      witnessEmployees: [Number(emp2.user.id)],
+      witnessEmployees: [Number(tl.user.id)],
       witnessExternalPeople: [ext3.id],
       attachments: [file9.id],
     },
@@ -906,13 +970,13 @@ async function main() {
       isGrabable: false,
       isPrivacyCase: false,
       isOffsite: false,
-      createdBy: Number(creator.user.id),
+      createdBy: Number(hse.user.id),
       deletedAt: new Date("2026-10-13T17:00:00.000Z"),
-      deletedBy: Number(creator.user.id),
+      deletedBy: Number(hse.user.id),
       classifications: [classChemical.id],
-      involvedEmployees: [Number(emp6.user.id)],
+      involvedEmployees: [Number(tm6.user.id)],
       involvedExternalPeople: [ext3.id],
-      witnessEmployees: [Number(emp4.user.id)],
+      witnessEmployees: [Number(tm3.user.id)],
       witnessExternalPeople: [ext5.id],
       attachments: [],
     },
@@ -940,11 +1004,11 @@ async function main() {
       isGrabable: false,
       isPrivacyCase: false,
       isOffsite: true,
-      createdBy: Number(creator.user.id),
+      createdBy: Number(hse.user.id),
       classifications: [classImpact.id],
-      involvedEmployees: [Number(emp3.user.id)],
+      involvedEmployees: [Number(tm2.user.id)],
       involvedExternalPeople: [ext1.id],
-      witnessEmployees: [Number(emp1.user.id)],
+      witnessEmployees: [Number(tm1.user.id)],
       witnessExternalPeople: [ext6.id],
       attachments: [],
     },
@@ -972,11 +1036,11 @@ async function main() {
       isGrabable: false,
       isPrivacyCase: false,
       isOffsite: false,
-      createdBy: Number(creator.user.id),
+      createdBy: Number(hse.user.id),
       classifications: [classImpact.id],
-      involvedEmployees: [Number(emp4.user.id)],
+      involvedEmployees: [Number(tm3.user.id)],
       involvedExternalPeople: [ext4.id],
-      witnessEmployees: [Number(emp2.user.id)],
+      witnessEmployees: [Number(tl.user.id)],
       witnessExternalPeople: [ext2.id],
       attachments: [file6.id],
     },
@@ -1004,11 +1068,11 @@ async function main() {
       isGrabable: true,
       isPrivacyCase: false,
       isOffsite: false,
-      createdBy: Number(creator.user.id),
+      createdBy: Number(hse.user.id),
       classifications: [classPinch.id],
-      involvedEmployees: [Number(emp6.user.id)],
+      involvedEmployees: [Number(tm6.user.id)],
       involvedExternalPeople: [ext5.id],
-      witnessEmployees: [Number(emp5.user.id)],
+      witnessEmployees: [Number(tm5.user.id)],
       witnessExternalPeople: [ext4.id],
       attachments: [],
     },
@@ -1036,11 +1100,11 @@ async function main() {
       isGrabable: false,
       isPrivacyCase: false,
       isOffsite: false,
-      createdBy: Number(creator.user.id),
+      createdBy: Number(hse.user.id),
       classifications: [classSlip.id],
-      involvedEmployees: [Number(emp2.user.id)],
+      involvedEmployees: [Number(tl.user.id)],
       involvedExternalPeople: [ext2.id],
-      witnessEmployees: [Number(emp3.user.id)],
+      witnessEmployees: [Number(tm2.user.id)],
       witnessExternalPeople: [ext3.id],
       attachments: [],
     },
@@ -1068,11 +1132,11 @@ async function main() {
       isGrabable: true,
       isPrivacyCase: false,
       isOffsite: true,
-      createdBy: Number(creator.user.id),
+      createdBy: Number(hse.user.id),
       classifications: [classThermal.id],
-      involvedEmployees: [Number(emp3.user.id)],
+      involvedEmployees: [Number(tm2.user.id)],
       involvedExternalPeople: [ext1.id, ext5.id],
-      witnessEmployees: [Number(emp2.user.id)],
+      witnessEmployees: [Number(tl.user.id)],
       witnessExternalPeople: [ext6.id],
       attachments: [file8.id],
     },
@@ -1100,13 +1164,13 @@ async function main() {
       isGrabable: false,
       isPrivacyCase: false,
       isOffsite: true,
-      createdBy: Number(creator.user.id),
+      createdBy: Number(hse.user.id),
       deletedAt: new Date("2026-09-11T09:30:00.000Z"),
       deletedBy: Number(manager.user.id),
       classifications: [classImpact.id],
-      involvedEmployees: [Number(emp3.user.id)],
+      involvedEmployees: [Number(tm2.user.id)],
       involvedExternalPeople: [ext1.id],
-      witnessEmployees: [Number(emp4.user.id)],
+      witnessEmployees: [Number(tm3.user.id)],
       witnessExternalPeople: [ext6.id],
       attachments: [],
     },
@@ -1134,13 +1198,13 @@ async function main() {
       isGrabable: false,
       isPrivacyCase: false,
       isOffsite: false,
-      createdBy: Number(creator.user.id),
+      createdBy: Number(hse.user.id),
       deletedAt: new Date("2026-09-06T12:00:00.000Z"),
-      deletedBy: Number(creator.user.id),
+      deletedBy: Number(hse.user.id),
       classifications: [classChemical.id],
-      involvedEmployees: [Number(emp1.user.id)],
+      involvedEmployees: [Number(tm1.user.id)],
       involvedExternalPeople: [ext3.id],
-      witnessEmployees: [Number(emp6.user.id)],
+      witnessEmployees: [Number(tm6.user.id)],
       witnessExternalPeople: [ext2.id],
       attachments: [],
     },
@@ -1210,7 +1274,7 @@ async function main() {
   const quickObservationsData = [
     {
       code: "OBS-2026-0001",
-      reporterId: Number(emp1.user.id),
+      reporterId: Number(tm1.user.id),
       departmentId: deptChassis.id,
       specificArea: "Línea de Bastidores - Pasillo 3",
       potentialHarmId: harmSlip.id,
@@ -1222,19 +1286,19 @@ async function main() {
     },
     {
       code: "OBS-2026-0002",
-      reporterId: Number(emp2.user.id),
+      reporterId: Number(tl.user.id),
       departmentId: deptPresses.id,
       specificArea: "Prensa Tándem 800T - Lateral Izquierdo",
       potentialHarmId: harmPinch.id,
       reviewedAt: new Date("2026-11-09T16:00:00.000Z"),
-      reviewedBy: Number(emp1.user.id),
+      reviewedBy: Number(tm1.user.id),
       description:
         "Falta de guarda protectora en el sensor de fin de carrera del carro alimentador. Puede provocar atrapamiento si se interviene con la máquina energizada.",
       createdAt: new Date("2026-11-09T14:30:00.000Z"),
     },
     {
       code: "OBS-2026-0003",
-      reporterId: Number(emp3.user.id),
+      reporterId: Number(tm2.user.id),
       departmentId: deptWarehouses.id,
       specificArea: "Rack F-04 a F-08",
       potentialHarmId: harmImpact.id,
@@ -1246,7 +1310,7 @@ async function main() {
     },
     {
       code: "OBS-2026-0004",
-      reporterId: Number(emp4.user.id),
+      reporterId: Number(tm3.user.id),
       departmentId: deptColor.id,
       specificArea: "Cabina de Pintura #2 - Acceso Norte",
       potentialHarmId: harmChemical.id,
@@ -1258,19 +1322,19 @@ async function main() {
     },
     {
       code: "OBS-2026-0005",
-      reporterId: Number(emp5.user.id),
+      reporterId: Number(tm5.user.id),
       departmentId: deptWelding.id,
       specificArea: "Celda Robótica CR-03",
       potentialHarmId: harmThermal.id,
       reviewedAt: new Date("2026-11-06T14:15:00.000Z"),
-      reviewedBy: Number(emp1.user.id),
+      reviewedBy: Number(tm1.user.id),
       description:
         "Cortina de protección contra destello de soldadura rota en el vértice superior, permitiendo proyección de chispas hacia el pasillo peatonal.",
       createdAt: new Date("2026-11-06T10:45:00.000Z"),
     },
     {
       code: "OBS-2026-0006",
-      reporterId: Number(emp6.user.id),
+      reporterId: Number(tm6.user.id),
       departmentId: deptPowertrain.id,
       specificArea: "Puesto 03 - Premontaje Alternador",
       potentialHarmId: harmErgonomic.id,
@@ -1282,7 +1346,7 @@ async function main() {
     },
     {
       code: "OBS-2026-0007",
-      reporterId: Number(emp2.user.id),
+      reporterId: Number(tl.user.id),
       departmentId: deptAuxServices.id,
       specificArea: "Subestación Eléctrica SE-02",
       potentialHarmId: harmElectric.id,
@@ -1294,19 +1358,19 @@ async function main() {
     },
     {
       code: "OBS-2026-0008",
-      reporterId: Number(emp1.user.id),
+      reporterId: Number(tm1.user.id),
       departmentId: deptTrimFinal.id,
       specificArea: "Estación 21 - Bahía Posterior",
       potentialHarmId: harmCut.id,
       reviewedAt: new Date("2026-11-04T09:30:00.000Z"),
-      reviewedBy: Number(emp2.user.id),
+      reviewedBy: Number(tl.user.id),
       description:
         "Rebabas afiladas en bordes de los perfiles metálicos recién recibidos de proveedor antes del ensamble. Riesgo de corte en manipulación con guantes estándar.",
       createdAt: new Date("2026-11-03T15:40:00.000Z"),
     },
     {
       code: "OBS-2026-0009",
-      reporterId: Number(emp3.user.id),
+      reporterId: Number(tm2.user.id),
       departmentId: deptYards.id,
       specificArea: "Portón 5 - Ingreso de Proveedores",
       potentialHarmId: harmImpact.id,
