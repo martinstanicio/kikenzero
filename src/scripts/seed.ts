@@ -172,26 +172,26 @@ async function main() {
   // 3. Severidades
   const severityCritical = await prisma.severity.upsert({
     where: { code: "S1" },
-    update: { name: "Crítica" },
-    create: { code: "S1", name: "Crítica" },
+    update: { name: "Crítica", color: "critical" },
+    create: { code: "S1", name: "Crítica", color: "critical" },
   });
 
   const severityMajor = await prisma.severity.upsert({
     where: { code: "S2" },
-    update: { name: "Grave" },
-    create: { code: "S2", name: "Grave" },
+    update: { name: "Grave", color: "moderate" },
+    create: { code: "S2", name: "Grave", color: "moderate" },
   });
 
   const severityModerate = await prisma.severity.upsert({
     where: { code: "S3" },
-    update: { name: "Moderada" },
-    create: { code: "S3", name: "Moderada" },
+    update: { name: "Moderada", color: "warning" },
+    create: { code: "S3", name: "Moderada", color: "warning" },
   });
 
   const severityMinor = await prisma.severity.upsert({
     where: { code: "S4" },
-    update: { name: "Leve" },
-    create: { code: "S4", name: "Leve" },
+    update: { name: "Leve", color: "insignificant" },
+    create: { code: "S4", name: "Leve", color: "insignificant" },
   });
 
   // 4. Ejes de Taller (Shop Axis)

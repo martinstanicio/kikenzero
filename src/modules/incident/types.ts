@@ -2,6 +2,19 @@ import z from "zod";
 
 import type { Prisma } from "@/generated/prisma/client";
 
+export const SEVERITY_COLORS = [
+  "catastrophic",
+  "critical",
+  "moderate",
+  "warning",
+  "insignificant",
+  "info",
+] as const;
+
+export type SeverityColor = (typeof SEVERITY_COLORS)[number];
+
+export const severityColorSchema = z.enum(SEVERITY_COLORS);
+
 export const incidentFormSchema = z.object({
   type: z.enum(["T", "E"]),
   description: z.string().trim().min(1, "La descripción es obligatoria"),

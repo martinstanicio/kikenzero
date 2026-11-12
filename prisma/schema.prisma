@@ -377,9 +377,10 @@ model QuickObservation {
 }
 
 model Severity {
-  id   Int    @id @default(autoincrement())
-  code String @unique @map("codigo") @db.VarChar(5)
-  name String @map("nombre") @db.NVarChar(255)
+  id    Int    @id @default(autoincrement())
+  code  String @unique @map("codigo") @db.VarChar(5)
+  name  String @map("nombre") @db.NVarChar(255)
+  color String @default("info") @map("color") @db.VarChar(50)
 
   incidents Incident[]
 
