@@ -22,6 +22,8 @@ const cardVariants = cva(
           "bg-warning/5 text-card-foreground ring-1 ring-warning/30 dark:bg-warning/10 dark:ring-warning/40 [&_[data-slot=card-footer]]:border-warning/20",
         success:
           "bg-success/5 text-card-foreground ring-1 ring-success/30 dark:bg-success/10 dark:ring-success/40 [&_[data-slot=card-footer]]:border-success/20",
+        insignificant:
+          "bg-insignificant/5 text-card-foreground ring-1 ring-insignificant/30 dark:bg-insignificant/10 dark:ring-insignificant/40 [&_[data-slot=card-footer]]:border-insignificant/20",
         info: "bg-info/5 text-card-foreground ring-1 ring-info/30 dark:bg-info/10 dark:ring-info/40 [&_[data-slot=card-footer]]:border-info/20",
       },
     },
