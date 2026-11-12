@@ -91,7 +91,8 @@ model PotentialHarm {
   id          Int    @id @default(autoincrement())
   description String @map("descripcion") @db.NVarChar(255)
 
-  risks Risk[]
+  risks             Risk[]
+  quickObservations QuickObservation[]
 
   @@map("DANO_POTENCIAL")
 }
@@ -185,6 +186,10 @@ model Employee {
   deletedIncidents   Incident[] @relation("IncidentDeletedBy")
   createdFiles       File[]     @relation("FileCreatedBy")
   deletedFiles       File[]     @relation("FileDeletedBy")
+
+  reportedQuickObservations QuickObservation[] @relation("QuickObservationReporter")
+  reviewedQuickObservations QuickObservation[] @relation("QuickObservationReviewer")
+  deletedQuickObservations  QuickObservation[] @relation("QuickObservationDeleter")
 
   @@index([username])
   @@index([email])
@@ -337,9 +342,38 @@ model Department {
   code String @unique @map("codigo") @db.VarChar(50)
   name String @map("nombre") @db.NVarChar(255)
 
-  incidents Incident[]
+  incidents         Incident[]
+  quickObservations QuickObservation[]
 
   @@map("DEPARTAMENTO")
+}
+
+model QuickObservation {
+  id              Int       @id @default(autoincrement())
+  code            String    @unique @map("codigo") @db.VarChar(50)
+  reporterId      Int       @map("informante_id")
+  departmentId    Int       @map("departamento_id")
+  specificArea    String    @map("area_especifica") @db.NVarChar(255)
+  potentialHarmId Int       @map("dano_potencial_id")
+  description     String    @map("descripcion") @db.NVarChar(Max)
+  reviewedAt      DateTime? @map("revisado_en")
+  reviewedBy      Int?      @map("revisado_por_id")
+  createdAt       DateTime  @default(now()) @map("creado_en")
+  updatedAt       DateTime  @updatedAt @map("modificado_en")
+  deletedAt       DateTime? @map("eliminado_en")
+  deletedBy       Int?      @map("eliminado_por_id")
+
+  reporter      Employee      @relation("QuickObservationReporter", fields: [reporterId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reviewer      Employee?     @relation("QuickObservationReviewer", fields: [reviewedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  deleter       Employee?     @relation("QuickObservationDeleter", fields: [deletedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  department    Department    @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  potentialHarm PotentialHarm @relation(fields: [potentialHarmId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([reporterId])
+  @@index([reviewedBy])
+  @@index([departmentId])
+  @@index([potentialHarmId])
+  @@map("OBSERVACION_RAPIDA")
 }
 
 model Severity {

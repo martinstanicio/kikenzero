@@ -472,6 +472,65 @@ async function main() {
     deletedBy: Number(manager.user.id),
   });
 
+  // 13.5. Daños Potenciales (Potential Harm)
+  const harmImpact =
+    (await prisma.potentialHarm.findFirst({
+      where: { description: "Golpe / Impacto contra objeto" },
+    })) ??
+    (await prisma.potentialHarm.create({
+      data: { description: "Golpe / Impacto contra objeto" },
+    }));
+
+  const harmPinch =
+    (await prisma.potentialHarm.findFirst({ where: { description: "Atrapamiento / Pellizco" } })) ??
+    (await prisma.potentialHarm.create({
+      data: { description: "Atrapamiento / Pellizco" },
+    }));
+
+  const harmSlip =
+    (await prisma.potentialHarm.findFirst({
+      where: { description: "Caída al mismo nivel / Resbalón" },
+    })) ??
+    (await prisma.potentialHarm.create({
+      data: { description: "Caída al mismo nivel / Resbalón" },
+    }));
+
+  const harmCut =
+    (await prisma.potentialHarm.findFirst({ where: { description: "Corte / Laceración" } })) ??
+    (await prisma.potentialHarm.create({
+      data: { description: "Corte / Laceración" },
+    }));
+
+  const harmErgonomic =
+    (await prisma.potentialHarm.findFirst({
+      where: { description: "Sobreesfuerzo / Ergonómico" },
+    })) ??
+    (await prisma.potentialHarm.create({
+      data: { description: "Sobreesfuerzo / Ergonómico" },
+    }));
+
+  const harmChemical =
+    (await prisma.potentialHarm.findFirst({
+      where: { description: "Contacto químico / Salpicadura" },
+    })) ??
+    (await prisma.potentialHarm.create({
+      data: { description: "Contacto químico / Salpicadura" },
+    }));
+
+  const harmElectric =
+    (await prisma.potentialHarm.findFirst({ where: { description: "Riesgo eléctrico" } })) ??
+    (await prisma.potentialHarm.create({
+      data: { description: "Riesgo eléctrico" },
+    }));
+
+  const harmThermal =
+    (await prisma.potentialHarm.findFirst({
+      where: { description: "Contacto térmico / Quemadura" },
+    })) ??
+    (await prisma.potentialHarm.create({
+      data: { description: "Contacto térmico / Quemadura" },
+    }));
+
   // 14. Departamentos
   const deptChassis = await prisma.department.upsert({
     where: { code: "DEP-CHAS-MONT" },
@@ -1145,6 +1204,136 @@ async function main() {
     });
 
     console.log(`Incidente creado: ${incident.title}`);
+  }
+
+  // 16. Colección de Observaciones Rápidas
+  const quickObservationsData = [
+    {
+      code: "OBS-2026-0001",
+      reporterId: Number(emp1.user.id),
+      departmentId: deptChassis.id,
+      specificArea: "Línea de Bastidores - Pasillo 3",
+      potentialHarmId: harmSlip.id,
+      reviewedAt: null,
+      reviewedBy: null,
+      description:
+        "Mancha de aceite hidráulico en el suelo cerca del manipulador neumático PM-02. Riesgo de resbalón y caída para operarios de la línea.",
+      createdAt: new Date("2026-11-10T09:15:00.000Z"),
+    },
+    {
+      code: "OBS-2026-0002",
+      reporterId: Number(emp2.user.id),
+      departmentId: deptPresses.id,
+      specificArea: "Prensa Tándem 800T - Lateral Izquierdo",
+      potentialHarmId: harmPinch.id,
+      reviewedAt: new Date("2026-11-09T16:00:00.000Z"),
+      reviewedBy: Number(emp1.user.id),
+      description:
+        "Falta de guarda protectora en el sensor de fin de carrera del carro alimentador. Puede provocar atrapamiento si se interviene con la máquina energizada.",
+      createdAt: new Date("2026-11-09T14:30:00.000Z"),
+    },
+    {
+      code: "OBS-2026-0003",
+      reporterId: Number(emp3.user.id),
+      departmentId: deptWarehouses.id,
+      specificArea: "Rack F-04 a F-08",
+      potentialHarmId: harmImpact.id,
+      reviewedAt: null,
+      reviewedBy: null,
+      description:
+        "Pallet de piezas estampadas sobresale 30 cm hacia el carril de circulación de autoelevadores, limitando el radio de giro seguro.",
+      createdAt: new Date("2026-11-08T11:00:00.000Z"),
+    },
+    {
+      code: "OBS-2026-0004",
+      reporterId: Number(emp4.user.id),
+      departmentId: deptColor.id,
+      specificArea: "Cabina de Pintura #2 - Acceso Norte",
+      potentialHarmId: harmChemical.id,
+      reviewedAt: null,
+      reviewedBy: null,
+      description:
+        "Lavaojos de emergencia con presión insuficiente y sin precinto de inspección mensual vigente. Requiere revisión de caudal y mantenimiento.",
+      createdAt: new Date("2026-11-07T16:20:00.000Z"),
+    },
+    {
+      code: "OBS-2026-0005",
+      reporterId: Number(emp5.user.id),
+      departmentId: deptWelding.id,
+      specificArea: "Celda Robótica CR-03",
+      potentialHarmId: harmThermal.id,
+      reviewedAt: new Date("2026-11-06T14:15:00.000Z"),
+      reviewedBy: Number(emp1.user.id),
+      description:
+        "Cortina de protección contra destello de soldadura rota en el vértice superior, permitiendo proyección de chispas hacia el pasillo peatonal.",
+      createdAt: new Date("2026-11-06T10:45:00.000Z"),
+    },
+    {
+      code: "OBS-2026-0006",
+      reporterId: Number(emp6.user.id),
+      departmentId: deptPowertrain.id,
+      specificArea: "Puesto 03 - Premontaje Alternador",
+      potentialHarmId: harmErgonomic.id,
+      reviewedAt: null,
+      reviewedBy: null,
+      description:
+        "Dispositivo balancín descalibrado; el operario debe realizar fuerza excesiva (aprox. 18 kg) en flexión continua para manipular la pieza.",
+      createdAt: new Date("2026-11-05T13:10:00.000Z"),
+    },
+    {
+      code: "OBS-2026-0007",
+      reporterId: Number(emp2.user.id),
+      departmentId: deptAuxServices.id,
+      specificArea: "Subestación Eléctrica SE-02",
+      potentialHarmId: harmElectric.id,
+      reviewedAt: null,
+      reviewedBy: null,
+      description:
+        "Cables temporales en el suelo sin canaleta de protección ni señalización de peligro eléctrico tras la reparación de luminarias.",
+      createdAt: new Date("2026-11-04T08:50:00.000Z"),
+    },
+    {
+      code: "OBS-2026-0008",
+      reporterId: Number(emp1.user.id),
+      departmentId: deptTrimFinal.id,
+      specificArea: "Estación 21 - Bahía Posterior",
+      potentialHarmId: harmCut.id,
+      reviewedAt: new Date("2026-11-04T09:30:00.000Z"),
+      reviewedBy: Number(emp2.user.id),
+      description:
+        "Rebabas afiladas en bordes de los perfiles metálicos recién recibidos de proveedor antes del ensamble. Riesgo de corte en manipulación con guantes estándar.",
+      createdAt: new Date("2026-11-03T15:40:00.000Z"),
+    },
+    {
+      code: "OBS-2026-0009",
+      reporterId: Number(emp3.user.id),
+      departmentId: deptYards.id,
+      specificArea: "Portón 5 - Ingreso de Proveedores",
+      potentialHarmId: harmImpact.id,
+      reviewedAt: null,
+      reviewedBy: null,
+      description:
+        "Espejo parabólico de punto ciego roto en el cruce de autoelevadores con peatones hacia el comedor de planta.",
+      createdAt: new Date("2026-11-02T12:00:00.000Z"),
+    },
+  ];
+
+  for (const obs of quickObservationsData) {
+    const existing = await prisma.quickObservation.findFirst({
+      where: { code: obs.code },
+    });
+
+    if (existing) {
+      await prisma.quickObservation.delete({
+        where: { id: existing.id },
+      });
+    }
+
+    await prisma.quickObservation.create({
+      data: obs,
+    });
+
+    console.log(`Observación rápida creada: ${obs.code}`);
   }
 
   console.log("Seed completado exitosamente.");
