@@ -25,8 +25,8 @@
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-  --color-fatal: var(--fatal);
-  --color-fatal-foreground: var(--fatal-foreground);
+  --color-catastrophic: var(--catastrophic);
+  --color-catastrophic-foreground: var(--catastrophic-foreground);
   --color-critical: var(--critical);
   --color-critical-foreground: var(--critical-foreground);
   --color-moderate: var(--moderate);
@@ -77,8 +77,8 @@
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
-  --fatal: oklch(0.577 0.245 27.325);
-  --fatal-foreground: oklch(0.985 0 0);
+  --catastrophic: oklch(0.577 0.245 27.325);
+  --catastrophic-foreground: oklch(0.985 0 0);
   --critical: oklch(0.64 0.21 45);
   --critical-foreground: oklch(0.985 0 0);
   --moderate: oklch(0.72 0.18 68);
@@ -126,8 +126,8 @@
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.145 0 0);
-  --fatal: oklch(0.704 0.191 22.216);
-  --fatal-foreground: oklch(0.145 0 0);
+  --catastrophic: oklch(0.704 0.191 22.216);
+  --catastrophic-foreground: oklch(0.145 0 0);
   --critical: oklch(0.72 0.2 45);
   --critical-foreground: oklch(0.145 0 0);
   --moderate: oklch(0.78 0.17 68);

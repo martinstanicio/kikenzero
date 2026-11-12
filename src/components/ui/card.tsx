@@ -12,8 +12,8 @@ const cardVariants = cva(
           "bg-primary/5 text-card-foreground ring-1 ring-primary/30 dark:bg-primary/10 dark:ring-primary/40 [&_[data-slot=card-footer]]:border-primary/20",
         destructive:
           "bg-destructive/5 text-card-foreground ring-1 ring-destructive/30 dark:bg-destructive/10 dark:ring-destructive/40 [&_[data-slot=card-footer]]:border-destructive/20",
-        fatal:
-          "bg-fatal/5 text-card-foreground ring-1 ring-fatal/30 dark:bg-fatal/10 dark:ring-fatal/40 [&_[data-slot=card-footer]]:border-fatal/20",
+        catastrophic:
+          "bg-catastrophic/5 text-card-foreground ring-1 ring-catastrophic/30 dark:bg-catastrophic/10 dark:ring-catastrophic/40 [&_[data-slot=card-footer]]:border-catastrophic/20",
         critical:
           "bg-critical/5 text-card-foreground ring-1 ring-critical/30 dark:bg-critical/10 dark:ring-critical/40 [&_[data-slot=card-footer]]:border-critical/20",
         moderate:

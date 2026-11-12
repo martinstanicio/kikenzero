@@ -16,8 +16,8 @@ const buttonVariants = cva(
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        fatal:
-          "bg-fatal/10 text-fatal hover:bg-fatal/20 focus-visible:border-fatal/40 focus-visible:ring-fatal/20 dark:bg-fatal/20 dark:hover:bg-fatal/30 dark:focus-visible:ring-fatal/40",
+        catastrophic:
+          "bg-catastrophic/10 text-catastrophic hover:bg-catastrophic/20 focus-visible:border-catastrophic/40 focus-visible:ring-catastrophic/20 dark:bg-catastrophic/20 dark:hover:bg-catastrophic/30 dark:focus-visible:ring-catastrophic/40",
         critical:
           "bg-critical/10 text-critical hover:bg-critical/20 focus-visible:border-critical/40 focus-visible:ring-critical/20 dark:bg-critical/20 dark:hover:bg-critical/30 dark:focus-visible:ring-critical/40",
         moderate:

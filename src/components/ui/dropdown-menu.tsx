@@ -81,8 +81,8 @@ const dropdownMenuItemVariants = cva(
         default: "focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground",
         destructive:
           "text-destructive focus:bg-destructive/10 focus:text-destructive dark:focus:bg-destructive/20 *:[svg]:text-destructive",
-        fatal:
-          "text-fatal focus:bg-fatal/10 focus:text-fatal dark:focus:bg-fatal/20 *:[svg]:text-fatal",
+        catastrophic:
+          "text-catastrophic focus:bg-catastrophic/10 focus:text-catastrophic dark:focus:bg-catastrophic/20 *:[svg]:text-catastrophic",
         critical:
           "text-critical focus:bg-critical/10 focus:text-critical dark:focus:bg-critical/20 *:[svg]:text-critical",
         moderate:

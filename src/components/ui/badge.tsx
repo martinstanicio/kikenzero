@@ -12,8 +12,8 @@ const badgeVariants = cva(
         secondary: "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
         destructive:
           "bg-destructive/10 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
-        fatal:
-          "bg-fatal/10 text-fatal focus-visible:ring-fatal/20 dark:bg-fatal/20 dark:focus-visible:ring-fatal/40 [a]:hover:bg-fatal/20",
+        catastrophic:
+          "bg-catastrophic/10 text-catastrophic focus-visible:ring-catastrophic/20 dark:bg-catastrophic/20 dark:focus-visible:ring-catastrophic/40 [a]:hover:bg-catastrophic/20",
         critical:
           "bg-critical/10 text-critical focus-visible:ring-critical/20 dark:bg-critical/20 dark:focus-visible:ring-critical/40 [a]:hover:bg-critical/20",
         moderate:
