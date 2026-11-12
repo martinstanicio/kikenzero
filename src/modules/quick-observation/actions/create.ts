@@ -1,11 +1,58 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
+import { z } from "zod";
 
 import { hasPermissions } from "@/lib/has-permissions";
+import { prisma } from "@/lib/prisma";
+import type { ActionResponse } from "@/lib/types";
 
-export const createQuickObservation = async () => {
+import {
+  type QuickObservation,
+  type QuickObservationForm,
+  quickObservationFormSchema,
+} from "../types";
+import { generateCode } from "../util";
+
+export const createQuickObservation = async (
+  data: QuickObservationForm,
+  reporterId: number,
+): Promise<ActionResponse<QuickObservation>> => {
   if (!(await hasPermissions({ "quick-observation": ["create"] }))) forbidden();
 
-  return { success: true };
+  try {
+    const validated = quickObservationFormSchema.parse(data);
+    const code = await generateCode();
+
+    const observation = await prisma.quickObservation.create({
+      data: {
+        ...validated,
+        code,
+        reporterId,
+      },
+    });
+
+    revalidatePath("/observaciones-rapidas");
+
+    return { success: true, data: observation };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return {
+        success: false,
+        data: {
+          message: error.issues[0]?.message || "Error de validación",
+          errors: error.issues,
+        },
+      };
+    }
+
+    return {
+      success: false,
+      data: {
+        message: "Error al crear la observación rápida",
+        errors: [error],
+      },
+    };
+  }
 };
