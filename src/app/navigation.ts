@@ -1,4 +1,4 @@
-import { type Icon, IconChartBarPopular, IconFall } from "@tabler/icons-react";
+import { type Icon, IconAlertTriangle, IconChartBarPopular, IconFall } from "@tabler/icons-react";
 
 import type { Permissions } from "@/auth/permissions";
 
@@ -23,6 +23,12 @@ export const mainNavigationItems: NavigationItem[] = [
     href: "/incidentes",
     icon: IconFall,
     permissions: { incident: ["read"] },
+  },
+  {
+    name: "Observaciones rápidas",
+    href: "/observaciones-rapidas",
+    icon: IconAlertTriangle,
+    permissions: { "quick-observation": ["read"] },
   },
 ];
 
