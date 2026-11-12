@@ -689,7 +689,7 @@ async function main() {
   // 15. Colección variada de Incidentes
   const incidentsData = [
     {
-      title: "26.11.04_TBAR(S2)T",
+      title: "26.11.04_TBAR(S2)T_001",
       type: "T",
       description:
         "Desprendimiento de perno de fijación en brazo neumático durante ajuste de torque en celda de montaje de bastidor. Contusión en mano derecha asistida en centro médico interno.",
@@ -721,7 +721,7 @@ async function main() {
       attachments: [],
     },
     {
-      title: "26.11.02_TBAR(S4)T",
+      title: "26.11.02_TBAR(S4)T_001",
       type: "T",
       description:
         "Atrapamiento parcial del guante de descarne en el rodillo secundario de la cinta transportadora de chasis. El operario activó la parada de emergencia inmediatamente sin sufrir lesiones dérmicas.",
@@ -753,7 +753,7 @@ async function main() {
       attachments: [file1.id, file2.id],
     },
     {
-      title: "26.10.31_TBAR(S3)T",
+      title: "26.10.31_TBAR(S3)T_001",
       type: "T",
       description:
         "Resbalón y caída a nivel por pérdida de aceite lubricante en el pasillo de alimentación de la prensa tándem. Se administró atención de primeros auxilios por contusión leve en la muñeca izquierda.",
@@ -785,7 +785,7 @@ async function main() {
       attachments: [file3.id],
     },
     {
-      title: "26.10.28_TBAR(S3)T",
+      title: "26.10.28_TBAR(S3)T_001",
       type: "T",
       description:
         "Contacto térmico superficial con la boquilla de soldadura robotizada durante la tarea de cambio de consumibles y ajuste de tobera. Se colocó apósito estéril en el servicio médico de planta.",
@@ -817,7 +817,7 @@ async function main() {
       attachments: [],
     },
     {
-      title: "26.10.25_TBAR(S2)E",
+      title: "26.10.25_TBAR(S2)E_001",
       type: "E",
       description:
         "Caída de contenedor plástico tipo KLT desde una altura de 2.2 metros mientras se realizaba el estibado en rack de almacenaje. El operario contratista sufrió traumatismo en el hombro con derivación médica externa.",
@@ -849,7 +849,7 @@ async function main() {
       attachments: [file4.id, file7.id],
     },
     {
-      title: "26.10.22_TBAR(S4)T",
+      title: "26.10.22_TBAR(S4)T_001",
       type: "T",
       description:
         "Desprendimiento de manguera flexible de aire comprimido por rotura de abrazadera en la línea de ensamble de puertas. La línea fue detenida de inmediato sin consecuencias para el personal. (Reporte desestimado y eliminado por duplicación en el relevo de turno).",
@@ -883,7 +883,7 @@ async function main() {
       attachments: [file10.id],
     },
     {
-      title: "26.10.19_TBAR(S3)T",
+      title: "26.10.19_TBAR(S3)T_001",
       type: "T",
       description:
         "Molestia lumbar aguda al levantar de forma manual una caja de bulonería de 25 kg sin solicitar asistencia ni utilizar carro de arrastre. Evaluado por servicio de ergonomía y kinesiología.",
@@ -915,7 +915,7 @@ async function main() {
       attachments: [file5.id],
     },
     {
-      title: "26.10.15_TBAR(S2)T",
+      title: "26.10.15_TBAR(S2)T_001",
       type: "T",
       description:
         "Fisura menor en peroné derecho tras impacto de paragolpes suspendido durante maniobra de transferencia manual desde el transportador aéreo. Licencia médica con tiempo perdido estimada en 14 días.",
@@ -947,7 +947,7 @@ async function main() {
       attachments: [file9.id],
     },
     {
-      title: "26.10.12_TBAR(S4)T",
+      title: "26.10.12_TBAR(S4)T_001",
       type: "T",
       description:
         "Salpicadura de disolvente desengrasante en antiparras de protección durante la limpieza de cabina de pintura. El equipo de protección personal impidió el contacto ocular directo. (Eliminado del registro de incidentes al corroborarse cumplimiento preventivo e integrarse al plan de observaciones).",
@@ -981,7 +981,7 @@ async function main() {
       attachments: [],
     },
     {
-      title: "26.10.08_TBAR(S4)E",
+      title: "26.10.08_TBAR(S4)E_001",
       type: "E",
       description:
         "Autoelevador de empresa contratista rozó el zócalo de protección peatonal en la intersección de portón 5 al realizar maniobra de giro en retroceso. No hubo peatones involucrados ni daños estructurales.",
@@ -1013,7 +1013,7 @@ async function main() {
       attachments: [],
     },
     {
-      title: "26.10.04_TBAR(S3)T",
+      title: "26.10.04_TBAR(S3)T_001",
       type: "T",
       description:
         "Golpe en el antebrazo derecho con la compuerta de acceso interbloqueada al vencer el amortiguador neumático de retención durante una ronda de inspección de calidad.",
@@ -1045,7 +1045,7 @@ async function main() {
       attachments: [file6.id],
     },
     {
-      title: "26.09.29_TBAR(S1)T",
+      title: "26.09.29_TBAR(S1)T_001",
       type: "T",
       description:
         "Casi atrapamiento de extremidad superior en alimentador automático de prensa al intentar retirar una rebaba metálica sin bloquear la celda con candado LOTO personal. El sistema de cortinas ópticas detuvo el ciclo.",
@@ -1077,7 +1077,7 @@ async function main() {
       attachments: [],
     },
     {
-      title: "26.09.22_TBAR(S4)T",
+      title: "26.09.22_TBAR(S4)T_001",
       type: "T",
       description:
         "Tropiezo con pasacables temporal instalado en el piso durante tareas de mantenimiento en el sector de subestación eléctrica. Sin lesiones constatadas.",
@@ -1109,7 +1109,7 @@ async function main() {
       attachments: [],
     },
     {
-      title: "26.09.15_TBAR(S1)E",
+      title: "26.09.15_TBAR(S1)E_001",
       type: "E",
       description:
         "Fuga repentina de vapor a alta presión en tubería de suministro aéreo en playón de descarga externa mientras camión cisterna efectuaba maniobra de desacople. Evacuación preventiva inmediata.",
@@ -1141,7 +1141,7 @@ async function main() {
       attachments: [file8.id],
     },
     {
-      title: "26.09.10_TBAR(S2)E",
+      title: "26.09.10_TBAR(S2)E_001",
       type: "E",
       description:
         "Colisión a baja velocidad entre transporte de proveedor logístico y contenedor de residuos fuera de instalaciones. (Anulado del registro activo fabril por haber ocurrido fuera del predio fabril bajo jurisdicción comunal).",
@@ -1175,7 +1175,7 @@ async function main() {
       attachments: [],
     },
     {
-      title: "26.09.05_TBAR(S3)E",
+      title: "26.09.05_TBAR(S3)E_001",
       type: "E",
       description:
         "Reporte preliminar por emanación de vapores en cabina de mezcla de pintura. (Eliminado del sistema tras comprobarse que se trataba de una prueba programada de extracción previamente aprobada y no un incidente real).",

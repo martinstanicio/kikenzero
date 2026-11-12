@@ -16,5 +16,25 @@ export async function generateTitle({
 
   if (!severity) throw new Error("Nivel de severidad no encontrado");
 
-  return `${date}_${PLANT}(${severity.code})${type}`;
+  const baseTitle = `${date}_${PLANT}(${severity.code})${type}`;
+
+  const existingIncidents = await prisma.incident.findMany({
+    where: {
+      title: { startsWith: baseTitle },
+    },
+    select: { title: true },
+  });
+
+  if (existingIncidents.length === 0) return baseTitle;
+
+  const existingTitles = new Set(existingIncidents.map((incident) => incident.title));
+
+  if (!existingTitles.has(baseTitle)) return baseTitle;
+
+  let counter = 1;
+  while (existingTitles.has(`${baseTitle}_${String(counter).padStart(3, "0")}`)) {
+    counter++;
+  }
+
+  return `${baseTitle}_${String(counter).padStart(3, "0")}`;
 }
