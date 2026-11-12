@@ -35,6 +35,7 @@ export const management = ac.newRole({
 
 export const admin = ac.newRole({
   ...adminAc.statements,
+  ...permissionStatement,
 });
 
 export const roles = { tm, tl, gl, hse, management, admin } as const;
