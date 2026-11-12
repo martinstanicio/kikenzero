@@ -2,6 +2,7 @@
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { IconCheck, IconChevronRight } from "@tabler/icons-react";
+import { type VariantProps, cva } from "class-variance-authority";
 import { cn } from "cn";
 import type * as React from "react";
 
@@ -72,21 +73,45 @@ function DropdownMenuLabel({
   );
 }
 
+const dropdownMenuItemVariants = cva(
+  "group/dropdown-menu-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-inset:pl-8 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  {
+    variants: {
+      variant: {
+        default: "focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground",
+        destructive:
+          "text-destructive focus:bg-destructive/10 focus:text-destructive dark:focus:bg-destructive/20 *:[svg]:text-destructive",
+        fatal:
+          "text-fatal focus:bg-fatal/10 focus:text-fatal dark:focus:bg-fatal/20 *:[svg]:text-fatal",
+        critical:
+          "text-critical focus:bg-critical/10 focus:text-critical dark:focus:bg-critical/20 *:[svg]:text-critical",
+        moderate:
+          "text-moderate focus:bg-moderate/10 focus:text-moderate dark:focus:bg-moderate/20 *:[svg]:text-moderate",
+        warning:
+          "text-warning focus:bg-warning/10 focus:text-warning dark:focus:bg-warning/20 *:[svg]:text-warning",
+        success:
+          "text-success focus:bg-success/10 focus:text-success dark:focus:bg-success/20 *:[svg]:text-success",
+        info: "text-info focus:bg-info/10 focus:text-info dark:focus:bg-info/20 *:[svg]:text-info",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  },
+);
+
 function DropdownMenuItem({
   className,
   inset,
   variant = "default",
   ...props
-}: MenuPrimitive.Item.Props & {
-  inset?: boolean;
-  variant?: "default" | "destructive" | "success" | "warning";
-}) {
+}: MenuPrimitive.Item.Props &
+  VariantProps<typeof dropdownMenuItemVariants> & {
+    inset?: boolean;
+  }) {
   return (
     <MenuPrimitive.Item
-      className={cn(
-        "group/dropdown-menu-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:not-data-[variant=success]:not-data-[variant=warning]:focus:**:text-accent-foreground data-inset:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive data-[variant=success]:text-success data-[variant=success]:focus:bg-success/10 data-[variant=success]:focus:text-success data-[variant=warning]:text-warning data-[variant=warning]:focus:bg-warning/10 data-[variant=warning]:focus:text-warning dark:data-[variant=destructive]:focus:bg-destructive/20 dark:data-[variant=success]:focus:bg-success/20 dark:data-[variant=warning]:focus:bg-warning/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive data-[variant=success]:*:[svg]:text-success data-[variant=warning]:*:[svg]:text-warning",
-        className,
-      )}
+      className={cn(dropdownMenuItemVariants({ variant }), className)}
       data-inset={inset}
       data-slot="dropdown-menu-item"
       data-variant={variant}
@@ -246,6 +271,7 @@ export {
   DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuItem,
+  dropdownMenuItemVariants,
   DropdownMenuCheckboxItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,

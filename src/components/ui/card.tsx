@@ -12,10 +12,17 @@ const cardVariants = cva(
           "bg-primary/5 text-card-foreground ring-1 ring-primary/30 dark:bg-primary/10 dark:ring-primary/40 [&_[data-slot=card-footer]]:border-primary/20",
         destructive:
           "bg-destructive/5 text-card-foreground ring-1 ring-destructive/30 dark:bg-destructive/10 dark:ring-destructive/40 [&_[data-slot=card-footer]]:border-destructive/20",
+        fatal:
+          "bg-fatal/5 text-card-foreground ring-1 ring-fatal/30 dark:bg-fatal/10 dark:ring-fatal/40 [&_[data-slot=card-footer]]:border-fatal/20",
+        critical:
+          "bg-critical/5 text-card-foreground ring-1 ring-critical/30 dark:bg-critical/10 dark:ring-critical/40 [&_[data-slot=card-footer]]:border-critical/20",
+        moderate:
+          "bg-moderate/5 text-card-foreground ring-1 ring-moderate/30 dark:bg-moderate/10 dark:ring-moderate/40 [&_[data-slot=card-footer]]:border-moderate/20",
         warning:
           "bg-warning/5 text-card-foreground ring-1 ring-warning/30 dark:bg-warning/10 dark:ring-warning/40 [&_[data-slot=card-footer]]:border-warning/20",
         success:
           "bg-success/5 text-card-foreground ring-1 ring-success/30 dark:bg-success/10 dark:ring-success/40 [&_[data-slot=card-footer]]:border-success/20",
+        info: "bg-info/5 text-card-foreground ring-1 ring-info/30 dark:bg-info/10 dark:ring-info/40 [&_[data-slot=card-footer]]:border-info/20",
       },
     },
     defaultVariants: {
