@@ -82,13 +82,11 @@ export function QuickObservationCard({
     <Card variant={variant} {...props}>
       <CardHeader>
         <CardTitle className="truncate">{observation.code}</CardTitle>
-        <CardAction>
-          {!observation.reviewedBy ? (
-            <Badge variant="warning">Pendiente</Badge>
-          ) : (
-            <Badge variant="outline">Revisada</Badge>
-          )}
-        </CardAction>
+        {!observation.reviewedBy && (
+          <CardAction>
+            <Badge variant="outline">Pendiente</Badge>
+          </CardAction>
+        )}
       </CardHeader>
 
       <CardContent className="flex-1">
