@@ -27,7 +27,7 @@ export function ExternalPerson({ person, showActions = true, ...props }: Externa
               <>
                 <Button
                   nativeButton={false}
-                  render={<Link href={`tel:${person.phone}`} />}
+                  render={<Link href={`https://wa.me/${person.phone.replace(/[^0-9]/g, "")}`} />}
                   size="xs"
                   variant="link"
                 >
