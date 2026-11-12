@@ -18,9 +18,14 @@ export type IncidentCardProps = React.ComponentProps<typeof Card> & {
   incident: IncidentWithCreatorSeverity;
 };
 
-export function IncidentCard({ incident, ...props }: IncidentCardProps) {
+export function IncidentCard({ incident, variant: _variant, ...props }: IncidentCardProps) {
+  const variant =
+    _variant ??
+    (incident.severity?.color as React.ComponentProps<typeof Card>["variant"]) ??
+    "default";
+
   return (
-    <Card {...props}>
+    <Card variant={variant} {...props}>
       <CardHeader>
         <CardTitle className="truncate">{incident.title}</CardTitle>
         {incident.severity && (
