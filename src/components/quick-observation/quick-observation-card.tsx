@@ -45,19 +45,12 @@ export function QuickObservationCard({
   observation,
   canReview = true,
   onReviewed,
-  variant: _variant,
   ...props
 }: QuickObservationCardProps) {
   const [isReviewing, setIsReviewing] = useState(false);
   const [reviewingStatus, setReviewingStatus] = useState<QuickObservationStatus | null>(null);
 
   const isPending = observation.status === "pendiente";
-
-  const variant =
-    _variant ??
-    (!observation.reviewedBy
-      ? "warning"
-      : ("default" as React.ComponentProps<typeof Card>["variant"]));
 
   const getUserLabel = () => {
     if (observation.deletedBy) return `Eliminado por ${observation.deleter?.name ?? "Usuario"}`;
@@ -125,15 +118,15 @@ export function QuickObservationCard({
   };
 
   return (
-    <Card variant={variant} {...props}>
+    <Card {...props}>
       <CardHeader>
         <CardTitle className="truncate">{observation.code}</CardTitle>
         {canReview && (
-        <CardAction>
-          {observation.status === "aprobado" && <Badge variant="success">Aprobada</Badge>}
-          {observation.status === "rechazado" && <Badge variant="destructive">Rechazada</Badge>}
-          {observation.status === "pendiente" && <Badge variant="warning">Pendiente</Badge>}
-        </CardAction>
+          <CardAction>
+            {observation.status === "aprobado" && <Badge variant="success">Aprobada</Badge>}
+            {observation.status === "rechazado" && <Badge variant="destructive">Rechazada</Badge>}
+            {observation.status === "pendiente" && <Badge variant="warning">Pendiente</Badge>}
+          </CardAction>
         )}
       </CardHeader>
 

@@ -74,7 +74,13 @@ export function IncidentIntroduction({ incident, ...props }: IncidentIntroductio
         <CardDescription>{incident.description}</CardDescription>
 
         <CardAction className="flex flex-wrap gap-1">
-          {incident.severity && <Badge variant="outline">{incident.severity.name}</Badge>}
+          {incident.severity && (
+            <Badge
+              variant={incident.severity.color as React.ComponentProps<typeof Badge>["variant"]}
+            >
+              {incident.severity.name}
+            </Badge>
+          )}
           {incident.isPrivacyCase && <Badge variant="destructive">Caso de privacidad</Badge>}
           {incident.isGrabable && <Badge variant="secondary">Incidente grabable</Badge>}
           {incident.isOffsite && <Badge variant="secondary">Offsite</Badge>}
