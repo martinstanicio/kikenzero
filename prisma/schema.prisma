@@ -356,6 +356,7 @@ model QuickObservation {
   specificArea    String    @map("area_especifica") @db.NVarChar(255)
   potentialHarmId Int       @map("dano_potencial_id")
   description     String    @map("descripcion") @db.NVarChar(Max)
+  status          String    @default("pendiente") @map("estado") @db.VarChar(50)
   reviewedAt      DateTime? @map("revisado_en")
   reviewedBy      Int?      @map("revisado_por_id")
   createdAt       DateTime  @default(now()) @map("creado_en")

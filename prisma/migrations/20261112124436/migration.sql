@@ -248,6 +248,7 @@ CREATE TABLE [dbo].[OBSERVACION_RAPIDA] (
     [area_especifica] NVARCHAR(255) NOT NULL,
     [dano_potencial_id] INT NOT NULL,
     [descripcion] NVARCHAR(max) NOT NULL,
+    [estado] VARCHAR(50) NOT NULL CONSTRAINT [OBSERVACION_RAPIDA_estado_df] DEFAULT 'pendiente',
     [revisado_en] DATETIME2,
     [revisado_por_id] INT,
     [creado_en] DATETIME2 NOT NULL CONSTRAINT [OBSERVACION_RAPIDA_creado_en_df] DEFAULT CURRENT_TIMESTAMP,

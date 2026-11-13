@@ -8,6 +8,7 @@ import {
   IconLoader,
   IconMapPin,
   IconUser,
+  IconX,
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -23,9 +24,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDate } from "@/lib/datetime";
-import { markQuickObservationAsReviewed } from "@/modules/quick-observation/actions/update";
-import type { QuickObservationWithReporterPotentialHarm } from "@/modules/quick-observation/types";
+import {
+  approveQuickObservation,
+  rejectQuickObservation,
+} from "@/modules/quick-observation/actions/review";
+import type {
+  QuickObservationStatus,
+  QuickObservationWithReporterPotentialHarm,
+} from "@/modules/quick-observation/types";
 
 export type QuickObservationCardProps = React.ComponentProps<typeof Card> & {
   canReview?: boolean;
@@ -41,6 +49,9 @@ export function QuickObservationCard({
   ...props
 }: QuickObservationCardProps) {
   const [isReviewing, setIsReviewing] = useState(false);
+  const [reviewingStatus, setReviewingStatus] = useState<QuickObservationStatus | null>(null);
+
+  const isPending = observation.status === "pendiente";
 
   const variant =
     _variant ??
@@ -51,30 +62,65 @@ export function QuickObservationCard({
   const getUserLabel = () => {
     if (observation.deletedBy) return `Eliminado por ${observation.deleter?.name ?? "Usuario"}`;
 
-    if (observation.reviewedBy) return `Revisado por ${observation.reviewer?.name ?? "Revisor"}`;
+    if (observation.status !== "pendiente" && observation.reviewedBy) {
+      switch (observation.status) {
+        case "aprobado":
+          return `Aprobado por ${observation.reviewer?.name ?? "Revisor"}`;
+        case "rechazado":
+          return `Rechazado por ${observation.reviewer?.name ?? "Revisor"}`;
+      }
+    }
 
     return `Registrado por ${observation.reporter.name}`;
   };
 
-  const handleMarkAsReviewed = async () => {
+  const handleApprove = async () => {
     setIsReviewing(true);
+    setReviewingStatus("aprobado");
 
     try {
-      const response = await markQuickObservationAsReviewed(observation.id);
+      const response = await approveQuickObservation(observation.id);
 
       if (!response.success) {
-        toast.error(response.data.message || "Error al marcar como revisada");
+        toast.error(response.data.message || "Error al aprobar la observación");
         setIsReviewing(false);
+        setReviewingStatus(null);
 
         return;
       }
 
-      toast.success("Observación marcada como revisada");
+      toast.success("Observación aprobada exitosamente");
       onReviewed?.(response.data as QuickObservationWithReporterPotentialHarm);
     } catch {
-      toast.error("Error inesperado al marcar como revisada");
+      toast.error("Error inesperado al aprobar la observación");
     } finally {
       setIsReviewing(false);
+      setReviewingStatus(null);
+    }
+  };
+
+  const handleReject = async () => {
+    setIsReviewing(true);
+    setReviewingStatus("rechazado");
+
+    try {
+      const response = await rejectQuickObservation(observation.id);
+
+      if (!response.success) {
+        toast.error(response.data.message || "Error al rechazar la observación");
+        setIsReviewing(false);
+        setReviewingStatus(null);
+
+        return;
+      }
+
+      toast.success("Observación rechazada exitosamente");
+      onReviewed?.(response.data as QuickObservationWithReporterPotentialHarm);
+    } catch {
+      toast.error("Error inesperado al rechazar la observación");
+    } finally {
+      setIsReviewing(false);
+      setReviewingStatus(null);
     }
   };
 
@@ -82,11 +128,11 @@ export function QuickObservationCard({
     <Card variant={variant} {...props}>
       <CardHeader>
         <CardTitle className="truncate">{observation.code}</CardTitle>
-        {!observation.reviewedBy && (
-          <CardAction>
-            <Badge variant="outline">Pendiente</Badge>
-          </CardAction>
-        )}
+        <CardAction>
+          {observation.status === "aprobado" && <Badge variant="success">Aprobada</Badge>}
+          {observation.status === "rechazado" && <Badge variant="destructive">Rechazada</Badge>}
+          {observation.status === "pendiente" && <Badge variant="warning">Pendiente</Badge>}
+        </CardAction>
       </CardHeader>
 
       <CardContent className="flex-1">
@@ -126,24 +172,7 @@ export function QuickObservationCard({
           </div>
         </div>
 
-        <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center">
-          {!observation.reviewedBy && canReview && (
-            <Button
-              className="flex-1"
-              disabled={isReviewing}
-              onClick={handleMarkAsReviewed}
-              size="sm"
-              variant="outline"
-            >
-              {isReviewing ? (
-                <IconLoader className="size-4 animate-spin" />
-              ) : (
-                <IconCheck className="size-4" />
-              )}
-              <span>Marcar como revisada</span>
-            </Button>
-          )}
-
+        <div className="flex w-full items-center gap-2">
           <Button
             className="flex-1"
             nativeButton={false}
@@ -154,6 +183,52 @@ export function QuickObservationCard({
             <span>Ver detalle</span>
             <IconArrowRight />
           </Button>
+
+          {canReview && isPending && (
+            <div className="flex items-center gap-1.5">
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      aria-label="Aprobar"
+                      disabled={isReviewing}
+                      onClick={handleApprove}
+                      size="icon-sm"
+                      variant="success"
+                    >
+                      {isReviewing && reviewingStatus === "aprobado" ? (
+                        <IconLoader className="size-4 animate-spin" />
+                      ) : (
+                        <IconCheck className="size-4" />
+                      )}
+                    </Button>
+                  }
+                />
+                <TooltipContent>Aprobar</TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      aria-label="Rechazar"
+                      disabled={isReviewing}
+                      onClick={handleReject}
+                      size="icon-sm"
+                      variant="destructive"
+                    >
+                      {isReviewing && reviewingStatus === "rechazado" ? (
+                        <IconLoader className="size-4 animate-spin" />
+                      ) : (
+                        <IconX className="size-4" />
+                      )}
+                    </Button>
+                  }
+                />
+                <TooltipContent>Rechazar</TooltipContent>
+              </Tooltip>
+            </div>
+          )}
         </div>
       </CardFooter>
     </Card>

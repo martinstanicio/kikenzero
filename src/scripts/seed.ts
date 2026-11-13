@@ -1278,6 +1278,7 @@ async function main() {
       departmentId: deptChassis.id,
       specificArea: "Línea de Bastidores - Pasillo 3",
       potentialHarmId: harmSlip.id,
+      status: "pendiente",
       reviewedAt: null,
       reviewedBy: null,
       description:
@@ -1290,6 +1291,7 @@ async function main() {
       departmentId: deptPresses.id,
       specificArea: "Prensa Tándem 800T - Lateral Izquierdo",
       potentialHarmId: harmPinch.id,
+      status: "aprobado",
       reviewedAt: new Date("2026-11-09T16:00:00.000Z"),
       reviewedBy: Number(tm1.user.id),
       description:
@@ -1302,6 +1304,7 @@ async function main() {
       departmentId: deptWarehouses.id,
       specificArea: "Rack F-04 a F-08",
       potentialHarmId: harmImpact.id,
+      status: "pendiente",
       reviewedAt: null,
       reviewedBy: null,
       description:
@@ -1314,6 +1317,7 @@ async function main() {
       departmentId: deptColor.id,
       specificArea: "Cabina de Pintura #2 - Acceso Norte",
       potentialHarmId: harmChemical.id,
+      status: "pendiente",
       reviewedAt: null,
       reviewedBy: null,
       description:
@@ -1326,6 +1330,7 @@ async function main() {
       departmentId: deptWelding.id,
       specificArea: "Celda Robótica CR-03",
       potentialHarmId: harmThermal.id,
+      status: "aprobado",
       reviewedAt: new Date("2026-11-06T14:15:00.000Z"),
       reviewedBy: Number(tm1.user.id),
       description:
@@ -1338,6 +1343,7 @@ async function main() {
       departmentId: deptPowertrain.id,
       specificArea: "Puesto 03 - Premontaje Alternador",
       potentialHarmId: harmErgonomic.id,
+      status: "pendiente",
       reviewedAt: null,
       reviewedBy: null,
       description:
@@ -1350,8 +1356,9 @@ async function main() {
       departmentId: deptAuxServices.id,
       specificArea: "Subestación Eléctrica SE-02",
       potentialHarmId: harmElectric.id,
-      reviewedAt: null,
-      reviewedBy: null,
+      status: "rechazado",
+      reviewedAt: new Date("2026-11-04T11:00:00.000Z"),
+      reviewedBy: Number(tl.user.id),
       description:
         "Cables temporales en el suelo sin canaleta de protección ni señalización de peligro eléctrico tras la reparación de luminarias.",
       createdAt: new Date("2026-11-04T08:50:00.000Z"),
@@ -1362,6 +1369,7 @@ async function main() {
       departmentId: deptTrimFinal.id,
       specificArea: "Estación 21 - Bahía Posterior",
       potentialHarmId: harmCut.id,
+      status: "aprobado",
       reviewedAt: new Date("2026-11-04T09:30:00.000Z"),
       reviewedBy: Number(tl.user.id),
       description:
@@ -1374,6 +1382,7 @@ async function main() {
       departmentId: deptYards.id,
       specificArea: "Portón 5 - Ingreso de Proveedores",
       potentialHarmId: harmImpact.id,
+      status: "pendiente",
       reviewedAt: null,
       reviewedBy: null,
       description:

@@ -1,4 +1,5 @@
 "use server";
+
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
@@ -6,12 +7,16 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
+import type {
+  QuickObservationStatus,
+  QuickObservationWithDetails,
+} from "@/modules/quick-observation/types";
 
-export const markQuickObservationAsReviewed = async (
+export const reviewQuickObservation = async (
   id: number,
+  status: QuickObservationStatus,
 ): Promise<ActionResponse<QuickObservationWithDetails>> => {
-  if (!(await hasPermissions({ "quick-observation": ["update"] }))) forbidden();
+  if (!(await hasPermissions({ "quick-observation": ["review"] }))) forbidden();
 
   try {
     const user = await getCurrentUser();
@@ -19,6 +24,7 @@ export const markQuickObservationAsReviewed = async (
     const observation = await prisma.quickObservation.update({
       where: { id },
       data: {
+        status,
         reviewedAt: new Date(),
         reviewedBy: Number(user.id),
       },
@@ -38,9 +44,21 @@ export const markQuickObservationAsReviewed = async (
     return {
       success: false,
       data: {
-        message: "Error al actualizar la observación rápida",
+        message: "Error al revisar la observación rápida",
         errors: [error],
       },
     };
   }
+};
+
+export const approveQuickObservation = async (
+  id: number,
+): Promise<ActionResponse<QuickObservationWithDetails>> => {
+  return reviewQuickObservation(id, "aprobado");
+};
+
+export const rejectQuickObservation = async (
+  id: number,
+): Promise<ActionResponse<QuickObservationWithDetails>> => {
+  return reviewQuickObservation(id, "rechazado");
 };

@@ -13,7 +13,7 @@ export default async function QuickObservationsPage() {
   if (!(await hasPermissions({ "quick-observation": ["read"] }))) forbidden();
 
   const canCreate = await hasPermissions({ "quick-observation": ["create"] });
-  const canReview = await hasPermissions({ "quick-observation": ["update"] });
+  const canReview = await hasPermissions({ "quick-observation": ["review"] });
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">

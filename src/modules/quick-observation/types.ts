@@ -2,6 +2,10 @@ import z from "zod";
 
 import type { Prisma } from "@/generated/prisma/client";
 
+export const QUICK_OBSERVATION_STATUSES = ["pendiente", "aprobado", "rechazado"] as const;
+
+export type QuickObservationStatus = (typeof QUICK_OBSERVATION_STATUSES)[number];
+
 export const quickObservationFormSchema = z.object({
   departmentId: z.coerce.number().int().positive("El departamento es obligatorio"),
   specificArea: z.string().trim().min(1, "El área específica es obligatoria"),
