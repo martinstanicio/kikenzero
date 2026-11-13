@@ -9,6 +9,7 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
@@ -239,24 +240,38 @@ function Sidebar({
 }
 
 function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar();
+  const { isMobile, open, toggleSidebar } = useSidebar();
 
   return (
-    <Button
-      className={cn(className)}
-      data-sidebar="trigger"
-      data-slot="sidebar-trigger"
-      onClick={(event) => {
-        onClick?.(event);
-        toggleSidebar();
-      }}
-      size="icon-sm"
-      variant="ghost"
-      {...props}
-    >
-      <IconLayoutSidebar />
-      <span className="sr-only">Toggle Sidebar</span>
-    </Button>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            className={cn(className)}
+            data-sidebar="trigger"
+            data-slot="sidebar-trigger"
+            onClick={(event) => {
+              onClick?.(event);
+              toggleSidebar();
+            }}
+            size="icon-sm"
+            variant="ghost"
+            {...props}
+          >
+            <IconLayoutSidebar />
+            <span className="sr-only">
+              {!isMobile && open ? "Cerrar sidebar" : "Abrir sidebar"}
+            </span>
+          </Button>
+        }
+      />
+      <TooltipContent side="right">
+        <KbdGroup>
+          <Kbd>Ctrl</Kbd>
+          <Kbd>{SIDEBAR_KEYBOARD_SHORTCUT.toUpperCase()}</Kbd>
+        </KbdGroup>
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
