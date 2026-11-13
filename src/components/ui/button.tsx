@@ -15,20 +15,20 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/80 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
         catastrophic:
-          "bg-catastrophic/10 text-catastrophic hover:bg-catastrophic/20 focus-visible:border-catastrophic/40 focus-visible:ring-catastrophic/20 dark:bg-catastrophic/20 dark:hover:bg-catastrophic/30 dark:focus-visible:ring-catastrophic/40",
+          "bg-catastrophic text-catastrophic-foreground hover:bg-catastrophic/80 focus-visible:border-catastrophic/40 focus-visible:ring-catastrophic/20 dark:focus-visible:ring-catastrophic/40",
         critical:
-          "bg-critical/10 text-critical hover:bg-critical/20 focus-visible:border-critical/40 focus-visible:ring-critical/20 dark:bg-critical/20 dark:hover:bg-critical/30 dark:focus-visible:ring-critical/40",
+          "bg-critical text-critical-foreground hover:bg-critical/80 focus-visible:border-critical/40 focus-visible:ring-critical/20 dark:focus-visible:ring-critical/40",
         moderate:
-          "bg-moderate/10 text-moderate hover:bg-moderate/20 focus-visible:border-moderate/40 focus-visible:ring-moderate/20 dark:bg-moderate/20 dark:hover:bg-moderate/30 dark:focus-visible:ring-moderate/40",
+          "bg-moderate text-moderate-foreground hover:bg-moderate/80 focus-visible:border-moderate/40 focus-visible:ring-moderate/20 dark:focus-visible:ring-moderate/40",
         warning:
-          "bg-warning/10 text-warning hover:bg-warning/20 focus-visible:border-warning/40 focus-visible:ring-warning/20 dark:bg-warning/20 dark:hover:bg-warning/30 dark:focus-visible:ring-warning/40",
+          "bg-warning text-warning-foreground hover:bg-warning/80 focus-visible:border-warning/40 focus-visible:ring-warning/20 dark:focus-visible:ring-warning/40",
         success:
-          "bg-success/10 text-success hover:bg-success/20 focus-visible:border-success/40 focus-visible:ring-success/20 dark:bg-success/20 dark:hover:bg-success/30 dark:focus-visible:ring-success/40",
+          "bg-success text-success-foreground hover:bg-success/80 focus-visible:border-success/40 focus-visible:ring-success/20 dark:focus-visible:ring-success/40",
         insignificant:
-          "bg-insignificant/10 text-insignificant hover:bg-insignificant/20 focus-visible:border-insignificant/40 focus-visible:ring-insignificant/20 dark:bg-insignificant/20 dark:hover:bg-insignificant/30 dark:focus-visible:ring-insignificant/40",
-        info: "bg-info/10 text-info hover:bg-info/20 focus-visible:border-info/40 focus-visible:ring-info/20 dark:bg-info/20 dark:hover:bg-info/30 dark:focus-visible:ring-info/40",
+          "bg-insignificant text-insignificant-foreground hover:bg-insignificant/80 focus-visible:border-insignificant/40 focus-visible:ring-insignificant/20 dark:focus-visible:ring-insignificant/40",
+        info: "bg-info text-info-foreground hover:bg-info/80 focus-visible:border-info/40 focus-visible:ring-info/20 dark:focus-visible:ring-info/40",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
