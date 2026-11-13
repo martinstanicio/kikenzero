@@ -100,6 +100,7 @@ async function main() {
   }
 
   // 1. Empleados del sistema y de planta
+  // oxlint-disable-next-line no-unused-vars
   const admin = await getOrCreateEmployee({
     name: "Administrador",
     email: "admin@kikenzero.com",
