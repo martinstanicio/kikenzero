@@ -6,10 +6,13 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import type { IncidentWithCreatorSeverity, IncidentWithDetails } from "@/modules/incident/types";
+import type {
+  IncidentWithCreatorDepartmentSeverity,
+  IncidentWithDetails,
+} from "@/modules/incident/types";
 
 export const getIncidents = cache(
-  async (): Promise<ActionResponse<IncidentWithCreatorSeverity[]>> => {
+  async (): Promise<ActionResponse<IncidentWithCreatorDepartmentSeverity[]>> => {
     if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
 
     try {

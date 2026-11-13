@@ -6,13 +6,10 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import type {
-  QuickObservationWithDetails,
-  QuickObservationWithReporterPotentialHarm,
-} from "@/modules/quick-observation/types";
+import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
 
 export const getQuickObservations = cache(
-  async (): Promise<ActionResponse<QuickObservationWithReporterPotentialHarm[]>> => {
+  async (): Promise<ActionResponse<QuickObservationWithDetails[]>> => {
     if (!(await hasPermissions({ "quick-observation": ["read"] }))) forbidden();
 
     try {

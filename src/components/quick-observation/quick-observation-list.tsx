@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getQuickObservations } from "@/modules/quick-observation/actions/read";
-import type { QuickObservationWithReporterPotentialHarm } from "@/modules/quick-observation/types";
+import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
 
 const ITEMS_PER_PAGE = 6;
 
@@ -39,7 +39,7 @@ export function QuickObservationList({
   canCreate = false,
   canReview = false,
 }: QuickObservationListProps) {
-  const [observations, setObservations] = useState<QuickObservationWithReporterPotentialHarm[]>([]);
+  const [observations, setObservations] = useState<QuickObservationWithDetails[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);

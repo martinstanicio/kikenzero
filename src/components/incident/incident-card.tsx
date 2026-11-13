@@ -12,10 +12,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { formatDate } from "@/lib/datetime";
-import { IncidentWithCreatorSeverity } from "@/modules/incident/types";
+import { IncidentWithCreatorDepartmentSeverity } from "@/modules/incident/types";
 
 export type IncidentCardProps = React.ComponentProps<typeof Card> & {
-  incident: IncidentWithCreatorSeverity;
+  incident: IncidentWithCreatorDepartmentSeverity;
 };
 
 export function IncidentCard({ incident, ...props }: IncidentCardProps) {

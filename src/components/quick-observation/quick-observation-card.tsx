@@ -32,13 +32,13 @@ import {
 } from "@/modules/quick-observation/actions/review";
 import type {
   QuickObservationStatus,
-  QuickObservationWithReporterPotentialHarm,
+  QuickObservationWithDetails,
 } from "@/modules/quick-observation/types";
 
 export type QuickObservationCardProps = React.ComponentProps<typeof Card> & {
   canReview?: boolean;
-  observation: QuickObservationWithReporterPotentialHarm;
-  onReviewed?: (updated: QuickObservationWithReporterPotentialHarm) => void;
+  observation: QuickObservationWithDetails;
+  onReviewed?: (updated: QuickObservationWithDetails) => void;
 };
 
 export function QuickObservationCard({
@@ -83,7 +83,7 @@ export function QuickObservationCard({
       }
 
       toast.success("Observación aprobada exitosamente");
-      onReviewed?.(response.data as QuickObservationWithReporterPotentialHarm);
+      onReviewed?.(response.data as QuickObservationWithDetails);
     } catch {
       toast.error("Error inesperado al aprobar la observación");
     } finally {
@@ -108,7 +108,7 @@ export function QuickObservationCard({
       }
 
       toast.success("Observación rechazada exitosamente");
-      onReviewed?.(response.data as QuickObservationWithReporterPotentialHarm);
+      onReviewed?.(response.data as QuickObservationWithDetails);
     } catch {
       toast.error("Error inesperado al rechazar la observación");
     } finally {

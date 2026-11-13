@@ -22,16 +22,6 @@ export type {
   QuickObservation,
 } from "@/generated/prisma/client";
 
-export type QuickObservationWithReporterPotentialHarm = Prisma.QuickObservationGetPayload<{
-  include: {
-    reporter: true;
-    department: true;
-    potentialHarm: true;
-    reviewer: true;
-    deleter: true;
-  };
-}>;
-
 export type QuickObservationWithDetails = Prisma.QuickObservationGetPayload<{
   include: {
     reporter: true;
