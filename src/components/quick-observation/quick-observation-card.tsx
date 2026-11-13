@@ -128,11 +128,13 @@ export function QuickObservationCard({
     <Card variant={variant} {...props}>
       <CardHeader>
         <CardTitle className="truncate">{observation.code}</CardTitle>
+        {canReview && (
         <CardAction>
           {observation.status === "aprobado" && <Badge variant="success">Aprobada</Badge>}
           {observation.status === "rechazado" && <Badge variant="destructive">Rechazada</Badge>}
           {observation.status === "pendiente" && <Badge variant="warning">Pendiente</Badge>}
         </CardAction>
+        )}
       </CardHeader>
 
       <CardContent className="flex-1">
