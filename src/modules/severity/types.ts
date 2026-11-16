@@ -8,7 +8,7 @@ export const severityFormSchema = z.object({
   code: z
     .string()
     .min(1, "El código es requerido")
-    .max(5, "El código no puede superar los 5 caracteres"),
+    .max(10, "El código no puede superar los 10 caracteres"),
   name: z
     .string()
     .min(1, "El nombre es requerido")
