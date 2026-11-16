@@ -28,12 +28,16 @@ export function SeverityCard({ className, severity, ...props }: SeverityCardProp
     : null;
 
   return (
-    <Card className={cn("flex flex-col justify-between", className)} size="sm" {...props}>
+    <Card
+      className={cn(latestIncident ? "justify-between" : "justify-start", className)}
+      size="sm"
+      {...props}
+    >
       <CardHeader>
-        <CardTitle className="text-sm">Días sin incidentes</CardTitle>
+        <CardTitle className="text-sm">{severity.name}</CardTitle>
         <CardAction>
           <Badge variant={severity.color as React.ComponentProps<typeof Badge>["variant"]}>
-            {severity.name}
+            {severity.code}
           </Badge>
         </CardAction>
       </CardHeader>
@@ -49,17 +53,13 @@ export function SeverityCard({ className, severity, ...props }: SeverityCardProp
         </p>
       </CardContent>
 
-      <CardFooter className="border-t">
-        <div className="flex w-full items-center gap-1.5 text-xs text-muted-foreground">
-          <IconCalendar className="size-3.5 shrink-0" />
-          <span>
-            {latestIncident
-              ? formatDate(new Date(latestIncident.incidentDateTime))
-              : "Sin incidentes"}
-          </span>
-        </div>
+      {latestIncident && (
+        <CardFooter className="border-t">
+          <div className="flex w-full items-center gap-1.5 text-xs text-muted-foreground">
+            <IconCalendar className="size-3.5 shrink-0" />
+            <span>{formatDate(new Date(latestIncident.incidentDateTime))}</span>
+          </div>
 
-        {latestIncident && (
           <Tooltip>
             <TooltipTrigger>
               <Button
@@ -73,8 +73,8 @@ export function SeverityCard({ className, severity, ...props }: SeverityCardProp
             </TooltipTrigger>
             <TooltipContent>Ver incidente {latestIncident.title}</TooltipContent>
           </Tooltip>
-        )}
-      </CardFooter>
+        </CardFooter>
+      )}
     </Card>
   );
 }
