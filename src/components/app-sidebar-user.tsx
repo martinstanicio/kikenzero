@@ -106,7 +106,11 @@ export function AppSidebarUser(props: React.ComponentProps<typeof SidebarMenu>) 
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem onClick={handleSignOut}>
+              <DropdownMenuItem
+                className="cursor-pointer"
+                onClick={handleSignOut}
+                variant="destructive"
+              >
                 <IconLogout2 />
                 <span>Cerrar sesión</span>
               </DropdownMenuItem>
