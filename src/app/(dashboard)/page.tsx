@@ -5,8 +5,9 @@ import { BirdPyramid } from "@/components/bird-pyramid";
 import { SeverityCardGroup } from "@/components/severity-card-group";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { hasPermissions } from "@/lib/has-permissions";
-import { getIncidents, getSeveritiesWithLatestIncident } from "@/modules/incident/actions/read";
+import { getIncidents } from "@/modules/incident/actions/read";
 import { getQuickObservations } from "@/modules/quick-observation/actions/read";
+import { getSeveritiesWithLatestIncident } from "@/modules/severity/actions/read";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function DashboardPage() {
-  if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
+  if (!(await hasPermissions({ incident: ["read"], severity: ["read"] }))) forbidden();
 
   const canReadQuickObservations = await hasPermissions({ "quick-observation": ["read"] });
 

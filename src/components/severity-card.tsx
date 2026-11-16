@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDate } from "@/lib/datetime";
-import { SeverityWithLatestIncident } from "@/modules/incident/types";
+import { SeverityWithLatestIncident } from "@/modules/severity/types";
 
 export type SeverityCardProps = React.ComponentProps<typeof Card> & {
   severity: SeverityWithLatestIncident;

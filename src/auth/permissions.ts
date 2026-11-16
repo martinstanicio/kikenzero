@@ -13,6 +13,7 @@ export const ac = createAccessControl(statement);
 export const tm = ac.newRole({
   incident: ["read"],
   "quick-observation": ["create", "read"],
+  severity: ["read"],
 });
 
 export const tl = ac.newRole({
@@ -27,6 +28,7 @@ export const hse = ac.newRole({
   ...tm.statements,
   incident: ["create", "read", "delete"],
   "quick-observation": ["create", "read", "review"],
+  severity: ["create", "read", "update", "delete"],
 });
 
 export const management = ac.newRole({

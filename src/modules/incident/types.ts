@@ -1,6 +1,6 @@
 import z from "zod";
 
-import type { Incident, Prisma, Severity } from "@/generated/prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 
 export const SEVERITY_COLORS = ["catastrophic", "critical", "moderate", "warning", "info"] as const;
 
@@ -82,7 +82,3 @@ export type IncidentWithSeverity = Prisma.IncidentGetPayload<{
     severity: true;
   };
 }>;
-
-export type SeverityWithLatestIncident = Severity & {
-  incidents: Pick<Incident, "id" | "title" | "incidentDateTime">[];
-};

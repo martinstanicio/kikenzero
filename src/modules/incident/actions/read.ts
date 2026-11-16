@@ -9,7 +9,6 @@ import type { ActionResponse } from "@/lib/types";
 import type {
   IncidentWithCreatorDepartmentSeverity,
   IncidentWithDetails,
-  SeverityWithLatestIncident,
 } from "@/modules/incident/types";
 
 export const getIncidents = cache(
@@ -86,40 +85,5 @@ export const getIncident = cache(
     if (!incident) notFound();
 
     return { success: true, data: incident };
-  },
-);
-
-export const getSeveritiesWithLatestIncident = cache(
-  async (): Promise<ActionResponse<SeverityWithLatestIncident[]>> => {
-    if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
-
-    try {
-      const severitiesWithLatestIncident = await prisma.severity.findMany({
-        where: { isActive: true },
-        orderBy: { id: "asc" },
-        include: {
-          incidents: {
-            where: { deletedAt: null },
-            orderBy: { incidentDateTime: "desc" },
-            take: 1,
-            select: {
-              id: true,
-              title: true,
-              incidentDateTime: true,
-            },
-          },
-        },
-      });
-
-      return { success: true, data: severitiesWithLatestIncident };
-    } catch (error) {
-      return {
-        success: false,
-        data: {
-          message: "Error al obtener las estadísticas de severidad",
-          errors: [error],
-        },
-      };
-    }
   },
 );

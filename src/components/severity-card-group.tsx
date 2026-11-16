@@ -1,7 +1,7 @@
 import { cn } from "cn";
 
 import { SeverityCard } from "@/components/severity-card";
-import type { SeverityWithLatestIncident } from "@/modules/incident/types";
+import { SeverityWithLatestIncident } from "@/modules/severity/types";
 
 export type SeverityCardGroupProps = React.ComponentProps<"div"> & {
   severities: SeverityWithLatestIncident[];
