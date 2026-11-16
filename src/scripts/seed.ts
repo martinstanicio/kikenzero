@@ -235,28 +235,52 @@ async function main() {
   });
 
   // 3. Severidades
-  const severityCritical = await prisma.severity.upsert({
-    where: { code: "S1" },
-    update: { name: "Crítica", color: "critical" },
-    create: { code: "S1", name: "Crítica", color: "critical" },
+  // oxlint-disable-next-line no-unused-vars
+  const severityFatal = await prisma.severity.upsert({
+    where: { code: "FATAL" },
+    update: { name: "Fatal", color: "catastrophic", isActive: true },
+    create: { code: "FATAL", name: "Fatal", color: "catastrophic", isActive: true },
   });
 
-  const severityMajor = await prisma.severity.upsert({
-    where: { code: "S2" },
-    update: { name: "Grave", color: "moderate" },
-    create: { code: "S2", name: "Grave", color: "moderate" },
+  const severityDisability = await prisma.severity.upsert({
+    where: { code: "DISABILITY" },
+    update: { name: "Discapacidad", color: "catastrophic", isActive: true },
+    create: { code: "DISABILITY", name: "Discapacidad", color: "catastrophic", isActive: true },
   });
 
-  const severityModerate = await prisma.severity.upsert({
-    where: { code: "S3" },
-    update: { name: "Moderada", color: "warning" },
-    create: { code: "S3", name: "Moderada", color: "warning" },
+  const severityLtc = await prisma.severity.upsert({
+    where: { code: "LTC" },
+    update: { name: "Caso con Tiempo Perdido", color: "critical", isActive: true },
+    create: { code: "LTC", name: "Caso con Tiempo Perdido", color: "critical", isActive: true },
   });
 
-  const severityMinor = await prisma.severity.upsert({
-    where: { code: "S4" },
-    update: { name: "Leve", color: "insignificant" },
-    create: { code: "S4", name: "Leve", color: "insignificant" },
+  const severityD1 = await prisma.severity.upsert({
+    where: { code: "D1" },
+    update: { name: "Accidente con un día perdido", color: "critical", isActive: true },
+    create: { code: "D1", name: "Accidente con un día perdido", color: "critical", isActive: true },
+  });
+
+  const severityD2 = await prisma.severity.upsert({
+    where: { code: "D2" },
+    update: { name: "Accidente con múltiples días perdidos", color: "critical", isActive: true },
+    create: {
+      code: "D2",
+      name: "Accidente con múltiples días perdidos",
+      color: "critical",
+      isActive: true,
+    },
+  });
+
+  const severityFa = await prisma.severity.upsert({
+    where: { code: "FA" },
+    update: { name: "Primeros Auxilios", color: "moderate", isActive: true },
+    create: { code: "FA", name: "Primeros Auxilios", color: "moderate", isActive: true },
+  });
+
+  const severityNm = await prisma.severity.upsert({
+    where: { code: "NM" },
+    update: { name: "Casi Accidente", color: "warning", isActive: true },
+    create: { code: "NM", name: "Casi Accidente", color: "warning", isActive: true },
   });
 
   // 4. Ejes de Taller (Shop Axis)
@@ -690,7 +714,7 @@ async function main() {
   // 15. Colección variada de Incidentes
   const incidentsData = [
     {
-      title: "26.11.04_TBAR(S2)T_001",
+      title: "26.11.04_TBAR(D1)T_001",
       type: "T",
       description:
         "Desprendimiento de perno de fijación en brazo neumático durante ajuste de torque en celda de montaje de bastidor. Contusión en mano derecha asistida en centro médico interno.",
@@ -700,7 +724,7 @@ async function main() {
       departmentId: deptChassis.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Manipulador Neumático Dalmec PM-02",
-      severityId: severityMajor.id,
+      severityId: severityD1.id,
       shopAxisId: shopAssembly.id,
       operationProcedureId: procCorrective.id,
       workClassificationId: workRoutine.id,
@@ -722,7 +746,7 @@ async function main() {
       attachments: [],
     },
     {
-      title: "26.11.02_TBAR(S4)T_001",
+      title: "26.11.02_TBAR(NM)T_001",
       type: "T",
       description:
         "Atrapamiento parcial del guante de descarne en el rodillo secundario de la cinta transportadora de chasis. El operario activó la parada de emergencia inmediatamente sin sufrir lesiones dérmicas.",
@@ -732,7 +756,7 @@ async function main() {
       departmentId: deptChassis.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Cinta Transportadora de Rodillos TR-04",
-      severityId: severityMinor.id,
+      severityId: severityNm.id,
       shopAxisId: shopAssembly.id,
       operationProcedureId: procStandard.id,
       workClassificationId: workRoutine.id,
@@ -754,7 +778,7 @@ async function main() {
       attachments: [file1.id, file2.id],
     },
     {
-      title: "26.10.31_TBAR(S3)T_001",
+      title: "26.10.31_TBAR(FA)T_001",
       type: "T",
       description:
         "Resbalón y caída a nivel por pérdida de aceite lubricante en el pasillo de alimentación de la prensa tándem. Se administró atención de primeros auxilios por contusión leve en la muñeca izquierda.",
@@ -764,7 +788,7 @@ async function main() {
       departmentId: deptPresses.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Prensa Hidráulica Tándem 800T",
-      severityId: severityModerate.id,
+      severityId: severityFa.id,
       shopAxisId: shopStamping.id,
       operationProcedureId: procNonStandard.id,
       workClassificationId: workRoutine.id,
@@ -786,7 +810,7 @@ async function main() {
       attachments: [file3.id],
     },
     {
-      title: "26.10.28_TBAR(S3)T_001",
+      title: "26.10.28_TBAR(FA)T_001",
       type: "T",
       description:
         "Contacto térmico superficial con la boquilla de soldadura robotizada durante la tarea de cambio de consumibles y ajuste de tobera. Se colocó apósito estéril en el servicio médico de planta.",
@@ -796,7 +820,7 @@ async function main() {
       departmentId: deptWelding.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Robot de Soldadura por Punto Kuka #3",
-      severityId: severityModerate.id,
+      severityId: severityFa.id,
       shopAxisId: shopWelding.id,
       operationProcedureId: procPreventive.id,
       workClassificationId: workSetup.id,
@@ -818,7 +842,7 @@ async function main() {
       attachments: [],
     },
     {
-      title: "26.10.25_TBAR(S2)E_001",
+      title: "26.10.25_TBAR(LTC)E_001",
       type: "E",
       description:
         "Caída de contenedor plástico tipo KLT desde una altura de 2.2 metros mientras se realizaba el estibado en rack de almacenaje. El operario contratista sufrió traumatismo en el hombro con derivación médica externa.",
@@ -828,7 +852,7 @@ async function main() {
       departmentId: deptWarehouses.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Autoelevador Retráctil Linde #2",
-      severityId: severityMajor.id,
+      severityId: severityLtc.id,
       shopAxisId: shopLogistics.id,
       operationProcedureId: procStandard.id,
       workClassificationId: workRoutine.id,
@@ -850,7 +874,7 @@ async function main() {
       attachments: [file4.id, file7.id],
     },
     {
-      title: "26.10.22_TBAR(S4)T_001",
+      title: "26.10.22_TBAR(NM)T_001",
       type: "T",
       description:
         "Desprendimiento de manguera flexible de aire comprimido por rotura de abrazadera en la línea de ensamble de puertas. La línea fue detenida de inmediato sin consecuencias para el personal. (Reporte desestimado y eliminado por duplicación en el relevo de turno).",
@@ -860,7 +884,7 @@ async function main() {
       departmentId: deptSecAssembly.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Red Neumática Sector Puertas",
-      severityId: severityMinor.id,
+      severityId: severityNm.id,
       shopAxisId: shopAssembly.id,
       operationProcedureId: procStandard.id,
       workClassificationId: workRoutine.id,
@@ -884,7 +908,7 @@ async function main() {
       attachments: [file10.id],
     },
     {
-      title: "26.10.19_TBAR(S3)T_001",
+      title: "26.10.19_TBAR(FA)T_001",
       type: "T",
       description:
         "Molestia lumbar aguda al levantar de forma manual una caja de bulonería de 25 kg sin solicitar asistencia ni utilizar carro de arrastre. Evaluado por servicio de ergonomía y kinesiología.",
@@ -894,7 +918,7 @@ async function main() {
       departmentId: deptPowertrain.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Mesa de Trabajo Giratoria M-01",
-      severityId: severityModerate.id,
+      severityId: severityFa.id,
       shopAxisId: shopAssembly.id,
       operationProcedureId: procNonStandard.id,
       workClassificationId: workNonRoutine.id,
@@ -916,7 +940,7 @@ async function main() {
       attachments: [file5.id],
     },
     {
-      title: "26.10.15_TBAR(S2)T_001",
+      title: "26.10.15_TBAR(D2)T_001",
       type: "T",
       description:
         "Fisura menor en peroné derecho tras impacto de paragolpes suspendido durante maniobra de transferencia manual desde el transportador aéreo. Licencia médica con tiempo perdido estimada en 14 días.",
@@ -926,7 +950,7 @@ async function main() {
       departmentId: deptTrimFinal.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Transportador Aéreo EMS-02",
-      severityId: severityMajor.id,
+      severityId: severityD2.id,
       shopAxisId: shopAssembly.id,
       operationProcedureId: procStandard.id,
       workClassificationId: workRoutine.id,
@@ -948,7 +972,7 @@ async function main() {
       attachments: [file9.id],
     },
     {
-      title: "26.10.12_TBAR(S4)T_001",
+      title: "26.10.12_TBAR(NM)T_001",
       type: "T",
       description:
         "Salpicadura de disolvente desengrasante en antiparras de protección durante la limpieza de cabina de pintura. El equipo de protección personal impidió el contacto ocular directo. (Eliminado del registro de incidentes al corroborarse cumplimiento preventivo e integrarse al plan de observaciones).",
@@ -958,7 +982,7 @@ async function main() {
       departmentId: deptColor.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Sistema de Purga de Pistolas Automáticas",
-      severityId: severityMinor.id,
+      severityId: severityNm.id,
       shopAxisId: shopPainting.id,
       operationProcedureId: procPreventive.id,
       workClassificationId: workCleaning.id,
@@ -982,7 +1006,7 @@ async function main() {
       attachments: [],
     },
     {
-      title: "26.10.08_TBAR(S4)E_001",
+      title: "26.10.08_TBAR(NM)E_001",
       type: "E",
       description:
         "Autoelevador de empresa contratista rozó el zócalo de protección peatonal en la intersección de portón 5 al realizar maniobra de giro en retroceso. No hubo peatones involucrados ni daños estructurales.",
@@ -992,7 +1016,7 @@ async function main() {
       departmentId: deptYards.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Autoelevador Diesel Toyota 3.0T",
-      severityId: severityMinor.id,
+      severityId: severityNm.id,
       shopAxisId: shopLogistics.id,
       operationProcedureId: procStandard.id,
       workClassificationId: workRoutine.id,
@@ -1014,7 +1038,7 @@ async function main() {
       attachments: [],
     },
     {
-      title: "26.10.04_TBAR(S3)T_001",
+      title: "26.10.04_TBAR(D1)T_001",
       type: "T",
       description:
         "Golpe en el antebrazo derecho con la compuerta de acceso interbloqueada al vencer el amortiguador neumático de retención durante una ronda de inspección de calidad.",
@@ -1024,7 +1048,7 @@ async function main() {
       departmentId: deptMetrology.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Máquina de Medición por Coordenadas Zeiss",
-      severityId: severityModerate.id,
+      severityId: severityD1.id,
       shopAxisId: shopWelding.id,
       operationProcedureId: procStandard.id,
       workClassificationId: workRoutine.id,
@@ -1046,7 +1070,7 @@ async function main() {
       attachments: [file6.id],
     },
     {
-      title: "26.09.29_TBAR(S1)T_001",
+      title: "26.09.29_TBAR(DISABILITY)T_001",
       type: "T",
       description:
         "Casi atrapamiento de extremidad superior en alimentador automático de prensa al intentar retirar una rebaba metálica sin bloquear la celda con candado LOTO personal. El sistema de cortinas ópticas detuvo el ciclo.",
@@ -1056,7 +1080,7 @@ async function main() {
       departmentId: deptStamping.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Alimentador Automatizado de Chapa AL-01",
-      severityId: severityCritical.id,
+      severityId: severityDisability.id,
       shopAxisId: shopStamping.id,
       operationProcedureId: procNonStandard.id,
       workClassificationId: workNonRoutine.id,
@@ -1078,7 +1102,7 @@ async function main() {
       attachments: [],
     },
     {
-      title: "26.09.22_TBAR(S4)T_001",
+      title: "26.09.22_TBAR(NM)T_001",
       type: "T",
       description:
         "Tropiezo con pasacables temporal instalado en el piso durante tareas de mantenimiento en el sector de subestación eléctrica. Sin lesiones constatadas.",
@@ -1088,7 +1112,7 @@ async function main() {
       departmentId: deptAuxServices.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Tablero Eléctrico General de Distribución",
-      severityId: severityMinor.id,
+      severityId: severityNm.id,
       shopAxisId: shopAssembly.id,
       operationProcedureId: procCorrective.id,
       workClassificationId: workNonRoutine.id,
@@ -1110,7 +1134,7 @@ async function main() {
       attachments: [],
     },
     {
-      title: "26.09.15_TBAR(S1)E_001",
+      title: "26.09.15_TBAR(FATAL)E_001",
       type: "E",
       description:
         "Fuga repentina de vapor a alta presión en tubería de suministro aéreo en playón de descarga externa mientras camión cisterna efectuaba maniobra de desacople. Evacuación preventiva inmediata.",
@@ -1120,7 +1144,7 @@ async function main() {
       departmentId: deptEnergyFluids.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Caldera Industrial y Red de Vapor V-12",
-      severityId: severityCritical.id,
+      severityId: severityDisability.id,
       shopAxisId: shopLogistics.id,
       operationProcedureId: procStandard.id,
       workClassificationId: workRoutine.id,
@@ -1142,7 +1166,7 @@ async function main() {
       attachments: [file8.id],
     },
     {
-      title: "26.09.10_TBAR(S2)E_001",
+      title: "26.09.10_TBAR(D1)E_001",
       type: "E",
       description:
         "Colisión a baja velocidad entre transporte de proveedor logístico y contenedor de residuos fuera de instalaciones. (Anulado del registro activo fabril por haber ocurrido fuera del predio fabril bajo jurisdicción comunal).",
@@ -1152,7 +1176,7 @@ async function main() {
       departmentId: deptExtLogistics.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Camión de Carga Pesada Mercedes Benz",
-      severityId: severityMajor.id,
+      severityId: severityD1.id,
       shopAxisId: shopLogistics.id,
       operationProcedureId: procStandard.id,
       workClassificationId: workRoutine.id,
@@ -1176,7 +1200,7 @@ async function main() {
       attachments: [],
     },
     {
-      title: "26.09.05_TBAR(S3)E_001",
+      title: "26.09.05_TBAR(NM)E_001",
       type: "E",
       description:
         "Reporte preliminar por emanación de vapores en cabina de mezcla de pintura. (Eliminado del sistema tras comprobarse que se trataba de una prueba programada de extracción previamente aprobada y no un incidente real).",
@@ -1186,7 +1210,7 @@ async function main() {
       departmentId: deptChemLab.id,
       managerId: Number(manager.user.id),
       machineEquipment: "Campana Extractora de Gases CE-04",
-      severityId: severityModerate.id,
+      severityId: severityNm.id,
       shopAxisId: shopPainting.id,
       operationProcedureId: procNonStandard.id,
       workClassificationId: workNonRoutine.id,
