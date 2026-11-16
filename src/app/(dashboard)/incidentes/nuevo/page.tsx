@@ -52,6 +52,7 @@ export default async function NewIncidentPage() {
       select: { id: true, name: true, email: true, phone: true, notes: true },
     }),
     prisma.severity.findMany({
+      where: { isActive: true },
       select: { id: true, name: true, code: true },
     }),
     prisma.shopAxis.findMany({

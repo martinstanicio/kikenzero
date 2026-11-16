@@ -95,6 +95,7 @@ export const getSeveritiesWithLatestIncident = cache(
 
     try {
       const severitiesWithLatestIncident = await prisma.severity.findMany({
+        where: { isActive: true },
         orderBy: { id: "asc" },
         include: {
           incidents: {
