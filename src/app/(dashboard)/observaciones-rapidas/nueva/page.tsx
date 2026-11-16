@@ -11,7 +11,7 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
-  title: "Nueva Observación Rápida | Kikenzero",
+  title: "Nueva observación rápida",
   description: "Registrar un nuevo reporte de observación rápida de seguridad.",
 };
 

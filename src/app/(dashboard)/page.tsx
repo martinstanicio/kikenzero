@@ -8,7 +8,7 @@ import { getIncidents } from "@/modules/incident/actions/read";
 import { getQuickObservations } from "@/modules/quick-observation/actions/read";
 
 export const metadata: Metadata = {
-  title: "Dashboard | Kikenzero",
+  title: "Dashboard",
   description: "Panel de control general de seguridad e higiene.",
 };
 

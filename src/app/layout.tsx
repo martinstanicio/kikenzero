@@ -1,6 +1,5 @@
 import "./globals.css";
 import { cn } from "cn";
-import type { Metadata } from "next";
 import { ThemeProvider } from "next-themes";
 import { Geist } from "next/font/google";
 
@@ -12,10 +11,7 @@ const fontSans = Geist({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Kikenzero | Sistema de Seguridad y Gestión de Riesgos",
-  description: "Plataforma para gestión de matrices de riesgo.",
-};
+export { metadata } from "@/lib/metadata";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

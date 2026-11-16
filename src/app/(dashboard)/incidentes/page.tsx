@@ -5,7 +5,7 @@ import { IncidentList } from "@/components/incident/incident-list";
 import { hasPermissions } from "@/lib/has-permissions";
 
 export const metadata: Metadata = {
-  title: "Incidentes | Kikenzero",
+  title: "Incidentes",
   description: "Listado de incidentes reportados en la planta.",
 };
 

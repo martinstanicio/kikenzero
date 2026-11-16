@@ -11,7 +11,7 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
-  title: "Nuevo Incidente | Kikenzero",
+  title: "Nuevo incidente",
   description: "Registrar un nuevo reporte de incidente.",
 };
 

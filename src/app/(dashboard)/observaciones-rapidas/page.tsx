@@ -5,7 +5,7 @@ import { QuickObservationList } from "@/components/quick-observation/quick-obser
 import { hasPermissions } from "@/lib/has-permissions";
 
 export const metadata: Metadata = {
-  title: "Observaciones rápidas | Kikenzero",
+  title: "Observaciones rápidas",
   description: "Listado de observaciones rápidas de seguridad reportadas en la planta.",
 };
 
