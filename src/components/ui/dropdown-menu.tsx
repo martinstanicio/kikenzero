@@ -91,8 +91,6 @@ const dropdownMenuItemVariants = cva(
           "text-warning focus:bg-warning/10 focus:text-warning dark:focus:bg-warning/20 *:[svg]:text-warning",
         success:
           "text-success focus:bg-success/10 focus:text-success dark:focus:bg-success/20 *:[svg]:text-success",
-        insignificant:
-          "text-insignificant focus:bg-insignificant/10 focus:text-insignificant dark:focus:bg-insignificant/20 *:[svg]:text-insignificant",
         info: "text-info focus:bg-info/10 focus:text-info dark:focus:bg-info/20 *:[svg]:text-info",
       },
     },

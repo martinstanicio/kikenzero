@@ -26,8 +26,6 @@ const buttonVariants = cva(
           "bg-warning text-warning-foreground hover:bg-warning/80 focus-visible:border-warning/40 focus-visible:ring-warning/20 dark:focus-visible:ring-warning/40",
         success:
           "bg-success text-success-foreground hover:bg-success/80 focus-visible:border-success/40 focus-visible:ring-success/20 dark:focus-visible:ring-success/40",
-        insignificant:
-          "bg-insignificant text-insignificant-foreground hover:bg-insignificant/80 focus-visible:border-insignificant/40 focus-visible:ring-insignificant/20 dark:focus-visible:ring-insignificant/40",
         info: "bg-info text-info-foreground hover:bg-info/80 focus-visible:border-info/40 focus-visible:ring-info/20 dark:focus-visible:ring-info/40",
         link: "text-primary underline-offset-4 hover:underline",
       },

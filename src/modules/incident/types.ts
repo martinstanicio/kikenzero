@@ -2,14 +2,7 @@ import z from "zod";
 
 import type { Incident, Prisma, Severity } from "@/generated/prisma/client";
 
-export const SEVERITY_COLORS = [
-  "catastrophic",
-  "critical",
-  "moderate",
-  "warning",
-  "insignificant",
-  "info",
-] as const;
+export const SEVERITY_COLORS = ["catastrophic", "critical", "moderate", "warning", "info"] as const;
 
 export type SeverityColor = (typeof SEVERITY_COLORS)[number];
 

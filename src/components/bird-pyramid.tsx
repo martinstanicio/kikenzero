@@ -30,11 +30,6 @@ const LEVELS = [
     className: "bg-warning text-warning-foreground",
   },
   {
-    key: "insignificant",
-    label: "Insignificante",
-    className: "bg-insignificant text-insignificant-foreground",
-  },
-  {
     key: "info",
     label: "Observaciones rápidas",
     className: "bg-info text-info-foreground",
@@ -52,7 +47,6 @@ export function BirdPyramid({
     critical: 0,
     moderate: 0,
     warning: 0,
-    insignificant: 0,
     info: quickObservations?.length ?? 0,
   };
 
