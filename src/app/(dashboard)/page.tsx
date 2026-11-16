@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { forbidden } from "next/navigation";
 
 import { BirdPyramid } from "@/components/bird-pyramid";
+import { SeverityCardGroup } from "@/components/severity-card-group";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { hasPermissions } from "@/lib/has-permissions";
-import { getIncidents } from "@/modules/incident/actions/read";
+import { getIncidents, getSeveritiesWithLatestIncident } from "@/modules/incident/actions/read";
 import { getQuickObservations } from "@/modules/quick-observation/actions/read";
 
 export const metadata: Metadata = {
@@ -17,13 +18,15 @@ export default async function DashboardPage() {
 
   const canReadQuickObservations = await hasPermissions({ "quick-observation": ["read"] });
 
-  const [incidentsRes, quickObservationsRes] = await Promise.all([
+  const [severitiesRes, incidentsRes, quickObservationsRes] = await Promise.all([
+    getSeveritiesWithLatestIncident(),
     getIncidents(),
     canReadQuickObservations
       ? getQuickObservations()
       : Promise.resolve({ success: true, data: [] }),
   ]);
 
+  const severities = severitiesRes.success ? severitiesRes.data : [];
   const incidents = incidentsRes.success ? incidentsRes.data : [];
   const quickObservations = quickObservationsRes.success ? quickObservationsRes.data : [];
 
@@ -35,6 +38,8 @@ export default async function DashboardPage() {
           Panel de control y métricas de seguridad en planta.
         </p>
       </div>
+
+      <SeverityCardGroup severities={severities} />
 
       <Card>
         <CardHeader>
