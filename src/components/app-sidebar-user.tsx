@@ -1,6 +1,6 @@
 "use client";
 
-import { IconBell, IconLogout2, IconSelector, IconSettings, IconUser } from "@tabler/icons-react";
+import { IconLogout2, IconSelector } from "@tabler/icons-react";
 import { cn } from "cn";
 import { useRouter } from "next/navigation";
 
@@ -89,21 +89,7 @@ export function AppSidebarUser(props: React.ComponentProps<typeof SidebarMenu>) 
                 <User showAction={false} user={session.user} variant="default" />
               </DropdownMenuLabel>
             </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <IconUser />
-                <span>Cuenta</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <IconSettings />
-                <span>Configuración</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <IconBell />
-                <span>Notificaciones</span>
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
+
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem
