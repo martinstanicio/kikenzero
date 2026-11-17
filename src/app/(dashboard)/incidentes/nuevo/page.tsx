@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function NewIncidentPage() {
-  if (!(await hasPermissions({ incident: ["create"] }))) forbidden();
+  if (!(await hasPermissions({ incident: ["create"], employee: ["read"] }))) forbidden();
 
   const [
     employees,
