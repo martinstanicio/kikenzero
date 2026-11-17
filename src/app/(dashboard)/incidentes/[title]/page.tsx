@@ -5,7 +5,7 @@ import { forbidden } from "next/navigation";
 
 import { getCurrentUser } from "@/auth";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
-import { IncidentDeleteButton } from "@/components/incident-delete-button";
+import { IncidentActions } from "@/components/incident/incident-actions";
 import { IncidentDetails } from "@/components/incident/incident-details";
 import { IncidentIntroduction } from "@/components/incident/incident-introduction";
 import { IncidentPeople } from "@/components/incident/incident-people";
@@ -56,7 +56,7 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
         </Button>
 
         {!incident.deletedAt && canDelete && (
-          <IncidentDeleteButton currentUserId={Number(user.id)} incidentId={incident.id} />
+          <IncidentActions currentUserId={Number(user.id)} incidentId={incident.id} />
         )}
       </div>
 

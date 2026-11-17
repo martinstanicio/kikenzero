@@ -20,16 +20,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { deleteIncident } from "@/modules/incident/actions/delete";
 
-export type IncidentDeleteButtonProps = React.ComponentProps<typeof Button> & {
+export type IncidentActionsProps = React.ComponentProps<typeof Button> & {
   currentUserId: number;
   incidentId: number;
 };
 
-export function IncidentDeleteButton({
-  currentUserId,
-  incidentId,
-  ...props
-}: IncidentDeleteButtonProps) {
+export function IncidentActions({ currentUserId, incidentId, ...props }: IncidentActionsProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
