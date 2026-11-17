@@ -6,8 +6,7 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-
-import type { SeverityWithCount, SeverityWithLatestIncident } from "../types";
+import type { SeverityWithCount, SeverityWithLatestIncident } from "@/modules/severity/types";
 
 export const getSeverities = cache(async (): Promise<ActionResponse<SeverityWithCount[]>> => {
   if (!(await hasPermissions({ severity: ["read"] }))) forbidden();

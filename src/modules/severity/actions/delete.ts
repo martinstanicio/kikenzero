@@ -6,8 +6,7 @@ import { forbidden } from "next/navigation";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-
-import type { Severity } from "../types";
+import type { Severity } from "@/modules/severity/types";
 
 export const deleteSeverity = async (id: number): Promise<ActionResponse<Severity>> => {
   if (!(await hasPermissions({ severity: ["delete"] }))) forbidden();

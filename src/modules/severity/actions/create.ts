@@ -7,8 +7,7 @@ import { z } from "zod";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-
-import { type Severity, type SeverityForm, severityFormSchema } from "../types";
+import { type Severity, type SeverityForm, severityFormSchema } from "@/modules/severity/types";
 
 export const createSeverity = async (data: SeverityForm): Promise<ActionResponse<Severity>> => {
   if (!(await hasPermissions({ severity: ["create"] }))) forbidden();

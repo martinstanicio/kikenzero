@@ -7,8 +7,7 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-
-import type { Incident } from "../types";
+import type { Incident } from "@/modules/incident/types";
 
 export const deleteIncident = async (id: number): Promise<ActionResponse<Incident>> => {
   if (!(await hasPermissions({ incident: ["delete"] }))) forbidden();

@@ -8,9 +8,8 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-
-import { Incident, IncidentForm, incidentFormSchema } from "../types";
-import { generateTitle } from "../util";
+import { Incident, IncidentForm, incidentFormSchema } from "@/modules/incident/types";
+import { generateTitle } from "@/modules/incident/util";
 
 export const createIncident = async (data: IncidentForm): Promise<ActionResponse<Incident>> => {
   if (!(await hasPermissions({ incident: ["create"] }))) forbidden();

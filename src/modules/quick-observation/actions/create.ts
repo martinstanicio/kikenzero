@@ -8,13 +8,12 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-
 import {
   type QuickObservation,
   type QuickObservationForm,
   quickObservationFormSchema,
-} from "../types";
-import { generateCode } from "../util";
+} from "@/modules/quick-observation/types";
+import { generateCode } from "@/modules/quick-observation/util";
 
 export const createQuickObservation = async (
   data: QuickObservationForm,
