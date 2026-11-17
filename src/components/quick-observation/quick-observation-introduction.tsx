@@ -1,0 +1,78 @@
+import { IconAlertTriangle, IconBuilding, IconCalendar, IconMapPin } from "@tabler/icons-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
+import { formatDateTime } from "@/lib/datetime";
+import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
+
+type QuickObservationIntroductionProps = React.ComponentProps<typeof Card> & {
+  observation: QuickObservationWithDetails;
+};
+
+export function QuickObservationIntroduction({
+  observation,
+  ...props
+}: QuickObservationIntroductionProps) {
+  const items = [
+    {
+      title: "Fecha del reporte",
+      icon: IconCalendar,
+      content: formatDateTime(observation.createdAt),
+    },
+    {
+      title: "Departamento",
+      icon: IconBuilding,
+      content: observation.department.name,
+    },
+    {
+      title: "Área específica",
+      icon: IconMapPin,
+      content: observation.specificArea,
+    },
+    {
+      title: "Daño potencial",
+      icon: IconAlertTriangle,
+      content: observation.potentialHarm.description,
+    },
+  ];
+
+  return (
+    <Card {...props}>
+      <CardHeader>
+        <CardTitle className="text-2xl tracking-tight">{observation.code}</CardTitle>
+
+        <CardAction className="flex flex-wrap gap-1">
+          {observation.status === "aprobado" && <Badge variant="success">Aprobada</Badge>}
+          {observation.status === "rechazado" && <Badge variant="destructive">Rechazada</Badge>}
+          {observation.status === "pendiente" && <Badge variant="warning">Pendiente</Badge>}
+        </CardAction>
+      </CardHeader>
+
+      <CardContent>
+        <p>{observation.description}</p>
+
+        <ItemGroup>
+          {items.map((item) => (
+            <Item key={item.title} size="sm">
+              <ItemMedia variant="icon">
+                <item.icon />
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle>{item.title}</ItemTitle>
+                <ItemDescription>{item.content}</ItemDescription>
+              </ItemContent>
+            </Item>
+          ))}
+        </ItemGroup>
+      </CardContent>
+    </Card>
+  );
+}
