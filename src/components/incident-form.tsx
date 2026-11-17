@@ -213,7 +213,9 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
         <CardContent>
           <FieldGroup className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <Field data-invalid={!!errors.type}>
-              <FieldLabel htmlFor="type">Tipo de incidente *</FieldLabel>
+              <FieldLabel htmlFor="type">
+                Tipo de incidente <span className="text-destructive">*</span>
+              </FieldLabel>
               <Select
                 disabled={isSubmitting}
                 onValueChange={(val) => setFieldValue("type", val as "T" | "E")}
@@ -233,7 +235,9 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
             </Field>
 
             <Field data-invalid={!!errors.severityId}>
-              <FieldLabel htmlFor="severityId">Nivel de severidad *</FieldLabel>
+              <FieldLabel htmlFor="severityId">
+                Nivel de severidad <span className="text-destructive">*</span>
+              </FieldLabel>
               <SingleCombobox
                 disabled={isSubmitting}
                 getLabel={(item) => `${item.code} - ${item.name}`}
@@ -246,7 +250,9 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
             </Field>
 
             <Field className="md:col-span-2" data-invalid={!!errors.incidentDateTime}>
-              <FieldLabel htmlFor="incidentDateTime">Fecha y hora del incidente *</FieldLabel>
+              <FieldLabel htmlFor="incidentDateTime">
+                Fecha y hora del incidente <span className="text-destructive">*</span>
+              </FieldLabel>
               <DateTimePicker
                 disabled={isSubmitting}
                 onChange={(date) => date && setFieldValue("incidentDateTime", date)}
@@ -256,7 +262,9 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
             </Field>
 
             <Field className="md:col-span-2" data-invalid={!!errors.description}>
-              <FieldLabel htmlFor="description">Descripción *</FieldLabel>
+              <FieldLabel htmlFor="description">
+                Descripción <span className="text-destructive">*</span>
+              </FieldLabel>
               <Textarea
                 disabled={isSubmitting}
                 id="description"
@@ -278,7 +286,9 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
         <CardContent>
           <FieldGroup className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <Field data-invalid={!!errors.departmentId}>
-              <FieldLabel htmlFor="departmentId">Departamento *</FieldLabel>
+              <FieldLabel htmlFor="departmentId">
+                Departamento <span className="text-destructive">*</span>
+              </FieldLabel>
               <SingleCombobox
                 disabled={isSubmitting}
                 getLabel={(item) => item.name}
@@ -303,7 +313,9 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
             </Field>
 
             <Field data-invalid={!!errors.location}>
-              <FieldLabel htmlFor="location">Ubicación *</FieldLabel>
+              <FieldLabel htmlFor="location">
+                Ubicación <span className="text-destructive">*</span>
+              </FieldLabel>
               <Input
                 disabled={isSubmitting}
                 id="location"
@@ -315,7 +327,9 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
             </Field>
 
             <Field data-invalid={!!errors.workstationName}>
-              <FieldLabel htmlFor="workstationName">Estación de trabajo *</FieldLabel>
+              <FieldLabel htmlFor="workstationName">
+                Estación de trabajo <span className="text-destructive">*</span>
+              </FieldLabel>
               <Input
                 disabled={isSubmitting}
                 id="workstationName"
@@ -327,7 +341,9 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
             </Field>
 
             <Field className="md:col-span-2" data-invalid={!!errors.machineEquipment}>
-              <FieldLabel htmlFor="machineEquipment">Máquina / Equipo *</FieldLabel>
+              <FieldLabel htmlFor="machineEquipment">
+                Máquina / Equipo <span className="text-destructive">*</span>
+              </FieldLabel>
               <Input
                 disabled={isSubmitting}
                 id="machineEquipment"
@@ -348,7 +364,9 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
         <CardContent>
           <FieldGroup className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <Field data-invalid={!!errors.shopAxisId}>
-              <FieldLabel htmlFor="shopAxisId">Shop Axis *</FieldLabel>
+              <FieldLabel htmlFor="shopAxisId">
+                Shop Axis <span className="text-destructive">*</span>
+              </FieldLabel>
               <SingleCombobox
                 disabled={isSubmitting}
                 getLabel={(item) => item.name}
@@ -361,7 +379,9 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
             </Field>
 
             <Field data-invalid={!!errors.operationProcedureId}>
-              <FieldLabel htmlFor="operationProcedureId">Procedimiento de operación *</FieldLabel>
+              <FieldLabel htmlFor="operationProcedureId">
+                Procedimiento de operación <span className="text-destructive">*</span>
+              </FieldLabel>
               <SingleCombobox
                 disabled={isSubmitting}
                 getLabel={(item) => item.name}
@@ -376,7 +396,9 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
             </Field>
 
             <Field data-invalid={!!errors.workClassificationId}>
-              <FieldLabel htmlFor="workClassificationId">Clasificación de trabajo *</FieldLabel>
+              <FieldLabel htmlFor="workClassificationId">
+                Clasificación de trabajo <span className="text-destructive">*</span>
+              </FieldLabel>
               <SingleCombobox
                 disabled={isSubmitting}
                 getLabel={(item) => item.name}
@@ -391,7 +413,9 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
             </Field>
 
             <Field data-invalid={!!errors.degreeOfInjuryId}>
-              <FieldLabel htmlFor="degreeOfInjuryId">Grado de lesión *</FieldLabel>
+              <FieldLabel htmlFor="degreeOfInjuryId">
+                Grado de lesión <span className="text-destructive">*</span>
+              </FieldLabel>
               <SingleCombobox
                 disabled={isSubmitting}
                 getLabel={(item) => item.name}
@@ -404,7 +428,9 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
             </Field>
 
             <Field data-invalid={!!errors.yokotenRankId}>
-              <FieldLabel htmlFor="yokotenRankId">Rango Yokoten *</FieldLabel>
+              <FieldLabel htmlFor="yokotenRankId">
+                Rango Yokoten <span className="text-destructive">*</span>
+              </FieldLabel>
               <SingleCombobox
                 disabled={isSubmitting}
                 getLabel={(item) => item.name}
@@ -417,7 +443,9 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
             </Field>
 
             <Field data-invalid={!!errors.employmentTypeId}>
-              <FieldLabel htmlFor="employmentTypeId">Tipo de empleo *</FieldLabel>
+              <FieldLabel htmlFor="employmentTypeId">
+                Tipo de empleo <span className="text-destructive">*</span>
+              </FieldLabel>
               <SingleCombobox
                 disabled={isSubmitting}
                 getLabel={(item) => item.name}
@@ -430,7 +458,9 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
             </Field>
 
             <Field data-invalid={!!errors.workFrequencyId}>
-              <FieldLabel htmlFor="workFrequencyId">Frecuencia de trabajo *</FieldLabel>
+              <FieldLabel htmlFor="workFrequencyId">
+                Frecuencia de trabajo <span className="text-destructive">*</span>
+              </FieldLabel>
               <SingleCombobox
                 disabled={isSubmitting}
                 getLabel={(item) => item.name}
@@ -443,7 +473,9 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
             </Field>
 
             <Field data-invalid={!!errors.jobTypeId}>
-              <FieldLabel htmlFor="jobTypeId">Tipo de trabajo *</FieldLabel>
+              <FieldLabel htmlFor="jobTypeId">
+                Tipo de trabajo <span className="text-destructive">*</span>
+              </FieldLabel>
               <SingleCombobox
                 disabled={isSubmitting}
                 getLabel={(item) => item.name}
@@ -465,7 +497,9 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
         <CardContent>
           <FieldGroup className="grid grid-cols-1 gap-6">
             <Field data-invalid={!!errors.managerId}>
-              <FieldLabel htmlFor="managerId">Gerente responsable *</FieldLabel>
+              <FieldLabel htmlFor="managerId">
+                Gerente responsable <span className="text-destructive">*</span>
+              </FieldLabel>
               <SingleCombobox
                 disabled={isSubmitting}
                 getLabel={(item) => `${item.name} (#${item.username})`}
