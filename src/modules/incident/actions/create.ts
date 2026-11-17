@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 import { z } from "zod";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
@@ -11,13 +12,11 @@ import type { ActionResponse } from "@/lib/types";
 import { Incident, IncidentForm, incidentFormSchema } from "../types";
 import { generateTitle } from "../util";
 
-export const createIncident = async (
-  data: IncidentForm,
-  createdBy: number,
-): Promise<ActionResponse<Incident>> => {
+export const createIncident = async (data: IncidentForm): Promise<ActionResponse<Incident>> => {
   if (!(await hasPermissions({ incident: ["create"] }))) forbidden();
 
   try {
+    const user = await getCurrentUser();
     const validated = incidentFormSchema.parse(data);
     const title = await generateTitle(validated);
 
@@ -35,7 +34,7 @@ export const createIncident = async (
       data: {
         ...incidentData,
         title,
-        createdBy,
+        createdBy: Number(user.id),
         involvedEmployees: {
           connect: involvedEmployeesIds.map((id) => ({ id })),
         },

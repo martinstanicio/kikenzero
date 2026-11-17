@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 import { z } from "zod";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
@@ -17,11 +18,11 @@ import { generateCode } from "../util";
 
 export const createQuickObservation = async (
   data: QuickObservationForm,
-  reporterId: number,
 ): Promise<ActionResponse<QuickObservation>> => {
   if (!(await hasPermissions({ "quick-observation": ["create"] }))) forbidden();
 
   try {
+    const user = await getCurrentUser();
     const validated = quickObservationFormSchema.parse(data);
     const code = await generateCode();
 
@@ -29,7 +30,7 @@ export const createQuickObservation = async (
       data: {
         ...validated,
         code,
-        reporterId,
+        reporterId: Number(user.id),
       },
     });
 

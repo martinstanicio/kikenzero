@@ -21,11 +21,10 @@ import { Button } from "@/components/ui/button";
 import { deleteIncident } from "@/modules/incident/actions/delete";
 
 export type IncidentActionsProps = React.ComponentProps<typeof Button> & {
-  currentUserId: number;
   incidentId: number;
 };
 
-export function IncidentActions({ currentUserId, incidentId, ...props }: IncidentActionsProps) {
+export function IncidentActions({ incidentId, ...props }: IncidentActionsProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -34,7 +33,7 @@ export function IncidentActions({ currentUserId, incidentId, ...props }: Inciden
     setIsDeleting(true);
 
     try {
-      const response = await deleteIncident(incidentId, currentUserId);
+      const response = await deleteIncident(incidentId);
 
       if (!response.success) {
         toast.error(response.data.message || "Error al eliminar el incidente.");

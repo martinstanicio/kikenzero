@@ -79,7 +79,6 @@ export type IncidentFormData = {
 };
 
 export type IncidentFormProps = {
-  currentUserId: number;
   data: IncidentFormData;
 };
 
@@ -118,7 +117,7 @@ const INCIDENT_TYPES: Record<string, string> = {
   E: "Ergo",
 };
 
-export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
+export function IncidentForm({ data }: IncidentFormProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -187,7 +186,7 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
     setIsSubmitting(true);
 
     try {
-      const response = await createIncident(result.data as IncidentFormType, currentUserId);
+      const response = await createIncident(result.data as IncidentFormType);
 
       if (!response.success) {
         toast.error(response.data.message || "Error al crear el incidente.");

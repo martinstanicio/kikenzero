@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 
-import { getCurrentUser } from "@/auth";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { IncidentForm } from "@/components/incident-form";
 import { Button } from "@/components/ui/button";
@@ -17,8 +16,6 @@ export const metadata: Metadata = {
 
 export default async function NewIncidentPage() {
   if (!(await hasPermissions({ incident: ["create"] }))) forbidden();
-
-  const user = await getCurrentUser();
 
   const [
     employees,
@@ -130,7 +127,7 @@ export default async function NewIncidentPage() {
         </p>
       </div>
 
-      <IncidentForm currentUserId={Number(user.id)} data={data} />
+      <IncidentForm data={data} />
     </div>
   );
 }

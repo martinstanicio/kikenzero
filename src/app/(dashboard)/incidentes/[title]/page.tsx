@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 
-import { getCurrentUser } from "@/auth";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { IncidentActions } from "@/components/incident/incident-actions";
 import { IncidentDetails } from "@/components/incident/incident-details";
@@ -30,9 +29,8 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
   if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
 
   const { title } = await params;
-  const [response, user, canDelete] = await Promise.all([
+  const [response, canDelete] = await Promise.all([
     getIncident(title),
-    getCurrentUser(),
     hasPermissions({ incident: ["delete"] }),
   ]);
 
@@ -55,9 +53,7 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
           <span>Volver a incidentes</span>
         </Button>
 
-        {!incident.deletedAt && canDelete && (
-          <IncidentActions currentUserId={Number(user.id)} incidentId={incident.id} />
-        )}
+        {!incident.deletedAt && canDelete && <IncidentActions incidentId={incident.id} />}
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">

@@ -24,7 +24,6 @@ export type QuickObservationFormData = {
 };
 
 export type QuickObservationFormProps = {
-  currentUserId: number;
   data: QuickObservationFormData;
 };
 
@@ -35,7 +34,7 @@ type FormState = {
   specificArea: string;
 };
 
-export function QuickObservationForm({ currentUserId, data }: QuickObservationFormProps) {
+export function QuickObservationForm({ data }: QuickObservationFormProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -81,10 +80,7 @@ export function QuickObservationForm({ currentUserId, data }: QuickObservationFo
     setIsSubmitting(true);
 
     try {
-      const response = await createQuickObservation(
-        result.data as QuickObservationFormType,
-        currentUserId,
-      );
+      const response = await createQuickObservation(result.data as QuickObservationFormType);
 
       if (!response.success) {
         toast.error(response.data.message || "Error al crear la observación rápida.");

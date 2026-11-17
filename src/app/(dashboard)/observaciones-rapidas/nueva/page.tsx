@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 
-import { getCurrentUser } from "@/auth";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { QuickObservationForm } from "@/components/quick-observation-form";
 import { Button } from "@/components/ui/button";
@@ -17,8 +16,6 @@ export const metadata: Metadata = {
 
 export default async function NewQuickObservationPage() {
   if (!(await hasPermissions({ "quick-observation": ["create"] }))) forbidden();
-
-  const user = await getCurrentUser();
 
   const [departments, potentialHarms] = await Promise.all([
     prisma.department.findMany({
@@ -58,7 +55,7 @@ export default async function NewQuickObservationPage() {
         </p>
       </div>
 
-      <QuickObservationForm currentUserId={Number(user.id)} data={data} />
+      <QuickObservationForm data={data} />
     </div>
   );
 }
