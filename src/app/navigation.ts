@@ -1,4 +1,10 @@
-import { type Icon, IconAlertTriangle, IconChartBarPopular, IconFall } from "@tabler/icons-react";
+import {
+  type Icon,
+  IconAlertTriangle,
+  IconChartBarPopular,
+  IconFall,
+  IconSettings,
+} from "@tabler/icons-react";
 
 import type { Permissions } from "@/auth/permissions";
 
@@ -32,6 +38,13 @@ export const mainNavigationItems: NavigationItem[] = [
   },
 ];
 
-export const secondaryNavigationItems: NavigationItem[] = [];
+export const secondaryNavigationItems: NavigationItem[] = [
+  {
+    name: "Configuración",
+    href: "/config",
+    icon: IconSettings,
+    permissions: {},
+  },
+];
 
 export const allNavigationItems = [...mainNavigationItems, ...secondaryNavigationItems];
