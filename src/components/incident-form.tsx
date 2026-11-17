@@ -17,6 +17,7 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from "@/components/ui/attachment";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -70,7 +71,7 @@ export type IncidentFormData = {
   files: Array<{ id: number; mimeType: string | null; name: string }>;
   jobTypes: Array<{ id: number; name: string }>;
   operationProcedures: Array<{ id: number; name: string }>;
-  severities: Array<{ code: string; id: number; name: string }>;
+  severities: Array<{ code: string; color: string; id: number; name: string }>;
   shopAxes: Array<{ id: number; name: string }>;
   workClassifications: Array<{ id: number; name: string }>;
   workFrequencies: Array<{ id: number; name: string }>;
@@ -238,14 +239,52 @@ export function IncidentForm({ currentUserId, data }: IncidentFormProps) {
               <FieldLabel htmlFor="severityId">
                 Nivel de severidad <span className="text-destructive">*</span>
               </FieldLabel>
-              <SingleCombobox
+              <Select
                 disabled={isSubmitting}
-                getLabel={(item) => `${item.code} - ${item.name}`}
-                items={data.severities}
-                onChange={(val) => setFieldValue("severityId", val)}
-                placeholder="Seleccionar nivel de severidad..."
-                value={formData.severityId}
-              />
+                onValueChange={(val) => setFieldValue("severityId", val ? Number(val) : undefined)}
+                value={formData.severityId ? String(formData.severityId) : null}
+              >
+                <SelectTrigger className="w-full" id="severityId">
+                  <SelectValue placeholder="Seleccionar nivel de severidad...">
+                    {(val) => {
+                      const severity = val
+                        ? data.severities.find((s) => String(s.id) === String(val))
+                        : undefined;
+
+                      if (!severity) {
+                        return "Seleccionar nivel de severidad...";
+                      }
+
+                      return (
+                        <div className="flex items-center gap-2">
+                          <Badge
+                            variant={
+                              severity.color as React.ComponentProps<typeof Badge>["variant"]
+                            }
+                          >
+                            {severity.code}
+                          </Badge>
+                          <span>{severity.name}</span>
+                        </div>
+                      );
+                    }}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {data.severities.map((severity) => (
+                    <SelectItem key={severity.id} value={String(severity.id)}>
+                      <div className="flex items-center gap-2">
+                        <Badge
+                          variant={severity.color as React.ComponentProps<typeof Badge>["variant"]}
+                        >
+                          {severity.code}
+                        </Badge>
+                        <span>{severity.name}</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               {errors.severityId && <FieldError>{errors.severityId}</FieldError>}
             </Field>
 
