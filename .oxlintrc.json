@@ -801,6 +801,14 @@
             "deny": ["font-*"]
           },
           {
+            "pattern": "^ScrollArea$",
+            "allow": ["layout"]
+          },
+          {
+            "pattern": "^ScrollBar$",
+            "allow": ["layout"]
+          },
+          {
             "pattern": "^SelectContent$",
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"]
