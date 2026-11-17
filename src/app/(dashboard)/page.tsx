@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { forbidden } from "next/navigation";
 
 import { BirdPyramid } from "@/components/bird-pyramid";
+import { QuickObservationItem } from "@/components/quick-observation/quick-observation-item";
 import { SeverityCardGroup } from "@/components/severity/severity-card-group";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ItemGroup } from "@/components/ui/item";
 import { hasPermissions } from "@/lib/has-permissions";
 import { getIncidents } from "@/modules/incident/actions/read";
 import { getQuickObservations } from "@/modules/quick-observation/actions/read";
@@ -30,6 +32,9 @@ export default async function DashboardPage() {
   const severities = severitiesRes.success ? severitiesRes.data : [];
   const incidents = incidentsRes.success ? incidentsRes.data : [];
   const quickObservations = quickObservationsRes.success ? quickObservationsRes.data : [];
+  const pendingQuickObservations = quickObservations.filter(
+    (observation) => !observation.deletedAt && observation.status === "pendiente",
+  );
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
@@ -42,17 +47,35 @@ export default async function DashboardPage() {
 
       <SeverityCardGroup severities={severities} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Pirámide de Bird</CardTitle>
-          <CardDescription>
-            Distribución de incidentes y observaciones rápidas reportadas.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="items-center">
-          <BirdPyramid incidents={incidents} quickObservations={quickObservations} />
-        </CardContent>
-      </Card>
+      <div className="flex gap-6 max-lg:flex-col">
+        <Card className="flex-1">
+          <CardHeader>
+            <CardTitle>Pirámide de Bird</CardTitle>
+            <CardDescription>
+              Distribución de incidentes y observaciones rápidas reportadas.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="items-center">
+            <BirdPyramid incidents={incidents} quickObservations={quickObservations} />
+          </CardContent>
+        </Card>
+
+        {canReadQuickObservations && quickObservations.length > 0 && (
+          <Card className="flex-1">
+            <CardHeader>
+              <CardTitle>Observaciones rápidas pendientes</CardTitle>
+              <CardDescription>Observaciones rápidas que requieren revisión.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ItemGroup>
+                {pendingQuickObservations.map((observation) => (
+                  <QuickObservationItem key={observation.id} observation={observation} />
+                ))}
+              </ItemGroup>
+            </CardContent>
+          </Card>
+        )}
+      </div>
     </div>
   );
 }

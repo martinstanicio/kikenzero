@@ -16,7 +16,7 @@ export async function SeverityCardGroup({
 
   return (
     <div
-      className={cn("grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4", className)}
+      className={cn("grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4", className)}
       {...props}
     >
       {severities.map((severity) => (
