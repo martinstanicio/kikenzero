@@ -50,7 +50,7 @@ export function QuickObservationCard({
   const [isReviewing, setIsReviewing] = useState(false);
   const [reviewingStatus, setReviewingStatus] = useState<QuickObservationStatus | null>(null);
 
-  const isPending = observation.status === "pendiente";
+  const isPending = !observation.deletedAt && observation.status === "pendiente";
 
   const getUserLabel = () => {
     if (observation.deletedBy) return `Eliminado por ${observation.deleter?.name ?? "Usuario"}`;

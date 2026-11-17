@@ -21,8 +21,33 @@ export const reviewQuickObservation = async (
   try {
     const user = await getCurrentUser();
 
-    const observation = await prisma.quickObservation.update({
+    const existing = await prisma.quickObservation.findUnique({
       where: { id },
+      select: { deletedAt: true },
+    });
+
+    if (!existing) {
+      return {
+        success: false,
+        data: {
+          message: "Observación rápida no encontrada",
+          errors: [],
+        },
+      };
+    }
+
+    if (existing.deletedAt) {
+      return {
+        success: false,
+        data: {
+          message: "Una observación eliminada no puede ser aprobada ni rechazada",
+          errors: [],
+        },
+      };
+    }
+
+    const observation = await prisma.quickObservation.update({
+      where: { id, deletedAt: null },
       data: {
         status,
         reviewedAt: new Date(),

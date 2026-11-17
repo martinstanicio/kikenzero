@@ -27,7 +27,7 @@ export const gl = ac.newRole({
 export const hse = ac.newRole({
   ...tm.statements,
   incident: ["create", "read", "delete"],
-  "quick-observation": ["create", "read", "review"],
+  "quick-observation": ["create", "delete", "read", "review"],
   severity: ["create", "read", "update", "delete"],
 });
 
