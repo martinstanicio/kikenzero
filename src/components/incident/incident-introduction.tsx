@@ -5,7 +5,6 @@ import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -71,7 +70,6 @@ export function IncidentIntroduction({ incident, ...props }: IncidentIntroductio
     <Card {...props}>
       <CardHeader>
         <CardTitle className="text-2xl tracking-tight">{incident.title}</CardTitle>
-        <CardDescription>{incident.description}</CardDescription>
 
         <CardAction className="flex flex-wrap gap-1">
           {incident.severity && (
@@ -88,6 +86,8 @@ export function IncidentIntroduction({ incident, ...props }: IncidentIntroductio
       </CardHeader>
 
       <CardContent>
+        <p>{incident.description}</p>
+
         <ItemGroup>
           {items.map((item) => (
             <Item key={item.title} size="sm">
