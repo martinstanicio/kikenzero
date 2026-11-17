@@ -4,7 +4,7 @@ import Link from "next/link";
 import { forbidden } from "next/navigation";
 
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
-import { QuickObservationForm } from "@/components/quick-observation-form";
+import { QuickObservationForm } from "@/components/quick-observation/quick-observation-form";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";

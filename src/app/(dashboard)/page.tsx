@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { forbidden } from "next/navigation";
 
 import { BirdPyramid } from "@/components/bird-pyramid";
-import { SeverityCardGroup } from "@/components/severity-card-group";
+import { SeverityCardGroup } from "@/components/severity/severity-card-group";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { hasPermissions } from "@/lib/has-permissions";
 import { getIncidents } from "@/modules/incident/actions/read";
