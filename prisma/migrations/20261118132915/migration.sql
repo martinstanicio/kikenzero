@@ -116,7 +116,7 @@ CREATE TABLE [dbo].[EMPLEADO] (
     [imagen] NVARCHAR(255),
     [posicion] NVARCHAR(255) NOT NULL,
     [unidad_organizativa] NVARCHAR(255) NOT NULL,
-    [status_ocupacion] VARCHAR(50) NOT NULL CONSTRAINT [EMPLEADO_status_ocupacion_df] DEFAULT 'Activo',
+    [activo] BIT NOT NULL CONSTRAINT [EMPLEADO_activo_df] DEFAULT 1,
     [rol] VARCHAR(50) CONSTRAINT [EMPLEADO_rol_df] DEFAULT 'tm',
     [banned] BIT CONSTRAINT [EMPLEADO_banned_df] DEFAULT 0,
     [ban_reason] NVARCHAR(255),
@@ -262,9 +262,10 @@ CREATE TABLE [dbo].[OBSERVACION_RAPIDA] (
 -- CreateTable
 CREATE TABLE [dbo].[SEVERIDAD] (
     [id] INT NOT NULL IDENTITY(1,1),
-    [codigo] VARCHAR(5) NOT NULL,
+    [codigo] VARCHAR(10) NOT NULL,
     [nombre] NVARCHAR(255) NOT NULL,
     [color] VARCHAR(50) NOT NULL CONSTRAINT [SEVERIDAD_color_df] DEFAULT 'info',
+    [activo] BIT NOT NULL CONSTRAINT [SEVERIDAD_activo_df] DEFAULT 1,
     CONSTRAINT [SEVERIDAD_pkey] PRIMARY KEY CLUSTERED ([id]),
     CONSTRAINT [SEVERIDAD_codigo_key] UNIQUE NONCLUSTERED ([codigo])
 );

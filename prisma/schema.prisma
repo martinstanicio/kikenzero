@@ -167,7 +167,7 @@ model Employee {
   image              String?   @map("imagen") @db.NVarChar(255)
   position           String    @map("posicion") @db.NVarChar(255)
   organizationalUnit String    @map("unidad_organizativa") @db.NVarChar(255)
-  status             String    @default("Activo") @map("status_ocupacion") @db.VarChar(50)
+  active             Boolean   @default(true) @map("activo")
   role               String?   @default("tm") @map("rol") @db.VarChar(50)
   banned             Boolean?  @default(false) @map("banned")
   banReason          String?   @map("ban_reason") @db.NVarChar(255)

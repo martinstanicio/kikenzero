@@ -22,10 +22,10 @@ export const auth = betterAuth({
         type: "string",
         required: true,
       },
-      status: {
-        type: "string",
+      active: {
+        type: "boolean",
         required: false,
-        defaultValue: "Activo",
+        defaultValue: true,
       },
     },
   },
