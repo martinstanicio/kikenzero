@@ -11,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDate } from "@/lib/datetime";
 import { IncidentWithCreatorDepartmentSeverity } from "@/modules/incident/types";
 
@@ -25,11 +26,16 @@ export function IncidentCard({ incident, ...props }: IncidentCardProps) {
         <CardTitle className="truncate">{incident.title}</CardTitle>
         {incident.severity && (
           <CardAction>
-            <Badge
-              variant={incident.severity.color as React.ComponentProps<typeof Badge>["variant"]}
-            >
-              {incident.severity.name}
-            </Badge>
+            <Tooltip>
+              <TooltipTrigger>
+                <Badge
+                  variant={incident.severity.color as React.ComponentProps<typeof Badge>["variant"]}
+                >
+                  {incident.severity.code}
+                </Badge>
+              </TooltipTrigger>
+              <TooltipContent>{incident.severity.name}</TooltipContent>
+            </Tooltip>
           </CardAction>
         )}
       </CardHeader>

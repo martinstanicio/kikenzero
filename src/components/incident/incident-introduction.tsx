@@ -17,6 +17,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { User } from "@/components/user";
 import { formatDateTime } from "@/lib/datetime";
 import type { User as UserData } from "@/lib/types";
@@ -73,11 +74,16 @@ export function IncidentIntroduction({ incident, ...props }: IncidentIntroductio
 
         <CardAction className="flex flex-wrap gap-1">
           {incident.severity && (
-            <Badge
-              variant={incident.severity.color as React.ComponentProps<typeof Badge>["variant"]}
-            >
-              {incident.severity.name}
-            </Badge>
+            <Tooltip>
+              <TooltipTrigger>
+                <Badge
+                  variant={incident.severity.color as React.ComponentProps<typeof Badge>["variant"]}
+                >
+                  {incident.severity.code}
+                </Badge>
+              </TooltipTrigger>
+              <TooltipContent>{incident.severity.name}</TooltipContent>
+            </Tooltip>
           )}
           {incident.isPrivacyCase && <Badge variant="destructive">Caso de privacidad</Badge>}
           {incident.isGrabable && <Badge variant="secondary">Incidente grabable</Badge>}
