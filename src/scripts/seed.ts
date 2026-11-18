@@ -433,19 +433,19 @@ async function main() {
 
   // Daños potenciales (atrapamiento, caída al mismo nivel, quemadura, golpe, corte)
   const harmTrap = await prisma.potentialHarm.create({
-    data: { description: "atrapamiento" },
+    data: { description: "Atrapamiento" },
   });
   const harmFall = await prisma.potentialHarm.create({
-    data: { description: "caída al mismo nivel" },
+    data: { description: "Caída al mismo nivel" },
   });
   const harmBurn = await prisma.potentialHarm.create({
-    data: { description: "quemadura" },
+    data: { description: "Quemadura" },
   });
   const harmImpact = await prisma.potentialHarm.create({
-    data: { description: "golpe" },
+    data: { description: "Golpe" },
   });
   const harmCut = await prisma.potentialHarm.create({
-    data: { description: "corte" },
+    data: { description: "Corte" },
   });
 
   // Departamentos (headliner, door, seat, calidad, pc)
