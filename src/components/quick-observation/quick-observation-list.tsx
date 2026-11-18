@@ -28,7 +28,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getQuickObservations } from "@/modules/quick-observation/actions/read";
 import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
 
-const ITEMS_PER_PAGE = 6;
+const ITEMS_PER_PAGE = 9;
 
 type QuickObservationListProps = {
   canCreate?: boolean;

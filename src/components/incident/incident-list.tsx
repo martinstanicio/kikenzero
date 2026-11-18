@@ -28,7 +28,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getIncidents } from "@/modules/incident/actions/read";
 import { IncidentWithCreatorDepartmentSeverity } from "@/modules/incident/types";
 
-const ITEMS_PER_PAGE = 6;
+const ITEMS_PER_PAGE = 9;
 
 type IncidentListProps = {
   canCreate?: boolean;
