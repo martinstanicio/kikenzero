@@ -246,7 +246,6 @@ CREATE TABLE [dbo].[OBSERVACION_RAPIDA] (
     [informante_id] INT NOT NULL,
     [departamento_id] INT NOT NULL,
     [area_especifica] NVARCHAR(255) NOT NULL,
-    [dano_potencial_id] INT NOT NULL,
     [descripcion] NVARCHAR(max) NOT NULL,
     [estado] VARCHAR(50) NOT NULL CONSTRAINT [OBSERVACION_RAPIDA_estado_df] DEFAULT 'pendiente',
     [revisado_en] DATETIME2,
@@ -354,6 +353,13 @@ CREATE TABLE [dbo].[ARCHIVO] (
     [eliminado_en] DATETIME2,
     [eliminado_por_id] INT,
     CONSTRAINT [ARCHIVO_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[_PotentialHarmToQuickObservation] (
+    [A] INT NOT NULL,
+    [B] INT NOT NULL,
+    CONSTRAINT [_PotentialHarmToQuickObservation_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
 );
 
 -- CreateTable
@@ -494,7 +500,7 @@ CREATE NONCLUSTERED INDEX [OBSERVACION_RAPIDA_revisado_por_id_idx] ON [dbo].[OBS
 CREATE NONCLUSTERED INDEX [OBSERVACION_RAPIDA_departamento_id_idx] ON [dbo].[OBSERVACION_RAPIDA]([departamento_id]);
 
 -- CreateIndex
-CREATE NONCLUSTERED INDEX [OBSERVACION_RAPIDA_dano_potencial_id_idx] ON [dbo].[OBSERVACION_RAPIDA]([dano_potencial_id]);
+CREATE NONCLUSTERED INDEX [_PotentialHarmToQuickObservation_B_index] ON [dbo].[_PotentialHarmToQuickObservation]([B]);
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [_PersonalProtectiveEquipmentToRisk_B_index] ON [dbo].[_PersonalProtectiveEquipmentToRisk]([B]);
@@ -617,13 +623,16 @@ ALTER TABLE [dbo].[OBSERVACION_RAPIDA] ADD CONSTRAINT [OBSERVACION_RAPIDA_elimin
 ALTER TABLE [dbo].[OBSERVACION_RAPIDA] ADD CONSTRAINT [OBSERVACION_RAPIDA_departamento_id_fkey] FOREIGN KEY ([departamento_id]) REFERENCES [dbo].[DEPARTAMENTO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[OBSERVACION_RAPIDA] ADD CONSTRAINT [OBSERVACION_RAPIDA_dano_potencial_id_fkey] FOREIGN KEY ([dano_potencial_id]) REFERENCES [dbo].[DANO_POTENCIAL]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
-
--- AddForeignKey
 ALTER TABLE [dbo].[ARCHIVO] ADD CONSTRAINT [ARCHIVO_creado_por_id_fkey] FOREIGN KEY ([creado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
 ALTER TABLE [dbo].[ARCHIVO] ADD CONSTRAINT [ARCHIVO_eliminado_por_id_fkey] FOREIGN KEY ([eliminado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[_PotentialHarmToQuickObservation] ADD CONSTRAINT [_PotentialHarmToQuickObservation_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[DANO_POTENCIAL]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[_PotentialHarmToQuickObservation] ADD CONSTRAINT [_PotentialHarmToQuickObservation_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[OBSERVACION_RAPIDA]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE [dbo].[_PersonalProtectiveEquipmentToRisk] ADD CONSTRAINT [_PersonalProtectiveEquipmentToRisk_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[ELEMENTO_PROTECCION_PERSONAL]([id]) ON DELETE CASCADE ON UPDATE CASCADE;

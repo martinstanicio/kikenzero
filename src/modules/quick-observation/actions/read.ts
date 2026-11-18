@@ -23,7 +23,7 @@ export const getQuickObservations = cache(
         include: {
           reporter: true,
           department: true,
-          potentialHarm: true,
+          potentialHarms: true,
           reviewer: true,
           deleter: true,
         },
@@ -68,7 +68,7 @@ export const getQuickObservation = cache(
         include: {
           reporter: true,
           department: true,
-          potentialHarm: true,
+          potentialHarms: true,
           reviewer: true,
           deleter: true,
         },

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { MultiCombobox } from "@/components/multi-combobox";
 import { SingleCombobox } from "@/components/single-combobox";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,7 +31,7 @@ export type QuickObservationFormProps = {
 type FormState = {
   departmentId: number | undefined;
   description: string;
-  potentialHarmId: number | undefined;
+  potentialHarmsIds: number[];
   specificArea: string;
 };
 
@@ -42,7 +43,7 @@ export function QuickObservationForm({ data }: QuickObservationFormProps) {
   const [formData, setFormData] = useState<FormState>({
     departmentId: undefined,
     specificArea: "",
-    potentialHarmId: undefined,
+    potentialHarmsIds: [],
     description: "",
   });
 
@@ -107,7 +108,9 @@ export function QuickObservationForm({ data }: QuickObservationFormProps) {
         <CardContent>
           <FieldGroup className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <Field data-invalid={!!errors.departmentId}>
-              <FieldLabel htmlFor="departmentId">Departamento *</FieldLabel>
+              <FieldLabel htmlFor="departmentId">
+                Departamento <span className="text-destructive">*</span>
+              </FieldLabel>
               <SingleCombobox
                 disabled={isSubmitting}
                 getLabel={(item) => item.name}
@@ -120,7 +123,9 @@ export function QuickObservationForm({ data }: QuickObservationFormProps) {
             </Field>
 
             <Field data-invalid={!!errors.specificArea}>
-              <FieldLabel htmlFor="specificArea">Área específica *</FieldLabel>
+              <FieldLabel htmlFor="specificArea">
+                Área específica <span className="text-destructive">*</span>
+              </FieldLabel>
               <Input
                 disabled={isSubmitting}
                 id="specificArea"
@@ -140,21 +145,25 @@ export function QuickObservationForm({ data }: QuickObservationFormProps) {
         </CardHeader>
         <CardContent>
           <FieldGroup className="grid grid-cols-1 gap-6">
-            <Field data-invalid={!!errors.potentialHarmId}>
-              <FieldLabel htmlFor="potentialHarmId">Daño potencial *</FieldLabel>
-              <SingleCombobox
+            <Field data-invalid={!!errors.potentialHarmsIds}>
+              <FieldLabel htmlFor="potentialHarmsIds">
+                Posibles daños <span className="text-destructive">*</span>
+              </FieldLabel>
+              <MultiCombobox
                 disabled={isSubmitting}
                 getLabel={(item) => item.description}
                 items={data.potentialHarms}
-                onChange={(val) => setFieldValue("potentialHarmId", val)}
-                placeholder="Seleccionar daño potencial..."
-                value={formData.potentialHarmId}
+                onChange={(vals) => setFieldValue("potentialHarmsIds", vals)}
+                placeholder="Seleccionar posibles daños..."
+                values={formData.potentialHarmsIds}
               />
-              {errors.potentialHarmId && <FieldError>{errors.potentialHarmId}</FieldError>}
+              {errors.potentialHarmsIds && <FieldError>{errors.potentialHarmsIds}</FieldError>}
             </Field>
 
             <Field data-invalid={!!errors.description}>
-              <FieldLabel htmlFor="description">Descripción del hallazgo *</FieldLabel>
+              <FieldLabel htmlFor="description">
+                Descripción del hallazgo <span className="text-destructive">*</span>
+              </FieldLabel>
               <Textarea
                 disabled={isSubmitting}
                 id="description"

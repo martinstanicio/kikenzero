@@ -135,9 +135,13 @@ export function QuickObservationCard({
           {observation.description}
         </p>
 
-        {observation.potentialHarm && (
+        {observation.potentialHarms && observation.potentialHarms.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
-            <Badge variant="outline">{observation.potentialHarm.description}</Badge>
+            {observation.potentialHarms.map((harm) => (
+              <Badge key={harm.id} variant="outline">
+                {harm.description}
+              </Badge>
+            ))}
           </div>
         )}
       </CardContent>

@@ -25,11 +25,16 @@ export const createQuickObservation = async (
     const validated = quickObservationFormSchema.parse(data);
     const code = await generateCode();
 
+    const { potentialHarmsIds, ...observationData } = validated;
+
     const observation = await prisma.quickObservation.create({
       data: {
-        ...validated,
+        ...observationData,
         code,
         reporterId: Number(user.id),
+        potentialHarms: {
+          connect: potentialHarmsIds.map((id) => ({ id })),
+        },
       },
     });
 

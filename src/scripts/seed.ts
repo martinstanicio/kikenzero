@@ -629,7 +629,7 @@ async function main() {
       reporterId: tm1.id,
       departmentId: deptHeadliner.id,
       specificArea: "Línea de Ensamble Final - Puesto 3",
-      potentialHarmId: harmTrap.id,
+      potentialHarms: [harmTrap.id],
       description:
         "Protección plástica de rodillos presenta juego excesivo y riesgo de atrapamiento al pasar carrocería.",
       status: "pendiente",
@@ -642,7 +642,7 @@ async function main() {
       reporterId: tm3.id,
       departmentId: deptDoor.id,
       specificArea: "Celda de Soldadura Robotizada 2",
-      potentialHarmId: harmBurn.id,
+      potentialHarms: [harmBurn.id],
       description:
         "Chisporroteo persistente por descalibración de electrodo que escapa de la cortina de protección.",
       status: "pendiente",
@@ -655,7 +655,7 @@ async function main() {
       reporterId: tm4.id,
       departmentId: deptPc.id,
       specificArea: "Pasillo central de Despacho y Logística",
-      potentialHarmId: harmFall.id,
+      potentialHarms: [harmFall.id],
       description:
         "Derrame de aceite hidráulico de autoelevador sin delimitar en zona de tránsito peatonal.",
       status: "pendiente",
@@ -668,7 +668,7 @@ async function main() {
       reporterId: tm5.id,
       departmentId: deptDoor.id,
       specificArea: "Inyectora KraussMaffei N° 4",
-      potentialHarmId: harmImpact.id,
+      potentialHarms: [harmImpact.id],
       description:
         "Bandeja de descarga de piezas plásticas trabada vibra con riesgo de caída de piezas sobre el operario.",
       status: "pendiente",
@@ -682,7 +682,7 @@ async function main() {
       reporterId: tm2.id,
       departmentId: deptSeat.id,
       specificArea: "Montaje de asientos traseros",
-      potentialHarmId: harmCut.id,
+      potentialHarms: [harmCut.id],
       description: "Rebaba filosa en bastidor metálico de soporte antes del tapizado.",
       status: "aprobado",
       reviewedAt: new Date("2026-05-02T16:00:00.000Z"),
@@ -694,7 +694,7 @@ async function main() {
       reporterId: tm6.id,
       departmentId: deptCalidad.id,
       specificArea: "Túnel de Inspección de Pintura y Calidad",
-      potentialHarmId: harmImpact.id,
+      potentialHarms: [harmImpact.id],
       description: "Luminaria LED auxiliar con anclaje flojo sobre zona de paso de vehículos.",
       status: "aprobado",
       reviewedAt: new Date("2026-05-18T10:30:00.000Z"),
@@ -706,7 +706,7 @@ async function main() {
       reporterId: tm7.id,
       departmentId: deptHeadliner.id,
       specificArea: "Prensa de Moldeado de Headliner",
-      potentialHarmId: harmBurn.id,
+      potentialHarms: [harmBurn.id],
       description: "Aislación térmica desgastada en cañería de vapor superior de moldeado.",
       status: "aprobado",
       reviewedAt: new Date("2026-06-03T11:00:00.000Z"),
@@ -718,7 +718,7 @@ async function main() {
       reporterId: tm8.id,
       departmentId: deptDoor.id,
       specificArea: "Línea de subensamble de Puertas Izquierdas",
-      potentialHarmId: harmTrap.id,
+      potentialHarms: [harmTrap.id],
       description: "Sensor fotoeléctrico de la engrapadora desalineado periódicamente.",
       status: "rechazado",
       reviewedAt: new Date("2026-06-25T15:00:00.000Z"),
@@ -730,7 +730,7 @@ async function main() {
       reporterId: tm9.id,
       departmentId: deptSeat.id,
       specificArea: "Banco de armado de estructuras de asiento",
-      potentialHarmId: harmCut.id,
+      potentialHarms: [harmCut.id],
       description: "Herramienta neumática de corte con gatillo trabado en posición de avance.",
       status: "aprobado",
       reviewedAt: new Date("2026-07-12T09:30:00.000Z"),
@@ -742,7 +742,7 @@ async function main() {
       reporterId: tm10.id,
       departmentId: deptPc.id,
       specificArea: "Almacén logístico de piezas PC",
-      potentialHarmId: harmFall.id,
+      potentialHarms: [harmFall.id],
       description: "Pallet con esquineros deteriorados inclinado en rack de nivel 2.",
       status: "aprobado",
       reviewedAt: new Date("2026-08-05T14:00:00.000Z"),
@@ -754,7 +754,7 @@ async function main() {
       reporterId: tm1.id,
       departmentId: deptHeadliner.id,
       specificArea: "Mesa de encolado térmico Headliner",
-      potentialHarmId: harmBurn.id,
+      potentialHarms: [harmBurn.id],
       description: "Manguera dosificadora de adhesivo caliente con fisura incipiente en empalme.",
       status: "aprobado",
       reviewedAt: new Date("2026-09-02T16:30:00.000Z"),
@@ -766,7 +766,7 @@ async function main() {
       reporterId: tm3.id,
       departmentId: deptDoor.id,
       specificArea: "Cabina de pulido de soldadura",
-      potentialHarmId: harmTrap.id,
+      potentialHarms: [harmTrap.id],
       description: "Falta tope de seguridad en brazo basculante de sujeción neumática.",
       status: "rechazado",
       reviewedAt: new Date("2026-09-22T11:45:00.000Z"),
@@ -778,7 +778,7 @@ async function main() {
       reporterId: tm4.id,
       departmentId: deptPc.id,
       specificArea: "Dársena de carga y descarga 3",
-      potentialHarmId: harmImpact.id,
+      potentialHarms: [harmImpact.id],
       description: "Tope de goma para camiones arrancado, permitiendo golpe contra el muelle.",
       status: "aprobado",
       reviewedAt: new Date("2026-10-15T09:00:00.000Z"),
@@ -790,7 +790,7 @@ async function main() {
       reporterId: tm6.id,
       departmentId: deptCalidad.id,
       specificArea: "Puesto de auditoría final de torque",
-      potentialHarmId: harmFall.id,
+      potentialHarms: [harmFall.id],
       description: "Cables de torquímetros colgando en zona de circulación sin canaleta cobertora.",
       status: "aprobado",
       reviewedAt: new Date("2026-11-04T15:20:00.000Z"),
@@ -800,8 +800,15 @@ async function main() {
   ];
 
   for (const obs of quickObsData) {
+    const { potentialHarms, ...data } = obs;
+
     await prisma.quickObservation.create({
-      data: obs,
+      data: {
+        ...data,
+        potentialHarms: {
+          connect: potentialHarms.map((id) => ({ id })),
+        },
+      },
     });
   }
 

@@ -1,4 +1,4 @@
-import { IconAlertTriangle, IconBuilding, IconCalendar, IconMapPin } from "@tabler/icons-react";
+import { IconBuilding, IconCalendar, IconMapPin } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,11 +37,6 @@ export function QuickObservationIntroduction({
       icon: IconMapPin,
       content: observation.specificArea,
     },
-    {
-      title: "Daño potencial",
-      icon: IconAlertTriangle,
-      content: observation.potentialHarm.description,
-    },
   ];
 
   return (
@@ -72,6 +67,16 @@ export function QuickObservationIntroduction({
             </Item>
           ))}
         </ItemGroup>
+
+        {observation.potentialHarms && observation.potentialHarms.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {observation.potentialHarms.map((harm) => (
+              <Badge key={harm.id} variant="outline">
+                {harm.description}
+              </Badge>
+            ))}
+          </div>
+        )}
       </CardContent>
     </Card>
   );
