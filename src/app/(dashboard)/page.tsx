@@ -60,7 +60,7 @@ export default async function DashboardPage() {
           </CardContent>
         </Card>
 
-        {canReadQuickObservations && quickObservations.length > 0 && (
+        {canReadQuickObservations && pendingQuickObservations.length > 0 && (
           <Card className="flex-1">
             <CardHeader>
               <CardTitle>Observaciones rápidas pendientes</CardTitle>
