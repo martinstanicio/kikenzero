@@ -20,7 +20,7 @@ export async function generateMetadata({
   const { title } = await params;
 
   return {
-    title: `${title} | Kikenzero`,
+    title: `Incidente ${title}`,
     description: `Detalle del incidente ${title}`,
   };
 }
