@@ -4,7 +4,7 @@ import { IconUser } from "@tabler/icons-react";
 import Link from "next/link";
 
 import { getRoleLabel } from "@/auth/permissions";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Blobatar } from "@/components/ui/blobatar";
 import { Button } from "@/components/ui/button";
 import {
   Item,
@@ -16,7 +16,6 @@ import {
 } from "@/components/ui/item";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { User as UserData } from "@/lib/types";
-import { getInitials } from "@/lib/util";
 
 export type UserProps = Omit<React.ComponentProps<typeof Item>, "href"> & {
   showAction?: boolean;
@@ -24,15 +23,10 @@ export type UserProps = Omit<React.ComponentProps<typeof Item>, "href"> & {
 };
 
 export function User({ showAction = true, user, ...props }: UserProps) {
-  const initials = getInitials(user.name);
-
   return (
     <Item size="xs" variant="outline" {...props}>
       <ItemMedia>
-        <Avatar>
-          {user.image && <AvatarImage src={user.image} />}
-          <AvatarFallback>{initials}</AvatarFallback>
-        </Avatar>
+        <Blobatar name={user.email} src={user.image || undefined} />
       </ItemMedia>
       <ItemContent>
         <ItemTitle className="block">

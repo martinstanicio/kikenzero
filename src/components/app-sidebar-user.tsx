@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { signOut, useSession } from "@/auth/client";
 import { getRoleLabel } from "@/auth/permissions";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Blobatar } from "@/components/ui/blobatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,7 +24,6 @@ import {
 } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { User } from "@/components/user";
-import { getInitials } from "@/lib/util";
 
 export function AppSidebarUser(props: React.ComponentProps<typeof SidebarMenu>) {
   const router = useRouter();
@@ -61,17 +60,13 @@ export function AppSidebarUser(props: React.ComponentProps<typeof SidebarMenu>) 
   if (!session?.user) return null;
 
   const { user } = session;
-  const initials = getInitials(user.name);
 
   return (
     <SidebarMenu {...props}>
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
-            <Avatar>
-              {user.image && <AvatarImage alt={user.name} src={user.image} />}
-              <AvatarFallback>{initials}</AvatarFallback>
-            </Avatar>
+            <Blobatar name={user.email} src={user.image || undefined} />
             <div className="grid flex-1 leading-tight">
               <span className="truncate text-sm font-medium">{user.name}</span>
               <span className="truncate text-xs text-muted-foreground">
