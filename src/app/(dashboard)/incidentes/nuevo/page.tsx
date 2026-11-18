@@ -8,6 +8,7 @@ import { IncidentForm } from "@/components/incident/incident-form";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
+import { getEmployees } from "@/modules/employee/actions/read";
 
 export const metadata: Metadata = {
   title: "Nuevo incidente",
@@ -18,7 +19,7 @@ export default async function NewIncidentPage() {
   if (!(await hasPermissions({ incident: ["create"], employee: ["read"] }))) forbidden();
 
   const [
-    employees,
+    employeesResponse,
     externalPeople,
     severities,
     shopAxes,
@@ -33,18 +34,7 @@ export default async function NewIncidentPage() {
     files,
     departments,
   ] = await Promise.all([
-    prisma.employee.findMany({
-      select: {
-        id: true,
-        name: true,
-        username: true,
-        position: true,
-        email: true,
-        image: true,
-        role: true,
-        organizationalUnit: true,
-      },
-    }),
+    getEmployees(),
     prisma.externalPerson.findMany({
       select: { id: true, name: true, email: true, phone: true, notes: true },
     }),
@@ -87,6 +77,10 @@ export default async function NewIncidentPage() {
       select: { id: true, name: true, code: true },
     }),
   ]);
+
+  if (!employeesResponse.success) throw new Error(employeesResponse.data.message);
+
+  const employees = employeesResponse.data;
 
   const data = {
     departments,
