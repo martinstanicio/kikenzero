@@ -1,7 +1,8 @@
 "use client";
 
-import { IconLogout2, IconSelector } from "@tabler/icons-react";
+import { IconLogout2, IconSelector, IconSettings, IconUser } from "@tabler/icons-react";
 import { cn } from "cn";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { signOut, useSession } from "@/auth/client";
@@ -86,6 +87,31 @@ export function AppSidebarUser(props: React.ComponentProps<typeof SidebarMenu>) 
             </DropdownMenuGroup>
 
             <DropdownMenuSeparator />
+
+            <DropdownMenuGroup>
+              <DropdownMenuItem
+                className="cursor-pointer"
+                render={
+                  <Link href={`/empleados/${user.username}`}>
+                    <IconUser />
+                    <span>Perfil</span>
+                  </Link>
+                }
+              />
+
+              <DropdownMenuItem
+                className="cursor-pointer"
+                render={
+                  <Link href="/config">
+                    <IconSettings />
+                    <span>Configuración</span>
+                  </Link>
+                }
+              />
+            </DropdownMenuGroup>
+
+            <DropdownMenuSeparator />
+
             <DropdownMenuGroup>
               <DropdownMenuItem
                 className="cursor-pointer"
