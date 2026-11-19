@@ -1,8 +1,17 @@
 import { IconArrowRight } from "@tabler/icons-react";
 import Link from "next/link";
 
+import { Blobatar } from "@/components/ui/blobatar";
 import { Button } from "@/components/ui/button";
-import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
 
 export type QuickObservationItemProps = React.ComponentProps<typeof Item> & {
@@ -12,6 +21,18 @@ export type QuickObservationItemProps = React.ComponentProps<typeof Item> & {
 export function QuickObservationItem({ observation, ...props }: QuickObservationItemProps) {
   return (
     <Item variant="outline" {...props}>
+      <ItemMedia>
+        <Tooltip>
+          <TooltipTrigger>
+            <Blobatar
+              name={observation.creator.email}
+              src={observation.creator.image || undefined}
+            />
+          </TooltipTrigger>
+          <TooltipContent>Registrado por {observation.creator.name}</TooltipContent>
+        </Tooltip>
+      </ItemMedia>
+
       <ItemContent>
         <ItemTitle>{observation.code}</ItemTitle>
         <ItemDescription className="line-clamp-2">{observation.description}</ItemDescription>
@@ -19,11 +40,23 @@ export function QuickObservationItem({ observation, ...props }: QuickObservation
 
       <ItemActions>
         <Button
+          className="max-sm:hidden"
           nativeButton={false}
           render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
+          size="sm"
           variant="outline"
         >
           <span>Ver detalle</span>
+          <IconArrowRight />
+        </Button>
+        <Button
+          className="sm:hidden"
+          nativeButton={false}
+          render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
+          size="icon-sm"
+          variant="outline"
+        >
+          <span className="sr-only">Ver detalle</span>
           <IconArrowRight />
         </Button>
       </ItemActions>
