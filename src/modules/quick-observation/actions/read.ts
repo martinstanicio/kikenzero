@@ -21,7 +21,7 @@ export const getQuickObservations = cache(
           ...(canReview ? {} : { status: "aprobado" }),
         },
         include: {
-          reporter: true,
+          creator: true,
           department: true,
           potentialHarms: true,
           reviewer: true,
@@ -66,7 +66,7 @@ export const getQuickObservation = cache(
           ...(canReview ? {} : { status: "aprobado" }),
         },
         include: {
-          reporter: true,
+          creator: true,
           department: true,
           potentialHarms: true,
           reviewer: true,

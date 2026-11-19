@@ -54,7 +54,7 @@ export const reviewQuickObservation = async (
         reviewedBy: Number(user.id),
       },
       include: {
-        reporter: true,
+        creator: true,
         department: true,
         potentialHarms: true,
         reviewer: true,

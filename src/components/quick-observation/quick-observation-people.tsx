@@ -20,13 +20,13 @@ export function QuickObservationPeople({ observation, ...props }: QuickObservati
 
       <CardContent>
         <div className="flex flex-col gap-4">
-          {observation.reporter && (
+          {observation.creator && (
             <div className="flex flex-col gap-2">
               <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
                 <IconPencil className="size-4" />
                 Registrado el {formatDateTime(observation.createdAt)} por:
               </span>
-              <User user={observation.reporter as unknown as UserData} />
+              <User user={observation.creator as unknown as UserData} />
             </div>
           )}
 

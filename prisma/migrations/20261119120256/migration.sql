@@ -243,15 +243,14 @@ CREATE TABLE [dbo].[DEPARTAMENTO] (
 CREATE TABLE [dbo].[OBSERVACION_RAPIDA] (
     [id] INT NOT NULL IDENTITY(1,1),
     [codigo] VARCHAR(50) NOT NULL,
-    [informante_id] INT NOT NULL,
     [departamento_id] INT NOT NULL,
-    [area_especifica] NVARCHAR(255) NOT NULL,
+    [area] NVARCHAR(255) NOT NULL,
     [descripcion] NVARCHAR(max) NOT NULL,
     [estado] VARCHAR(50) NOT NULL CONSTRAINT [OBSERVACION_RAPIDA_estado_df] DEFAULT 'pendiente',
+    [creado_en] DATETIME2 NOT NULL CONSTRAINT [OBSERVACION_RAPIDA_creado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [creado_por_id] INT NOT NULL,
     [revisado_en] DATETIME2,
     [revisado_por_id] INT,
-    [creado_en] DATETIME2 NOT NULL CONSTRAINT [OBSERVACION_RAPIDA_creado_en_df] DEFAULT CURRENT_TIMESTAMP,
-    [modificado_en] DATETIME2 NOT NULL,
     [eliminado_en] DATETIME2,
     [eliminado_por_id] INT,
     CONSTRAINT [OBSERVACION_RAPIDA_pkey] PRIMARY KEY CLUSTERED ([id]),
@@ -491,9 +490,6 @@ CREATE NONCLUSTERED INDEX [CUENTA_user_id_idx] ON [dbo].[CUENTA]([user_id]);
 CREATE NONCLUSTERED INDEX [ROL_PERMISO_permiso_modulo_permiso_accion_idx] ON [dbo].[ROL_PERMISO]([permiso_modulo], [permiso_accion]);
 
 -- CreateIndex
-CREATE NONCLUSTERED INDEX [OBSERVACION_RAPIDA_informante_id_idx] ON [dbo].[OBSERVACION_RAPIDA]([informante_id]);
-
--- CreateIndex
 CREATE NONCLUSTERED INDEX [OBSERVACION_RAPIDA_revisado_por_id_idx] ON [dbo].[OBSERVACION_RAPIDA]([revisado_por_id]);
 
 -- CreateIndex
@@ -611,7 +607,7 @@ ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_creado_por_id_fkey] FORE
 ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_eliminado_por_id_fkey] FOREIGN KEY ([eliminado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[OBSERVACION_RAPIDA] ADD CONSTRAINT [OBSERVACION_RAPIDA_informante_id_fkey] FOREIGN KEY ([informante_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE [dbo].[OBSERVACION_RAPIDA] ADD CONSTRAINT [OBSERVACION_RAPIDA_creado_por_id_fkey] FOREIGN KEY ([creado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
 ALTER TABLE [dbo].[OBSERVACION_RAPIDA] ADD CONSTRAINT [OBSERVACION_RAPIDA_revisado_por_id_fkey] FOREIGN KEY ([revisado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;

@@ -33,9 +33,9 @@ export function QuickObservationIntroduction({
       content: observation.department.name,
     },
     {
-      title: "Área específica",
+      title: "Área",
       icon: IconMapPin,
-      content: observation.specificArea,
+      content: observation.area,
     },
   ];
 

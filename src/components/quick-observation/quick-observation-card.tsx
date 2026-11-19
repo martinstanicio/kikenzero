@@ -101,10 +101,10 @@ export function QuickObservationCard({
             <span>{observation.department.name}</span>
           </div>
 
-          {observation.specificArea && (
+          {observation.area && (
             <div className="flex items-center gap-1">
               <IconMapPin className="size-3.5 shrink-0" />
-              <span>{observation.specificArea}</span>
+              <span>{observation.area}</span>
             </div>
           )}
         </div>
@@ -121,13 +121,13 @@ export function QuickObservationCard({
       </CardContent>
 
       <CardFooter className="flex flex-col gap-4 border-t">
-        {observation.reporter && (
+        {observation.creator && (
           <div className="flex w-full flex-col gap-2">
             <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
               <IconPencil className="size-4" />
               Registrado el {formatDateTime(observation.createdAt)} por:
             </span>
-            <User user={observation.reporter as unknown as UserData} />
+            <User user={observation.creator as unknown as UserData} />
           </div>
         )}
 

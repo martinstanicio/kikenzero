@@ -31,7 +31,7 @@ export const createQuickObservation = async (
       data: {
         ...observationData,
         code,
-        reporterId: Number(user.id),
+        createdBy: Number(user.id),
         potentialHarms: {
           connect: potentialHarmsIds.map((id) => ({ id })),
         },

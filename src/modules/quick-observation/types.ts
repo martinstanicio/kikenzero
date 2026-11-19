@@ -8,7 +8,7 @@ export type QuickObservationStatus = (typeof QUICK_OBSERVATION_STATUSES)[number]
 
 export const quickObservationFormSchema = z.object({
   departmentId: z.coerce.number().int().positive("El departamento es obligatorio"),
-  specificArea: z.string().trim().min(1, "El área específica es obligatoria"),
+  area: z.string().trim().min(1, "El área es obligatoria"),
   potentialHarmsIds: z
     .array(z.coerce.number().int().positive())
     .min(1, "Debe seleccionar al menos un daño potencial"),
@@ -26,7 +26,7 @@ export type {
 
 export type QuickObservationWithDetails = Prisma.QuickObservationGetPayload<{
   include: {
-    reporter: true;
+    creator: true;
     department: true;
     potentialHarms: true;
     reviewer: true;

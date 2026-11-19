@@ -32,7 +32,7 @@ type FormState = {
   departmentId: number | undefined;
   description: string;
   potentialHarmsIds: number[];
-  specificArea: string;
+  area: string;
 };
 
 export function QuickObservationForm({ data }: QuickObservationFormProps) {
@@ -42,7 +42,7 @@ export function QuickObservationForm({ data }: QuickObservationFormProps) {
 
   const [formData, setFormData] = useState<FormState>({
     departmentId: undefined,
-    specificArea: "",
+    area: "",
     potentialHarmsIds: [],
     description: "",
   });
@@ -122,18 +122,18 @@ export function QuickObservationForm({ data }: QuickObservationFormProps) {
               {errors.departmentId && <FieldError>{errors.departmentId}</FieldError>}
             </Field>
 
-            <Field data-invalid={!!errors.specificArea}>
-              <FieldLabel htmlFor="specificArea">
-                Área específica <span className="text-destructive">*</span>
+            <Field data-invalid={!!errors.area}>
+              <FieldLabel htmlFor="area">
+                Área <span className="text-destructive">*</span>
               </FieldLabel>
               <Input
                 disabled={isSubmitting}
-                id="specificArea"
-                onChange={(e) => setFieldValue("specificArea", e.target.value)}
+                id="area"
+                onChange={(e) => setFieldValue("area", e.target.value)}
                 placeholder="Ej. Línea de Bastidores - Pasillo 3"
-                value={formData.specificArea}
+                value={formData.area}
               />
-              {errors.specificArea && <FieldError>{errors.specificArea}</FieldError>}
+              {errors.area && <FieldError>{errors.area}</FieldError>}
             </Field>
           </FieldGroup>
         </CardContent>
