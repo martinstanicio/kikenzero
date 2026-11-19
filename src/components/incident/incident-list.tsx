@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getIncidents } from "@/modules/incident/actions/read";
-import { IncidentWithCreatorDepartmentSeverity } from "@/modules/incident/types";
+import { IncidentWithCreatorDepartmentInvolvedPeopleSeverity } from "@/modules/incident/types";
 
 const ITEMS_PER_PAGE = 9;
 
@@ -35,7 +35,9 @@ type IncidentListProps = {
 };
 
 export function IncidentList({ canCreate = false }: IncidentListProps) {
-  const [incidents, setIncidents] = useState<IncidentWithCreatorDepartmentSeverity[]>([]);
+  const [incidents, setIncidents] = useState<IncidentWithCreatorDepartmentInvolvedPeopleSeverity[]>(
+    [],
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);

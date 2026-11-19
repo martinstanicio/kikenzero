@@ -7,12 +7,12 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import type {
-  IncidentWithCreatorDepartmentSeverity,
+  IncidentWithCreatorDepartmentInvolvedPeopleSeverity,
   IncidentWithDetails,
 } from "@/modules/incident/types";
 
 export const getIncidents = cache(
-  async (): Promise<ActionResponse<IncidentWithCreatorDepartmentSeverity[]>> => {
+  async (): Promise<ActionResponse<IncidentWithCreatorDepartmentInvolvedPeopleSeverity[]>> => {
     if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
 
     try {
@@ -21,6 +21,8 @@ export const getIncidents = cache(
         include: {
           creator: true,
           severity: true,
+          involvedEmployees: true,
+          involvedExternalPeople: true,
           department: true,
         },
         orderBy: {

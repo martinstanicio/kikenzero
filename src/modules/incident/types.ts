@@ -45,10 +45,12 @@ export type IncidentForm = z.infer<typeof incidentFormSchema>;
 
 export type { Department, Incident, Severity } from "@/generated/prisma/client";
 
-export type IncidentWithCreatorDepartmentSeverity = Prisma.IncidentGetPayload<{
+export type IncidentWithCreatorDepartmentInvolvedPeopleSeverity = Prisma.IncidentGetPayload<{
   include: {
     creator: true;
     department: true;
+    involvedEmployees: true;
+    involvedExternalPeople: true;
     severity: true;
   };
 }>;

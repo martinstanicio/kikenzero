@@ -1,7 +1,9 @@
 import { IconArrowRight, IconBuilding, IconMapPin, IconPencil } from "@tabler/icons-react";
 import Link from "next/link";
 
+import { AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Blobatar } from "@/components/ui/blobatar";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -15,10 +17,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { User } from "@/components/user";
 import { formatDateTime } from "@/lib/datetime";
 import { type User as UserData } from "@/lib/types";
-import { IncidentWithCreatorDepartmentSeverity } from "@/modules/incident/types";
+import { IncidentWithCreatorDepartmentInvolvedPeopleSeverity } from "@/modules/incident/types";
 
 export type IncidentCardProps = React.ComponentProps<typeof Card> & {
-  incident: IncidentWithCreatorDepartmentSeverity;
+  incident: IncidentWithCreatorDepartmentInvolvedPeopleSeverity;
 };
 
 export function IncidentCard({ incident, ...props }: IncidentCardProps) {
@@ -60,6 +62,32 @@ export function IncidentCard({ incident, ...props }: IncidentCardProps) {
             </div>
           )}
         </div>
+
+        {incident.involvedEmployees.length + incident.involvedExternalPeople.length > 0 && (
+          <AvatarGroup>
+            {incident.involvedEmployees.map((employee) => (
+              <Tooltip key={employee.id}>
+                <TooltipTrigger>
+                  <Blobatar name={employee.email} src={employee.image || undefined} />
+                </TooltipTrigger>
+                <TooltipContent>{employee.name}</TooltipContent>
+              </Tooltip>
+            ))}
+
+            {incident.involvedExternalPeople.length > 0 && (
+              <Tooltip>
+                <TooltipTrigger>
+                  <AvatarGroupCount>{incident.involvedExternalPeople.length}</AvatarGroupCount>
+                </TooltipTrigger>
+                <TooltipContent>
+                  {incident.involvedExternalPeople.length > 1
+                    ? `${incident.involvedExternalPeople.length} personas externas involucradas`
+                    : "Una persona externa involucrada"}
+                </TooltipContent>
+              </Tooltip>
+            )}
+          </AvatarGroup>
+        )}
       </CardContent>
 
       <CardFooter className="flex flex-col gap-4 border-t">
