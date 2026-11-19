@@ -1,20 +1,12 @@
 "use client";
 
-import { IconAlertCircle, IconInbox, IconPlus, IconRefresh } from "@tabler/icons-react";
+import { IconInbox, IconPlus } from "@tabler/icons-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 import { QuickObservationCard } from "@/components/quick-observation/quick-observation-card";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Pagination,
   PaginationContent,
@@ -24,51 +16,33 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { Skeleton } from "@/components/ui/skeleton";
-import { getQuickObservations } from "@/modules/quick-observation/actions/read";
 import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
 
 const ITEMS_PER_PAGE = 9;
 
 type QuickObservationListProps = {
-  canCreate?: boolean;
-  canReview?: boolean;
+  canCreate: boolean;
+  canReview: boolean;
+  quickObservations: QuickObservationWithDetails[];
 };
 
 export function QuickObservationList({
-  canCreate = false,
-  canReview = false,
+  canCreate,
+  canReview,
+  quickObservations,
 }: QuickObservationListProps) {
-  const [observations, setObservations] = useState<QuickObservationWithDetails[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
+  const searchParams = useSearchParams();
 
-  const fetchObservations = async () => {
-    setIsLoading(true);
-    setError(null);
+  const currentPage = isNaN(Number(searchParams.get("page")))
+    ? 1
+    : Math.max(1, Number(searchParams.get("page")));
 
-    try {
-      const response = await getQuickObservations();
-
-      if (response.success) setObservations(response.data);
-      else setError(response.data.message || "Error al obtener las observaciones");
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Error inesperado al obtener las observaciones",
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchObservations();
-  }, []);
-
-  const totalPages = Math.ceil(observations.length / ITEMS_PER_PAGE);
+  const totalPages = Math.ceil(quickObservations.length / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const paginatedObservations = observations.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  const paginatedQuickObservations = quickObservations.slice(
+    startIndex,
+    startIndex + ITEMS_PER_PAGE,
+  );
 
   const getPageNumbers = (): (number | "ellipsis")[] => {
     if (totalPages <= 5) return Array.from({ length: totalPages }, (_, i) => i + 1);
@@ -100,56 +74,7 @@ export function QuickObservationList({
         </div>
       )}
 
-      {isLoading ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: ITEMS_PER_PAGE }).map((_, index) => (
-            <Card key={index}>
-              <CardHeader>
-                <CardTitle>
-                  <Skeleton className="h-6 w-36" />
-                </CardTitle>
-                <CardAction>
-                  <Skeleton className="h-5 w-28" />
-                </CardAction>
-              </CardHeader>
-              <CardContent className="flex-1">
-                <div className="flex flex-col gap-2.5">
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-5/6" />
-                  <Skeleton className="h-4 w-3/4" />
-                </div>
-                <div className="mt-3 flex gap-1.5">
-                  <Skeleton className="h-5 w-20" />
-                </div>
-              </CardContent>
-              <CardFooter className="flex flex-col gap-4 border-t">
-                <div className="flex w-full gap-2">
-                  <Skeleton className="h-4 w-24" />
-                  <Skeleton className="h-4 w-36" />
-                  <Skeleton className="h-4 w-28" />
-                </div>
-                <Skeleton className="h-8 w-full" />
-              </CardFooter>
-            </Card>
-          ))}
-        </div>
-      ) : error ? (
-        <Card>
-          <CardHeader>
-            <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-              <IconAlertCircle className="size-6" />
-            </div>
-            <CardTitle>Error al cargar observaciones</CardTitle>
-            {error && <CardDescription>{error}</CardDescription>}
-            <CardAction>
-              <Button onClick={fetchObservations} size="sm">
-                <IconRefresh />
-                <span>Reintentar</span>
-              </Button>
-            </CardAction>
-          </CardHeader>
-        </Card>
-      ) : observations.length === 0 ? (
+      {quickObservations.length === 0 ? (
         <Card>
           <CardHeader>
             <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
@@ -164,16 +89,11 @@ export function QuickObservationList({
       ) : (
         <>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
-            {paginatedObservations.map((observation) => (
+            {paginatedQuickObservations.map((observation) => (
               <QuickObservationCard
                 canReview={canReview}
                 key={observation.id}
                 observation={observation}
-                onReviewed={(updated) => {
-                  setObservations((prev) =>
-                    prev.map((item) => (item.id === updated.id ? updated : item)),
-                  );
-                }}
               />
             ))}
           </div>
@@ -181,16 +101,11 @@ export function QuickObservationList({
           {totalPages > 1 && (
             <Pagination className="mt-2">
               <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    isActive={currentPage > 1}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      if (currentPage > 1) setCurrentPage((prev) => prev - 1);
-                    }}
-                    text="Anterior"
-                  />
-                </PaginationItem>
+                {currentPage > 1 && (
+                  <PaginationItem>
+                    <PaginationPrevious href={`?page=${currentPage - 1}`} />
+                  </PaginationItem>
+                )}
 
                 {getPageNumbers().map((page, index) => {
                   if (page === "ellipsis") {
@@ -203,30 +118,18 @@ export function QuickObservationList({
 
                   return (
                     <PaginationItem key={`page-${page}`}>
-                      <PaginationLink
-                        href="#"
-                        isActive={currentPage === page}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setCurrentPage(page);
-                        }}
-                      >
+                      <PaginationLink href={`?page=${page}`} isActive={currentPage === page}>
                         {page}
                       </PaginationLink>
                     </PaginationItem>
                   );
                 })}
 
-                <PaginationItem>
-                  <PaginationNext
-                    isActive={currentPage < totalPages}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
-                    }}
-                    text="Siguiente"
-                  />
-                </PaginationItem>
+                {currentPage < totalPages && (
+                  <PaginationItem>
+                    <PaginationNext href={`?page=${currentPage + 1}`} />
+                  </PaginationItem>
+                )}
               </PaginationContent>
             </Pagination>
           )}

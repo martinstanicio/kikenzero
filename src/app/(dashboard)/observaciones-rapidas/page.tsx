@@ -3,6 +3,7 @@ import { forbidden } from "next/navigation";
 
 import { QuickObservationList } from "@/components/quick-observation/quick-observation-list";
 import { hasPermissions } from "@/lib/has-permissions";
+import { getQuickObservations } from "@/modules/quick-observation/actions/read";
 
 export const metadata: Metadata = {
   title: "Observaciones rápidas",
@@ -12,8 +13,13 @@ export const metadata: Metadata = {
 export default async function QuickObservationsPage() {
   if (!(await hasPermissions({ "quick-observation": ["read"] }))) forbidden();
 
-  const canCreate = await hasPermissions({ "quick-observation": ["create"] });
-  const canReview = await hasPermissions({ "quick-observation": ["review"] });
+  const [canCreate, canReview, quickObservationsRes] = await Promise.all([
+    hasPermissions({ "quick-observation": ["create"] }),
+    hasPermissions({ "quick-observation": ["review"] }),
+    getQuickObservations(),
+  ]);
+
+  const quickObservations = quickObservationsRes.success ? quickObservationsRes.data : [];
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
@@ -24,7 +30,11 @@ export default async function QuickObservationsPage() {
         </p>
       </div>
 
-      <QuickObservationList canCreate={canCreate} canReview={canReview} />
+      <QuickObservationList
+        canCreate={canCreate}
+        canReview={canReview}
+        quickObservations={quickObservations}
+      />
     </div>
   );
 }
