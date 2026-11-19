@@ -1,4 +1,4 @@
-import { IconPencil, IconTrash } from "@tabler/icons-react";
+import { IconCheck, IconPencil, IconTrash, IconX } from "@tabler/icons-react";
 import { cn } from "cn";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,7 +38,11 @@ export function QuickObservationPeople({ observation, ...props }: QuickObservati
                   observation.status === "aprobado" ? "text-success" : "text-destructive",
                 )}
               >
-                <IconPencil className="size-4" />
+                {observation.status === "aprobado" ? (
+                  <IconCheck className="size-4" />
+                ) : (
+                  <IconX className="size-4" />
+                )}
                 {observation.status === "aprobado" ? "Aprobado" : "Rechazado"} el{" "}
                 {formatDateTime(observation.reviewedAt)} por:
               </span>
