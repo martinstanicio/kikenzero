@@ -3,11 +3,10 @@
 import {
   IconArrowRight,
   IconBuilding,
-  IconCalendar,
   IconCheck,
   IconLoader,
   IconMapPin,
-  IconUser,
+  IconPencil,
   IconX,
 } from "@tabler/icons-react";
 import Link from "next/link";
@@ -16,6 +15,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
 import {
   Card,
   CardAction,
@@ -25,11 +25,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { formatDate } from "@/lib/datetime";
-import {
-  approveQuickObservation,
-  rejectQuickObservation,
-} from "@/modules/quick-observation/actions/review";
+import { User } from "@/components/user";
+import { formatDateTime } from "@/lib/datetime";
+import { type User as UserData } from "@/lib/types";
+import { reviewQuickObservation } from "@/modules/quick-observation/actions/review";
 import type {
   QuickObservationStatus,
   QuickObservationWithDetails,
@@ -52,65 +51,25 @@ export function QuickObservationCard({
 
   const isPending = !observation.deletedAt && observation.status === "pendiente";
 
-  const getUserLabel = () => {
-    if (observation.deletedBy) return `Eliminado por ${observation.deleter?.name ?? "Usuario"}`;
-
-    if (observation.status !== "pendiente" && observation.reviewedBy) {
-      switch (observation.status) {
-        case "aprobado":
-          return `Aprobado por ${observation.reviewer?.name ?? "Revisor"}`;
-        case "rechazado":
-          return `Rechazado por ${observation.reviewer?.name ?? "Revisor"}`;
-      }
-    }
-
-    return `Registrado por ${observation.reporter.name}`;
-  };
-
-  const handleApprove = async () => {
+  const handleReview = async (status: QuickObservationStatus) => {
     setIsReviewing(true);
-    setReviewingStatus("aprobado");
+    setReviewingStatus(status);
 
     try {
-      const response = await approveQuickObservation(observation.id);
+      const response = await reviewQuickObservation(observation.id, status);
 
       if (!response.success) {
-        toast.error(response.data.message || "Error al aprobar la observación");
+        toast.error(response.data.message || "Error al revisar la observación");
         setIsReviewing(false);
         setReviewingStatus(null);
 
         return;
       }
 
-      toast.success("Observación aprobada exitosamente");
+      toast.success("Observación revisada exitosamente");
       onReviewed?.(response.data as QuickObservationWithDetails);
     } catch {
-      toast.error("Error inesperado al aprobar la observación");
-    } finally {
-      setIsReviewing(false);
-      setReviewingStatus(null);
-    }
-  };
-
-  const handleReject = async () => {
-    setIsReviewing(true);
-    setReviewingStatus("rechazado");
-
-    try {
-      const response = await rejectQuickObservation(observation.id);
-
-      if (!response.success) {
-        toast.error(response.data.message || "Error al rechazar la observación");
-        setIsReviewing(false);
-        setReviewingStatus(null);
-
-        return;
-      }
-
-      toast.success("Observación rechazada exitosamente");
-      onReviewed?.(response.data as QuickObservationWithDetails);
-    } catch {
-      toast.error("Error inesperado al rechazar la observación");
+      toast.error("Error inesperado al revisar la observación");
     } finally {
       setIsReviewing(false);
       setReviewingStatus(null);
@@ -121,6 +80,7 @@ export function QuickObservationCard({
     <Card {...props}>
       <CardHeader>
         <CardTitle className="truncate">{observation.code}</CardTitle>
+
         {canReview && (
           <CardAction>
             {observation.status === "aprobado" && <Badge variant="success">Aprobada</Badge>}
@@ -135,6 +95,20 @@ export function QuickObservationCard({
           {observation.description}
         </p>
 
+        <div className="flex w-full flex-wrap gap-2 text-xs text-muted-foreground">
+          <div className="flex items-center gap-1">
+            <IconBuilding className="size-3.5 shrink-0" />
+            <span>{observation.department.name}</span>
+          </div>
+
+          {observation.specificArea && (
+            <div className="flex items-center gap-1">
+              <IconMapPin className="size-3.5 shrink-0" />
+              <span>{observation.specificArea}</span>
+            </div>
+          )}
+        </div>
+
         {observation.potentialHarms && observation.potentialHarms.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {observation.potentialHarms.map((harm) => (
@@ -147,52 +121,36 @@ export function QuickObservationCard({
       </CardContent>
 
       <CardFooter className="flex flex-col gap-4 border-t">
-        <div className="flex w-full flex-wrap gap-2 text-xs text-muted-foreground">
-          <div className="flex items-center gap-1">
-            <IconCalendar className="size-3.5 shrink-0" />
-            <span>{formatDate(observation.createdAt)}</span>
+        {observation.reporter && (
+          <div className="flex w-full flex-col gap-2">
+            <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+              <IconPencil className="size-4" />
+              Registrado el {formatDateTime(observation.createdAt)} por:
+            </span>
+            <User user={observation.reporter as unknown as UserData} />
           </div>
+        )}
 
-          <div className="flex items-center gap-1">
-            <IconBuilding className="size-3.5 shrink-0" />
-            <span>{observation.department.name}</span>
-          </div>
-
-          {observation.specificArea && (
-            <div className="flex items-center gap-1">
-              <IconMapPin className="size-3.5 shrink-0" />
-              <span>{observation.specificArea}</span>
-            </div>
-          )}
-
-          <div className="flex items-center gap-1">
-            <IconUser className="size-3.5 shrink-0" />
-            <span>{getUserLabel()}</span>
-          </div>
-        </div>
-
-        <div className="flex w-full items-center gap-2">
+        <ButtonGroup className="w-full">
           <Button
             className="flex-1"
             nativeButton={false}
             render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
-            size="sm"
-            variant="outline"
+            variant="secondary"
           >
             <span>Ver detalle</span>
             <IconArrowRight />
           </Button>
 
           {canReview && isPending && (
-            <div className="flex items-center gap-1.5">
+            <>
               <Tooltip>
                 <TooltipTrigger
                   render={
                     <Button
                       aria-label="Aprobar"
                       disabled={isReviewing}
-                      onClick={handleApprove}
-                      size="icon-sm"
+                      onClick={() => handleReview("aprobado")}
                       variant="success"
                     >
                       {isReviewing && reviewingStatus === "aprobado" ? (
@@ -212,8 +170,7 @@ export function QuickObservationCard({
                     <Button
                       aria-label="Rechazar"
                       disabled={isReviewing}
-                      onClick={handleReject}
-                      size="icon-sm"
+                      onClick={() => handleReview("rechazado")}
                       variant="destructive"
                     >
                       {isReviewing && reviewingStatus === "rechazado" ? (
@@ -226,9 +183,9 @@ export function QuickObservationCard({
                 />
                 <TooltipContent>Rechazar</TooltipContent>
               </Tooltip>
-            </div>
+            </>
           )}
-        </div>
+        </ButtonGroup>
       </CardFooter>
     </Card>
   );

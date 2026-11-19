@@ -1,4 +1,4 @@
-import { IconArrowRight, IconBuilding, IconCalendar, IconUser } from "@tabler/icons-react";
+import { IconArrowRight, IconBuilding, IconMapPin, IconPencil } from "@tabler/icons-react";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +12,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { formatDate } from "@/lib/datetime";
+import { User } from "@/components/user";
+import { formatDateTime } from "@/lib/datetime";
+import { type User as UserData } from "@/lib/types";
 import { IncidentWithCreatorDepartmentSeverity } from "@/modules/incident/types";
 
 export type IncidentCardProps = React.ComponentProps<typeof Card> & {
@@ -44,34 +46,39 @@ export function IncidentCard({ incident, ...props }: IncidentCardProps) {
         <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
           {incident.description}
         </p>
-      </CardContent>
 
-      <CardFooter className="flex flex-col gap-4 border-t">
         <div className="flex w-full flex-wrap gap-2 text-xs text-muted-foreground">
-          <div className="flex items-center gap-1">
-            <IconCalendar className="size-3.5 shrink-0" />
-            <span>{formatDate(incident.incidentDateTime)}</span>
-          </div>
-
           <div className="flex items-center gap-1">
             <IconBuilding className="size-3.5 shrink-0" />
             <span>{incident.department.name}</span>
           </div>
 
-          {incident.creator && (
+          {incident.area && (
             <div className="flex items-center gap-1">
-              <IconUser className="size-3.5 shrink-0" />
-              <span>Registrado por {incident.creator.name}</span>
+              <IconMapPin className="size-3.5 shrink-0" />
+              <span>{incident.area}</span>
             </div>
           )}
         </div>
+      </CardContent>
+
+      <CardFooter className="flex flex-col gap-4 border-t">
+        {incident.creator && (
+          <div className="flex w-full flex-col gap-2">
+            <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+              <IconPencil className="size-4" />
+              Registrado el {formatDateTime(incident.createdAt)} por:
+            </span>
+            <User user={incident.creator as unknown as UserData} />
+          </div>
+        )}
 
         <Button
           className="w-full"
           nativeButton={false}
           render={<Link href={`/incidentes/${incident.title}`} />}
           size="sm"
-          variant="outline"
+          variant="secondary"
         >
           <span>Ver detalle</span>
           <IconArrowRight />
