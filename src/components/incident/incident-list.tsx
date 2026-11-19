@@ -1,20 +1,12 @@
 "use client";
 
-import { IconAlertCircle, IconInbox, IconPlus, IconRefresh } from "@tabler/icons-react";
+import { IconInbox, IconPlus } from "@tabler/icons-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 import { IncidentCard } from "@/components/incident/incident-card";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Pagination,
   PaginationContent,
@@ -24,43 +16,21 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { Skeleton } from "@/components/ui/skeleton";
-import { getIncidents } from "@/modules/incident/actions/read";
-import { IncidentWithCreatorDepartmentInvolvedPeopleSeverity } from "@/modules/incident/types";
+import type { IncidentWithCreatorDepartmentInvolvedPeopleSeverity } from "@/modules/incident/types";
 
 const ITEMS_PER_PAGE = 9;
 
 type IncidentListProps = {
-  canCreate?: boolean;
+  canCreate: boolean;
+  incidents: IncidentWithCreatorDepartmentInvolvedPeopleSeverity[];
 };
 
-export function IncidentList({ canCreate = false }: IncidentListProps) {
-  const [incidents, setIncidents] = useState<IncidentWithCreatorDepartmentInvolvedPeopleSeverity[]>(
-    [],
-  );
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
+export function IncidentList({ canCreate, incidents }: IncidentListProps) {
+  const searchParams = useSearchParams();
 
-  const fetchIncidents = async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await getIncidents();
-
-      if (response.success) setIncidents(response.data);
-      else setError(response.data.message || "Error al obtener los incidentes");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Error inesperado al obtener los incidentes");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchIncidents();
-  }, []);
+  const currentPage = isNaN(Number(searchParams.get("page")))
+    ? 1
+    : Math.max(1, Number(searchParams.get("page")));
 
   const totalPages = Math.ceil(incidents.length / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
@@ -96,53 +66,7 @@ export function IncidentList({ canCreate = false }: IncidentListProps) {
         </div>
       )}
 
-      {isLoading ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: ITEMS_PER_PAGE }).map((_, index) => (
-            <Card key={index}>
-              <CardHeader>
-                <CardTitle>
-                  <Skeleton className="h-6 w-36" />
-                </CardTitle>
-                <CardAction>
-                  <Skeleton className="h-5 w-28" />
-                </CardAction>
-              </CardHeader>
-              <CardContent className="flex-1">
-                <div className="flex flex-col gap-2.5">
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-5/6" />
-                  <Skeleton className="h-4 w-3/4" />
-                </div>
-              </CardContent>
-              <CardFooter className="flex flex-col gap-4 border-t">
-                <div className="flex w-full gap-2">
-                  <Skeleton className="h-4 w-24" />
-                  <Skeleton className="h-4 w-36" />
-                  <Skeleton className="h-4 w-28" />
-                </div>
-                <Skeleton className="h-8 w-full" />
-              </CardFooter>
-            </Card>
-          ))}
-        </div>
-      ) : error ? (
-        <Card>
-          <CardHeader>
-            <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-              <IconAlertCircle className="size-6" />
-            </div>
-            <CardTitle>Error al cargar incidentes</CardTitle>
-            {error && <CardDescription>{error}</CardDescription>}
-            <CardAction>
-              <Button size="sm" onClick={fetchIncidents}>
-                <IconRefresh />
-                <span>Reintentar</span>
-              </Button>
-            </CardAction>
-          </CardHeader>
-        </Card>
-      ) : incidents.length === 0 ? (
+      {incidents.length === 0 ? (
         <Card>
           <CardHeader>
             <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
@@ -165,16 +89,11 @@ export function IncidentList({ canCreate = false }: IncidentListProps) {
           {totalPages > 1 && (
             <Pagination className="mt-2">
               <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    isActive={currentPage > 1}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      if (currentPage > 1) setCurrentPage((prev) => prev - 1);
-                    }}
-                    text="Anterior"
-                  />
-                </PaginationItem>
+                {currentPage > 1 && (
+                  <PaginationItem>
+                    <PaginationPrevious href={`?page=${currentPage - 1}`} />
+                  </PaginationItem>
+                )}
 
                 {getPageNumbers().map((page, index) => {
                   if (page === "ellipsis") {
@@ -187,30 +106,18 @@ export function IncidentList({ canCreate = false }: IncidentListProps) {
 
                   return (
                     <PaginationItem key={`page-${page}`}>
-                      <PaginationLink
-                        href="#"
-                        isActive={currentPage === page}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setCurrentPage(page);
-                        }}
-                      >
+                      <PaginationLink href={`?page=${page}`} isActive={currentPage === page}>
                         {page}
                       </PaginationLink>
                     </PaginationItem>
                   );
                 })}
 
-                <PaginationItem>
-                  <PaginationNext
-                    isActive={currentPage < totalPages}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
-                    }}
-                    text="Siguiente"
-                  />
-                </PaginationItem>
+                {currentPage < totalPages && (
+                  <PaginationItem>
+                    <PaginationNext href={`?page=${currentPage + 1}`} />
+                  </PaginationItem>
+                )}
               </PaginationContent>
             </Pagination>
           )}

@@ -3,6 +3,7 @@ import { forbidden } from "next/navigation";
 
 import { IncidentList } from "@/components/incident/incident-list";
 import { hasPermissions } from "@/lib/has-permissions";
+import { getIncidents } from "@/modules/incident/actions/read";
 
 export const metadata: Metadata = {
   title: "Incidentes",
@@ -12,7 +13,12 @@ export const metadata: Metadata = {
 export default async function IncidentsPage() {
   if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
 
-  const canCreate = await hasPermissions({ incident: ["create"] });
+  const [canCreate, incidentsRes] = await Promise.all([
+    hasPermissions({ incident: ["create"] }),
+    getIncidents(),
+  ]);
+
+  const incidents = incidentsRes.success ? incidentsRes.data : [];
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
@@ -23,7 +29,7 @@ export default async function IncidentsPage() {
         </p>
       </div>
 
-      <IncidentList canCreate={canCreate} />
+      <IncidentList canCreate={canCreate} incidents={incidents} />
     </div>
   );
 }
