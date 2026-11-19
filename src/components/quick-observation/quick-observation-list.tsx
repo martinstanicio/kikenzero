@@ -101,7 +101,7 @@ export function QuickObservationList({
       )}
 
       {isLoading ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: ITEMS_PER_PAGE }).map((_, index) => (
             <Card key={index}>
               <CardHeader>
@@ -163,7 +163,7 @@ export function QuickObservationList({
         </Card>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
             {paginatedObservations.map((observation) => (
               <QuickObservationCard
                 canReview={canReview}
