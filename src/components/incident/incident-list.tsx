@@ -25,16 +25,21 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import type { IncidentWithCreatorDepartmentInvolvedPeopleSeverity } from "@/modules/incident/types";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import type {
+  IncidentWithCreatorDepartmentInvolvedPeopleSeverity,
+  Severity,
+} from "@/modules/incident/types";
 
 const ITEMS_PER_PAGE = 9;
 
 type IncidentListProps = {
   canCreate: boolean;
   incidents: IncidentWithCreatorDepartmentInvolvedPeopleSeverity[];
+  severities: Severity[];
 };
 
-export function IncidentList({ canCreate, incidents }: IncidentListProps) {
+export function IncidentList({ canCreate, incidents, severities }: IncidentListProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -42,13 +47,38 @@ export function IncidentList({ canCreate, incidents }: IncidentListProps) {
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
   const search = searchQuery.trim();
 
+  const [selectedSeverities, setSelectedSeverities] = useState<string[]>(() => {
+    const severityParam = searchParams.get("severity");
+
+    return severityParam ? severityParam.split(",").filter(Boolean) : [];
+  });
+
   useEffect(() => {
     setSearchQuery(searchParams.get("search") || "");
+
+    const severityParam = searchParams.get("severity");
+    setSelectedSeverities(severityParam ? severityParam.split(",").filter(Boolean) : []);
   }, [searchParams]);
+
+  const availableSeverities = useMemo(
+    () =>
+      severities.filter(
+        (severity) => severity.isActive || incidents.some((i) => i.severityId === severity.id),
+      ),
+    [incidents, severities],
+  );
+
+  const severityFilteredIncidents = useMemo(() => {
+    if (selectedSeverities.length === 0) return incidents;
+
+    return incidents.filter(
+      (incident) => incident.severity && selectedSeverities.includes(incident.severity.code),
+    );
+  }, [incidents, selectedSeverities]);
 
   const fuse = useMemo(
     () =>
-      new Fuse(incidents, {
+      new Fuse(severityFilteredIncidents, {
         keys: [
           "area",
           "creator.name",
@@ -62,14 +92,14 @@ export function IncidentList({ canCreate, incidents }: IncidentListProps) {
         ],
         ignoreLocation: true,
       }),
-    [incidents],
+    [severityFilteredIncidents],
   );
 
   const filteredIncidents = useMemo(() => {
-    if (!search) return incidents;
+    if (!search) return severityFilteredIncidents;
 
     return fuse.search(search).map((result) => result.item);
-  }, [fuse, incidents, search]);
+  }, [fuse, search, severityFilteredIncidents]);
 
   const page = Number(searchParams.get("page") || "1");
   const totalPages = Math.ceil(filteredIncidents.length / ITEMS_PER_PAGE);
@@ -85,6 +115,20 @@ export function IncidentList({ canCreate, incidents }: IncidentListProps) {
 
     if (value.trim()) params.set("search", value);
     else params.delete("search");
+
+    params.delete("page");
+
+    const queryString = params.toString();
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
+  };
+
+  const handleSeverityChange = (values: string[]) => {
+    setSelectedSeverities(values);
+
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (values.length > 0) params.set("severity", values.join(","));
+    else params.delete("severity");
 
     params.delete("page");
 
@@ -120,18 +164,39 @@ export function IncidentList({ canCreate, incidents }: IncidentListProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-2 max-sm:flex-col">
-        <InputGroup className="sm:max-w-sm">
-          <InputGroupInput
-            onChange={handleSearchChange}
-            placeholder="Buscar incidentes..."
-            type="search"
-            value={searchQuery}
-          />
-          <InputGroupAddon>
-            <IconSearch />
-          </InputGroupAddon>
-        </InputGroup>
+      <div className="flex justify-between gap-4 max-sm:flex-col">
+        <div className="flex w-full flex-wrap gap-4">
+          <InputGroup className="sm:max-w-sm">
+            <InputGroupInput
+              onChange={handleSearchChange}
+              placeholder="Buscar incidentes..."
+              type="search"
+              value={searchQuery}
+            />
+            <InputGroupAddon>
+              <IconSearch />
+            </InputGroupAddon>
+          </InputGroup>
+
+          <ToggleGroup
+            className="flex-wrap"
+            multiple
+            onValueChange={handleSeverityChange}
+            value={selectedSeverities}
+          >
+            {availableSeverities.map((severity) => (
+              <ToggleGroupItem
+                aria-label={`Filtrar por ${severity.name}`}
+                className="grow"
+                key={severity.id}
+                value={severity.code}
+                variant={severity.color as React.ComponentProps<typeof ToggleGroupItem>["variant"]}
+              >
+                <span>{severity.code}</span>
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
 
         {canCreate && (
           <Button
@@ -152,11 +217,13 @@ export function IncidentList({ canCreate, incidents }: IncidentListProps) {
               <IconInboxOff />
             </EmptyMedia>
             <EmptyTitle>
-              {search ? "No se encontraron incidentes" : "No hay incidentes reportados"}
+              {search || selectedSeverities.length > 0
+                ? "No se encontraron incidentes"
+                : "No hay incidentes reportados"}
             </EmptyTitle>
             <EmptyDescription>
-              {search
-                ? `No se encontraron incidentes que coincidan con "${search}".`
+              {search || selectedSeverities.length > 0
+                ? "No se encontraron incidentes que coincidan con los filtros aplicados."
                 : "Actualmente no existen incidentes registrados en el sistema."}
             </EmptyDescription>
           </EmptyHeader>
