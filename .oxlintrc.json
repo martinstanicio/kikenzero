@@ -571,6 +571,34 @@
           {
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^Empty$"
+          },
+          {
+            "allow": ["layout", "spacing"],
+            "pattern": "^EmptyContent$"
+          },
+          {
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"],
+            "pattern": "^EmptyDescription$"
+          },
+          {
+            "allow": ["layout", "spacing"],
+            "pattern": "^EmptyHeader$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^EmptyMedia$"
+          },
+          {
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"],
+            "pattern": "^EmptyTitle$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
             "pattern": "^Field$"
           },
           {
