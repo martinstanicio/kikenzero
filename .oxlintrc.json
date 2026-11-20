@@ -569,7 +569,7 @@
             "pattern": "^DropdownMenuTrigger$"
           },
           {
-            "allow": ["layout"],
+            "allow": ["layout", "border"],
             "deny": ["h", "min-h", "max-h", "size"],
             "pattern": "^Empty$"
           },

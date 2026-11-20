@@ -1,6 +1,6 @@
 "use client";
 
-import { IconInbox, IconPlus, IconSearch } from "@tabler/icons-react";
+import { IconInboxOff, IconPlus, IconSearch } from "@tabler/icons-react";
 import Fuse from "fuse.js";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -8,7 +8,13 @@ import { useEffect, useMemo, useState } from "react";
 
 import { IncidentCard } from "@/components/incident/incident-card";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import {
   Pagination,
@@ -115,7 +121,7 @@ export function IncidentList({ canCreate, incidents }: IncidentListProps) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-2 max-sm:flex-col">
-        <InputGroup className="max-w-sm">
+        <InputGroup className="sm:max-w-sm">
           <InputGroupInput
             onChange={handleSearchChange}
             placeholder="Buscar incidentes..."
@@ -140,21 +146,21 @@ export function IncidentList({ canCreate, incidents }: IncidentListProps) {
       </div>
 
       {filteredIncidents.length === 0 ? (
-        <Card>
-          <CardHeader>
-            <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-              <IconInbox className="size-6" />
-            </div>
-            <CardTitle>
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <IconInboxOff />
+            </EmptyMedia>
+            <EmptyTitle>
               {search ? "No se encontraron incidentes" : "No hay incidentes reportados"}
-            </CardTitle>
-            <CardDescription>
+            </EmptyTitle>
+            <EmptyDescription>
               {search
                 ? `No se encontraron incidentes que coincidan con "${search}".`
                 : "Actualmente no existen incidentes registrados en el sistema."}
-            </CardDescription>
-          </CardHeader>
-        </Card>
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
         <>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
