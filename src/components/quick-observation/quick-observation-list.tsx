@@ -1,6 +1,13 @@
 "use client";
 
-import { IconInboxOff, IconPlus, IconSearch } from "@tabler/icons-react";
+import {
+  IconCheck,
+  IconInboxOff,
+  IconLoader,
+  IconPlus,
+  IconSearch,
+  IconX,
+} from "@tabler/icons-react";
 import Fuse from "fuse.js";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -25,6 +32,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
 
 const ITEMS_PER_PAGE = 9;
@@ -47,13 +55,28 @@ export function QuickObservationList({
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
   const search = searchQuery.trim();
 
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>(() => {
+    const statusParam = searchParams.get("status");
+
+    return statusParam ? statusParam.split(",").filter(Boolean) : [];
+  });
+
   useEffect(() => {
     setSearchQuery(searchParams.get("search") || "");
+
+    const statusParam = searchParams.get("status");
+    setSelectedStatuses(statusParam ? statusParam.split(",").filter(Boolean) : []);
   }, [searchParams]);
+
+  const statusFilteredObservations = useMemo(() => {
+    if (selectedStatuses.length === 0) return quickObservations;
+
+    return quickObservations.filter((observation) => selectedStatuses.includes(observation.status));
+  }, [quickObservations, selectedStatuses]);
 
   const fuse = useMemo(
     () =>
-      new Fuse(quickObservations, {
+      new Fuse(statusFilteredObservations, {
         keys: [
           "area",
           "code",
@@ -64,14 +87,14 @@ export function QuickObservationList({
         ],
         ignoreLocation: true,
       }),
-    [quickObservations],
+    [statusFilteredObservations],
   );
 
   const filteredQuickObservations = useMemo(() => {
-    if (!search) return quickObservations;
+    if (!search) return statusFilteredObservations;
 
     return fuse.search(search).map((result) => result.item);
-  }, [fuse, quickObservations, search]);
+  }, [fuse, search, statusFilteredObservations]);
 
   const page = Number(searchParams.get("page") || "1");
   const totalPages = Math.ceil(filteredQuickObservations.length / ITEMS_PER_PAGE);
@@ -90,6 +113,20 @@ export function QuickObservationList({
 
     if (value.trim()) params.set("search", value);
     else params.delete("search");
+
+    params.delete("page");
+
+    const queryString = params.toString();
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
+  };
+
+  const handleStatusChange = (values: string[]) => {
+    setSelectedStatuses(values);
+
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (values.length > 0) params.set("status", values.join(","));
+    else params.delete("status");
 
     params.delete("page");
 
@@ -125,18 +162,50 @@ export function QuickObservationList({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-2 max-sm:flex-col">
-        <InputGroup className="sm:max-w-sm">
-          <InputGroupInput
-            onChange={handleSearchChange}
-            placeholder="Buscar observaciones..."
-            type="search"
-            value={searchQuery}
-          />
-          <InputGroupAddon>
-            <IconSearch />
-          </InputGroupAddon>
-        </InputGroup>
+      <div className="flex justify-between gap-4 max-sm:flex-col">
+        <div className="flex w-full gap-4 max-sm:flex-col">
+          <InputGroup className="sm:max-w-sm">
+            <InputGroupInput
+              onChange={handleSearchChange}
+              placeholder="Buscar observaciones..."
+              type="search"
+              value={searchQuery}
+            />
+            <InputGroupAddon>
+              <IconSearch />
+            </InputGroupAddon>
+          </InputGroup>
+
+          <ToggleGroup multiple onValueChange={handleStatusChange} value={selectedStatuses}>
+            <ToggleGroupItem
+              aria-label="Filtrar por pendientes"
+              className="max-sm:w-full"
+              value="pendiente"
+              variant="warning"
+            >
+              <IconLoader />
+              <span className="max-sm:sr-only">Pendientes</span>
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              aria-label="Filtrar por aprobadas"
+              className="max-sm:w-full"
+              value="aprobado"
+              variant="success"
+            >
+              <IconCheck />
+              <span className="max-sm:sr-only">Aprobadas</span>
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              aria-label="Filtrar por rechazadas"
+              className="max-sm:w-full"
+              value="rechazado"
+              variant="destructive"
+            >
+              <IconX />
+              <span className="max-sm:sr-only">Rechazadas</span>
+            </ToggleGroupItem>
+          </ToggleGroup>
+        </div>
 
         {canCreate && (
           <Button
@@ -157,11 +226,13 @@ export function QuickObservationList({
               <IconInboxOff />
             </EmptyMedia>
             <EmptyTitle>
-              {search ? "No se encontraron observaciones" : "No hay observaciones reportadas"}
+              {search || selectedStatuses.length > 0
+                ? "No se encontraron observaciones"
+                : "No hay observaciones reportadas"}
             </EmptyTitle>
             <EmptyDescription>
-              {search
-                ? `No se encontraron observaciones que coincidan con "${search}".`
+              {search || selectedStatuses.length > 0
+                ? "No se encontraron observaciones que coincidan con los filtros aplicados."
                 : "Actualmente no existen observaciones registradas en el sistema."}
             </EmptyDescription>
           </EmptyHeader>
