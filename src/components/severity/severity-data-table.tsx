@@ -90,7 +90,6 @@ export function SeverityDataTable({
 }: SeverityDataTableProps) {
   const router = useRouter();
   const [data, setData] = useState<SeverityWithCount[]>(initialData);
-  const [globalFilter, setGlobalFilter] = useState("");
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<SeverityWithCount | null>(null);
@@ -258,8 +257,6 @@ export function SeverityDataTable({
     features: dataTableFeatures,
     data,
     columns,
-    state: { globalFilter },
-    onGlobalFilterChange: setGlobalFilter,
   });
 
   const handleSubmit = async (event: React.SubmitEvent) => {
@@ -356,14 +353,7 @@ export function SeverityDataTable({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <Input
-          className="max-w-sm"
-          onChange={(event) => setGlobalFilter(event.target.value)}
-          placeholder="Buscar por código o nombre..."
-          value={globalFilter}
-        />
-
+      <div className="flex justify-end">
         {canCreate && (
           <Button onClick={handleOpenCreate} type="button">
             <IconPlus data-icon="inline-start" />
