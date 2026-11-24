@@ -71,10 +71,10 @@ export function QuickObservationList({
   }, [searchParams]);
 
   const statusFilteredObservations = useMemo(() => {
-    if (selectedStatuses.length === 0) return quickObservations;
+    if (!canReview || selectedStatuses.length === 0) return quickObservations;
 
     return quickObservations.filter((observation) => selectedStatuses.includes(observation.status));
-  }, [quickObservations, selectedStatuses]);
+  }, [canReview, quickObservations, selectedStatuses]);
 
   const fuse = useMemo(
     () =>
@@ -136,7 +136,7 @@ export function QuickObservationList({
     router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
   };
 
-  const hasActiveFilters = Boolean(search) || selectedStatuses.length > 0;
+  const hasActiveFilters = Boolean(search) || (canReview && selectedStatuses.length > 0);
 
   const handleClearFilters = () => {
     setSearchQuery("");
@@ -193,53 +193,55 @@ export function QuickObservationList({
             </InputGroupAddon>
           </InputGroup>
 
-          <ToggleGroup multiple onValueChange={handleStatusChange} value={selectedStatuses}>
-            <ToggleGroupItem
-              aria-label="Filtrar por pendientes"
-              className="max-sm:w-full"
-              value="pendiente"
-              variant="warning"
-            >
-              <IconLoader />
-              <span className="max-sm:sr-only">Pendientes</span>
-            </ToggleGroupItem>
-            <ToggleGroupItem
-              aria-label="Filtrar por aprobadas"
-              className="max-sm:w-full"
-              value="aprobado"
-              variant="success"
-            >
-              <IconCheck />
-              <span className="max-sm:sr-only">Aprobadas</span>
-            </ToggleGroupItem>
-            <ToggleGroupItem
-              aria-label="Filtrar por rechazadas"
-              className="max-sm:w-full"
-              value="rechazado"
-              variant="destructive"
-            >
-              <IconX />
-              <span className="max-sm:sr-only">Rechazadas</span>
-            </ToggleGroupItem>
+          {canReview && (
+            <ToggleGroup multiple onValueChange={handleStatusChange} value={selectedStatuses}>
+              <ToggleGroupItem
+                aria-label="Filtrar por pendientes"
+                className="max-sm:w-full"
+                value="pendiente"
+                variant="warning"
+              >
+                <IconLoader />
+                <span className="max-sm:sr-only">Pendientes</span>
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                aria-label="Filtrar por aprobadas"
+                className="max-sm:w-full"
+                value="aprobado"
+                variant="success"
+              >
+                <IconCheck />
+                <span className="max-sm:sr-only">Aprobadas</span>
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                aria-label="Filtrar por rechazadas"
+                className="max-sm:w-full"
+                value="rechazado"
+                variant="destructive"
+              >
+                <IconX />
+                <span className="max-sm:sr-only">Rechazadas</span>
+              </ToggleGroupItem>
+            </ToggleGroup>
+          )}
 
-            {hasActiveFilters && (
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      aria-label="Limpiar filtros"
-                      onClick={handleClearFilters}
-                      size="icon"
-                      variant="destructive"
-                    >
-                      <IconTrash />
-                    </Button>
-                  }
-                />
-                <TooltipContent>Limpiar filtros</TooltipContent>
-              </Tooltip>
-            )}
-          </ToggleGroup>
+          {hasActiveFilters && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    aria-label="Limpiar filtros"
+                    onClick={handleClearFilters}
+                    size="icon"
+                    variant="destructive"
+                  >
+                    <IconTrash />
+                  </Button>
+                }
+              />
+              <TooltipContent>Limpiar filtros</TooltipContent>
+            </Tooltip>
+          )}
         </div>
 
         {canCreate && (
@@ -261,12 +263,12 @@ export function QuickObservationList({
               <IconInboxOff />
             </EmptyMedia>
             <EmptyTitle>
-              {search || selectedStatuses.length > 0
+              {hasActiveFilters
                 ? "No se encontraron observaciones"
                 : "No hay observaciones reportadas"}
             </EmptyTitle>
             <EmptyDescription>
-              {search || selectedStatuses.length > 0
+              {hasActiveFilters
                 ? "No se encontraron observaciones que coincidan con los filtros aplicados."
                 : "Actualmente no existen observaciones registradas en el sistema."}
             </EmptyDescription>
