@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { EmployeeItem } from "@/components/employee/employee-item";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -25,9 +26,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { User } from "@/components/user";
 import { formatDateTime } from "@/lib/datetime";
-import { type User as UserData } from "@/lib/types";
 import { reviewQuickObservation } from "@/modules/quick-observation/actions/review";
 import type {
   QuickObservationStatus,
@@ -127,7 +126,7 @@ export function QuickObservationCard({
               <IconPencil className="size-4" />
               Registrado el {formatDateTime(observation.createdAt)} por:
             </span>
-            <User user={observation.creator as unknown as UserData} />
+            <EmployeeItem employee={observation.creator} />
           </div>
         )}
 

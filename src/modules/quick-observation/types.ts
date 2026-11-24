@@ -26,10 +26,10 @@ export type {
 
 export type QuickObservationWithDetails = Prisma.QuickObservationGetPayload<{
   include: {
-    creator: true;
+    creator: { include: { roles: true } };
     department: true;
     potentialHarms: true;
-    reviewer: true;
-    deleter: true;
+    reviewer: { include: { roles: true } };
+    deleter: { include: { roles: true } };
   };
 }>;

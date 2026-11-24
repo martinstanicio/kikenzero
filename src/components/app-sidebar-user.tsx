@@ -4,9 +4,11 @@ import { IconLogout2, IconSelector, IconSettings, IconUser } from "@tabler/icons
 import { cn } from "cn";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { signOut, useSession } from "@/auth/client";
 import { getRoleLabel } from "@/auth/permissions";
+import { EmployeeItem } from "@/components/employee/employee-item";
 import { Blobatar } from "@/components/ui/blobatar";
 import {
   DropdownMenu,
@@ -24,12 +26,53 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { User } from "@/components/user";
+import { getEmployee } from "@/modules/employee/actions/read";
+import type { EmployeeWithDetails } from "@/modules/employee/types";
 
 export function AppSidebarUser(props: React.ComponentProps<typeof SidebarMenu>) {
   const router = useRouter();
   const { isMobile } = useSidebar();
-  const { data: session, isPending } = useSession();
+  const { data: session, isPending: isLoadingSession } = useSession();
+  const [employee, setEmployee] = useState<EmployeeWithDetails | null>(null);
+  const [isLoadingEmployee, setIsLoadingEmployee] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadEmployee() {
+      if (isLoadingSession) return;
+
+      const username = session?.user?.username;
+
+      if (!username) {
+        if (isMounted) {
+          setEmployee(null);
+          setIsLoadingEmployee(false);
+        }
+
+        return;
+      }
+
+      try {
+        const response = await getEmployee(Number(username));
+
+        if (!isMounted) return;
+
+        if (response.success) setEmployee(response.data);
+        else setEmployee(null);
+      } catch {
+        if (isMounted) setEmployee(null);
+      } finally {
+        if (isMounted) setIsLoadingEmployee(false);
+      }
+    }
+
+    void loadEmployee();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [session?.user?.username, isLoadingSession]);
 
   const handleSignOut = async () => {
     await signOut({
@@ -42,7 +85,7 @@ export function AppSidebarUser(props: React.ComponentProps<typeof SidebarMenu>) 
     });
   };
 
-  if (isPending) {
+  if (isLoadingSession || isLoadingEmployee) {
     return (
       <SidebarMenu>
         <SidebarMenuItem>
@@ -58,20 +101,18 @@ export function AppSidebarUser(props: React.ComponentProps<typeof SidebarMenu>) 
     );
   }
 
-  if (!session?.user) return null;
-
-  const { user } = session;
+  if (!employee) return null;
 
   return (
     <SidebarMenu {...props}>
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
-            <Blobatar name={user.email} src={user.image || undefined} />
+            <Blobatar name={employee.email} src={employee.image || undefined} />
             <div className="grid flex-1 leading-tight">
-              <span className="truncate text-sm font-medium">{user.name}</span>
+              <span className="truncate text-sm font-medium">{employee.name}</span>
               <span className="truncate text-xs text-muted-foreground">
-                {getRoleLabel(user.role) || user.role || user.position}
+                {getRoleLabel(employee.role) || employee.role || employee.position}
               </span>
             </div>
             <IconSelector />
@@ -82,7 +123,7 @@ export function AppSidebarUser(props: React.ComponentProps<typeof SidebarMenu>) 
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel>
-                <User showAction={false} user={session.user} variant="default" />
+                <EmployeeItem employee={employee} showAction={false} variant="default" />
               </DropdownMenuLabel>
             </DropdownMenuGroup>
 
@@ -92,7 +133,7 @@ export function AppSidebarUser(props: React.ComponentProps<typeof SidebarMenu>) 
               <DropdownMenuItem
                 className="cursor-pointer"
                 render={
-                  <Link href={`/empleados/${user.username}`}>
+                  <Link href={`/empleados/${employee.username}`}>
                     <IconUser />
                     <span>Perfil</span>
                   </Link>

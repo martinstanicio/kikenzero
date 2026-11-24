@@ -1,6 +1,7 @@
 import { IconArrowRight, IconBuilding, IconMapPin, IconPencil } from "@tabler/icons-react";
 import Link from "next/link";
 
+import { EmployeeItem } from "@/components/employee/employee-item";
 import { AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Blobatar } from "@/components/ui/blobatar";
@@ -14,9 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { User } from "@/components/user";
 import { formatDateTime } from "@/lib/datetime";
-import { type User as UserData } from "@/lib/types";
 import { IncidentWithCreatorDepartmentInvolvedPeopleSeverity } from "@/modules/incident/types";
 
 export type IncidentCardProps = React.ComponentProps<typeof Card> & {
@@ -97,7 +96,7 @@ export function IncidentCard({ incident, ...props }: IncidentCardProps) {
               <IconPencil className="size-4" />
               Registrado el {formatDateTime(incident.createdAt)} por:
             </span>
-            <User user={incident.creator as unknown as UserData} />
+            <EmployeeItem employee={incident.creator} />
           </div>
         )}
 

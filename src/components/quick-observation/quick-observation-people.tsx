@@ -1,10 +1,9 @@
 import { IconCheck, IconPencil, IconTrash, IconX } from "@tabler/icons-react";
 import { cn } from "cn";
 
+import { EmployeeItem } from "@/components/employee/employee-item";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { User } from "@/components/user";
 import { formatDateTime } from "@/lib/datetime";
-import type { User as UserData } from "@/lib/types";
 import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
 
 type QuickObservationPeopleProps = React.ComponentProps<typeof Card> & {
@@ -26,7 +25,7 @@ export function QuickObservationPeople({ observation, ...props }: QuickObservati
                 <IconPencil className="size-4" />
                 Registrado el {formatDateTime(observation.createdAt)} por:
               </span>
-              <User user={observation.creator as unknown as UserData} />
+              <EmployeeItem employee={observation.creator} />
             </div>
           )}
 
@@ -46,7 +45,7 @@ export function QuickObservationPeople({ observation, ...props }: QuickObservati
                 {observation.status === "aprobado" ? "Aprobado" : "Rechazado"} el{" "}
                 {formatDateTime(observation.reviewedAt)} por:
               </span>
-              <User user={observation.reviewer as unknown as UserData} />
+              <EmployeeItem employee={observation.reviewer} />
             </div>
           )}
 
@@ -56,7 +55,7 @@ export function QuickObservationPeople({ observation, ...props }: QuickObservati
                 <IconTrash className="size-4" />
                 Eliminado el {formatDateTime(observation.deletedAt)} por:
               </span>
-              <User user={observation.deleter as unknown as UserData} />
+              <EmployeeItem employee={observation.deleter} />
             </div>
           )}
         </div>

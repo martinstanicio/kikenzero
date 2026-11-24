@@ -1,7 +1,6 @@
+import { EmployeeItem } from "@/components/employee/employee-item";
 import { ExternalPerson } from "@/components/external-person";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { User } from "@/components/user";
-import type { User as UserData } from "@/lib/types";
 import { IncidentWithDetails } from "@/modules/incident/types";
 
 type IncidentPeopleProps = React.ComponentProps<typeof Card> & {
@@ -18,7 +17,7 @@ export function IncidentPeople({ incident, ...props }: IncidentPeopleProps) {
       <CardContent>
         <div className="flex flex-col gap-2">
           <span className="text-xs font-medium text-muted-foreground">Gerente responsable</span>
-          <User user={incident.manager as unknown as UserData} />
+          <EmployeeItem employee={incident.manager} />
         </div>
 
         <div className="flex flex-col gap-3">
@@ -26,7 +25,7 @@ export function IncidentPeople({ incident, ...props }: IncidentPeopleProps) {
 
           <div className="flex flex-col gap-2">
             {incident.involvedEmployees.map((employee) => (
-              <User key={employee.id} user={employee as unknown as UserData} />
+              <EmployeeItem key={employee.id} employee={employee} />
             ))}
 
             {incident.involvedExternalPeople.map((person) => (
@@ -40,7 +39,7 @@ export function IncidentPeople({ incident, ...props }: IncidentPeopleProps) {
 
           <div className="flex flex-col gap-2">
             {incident.witnessEmployees.map((employee) => (
-              <User key={employee.id} user={employee as unknown as UserData} />
+              <EmployeeItem key={employee.id} employee={employee} />
             ))}
 
             {incident.witnessExternalPeople.map((person) => (

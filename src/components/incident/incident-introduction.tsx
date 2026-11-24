@@ -1,5 +1,6 @@
 import { IconBuilding, IconCalendar, IconMapPin, IconPencil, IconTrash } from "@tabler/icons-react";
 
+import { EmployeeItem } from "@/components/employee/employee-item";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -18,7 +19,6 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { User } from "@/components/user";
 import { formatDateTime } from "@/lib/datetime";
 import type { User as UserData } from "@/lib/types";
 import { IncidentWithDetails } from "@/modules/incident/types";
@@ -130,7 +130,7 @@ export function IncidentIntroduction({ incident, ...props }: IncidentIntroductio
               <IconPencil className="size-4" />
               Registrado el {formatDateTime(incident.createdAt)} por:
             </span>
-            <User user={incident.creator as unknown as UserData} />
+            <EmployeeItem employee={incident.creator} />
           </div>
         )}
 
@@ -140,7 +140,7 @@ export function IncidentIntroduction({ incident, ...props }: IncidentIntroductio
               <IconTrash className="size-4" />
               Eliminado el {formatDateTime(incident.deletedAt)} por:
             </span>
-            <User user={incident.deleter as unknown as UserData} />
+            <EmployeeItem employee={incident.deleter} />
           </div>
         )}
       </CardFooter>

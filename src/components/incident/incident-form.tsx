@@ -7,6 +7,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { DateTimePicker } from "@/components/datetime-picker";
+import { EmployeeItem } from "@/components/employee/employee-item";
 import { ExternalPerson } from "@/components/external-person";
 import { MultiCombobox } from "@/components/multi-combobox";
 import { SingleCombobox } from "@/components/single-combobox";
@@ -38,8 +39,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { User } from "@/components/user";
-import type { User as UserData } from "@/lib/types";
+import { EmployeeWithDetails } from "@/modules/employee/types";
 import { createIncident } from "@/modules/incident/actions/create";
 import {
   type IncidentForm as IncidentFormType,
@@ -50,16 +50,7 @@ export type IncidentFormData = {
   classifications: Array<{ id: number; name: string }>;
   degreeOfInjuries: Array<{ id: number; name: string }>;
   departments: Array<{ code: string; id: number; name: string }>;
-  employees: Array<{
-    email: string;
-    id: number;
-    image: string | null;
-    name: string;
-    organizationalUnit: string;
-    position: string;
-    role: string | null;
-    username: number;
-  }>;
+  employees: EmployeeWithDetails[];
   employmentTypes: Array<{ id: number; name: string }>;
   externalPeople: Array<{
     email: string | null;
@@ -545,11 +536,7 @@ export function IncidentForm({ data }: IncidentFormProps) {
                 onChange={(val) => setFieldValue("managerId", val)}
                 placeholder="Buscar gerente responsable por nombre o legajo..."
                 renderOption={(employee) => (
-                  <User
-                    showAction={false}
-                    user={employee as unknown as UserData}
-                    variant="default"
-                  />
+                  <EmployeeItem employee={employee} showAction={false} variant="default" />
                 )}
                 value={formData.managerId}
               />
@@ -565,11 +552,7 @@ export function IncidentForm({ data }: IncidentFormProps) {
                 onChange={(vals) => setFieldValue("involvedEmployeesIds", vals)}
                 placeholder="Buscar empleados por nombre o legajo..."
                 renderOption={(employee) => (
-                  <User
-                    showAction={false}
-                    user={employee as unknown as UserData}
-                    variant="default"
-                  />
+                  <EmployeeItem employee={employee} showAction={false} variant="default" />
                 )}
                 values={formData.involvedEmployeesIds}
               />
@@ -587,11 +570,7 @@ export function IncidentForm({ data }: IncidentFormProps) {
                 onChange={(vals) => setFieldValue("witnessEmployeesIds", vals)}
                 placeholder="Buscar empleados testigos..."
                 renderOption={(employee) => (
-                  <User
-                    showAction={false}
-                    user={employee as unknown as UserData}
-                    variant="default"
-                  />
+                  <EmployeeItem employee={employee} showAction={false} variant="default" />
                 )}
                 values={formData.witnessEmployeesIds}
               />

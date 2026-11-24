@@ -47,9 +47,9 @@ export type { Department, Incident, Severity } from "@/generated/prisma/client";
 
 export type IncidentWithCreatorDepartmentInvolvedPeopleSeverity = Prisma.IncidentGetPayload<{
   include: {
-    creator: true;
+    creator: { include: { roles: true } };
     department: true;
-    involvedEmployees: true;
+    involvedEmployees: { include: { roles: true } };
     involvedExternalPeople: true;
     severity: true;
   };
@@ -57,16 +57,16 @@ export type IncidentWithCreatorDepartmentInvolvedPeopleSeverity = Prisma.Inciden
 
 export type IncidentWithDetails = Prisma.IncidentGetPayload<{
   include: {
-    creator: true;
-    deleter: true;
+    creator: { include: { roles: true } };
+    deleter: { include: { roles: true } };
     severity: true;
     department: true;
-    manager: true;
-    involvedEmployees: true;
+    manager: { include: { roles: true } };
+    involvedEmployees: { include: { roles: true } };
     involvedExternalPeople: true;
     attachments: true;
     classifications: true;
-    witnessEmployees: true;
+    witnessEmployees: { include: { roles: true } };
     witnessExternalPeople: true;
     shopAxis: true;
     operationProcedure: true;
