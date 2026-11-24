@@ -23,9 +23,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSkeleton,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { Skeleton } from "@/components/ui/skeleton";
 
 export function AppSidebar({
   collapsible = "icon",
@@ -121,10 +121,7 @@ export function AppSidebar({
               {isCheckingPermissions
                 ? Array.from({ length: 5 }, (_, index) => (
                     <SidebarMenuItem key={index}>
-                      <SidebarMenuButton className="pointer-events-none">
-                        <Skeleton className="size-4 shrink-0" />
-                        <Skeleton className="h-4 w-32" />
-                      </SidebarMenuButton>
+                      <SidebarMenuSkeleton showIcon />
                     </SidebarMenuItem>
                   ))
                 : visibleMainNavigationItems.map((item) => (
@@ -142,10 +139,7 @@ export function AppSidebar({
               {isCheckingPermissions
                 ? Array.from({ length: 2 }, (_, index) => (
                     <SidebarMenuItem key={index}>
-                      <SidebarMenuButton className="pointer-events-none">
-                        <Skeleton className="size-4 shrink-0" />
-                        <Skeleton className="h-4 w-24" />
-                      </SidebarMenuButton>
+                      <SidebarMenuSkeleton showIcon />
                     </SidebarMenuItem>
                   ))
                 : visibleSecondaryNavigationItems.map((item) => (
