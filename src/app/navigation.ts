@@ -4,6 +4,7 @@ import {
   IconChartBarPopular,
   IconFall,
   IconSettings,
+  IconUsersGroup,
 } from "@tabler/icons-react";
 
 import type { Permissions } from "@/auth/permissions";
@@ -39,6 +40,12 @@ export const mainNavigationItems: NavigationItem[] = [
 ];
 
 export const secondaryNavigationItems: NavigationItem[] = [
+  {
+    name: "Empleados",
+    href: "/empleados",
+    icon: IconUsersGroup,
+    permissions: {},
+  },
   {
     name: "Configuración",
     href: "/config",

@@ -18,15 +18,21 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { EmployeeWithDetails } from "@/modules/employee/types";
 
 export type EmployeeItemProps = Omit<React.ComponentProps<typeof Item>, "href"> & {
+  avatarSize?: React.ComponentProps<typeof Blobatar>["size"];
   employee: EmployeeWithDetails;
   showAction?: boolean;
 };
 
-export function EmployeeItem({ showAction = true, employee, ...props }: EmployeeItemProps) {
+export function EmployeeItem({
+  avatarSize = "default",
+  showAction = true,
+  employee,
+  ...props
+}: EmployeeItemProps) {
   return (
     <Item size="xs" variant="outline" {...props}>
       <ItemMedia>
-        <Blobatar name={employee.email} src={employee.image || undefined} />
+        <Blobatar size={avatarSize} name={employee.email} src={employee.image || undefined} />
       </ItemMedia>
       <ItemContent>
         <ItemTitle className="block">
