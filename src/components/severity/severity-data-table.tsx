@@ -560,8 +560,7 @@ export function SeverityDataTable({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            {/* oxlint-disable-next-line shadcn/no-restyle */}
-            <AlertDialogMedia className="bg-destructive text-destructive-foreground">
+            <AlertDialogMedia variant="destructive">
               <IconAlertTriangle />
             </AlertDialogMedia>
             <AlertDialogTitle>¿Está seguro de eliminar esta severidad?</AlertDialogTitle>

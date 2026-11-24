@@ -176,8 +176,7 @@ export function QuickObservationActions({
           />
           <AlertDialogContent>
             <AlertDialogHeader>
-              {/* oxlint-disable-next-line shadcn/no-restyle */}
-              <AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20">
+              <AlertDialogMedia variant="destructive">
                 <IconAlertTriangle />
               </AlertDialogMedia>
               <AlertDialogTitle>

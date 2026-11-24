@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
+import { type VariantProps, cva } from "class-variance-authority";
 import { cn } from "cn";
 import * as React from "react";
 
@@ -80,14 +81,31 @@ function AlertDialogFooter({ className, ...props }: React.ComponentProps<"div">)
   );
 }
 
-function AlertDialogMedia({ className, ...props }: React.ComponentProps<"div">) {
+const alertDialogMediaVariants = cva(
+  "mb-2 inline-flex size-16 items-center justify-center rounded-md sm:group-data-[size=default]/alert-dialog-content:row-span-2 *:[svg:not([class*='size-'])]:size-8",
+  {
+    variants: {
+      variant: {
+        default: "bg-muted",
+        destructive: "bg-destructive/10 text-destructive dark:bg-destructive/20",
+        success: "bg-success/10 text-success dark:bg-success/20",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  },
+);
+
+function AlertDialogMedia({
+  className,
+  variant = "default",
+  ...props
+}: React.ComponentProps<"div"> & VariantProps<typeof alertDialogMediaVariants>) {
   return (
     <div
       data-slot="alert-dialog-media"
-      className={cn(
-        "mb-2 inline-flex size-16 items-center justify-center rounded-md bg-muted sm:group-data-[size=default]/alert-dialog-content:row-span-2 *:[svg:not([class*='size-'])]:size-8",
-        className,
-      )}
+      className={cn(alertDialogMediaVariants({ variant, className }))}
       {...props}
     />
   );
