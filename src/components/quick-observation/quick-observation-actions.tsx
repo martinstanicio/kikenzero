@@ -7,6 +7,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import {
+  type QuickObservationReviewAction,
+  QuickObservationReviewDialog,
+} from "@/components/quick-observation/quick-observation-review-dialog";
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -20,10 +24,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { deleteQuickObservation } from "@/modules/quick-observation/actions/delete";
-import {
-  approveQuickObservation,
-  rejectQuickObservation,
-} from "@/modules/quick-observation/actions/review";
 import type { QuickObservationStatus } from "@/modules/quick-observation/types";
 
 export type QuickObservationActionsProps = React.ComponentProps<"div"> & {
@@ -44,8 +44,8 @@ export function QuickObservationActions({
   ...props
 }: QuickObservationActionsProps) {
   const router = useRouter();
-  const [isReviewing, setIsReviewing] = useState(false);
-  const [reviewingStatus, setReviewingStatus] = useState<QuickObservationStatus | null>(null);
+  const [reviewDialogOpen, setReviewDialogOpen] = useState(false);
+  const [reviewAction, setReviewAction] = useState<QuickObservationReviewAction>("aprobado");
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -55,54 +55,9 @@ export function QuickObservationActions({
 
   if (!showReviewActions && !showDeleteAction) return null;
 
-  const handleApprove = async () => {
-    setIsReviewing(true);
-    setReviewingStatus("aprobado");
-
-    try {
-      const response = await approveQuickObservation(observationId);
-
-      if (!response.success) {
-        toast.error(response.data.message || "Error al aprobar la observación");
-        setIsReviewing(false);
-        setReviewingStatus(null);
-
-        return;
-      }
-
-      toast.success("Observación aprobada exitosamente");
-      router.refresh();
-    } catch {
-      toast.error("Error inesperado al aprobar la observación");
-    } finally {
-      setIsReviewing(false);
-      setReviewingStatus(null);
-    }
-  };
-
-  const handleReject = async () => {
-    setIsReviewing(true);
-    setReviewingStatus("rechazado");
-
-    try {
-      const response = await rejectQuickObservation(observationId);
-
-      if (!response.success) {
-        toast.error(response.data.message || "Error al rechazar la observación");
-        setIsReviewing(false);
-        setReviewingStatus(null);
-
-        return;
-      }
-
-      toast.success("Observación rechazada exitosamente");
-      router.refresh();
-    } catch {
-      toast.error("Error inesperado al rechazar la observación");
-    } finally {
-      setIsReviewing(false);
-      setReviewingStatus(null);
-    }
+  const openReviewDialog = (action: QuickObservationReviewAction) => {
+    setReviewAction(action);
+    setReviewDialogOpen(true);
   };
 
   const handleDelete = async () => {
@@ -134,33 +89,30 @@ export function QuickObservationActions({
         <>
           <Button
             className="flex-1"
-            disabled={isReviewing}
-            onClick={handleReject}
+            onClick={() => openReviewDialog("rechazado")}
             size="sm"
             variant="destructive"
           >
-            {isReviewing && reviewingStatus === "rechazado" ? (
-              <IconLoader className="size-4 animate-spin" />
-            ) : (
-              <IconX />
-            )}
+            <IconX />
             <span>Rechazar</span>
           </Button>
 
           <Button
             className="flex-1"
-            disabled={isReviewing}
-            onClick={handleApprove}
+            onClick={() => openReviewDialog("aprobado")}
             size="sm"
             variant="success"
           >
-            {isReviewing && reviewingStatus === "aprobado" ? (
-              <IconLoader className="size-4 animate-spin" />
-            ) : (
-              <IconCheck />
-            )}
+            <IconCheck />
             <span>Aprobar</span>
           </Button>
+
+          <QuickObservationReviewDialog
+            action={reviewAction}
+            observationId={observationId}
+            onOpenChange={setReviewDialogOpen}
+            open={reviewDialogOpen}
+          />
         </>
       )}
 

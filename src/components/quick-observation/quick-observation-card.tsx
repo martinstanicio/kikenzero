@@ -4,16 +4,18 @@ import {
   IconArrowRight,
   IconBuilding,
   IconCheck,
-  IconLoader,
   IconMapPin,
   IconPencil,
   IconX,
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { EmployeeItem } from "@/components/employee/employee-item";
+import {
+  type QuickObservationReviewAction,
+  QuickObservationReviewDialog,
+} from "@/components/quick-observation/quick-observation-review-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -27,52 +29,26 @@ import {
 } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDateTime } from "@/lib/datetime";
-import { reviewQuickObservation } from "@/modules/quick-observation/actions/review";
-import type {
-  QuickObservationStatus,
-  QuickObservationWithDetails,
-} from "@/modules/quick-observation/types";
+import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
 
 export type QuickObservationCardProps = React.ComponentProps<typeof Card> & {
   canReview?: boolean;
   observation: QuickObservationWithDetails;
-  onReviewed?: (updated: QuickObservationWithDetails) => void;
 };
 
 export function QuickObservationCard({
   observation,
   canReview = true,
-  onReviewed,
   ...props
 }: QuickObservationCardProps) {
-  const [isReviewing, setIsReviewing] = useState(false);
-  const [reviewingStatus, setReviewingStatus] = useState<QuickObservationStatus | null>(null);
+  const [reviewDialogOpen, setReviewDialogOpen] = useState(false);
+  const [reviewAction, setReviewAction] = useState<QuickObservationReviewAction>("aprobado");
 
   const isPending = !observation.deletedAt && observation.status === "pendiente";
 
-  const handleReview = async (status: QuickObservationStatus) => {
-    setIsReviewing(true);
-    setReviewingStatus(status);
-
-    try {
-      const response = await reviewQuickObservation(observation.id, status);
-
-      if (!response.success) {
-        toast.error(response.data.message || "Error al revisar la observación");
-        setIsReviewing(false);
-        setReviewingStatus(null);
-
-        return;
-      }
-
-      toast.success("Observación revisada exitosamente");
-      onReviewed?.(response.data as QuickObservationWithDetails);
-    } catch {
-      toast.error("Error inesperado al revisar la observación");
-    } finally {
-      setIsReviewing(false);
-      setReviewingStatus(null);
-    }
+  const openReviewDialog = (action: QuickObservationReviewAction) => {
+    setReviewAction(action);
+    setReviewDialogOpen(true);
   };
 
   return (
@@ -148,15 +124,10 @@ export function QuickObservationCard({
                   render={
                     <Button
                       aria-label="Aprobar"
-                      disabled={isReviewing}
-                      onClick={() => handleReview("aprobado")}
+                      onClick={() => openReviewDialog("aprobado")}
                       variant="success"
                     >
-                      {isReviewing && reviewingStatus === "aprobado" ? (
-                        <IconLoader className="size-4 animate-spin" />
-                      ) : (
-                        <IconCheck className="size-4" />
-                      )}
+                      <IconCheck />
                     </Button>
                   }
                 />
@@ -168,15 +139,10 @@ export function QuickObservationCard({
                   render={
                     <Button
                       aria-label="Rechazar"
-                      disabled={isReviewing}
-                      onClick={() => handleReview("rechazado")}
+                      onClick={() => openReviewDialog("rechazado")}
                       variant="destructive"
                     >
-                      {isReviewing && reviewingStatus === "rechazado" ? (
-                        <IconLoader className="size-4 animate-spin" />
-                      ) : (
-                        <IconX className="size-4" />
-                      )}
+                      <IconX />
                     </Button>
                   }
                 />
@@ -186,6 +152,15 @@ export function QuickObservationCard({
           )}
         </ButtonGroup>
       </CardFooter>
+
+      {canReview && isPending && (
+        <QuickObservationReviewDialog
+          action={reviewAction}
+          observationId={observation.id}
+          onOpenChange={setReviewDialogOpen}
+          open={reviewDialogOpen}
+        />
+      )}
     </Card>
   );
 }
