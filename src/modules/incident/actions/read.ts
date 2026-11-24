@@ -6,10 +6,25 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { getClassifications } from "@/modules/classification/actions/read";
+import { getDegreeOfInjuries } from "@/modules/degree-of-injury/actions/read";
+import { getDepartments } from "@/modules/department/actions/read";
+import { getEmployees } from "@/modules/employee/actions/read";
+import { getEmploymentTypes } from "@/modules/employment-type/actions/read";
+import { getExternalPeople } from "@/modules/external-person/actions/read";
+import { getFiles } from "@/modules/file/actions/read";
 import type {
+  IncidentFormData,
   IncidentWithCreatorDepartmentInvolvedPeopleSeverity,
   IncidentWithDetails,
 } from "@/modules/incident/types";
+import { getJobTypes } from "@/modules/job-type/actions/read";
+import { getOperationProcedures } from "@/modules/operation-procedure/actions/read";
+import { getActiveSeverities } from "@/modules/severity/actions/read";
+import { getShopAxes } from "@/modules/shop-axis/actions/read";
+import { getWorkClassifications } from "@/modules/work-classification/actions/read";
+import { getWorkFrequencies } from "@/modules/work-frequency/actions/read";
+import { getYokotenRanks } from "@/modules/yokoten-rank/actions/read";
 
 export const getIncidents = cache(
   async (): Promise<ActionResponse<IncidentWithCreatorDepartmentInvolvedPeopleSeverity[]>> => {
@@ -89,3 +104,94 @@ export const getIncident = cache(
     return { success: true, data: incident };
   },
 );
+
+export const getIncidentFormData = cache(async (): Promise<ActionResponse<IncidentFormData>> => {
+  if (
+    !(await hasPermissions({
+      classification: ["read"],
+      "degree-of-injury": ["read"],
+      department: ["read"],
+      employee: ["read"],
+      "employment-type": ["read"],
+      "external-person": ["read"],
+      file: ["read"],
+      incident: ["create"],
+      "job-type": ["read"],
+      "operation-procedure": ["read"],
+      severity: ["read"],
+      "shop-axis": ["read"],
+      "work-classification": ["read"],
+      "work-frequency": ["read"],
+      "yokoten-rank": ["read"],
+    }))
+  ) {
+    forbidden();
+  }
+
+  const [
+    employeesResponse,
+    externalPeopleResponse,
+    severitiesResponse,
+    shopAxesResponse,
+    operationProceduresResponse,
+    workClassificationsResponse,
+    degreeOfInjuriesResponse,
+    yokotenRanksResponse,
+    employmentTypesResponse,
+    workFrequenciesResponse,
+    jobTypesResponse,
+    classificationsResponse,
+    filesResponse,
+    departmentsResponse,
+  ] = await Promise.all([
+    getEmployees(),
+    getExternalPeople(),
+    getActiveSeverities(),
+    getShopAxes(),
+    getOperationProcedures(),
+    getWorkClassifications(),
+    getDegreeOfInjuries(),
+    getYokotenRanks(),
+    getEmploymentTypes(),
+    getWorkFrequencies(),
+    getJobTypes(),
+    getClassifications(),
+    getFiles(),
+    getDepartments(),
+  ]);
+
+  if (!employeesResponse.success) return employeesResponse;
+  if (!externalPeopleResponse.success) return externalPeopleResponse;
+  if (!severitiesResponse.success) return severitiesResponse;
+  if (!shopAxesResponse.success) return shopAxesResponse;
+  if (!operationProceduresResponse.success) return operationProceduresResponse;
+  if (!workClassificationsResponse.success) return workClassificationsResponse;
+  if (!degreeOfInjuriesResponse.success) return degreeOfInjuriesResponse;
+  if (!yokotenRanksResponse.success) return yokotenRanksResponse;
+  if (!employmentTypesResponse.success) return employmentTypesResponse;
+  if (!workFrequenciesResponse.success) return workFrequenciesResponse;
+  if (!jobTypesResponse.success) return jobTypesResponse;
+  if (!classificationsResponse.success) return classificationsResponse;
+  if (!filesResponse.success) return filesResponse;
+  if (!departmentsResponse.success) return departmentsResponse;
+
+  return {
+    success: true,
+    data: {
+      classifications: classificationsResponse.data,
+      degreeOfInjuries: degreeOfInjuriesResponse.data,
+      departments: departmentsResponse.data,
+      employees: employeesResponse.data,
+      employmentTypes: employmentTypesResponse.data,
+      externalPeople: externalPeopleResponse.data,
+      files: filesResponse.data,
+      jobTypes: jobTypesResponse.data,
+      operationProcedures: operationProceduresResponse.data,
+      severities: severitiesResponse.data,
+      shopAxes: shopAxesResponse.data,
+      workClassifications: workClassificationsResponse.data,
+      workFrequencies: workFrequenciesResponse.data,
+      yokotenRanks: yokotenRanksResponse.data,
+    },
+  };
+});

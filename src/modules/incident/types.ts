@@ -1,6 +1,20 @@
 import z from "zod";
 
 import type { Prisma } from "@/generated/prisma/client";
+import type { Classification } from "@/modules/classification/types";
+import type { DegreeOfInjury } from "@/modules/degree-of-injury/types";
+import type { Department } from "@/modules/department/types";
+import type { EmployeeWithDetails } from "@/modules/employee/types";
+import type { EmploymentType } from "@/modules/employment-type/types";
+import type { ExternalPerson } from "@/modules/external-person/types";
+import type { File as FileRecord } from "@/modules/file/types";
+import type { JobType } from "@/modules/job-type/types";
+import type { OperationProcedure } from "@/modules/operation-procedure/types";
+import type { Severity } from "@/modules/severity/types";
+import type { ShopAxis } from "@/modules/shop-axis/types";
+import type { WorkClassification } from "@/modules/work-classification/types";
+import type { WorkFrequency } from "@/modules/work-frequency/types";
+import type { YokotenRank } from "@/modules/yokoten-rank/types";
 
 export const SEVERITY_COLORS = ["catastrophic", "critical", "moderate", "warning", "info"] as const;
 
@@ -84,3 +98,20 @@ export type IncidentWithSeverity = Prisma.IncidentGetPayload<{
     severity: true;
   };
 }>;
+
+export type IncidentFormData = {
+  classifications: Classification[];
+  degreeOfInjuries: DegreeOfInjury[];
+  departments: Department[];
+  employees: EmployeeWithDetails[];
+  employmentTypes: EmploymentType[];
+  externalPeople: ExternalPerson[];
+  files: FileRecord[];
+  jobTypes: JobType[];
+  operationProcedures: OperationProcedure[];
+  severities: Severity[];
+  shopAxes: ShopAxis[];
+  workClassifications: WorkClassification[];
+  workFrequencies: WorkFrequency[];
+  yokotenRanks: YokotenRank[];
+};

@@ -1,6 +1,8 @@
 import z from "zod";
 
 import type { Prisma } from "@/generated/prisma/client";
+import type { Department } from "@/modules/department/types";
+import type { PotentialHarm } from "@/modules/potential-harm/types";
 
 export const QUICK_OBSERVATION_STATUSES = ["pendiente", "aprobado", "rechazado"] as const;
 
@@ -33,3 +35,8 @@ export type QuickObservationWithDetails = Prisma.QuickObservationGetPayload<{
     deleter: { include: { roles: true } };
   };
 }>;
+
+export type QuickObservationFormData = {
+  departments: Department[];
+  potentialHarms: PotentialHarm[];
+};

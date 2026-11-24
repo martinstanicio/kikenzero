@@ -1,14 +1,11 @@
 import { IconArrowLeft } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { forbidden } from "next/navigation";
 
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { IncidentForm } from "@/components/incident/incident-form";
 import { Button } from "@/components/ui/button";
-import { hasPermissions } from "@/lib/has-permissions";
-import { prisma } from "@/lib/prisma";
-import { getEmployees } from "@/modules/employee/actions/read";
+import { getIncidentFormData } from "@/modules/incident/actions/read";
 
 export const metadata: Metadata = {
   title: "Nuevo incidente",
@@ -16,88 +13,9 @@ export const metadata: Metadata = {
 };
 
 export default async function NewIncidentPage() {
-  if (!(await hasPermissions({ incident: ["create"], employee: ["read"] }))) forbidden();
+  const response = await getIncidentFormData();
 
-  const [
-    employeesResponse,
-    externalPeople,
-    severities,
-    shopAxes,
-    operationProcedures,
-    workClassifications,
-    degreeOfInjuries,
-    yokotenRanks,
-    employmentTypes,
-    workFrequencies,
-    jobTypes,
-    classifications,
-    files,
-    departments,
-  ] = await Promise.all([
-    getEmployees(),
-    prisma.externalPerson.findMany({
-      select: { id: true, name: true, email: true, phone: true, notes: true },
-    }),
-    prisma.severity.findMany({
-      where: { isActive: true },
-      select: { code: true, color: true, id: true, name: true },
-    }),
-    prisma.shopAxis.findMany({
-      select: { id: true, name: true },
-    }),
-    prisma.operationProcedure.findMany({
-      select: { id: true, name: true },
-    }),
-    prisma.workClassification.findMany({
-      select: { id: true, name: true },
-    }),
-    prisma.degreeOfInjury.findMany({
-      select: { id: true, name: true },
-    }),
-    prisma.yokotenRank.findMany({
-      select: { id: true, name: true },
-    }),
-    prisma.employmentType.findMany({
-      select: { id: true, name: true },
-    }),
-    prisma.workFrequency.findMany({
-      select: { id: true, name: true },
-    }),
-    prisma.jobType.findMany({
-      select: { id: true, name: true },
-    }),
-    prisma.classification.findMany({
-      select: { id: true, name: true },
-    }),
-    prisma.file.findMany({
-      where: { deletedAt: null },
-      select: { id: true, name: true, mimeType: true },
-    }),
-    prisma.department.findMany({
-      select: { id: true, name: true, code: true },
-    }),
-  ]);
-
-  if (!employeesResponse.success) throw new Error(employeesResponse.data.message);
-
-  const employees = employeesResponse.data;
-
-  const data = {
-    departments,
-    employees,
-    externalPeople,
-    severities,
-    shopAxes,
-    operationProcedures,
-    workClassifications,
-    degreeOfInjuries,
-    yokotenRanks,
-    employmentTypes,
-    workFrequencies,
-    jobTypes,
-    classifications,
-    files,
-  };
+  if (!response.success) throw new Error(response.data.message);
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
@@ -121,7 +39,7 @@ export default async function NewIncidentPage() {
         </p>
       </div>
 
-      <IncidentForm data={data} />
+      <IncidentForm data={response.data} />
     </div>
   );
 }

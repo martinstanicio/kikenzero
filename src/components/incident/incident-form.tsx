@@ -39,35 +39,12 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { EmployeeWithDetails } from "@/modules/employee/types";
 import { createIncident } from "@/modules/incident/actions/create";
 import {
+  type IncidentFormData,
   type IncidentForm as IncidentFormType,
   incidentFormSchema,
 } from "@/modules/incident/types";
-
-export type IncidentFormData = {
-  classifications: Array<{ id: number; name: string }>;
-  degreeOfInjuries: Array<{ id: number; name: string }>;
-  departments: Array<{ code: string; id: number; name: string }>;
-  employees: EmployeeWithDetails[];
-  employmentTypes: Array<{ id: number; name: string }>;
-  externalPeople: Array<{
-    email: string | null;
-    id: number;
-    name: string;
-    notes: string | null;
-    phone: string | null;
-  }>;
-  files: Array<{ id: number; mimeType: string | null; name: string }>;
-  jobTypes: Array<{ id: number; name: string }>;
-  operationProcedures: Array<{ id: number; name: string }>;
-  severities: Array<{ code: string; color: string; id: number; name: string }>;
-  shopAxes: Array<{ id: number; name: string }>;
-  workClassifications: Array<{ id: number; name: string }>;
-  workFrequencies: Array<{ id: number; name: string }>;
-  yokotenRanks: Array<{ id: number; name: string }>;
-};
 
 export type IncidentFormProps = {
   data: IncidentFormData;

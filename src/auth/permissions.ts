@@ -11,10 +11,23 @@ export const statement = {
 export const ac = createAccessControl(statement);
 
 export const tm = ac.newRole({
+  classification: ["read"],
+  "degree-of-injury": ["read"],
+  department: ["read"],
   employee: ["read"],
+  "employment-type": ["read"],
+  "external-person": ["read"],
+  file: ["read"],
   incident: ["read"],
+  "job-type": ["read"],
+  "operation-procedure": ["read"],
+  "potential-harm": ["read"],
   "quick-observation": ["create", "read"],
   severity: ["read"],
+  "shop-axis": ["read"],
+  "work-classification": ["read"],
+  "work-frequency": ["read"],
+  "yokoten-rank": ["read"],
 });
 
 export const tl = ac.newRole({
@@ -27,7 +40,6 @@ export const gl = ac.newRole({
 
 export const hse = ac.newRole({
   ...tm.statements,
-  employee: ["read"],
   incident: ["create", "read", "delete"],
   "quick-observation": ["create", "delete", "read", "review"],
   severity: ["create", "read", "update", "delete"],

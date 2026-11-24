@@ -6,7 +6,11 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import type { SeverityWithCount, SeverityWithLatestIncident } from "@/modules/severity/types";
+import type {
+  Severity,
+  SeverityWithCount,
+  SeverityWithLatestIncident,
+} from "@/modules/severity/types";
 
 export const getSeverities = cache(async (): Promise<ActionResponse<SeverityWithCount[]>> => {
   if (!(await hasPermissions({ severity: ["read"] }))) forbidden();
@@ -27,6 +31,27 @@ export const getSeverities = cache(async (): Promise<ActionResponse<SeverityWith
       success: false,
       data: {
         message: "Error al obtener las severidades",
+        errors: [error],
+      },
+    };
+  }
+});
+
+export const getActiveSeverities = cache(async (): Promise<ActionResponse<Severity[]>> => {
+  if (!(await hasPermissions({ severity: ["read"] }))) forbidden();
+
+  try {
+    const severities = await prisma.severity.findMany({
+      where: { isActive: true },
+      orderBy: { id: "asc" },
+    });
+
+    return { success: true, data: severities };
+  } catch (error) {
+    return {
+      success: false,
+      data: {
+        message: "Error al obtener las severidades activas",
         errors: [error],
       },
     };

@@ -6,7 +6,12 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
+import { getDepartments } from "@/modules/department/actions/read";
+import { getPotentialHarms } from "@/modules/potential-harm/actions/read";
+import type {
+  QuickObservationFormData,
+  QuickObservationWithDetails,
+} from "@/modules/quick-observation/types";
 
 export const getQuickObservations = cache(
   async (): Promise<ActionResponse<QuickObservationWithDetails[]>> => {
@@ -21,11 +26,11 @@ export const getQuickObservations = cache(
           ...(canReview ? {} : { status: "aprobado" }),
         },
         include: {
-          creator: true,
+          creator: { include: { roles: true } },
           department: true,
           potentialHarms: true,
-          reviewer: true,
-          deleter: true,
+          reviewer: { include: { roles: true } },
+          deleter: { include: { roles: true } },
         },
         orderBy: [
           {
@@ -66,11 +71,11 @@ export const getQuickObservation = cache(
           ...(canReview ? {} : { status: "aprobado" }),
         },
         include: {
-          creator: true,
+          creator: { include: { roles: true } },
           department: true,
           potentialHarms: true,
-          reviewer: true,
-          deleter: true,
+          reviewer: { include: { roles: true } },
+          deleter: { include: { roles: true } },
         },
       });
     } catch (error) {
@@ -86,5 +91,35 @@ export const getQuickObservation = cache(
     if (!observation) notFound();
 
     return { success: true, data: observation };
+  },
+);
+
+export const getQuickObservationFormData = cache(
+  async (): Promise<ActionResponse<QuickObservationFormData>> => {
+    if (
+      !(await hasPermissions({
+        department: ["read"],
+        "potential-harm": ["read"],
+        "quick-observation": ["create"],
+      }))
+    ) {
+      forbidden();
+    }
+
+    const [departmentsResponse, potentialHarmsResponse] = await Promise.all([
+      getDepartments(),
+      getPotentialHarms(),
+    ]);
+
+    if (!departmentsResponse.success) return departmentsResponse;
+    if (!potentialHarmsResponse.success) return potentialHarmsResponse;
+
+    return {
+      success: true,
+      data: {
+        departments: departmentsResponse.data,
+        potentialHarms: potentialHarmsResponse.data,
+      },
+    };
   },
 );

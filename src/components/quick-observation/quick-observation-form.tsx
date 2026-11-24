@@ -15,14 +15,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { createQuickObservation } from "@/modules/quick-observation/actions/create";
 import {
+  type QuickObservationFormData,
   type QuickObservationForm as QuickObservationFormType,
   quickObservationFormSchema,
 } from "@/modules/quick-observation/types";
-
-export type QuickObservationFormData = {
-  departments: Array<{ code: string; id: number; name: string }>;
-  potentialHarms: Array<{ description: string; id: number }>;
-};
 
 export type QuickObservationFormProps = {
   data: QuickObservationFormData;

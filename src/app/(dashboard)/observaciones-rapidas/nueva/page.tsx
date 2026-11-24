@@ -1,13 +1,11 @@
 import { IconArrowLeft } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { forbidden } from "next/navigation";
 
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { QuickObservationForm } from "@/components/quick-observation/quick-observation-form";
 import { Button } from "@/components/ui/button";
-import { hasPermissions } from "@/lib/has-permissions";
-import { prisma } from "@/lib/prisma";
+import { getQuickObservationFormData } from "@/modules/quick-observation/actions/read";
 
 export const metadata: Metadata = {
   title: "Nueva observación rápida",
@@ -15,23 +13,9 @@ export const metadata: Metadata = {
 };
 
 export default async function NewQuickObservationPage() {
-  if (!(await hasPermissions({ "quick-observation": ["create"] }))) forbidden();
+  const response = await getQuickObservationFormData();
 
-  const [departments, potentialHarms] = await Promise.all([
-    prisma.department.findMany({
-      select: { id: true, name: true, code: true },
-      orderBy: { name: "asc" },
-    }),
-    prisma.potentialHarm.findMany({
-      select: { id: true, description: true },
-      orderBy: { description: "asc" },
-    }),
-  ]);
-
-  const data = {
-    departments,
-    potentialHarms,
-  };
+  if (!response.success) throw new Error(response.data.message);
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
@@ -55,7 +39,7 @@ export default async function NewQuickObservationPage() {
         </p>
       </div>
 
-      <QuickObservationForm data={data} />
+      <QuickObservationForm data={response.data} />
     </div>
   );
 }
