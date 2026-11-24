@@ -1,6 +1,6 @@
 "use client";
 
-import { IconInboxOff, IconPlus, IconSearch } from "@tabler/icons-react";
+import { IconInboxOff, IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
 import Fuse from "fuse.js";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -26,6 +26,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type {
   IncidentWithCreatorDepartmentInvolvedPeopleSeverity,
   Severity,
@@ -136,6 +137,21 @@ export function IncidentList({ canCreate, incidents, severities }: IncidentListP
     router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
   };
 
+  const hasActiveFilters = Boolean(search) || selectedSeverities.length > 0;
+
+  const handleClearFilters = () => {
+    setSearchQuery("");
+    setSelectedSeverities([]);
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("search");
+    params.delete("severity");
+    params.delete("page");
+
+    const queryString = params.toString();
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
+  };
+
   const getPageUrl = (pageNumber: number) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("page", pageNumber.toString());
@@ -195,6 +211,24 @@ export function IncidentList({ canCreate, incidents, severities }: IncidentListP
                 <span>{severity.code}</span>
               </ToggleGroupItem>
             ))}
+
+            {hasActiveFilters && (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      aria-label="Limpiar filtros"
+                      onClick={handleClearFilters}
+                      size="icon"
+                      variant="destructive"
+                    >
+                      <IconTrash />
+                    </Button>
+                  }
+                />
+                <TooltipContent>Limpiar filtros</TooltipContent>
+              </Tooltip>
+            )}
           </ToggleGroup>
         </div>
 

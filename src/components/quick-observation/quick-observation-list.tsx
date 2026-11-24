@@ -6,6 +6,7 @@ import {
   IconLoader,
   IconPlus,
   IconSearch,
+  IconTrash,
   IconX,
 } from "@tabler/icons-react";
 import Fuse from "fuse.js";
@@ -33,6 +34,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
 
 const ITEMS_PER_PAGE = 9;
@@ -134,6 +136,21 @@ export function QuickObservationList({
     router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
   };
 
+  const hasActiveFilters = Boolean(search) || selectedStatuses.length > 0;
+
+  const handleClearFilters = () => {
+    setSearchQuery("");
+    setSelectedStatuses([]);
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("search");
+    params.delete("status");
+    params.delete("page");
+
+    const queryString = params.toString();
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
+  };
+
   const getPageUrl = (pageNumber: number) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("page", pageNumber.toString());
@@ -204,6 +221,24 @@ export function QuickObservationList({
               <IconX />
               <span className="max-sm:sr-only">Rechazadas</span>
             </ToggleGroupItem>
+
+            {hasActiveFilters && (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      aria-label="Limpiar filtros"
+                      onClick={handleClearFilters}
+                      size="icon"
+                      variant="destructive"
+                    >
+                      <IconTrash />
+                    </Button>
+                  }
+                />
+                <TooltipContent>Limpiar filtros</TooltipContent>
+              </Tooltip>
+            )}
           </ToggleGroup>
         </div>
 
