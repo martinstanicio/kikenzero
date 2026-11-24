@@ -44,7 +44,7 @@ export const secondaryNavigationItems: NavigationItem[] = [
     name: "Empleados",
     href: "/empleados",
     icon: IconUsersGroup,
-    permissions: {},
+    permissions: { employee: ["read"] },
   },
   {
     name: "Configuración",
