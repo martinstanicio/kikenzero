@@ -246,7 +246,7 @@ export function QuickObservationList({
           <Button
             className="max-sm:w-full"
             nativeButton={false}
-            render={<Link href="/observaciones-rapidas/nuevo" />}
+            render={<Link href="/observaciones-rapidas/nueva" />}
           >
             <IconPlus />
             <span>Nueva observación</span>
