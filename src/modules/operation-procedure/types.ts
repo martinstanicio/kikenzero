@@ -1,1 +1,21 @@
-export type { OperationProcedure } from "@/generated/prisma/client";
+import { z } from "zod";
+
+import type { OperationProcedure } from "@/generated/prisma/client";
+
+export type { OperationProcedure };
+
+export const operationProcedureFormSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "El nombre es requerido")
+    .max(255, "El nombre no puede superar los 255 caracteres"),
+});
+
+export type OperationProcedureForm = z.infer<typeof operationProcedureFormSchema>;
+
+export type OperationProcedureWithCount = OperationProcedure & {
+  _count: {
+    incidents: number;
+  };
+};

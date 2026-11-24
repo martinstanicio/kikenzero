@@ -6,7 +6,7 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import type { Classification } from "@/modules/classification/types";
+import type { Classification, ClassificationWithCount } from "@/modules/classification/types";
 
 export const getClassifications = cache(async (): Promise<ActionResponse<Classification[]>> => {
   if (!(await hasPermissions({ classification: ["read"] }))) forbidden();
@@ -27,6 +27,33 @@ export const getClassifications = cache(async (): Promise<ActionResponse<Classif
     };
   }
 });
+
+export const getClassificationsWithCount = cache(
+  async (): Promise<ActionResponse<ClassificationWithCount[]>> => {
+    if (!(await hasPermissions({ classification: ["read"] }))) forbidden();
+
+    try {
+      const classifications = await prisma.classification.findMany({
+        orderBy: { name: "asc" },
+        include: {
+          _count: {
+            select: { incidents: true },
+          },
+        },
+      });
+
+      return { success: true, data: classifications };
+    } catch (error) {
+      return {
+        success: false,
+        data: {
+          message: "Error al obtener las clasificaciones",
+          errors: [error],
+        },
+      };
+    }
+  },
+);
 
 export const getClassification = cache(
   async (id: number): Promise<ActionResponse<Classification>> => {

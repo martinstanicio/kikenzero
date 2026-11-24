@@ -21,7 +21,13 @@ export const metadata: Metadata = {
 };
 
 export default async function ConfigPage() {
-  if (!(await hasPermissions({ severity: ["read"] }))) forbidden();
+  const permissionChecks = await Promise.all(
+    configNavigationItems.map((item) => hasPermissions(item.permissions)),
+  );
+
+  const visibleItems = configNavigationItems.filter((_, index) => permissionChecks[index]);
+
+  if (visibleItems.length === 0) forbidden();
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
@@ -33,28 +39,24 @@ export default async function ConfigPage() {
       </div>
 
       <ItemGroup className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {configNavigationItems.map((item) => {
-          if (!hasPermissions(item.permissions)) return null;
+        {visibleItems.map((item) => (
+          <Item key={item.href} variant="outline">
+            <ItemMedia variant="icon">
+              <item.icon />
+            </ItemMedia>
 
-          return (
-            <Item key={item.href} variant="outline">
-              <ItemMedia variant="icon">
-                <item.icon />
-              </ItemMedia>
+            <ItemContent>
+              <ItemTitle>{item.name}</ItemTitle>
+              <ItemDescription>{item.description}</ItemDescription>
+            </ItemContent>
 
-              <ItemContent>
-                <ItemTitle>{item.name}</ItemTitle>
-                <ItemDescription>{item.description}</ItemDescription>
-              </ItemContent>
-
-              <ItemActions>
-                <Button nativeButton={false} render={<Link href={item.href} />}>
-                  Gestionar
-                </Button>
-              </ItemActions>
-            </Item>
-          );
-        })}
+            <ItemActions>
+              <Button nativeButton={false} render={<Link href={item.href} />}>
+                Gestionar
+              </Button>
+            </ItemActions>
+          </Item>
+        ))}
       </ItemGroup>
     </div>
   );

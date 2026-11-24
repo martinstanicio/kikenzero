@@ -6,7 +6,7 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import type { DegreeOfInjury } from "@/modules/degree-of-injury/types";
+import type { DegreeOfInjury, DegreeOfInjuryWithCount } from "@/modules/degree-of-injury/types";
 
 export const getDegreeOfInjuries = cache(async (): Promise<ActionResponse<DegreeOfInjury[]>> => {
   if (!(await hasPermissions({ "degree-of-injury": ["read"] }))) forbidden();
@@ -27,6 +27,33 @@ export const getDegreeOfInjuries = cache(async (): Promise<ActionResponse<Degree
     };
   }
 });
+
+export const getDegreeOfInjuriesWithCount = cache(
+  async (): Promise<ActionResponse<DegreeOfInjuryWithCount[]>> => {
+    if (!(await hasPermissions({ "degree-of-injury": ["read"] }))) forbidden();
+
+    try {
+      const degreeOfInjuries = await prisma.degreeOfInjury.findMany({
+        orderBy: { name: "asc" },
+        include: {
+          _count: {
+            select: { incidents: true },
+          },
+        },
+      });
+
+      return { success: true, data: degreeOfInjuries };
+    } catch (error) {
+      return {
+        success: false,
+        data: {
+          message: "Error al obtener los grados de lesión",
+          errors: [error],
+        },
+      };
+    }
+  },
+);
 
 export const getDegreeOfInjury = cache(
   async (id: number): Promise<ActionResponse<DegreeOfInjury>> => {

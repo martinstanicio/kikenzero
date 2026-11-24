@@ -6,7 +6,10 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import type { OperationProcedure } from "@/modules/operation-procedure/types";
+import type {
+  OperationProcedure,
+  OperationProcedureWithCount,
+} from "@/modules/operation-procedure/types";
 
 export const getOperationProcedures = cache(
   async (): Promise<ActionResponse<OperationProcedure[]>> => {
@@ -15,6 +18,33 @@ export const getOperationProcedures = cache(
     try {
       const operationProcedures = await prisma.operationProcedure.findMany({
         orderBy: { name: "asc" },
+      });
+
+      return { success: true, data: operationProcedures };
+    } catch (error) {
+      return {
+        success: false,
+        data: {
+          message: "Error al obtener los procedimientos de operación",
+          errors: [error],
+        },
+      };
+    }
+  },
+);
+
+export const getOperationProceduresWithCount = cache(
+  async (): Promise<ActionResponse<OperationProcedureWithCount[]>> => {
+    if (!(await hasPermissions({ "operation-procedure": ["read"] }))) forbidden();
+
+    try {
+      const operationProcedures = await prisma.operationProcedure.findMany({
+        orderBy: { name: "asc" },
+        include: {
+          _count: {
+            select: { incidents: true },
+          },
+        },
       });
 
       return { success: true, data: operationProcedures };
