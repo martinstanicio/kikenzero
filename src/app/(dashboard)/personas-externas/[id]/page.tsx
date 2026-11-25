@@ -71,7 +71,7 @@ export default async function ExternalPersonPage({ params }: PageProps<"/persona
           size="sm"
           variant="outline"
         >
-          <IconArrowLeft data-icon="inline-start" />
+          <IconArrowLeft />
           <span>Volver a personas externas</span>
         </Button>
 

@@ -114,7 +114,7 @@ export function ExternalPersonActions({
             size="sm"
             variant="outline"
           >
-            <IconPencil data-icon="inline-start" />
+            <IconPencil />
             <span>Modificar</span>
           </Button>
 
@@ -136,7 +136,7 @@ export function ExternalPersonActions({
           <AlertDialogTrigger
             render={
               <Button className="flex-1" size="sm" variant="destructive">
-                <IconTrash data-icon="inline-start" />
+                <IconTrash />
                 <span>Eliminar</span>
               </Button>
             }
@@ -181,7 +181,7 @@ export function ExternalPersonActions({
           <AlertDialogTrigger
             render={
               <Button className="flex-1" size="sm" variant="success">
-                <IconRestore data-icon="inline-start" />
+                <IconRestore />
                 <span>Reactivar</span>
               </Button>
             }
