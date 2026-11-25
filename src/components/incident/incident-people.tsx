@@ -1,5 +1,5 @@
 import { EmployeeItem } from "@/components/employee/employee-item";
-import { ExternalPerson } from "@/components/external-person";
+import { ExternalPersonItem } from "@/components/external-person/external-person-item";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { IncidentWithDetails } from "@/modules/incident/types";
 
@@ -29,7 +29,7 @@ export function IncidentPeople({ incident, ...props }: IncidentPeopleProps) {
             ))}
 
             {incident.involvedExternalPeople.map((externalPerson) => (
-              <ExternalPerson key={externalPerson.id} externalPerson={externalPerson} />
+              <ExternalPersonItem key={externalPerson.id} externalPerson={externalPerson} />
             ))}
           </div>
         </div>
@@ -43,7 +43,7 @@ export function IncidentPeople({ incident, ...props }: IncidentPeopleProps) {
             ))}
 
             {incident.witnessExternalPeople.map((externalPerson) => (
-              <ExternalPerson key={externalPerson.id} externalPerson={externalPerson} />
+              <ExternalPersonItem key={externalPerson.id} externalPerson={externalPerson} />
             ))}
           </div>
         </div>

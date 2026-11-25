@@ -1,21 +1,30 @@
 "use client";
+
 import { IconBrandWhatsapp, IconMail, IconPhone, IconUser } from "@tabler/icons-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
-import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
-import type { ExternalPerson as ExternalPersonData } from "@/modules/external-person/types";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { ExternalPerson } from "@/modules/external-person/types";
 
-export type ExternalPersonProps = Omit<React.ComponentProps<typeof Item>, "href"> & {
-  externalPerson: ExternalPersonData;
+export type ExternalPersonItemProps = Omit<React.ComponentProps<typeof Item>, "href"> & {
+  externalPerson: ExternalPerson;
   showActions?: boolean;
 };
 
-export function ExternalPerson({
+export function ExternalPersonItem({
   externalPerson,
   showActions = true,
   ...props
-}: ExternalPersonProps) {
+}: ExternalPersonItemProps) {
   return (
     <Item size="sm" variant="outline" {...props}>
       <ItemMedia variant="icon">
@@ -23,7 +32,7 @@ export function ExternalPerson({
       </ItemMedia>
       <ItemContent>
         <ItemTitle>{externalPerson.name}</ItemTitle>
-        {externalPerson.notes && <ItemDescription>{externalPerson.notes}</ItemDescription>}
+        <ItemDescription>{externalPerson.notes || "Sin observaciones"}</ItemDescription>
 
         {showActions && (externalPerson.phone || externalPerson.email) && (
           <div>
@@ -65,6 +74,25 @@ export function ExternalPerson({
           </div>
         )}
       </ItemContent>
+      {showActions && (
+        <ItemActions>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  nativeButton={false}
+                  render={<Link href={`/personas-externas/${externalPerson.id}`} />}
+                  size="icon"
+                  variant="outline"
+                >
+                  <IconUser />
+                </Button>
+              }
+            />
+            <TooltipContent>Ver persona externa</TooltipContent>
+          </Tooltip>
+        </ItemActions>
+      )}
     </Item>
   );
 }

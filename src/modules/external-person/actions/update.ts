@@ -89,7 +89,8 @@ export const updateExternalPerson = async (
     if (!result.success) return result;
 
     if (hasChanges) {
-      revalidatePath("/config/personas-externas");
+      revalidatePath("/personas-externas");
+      revalidatePath(`/personas-externas/${id}`);
       revalidatePath("/incidentes/nuevo");
       revalidatePath("/incidentes");
     }

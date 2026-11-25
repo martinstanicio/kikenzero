@@ -15,7 +15,6 @@ import {
   IconListCheck,
   IconShield,
   IconTool,
-  IconUsers,
 } from "@tabler/icons-react";
 
 import { Permissions } from "@/auth/permissions";
@@ -63,13 +62,6 @@ export const configNavigationItems: NavigationItem[] = [
     href: "/config/tipos-de-empleo",
     icon: IconBriefcase,
     permissions: { "employment-type": ["read"] },
-  },
-  {
-    name: "Personas externas",
-    description: "Catálogo de personas externas a la planta (contratistas, visitas, etc.).",
-    href: "/config/personas-externas",
-    icon: IconUsers,
-    permissions: { "external-person": ["read"] },
   },
   {
     name: "Tipos de trabajo",

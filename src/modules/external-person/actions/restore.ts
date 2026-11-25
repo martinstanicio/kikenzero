@@ -70,7 +70,8 @@ export const restoreExternalPerson = async (
 
     if (!result.success) return result;
 
-    revalidatePath("/config/personas-externas");
+    revalidatePath("/personas-externas");
+    revalidatePath(`/personas-externas/${id}`);
     revalidatePath("/incidentes/nuevo");
 
     return result;

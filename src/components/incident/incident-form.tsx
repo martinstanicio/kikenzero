@@ -8,7 +8,7 @@ import { toast } from "sonner";
 
 import { DateTimePicker } from "@/components/datetime-picker";
 import { EmployeeItem } from "@/components/employee/employee-item";
-import { ExternalPerson } from "@/components/external-person";
+import { ExternalPersonItem } from "@/components/external-person/external-person-item";
 import { MultiCombobox } from "@/components/multi-combobox";
 import { SingleCombobox } from "@/components/single-combobox";
 import {
@@ -565,7 +565,7 @@ export function IncidentForm({ data }: IncidentFormProps) {
                 onChange={(vals) => setFieldValue("involvedExternalPeopleIds", vals)}
                 placeholder="Buscar personas externas involucradas..."
                 renderOption={(externalPerson) => (
-                  <ExternalPerson
+                  <ExternalPersonItem
                     externalPerson={externalPerson}
                     showActions={false}
                     variant="default"
@@ -587,7 +587,7 @@ export function IncidentForm({ data }: IncidentFormProps) {
                 onChange={(vals) => setFieldValue("witnessExternalPeopleIds", vals)}
                 placeholder="Buscar personas externas testigos..."
                 renderOption={(externalPerson) => (
-                  <ExternalPerson
+                  <ExternalPersonItem
                     externalPerson={externalPerson}
                     showActions={false}
                     variant="default"

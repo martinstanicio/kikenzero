@@ -42,7 +42,7 @@ export const createExternalPerson = async (
       return toExternalPerson(entity.id, version);
     });
 
-    revalidatePath("/config/personas-externas");
+    revalidatePath("/personas-externas");
     revalidatePath("/incidentes/nuevo");
 
     return { success: true, data: externalPerson };
