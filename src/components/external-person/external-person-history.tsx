@@ -232,7 +232,7 @@ export function ExternalPersonHistory({ versions, ...props }: ExternalPersonHist
                               <span className="line-through">
                                 {change.from ?? "Sin especificar"}
                               </span>{" "}
-                              →{" "}
+                              &gt;{" "}
                               <span className="text-foreground">
                                 {change.to ?? "Sin especificar"}
                               </span>
