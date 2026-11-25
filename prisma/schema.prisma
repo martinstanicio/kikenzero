@@ -187,9 +187,10 @@ model Employee {
   createdFiles       File[]     @relation("FileCreatedBy")
   deletedFiles       File[]     @relation("FileDeletedBy")
 
-  createdQuickObservations  QuickObservation[] @relation("QuickObservationCreator")
-  reviewedQuickObservations QuickObservation[] @relation("QuickObservationReviewer")
-  deletedQuickObservations  QuickObservation[] @relation("QuickObservationDeleter")
+  createdQuickObservations      QuickObservation[]      @relation("QuickObservationCreator")
+  reviewedQuickObservations     QuickObservation[]      @relation("QuickObservationReviewer")
+  deletedQuickObservations      QuickObservation[]      @relation("QuickObservationDeleter")
+  updatedExternalPersonVersions ExternalPersonVersion[] @relation("ExternalPersonVersionUpdatedBy")
 
   @@index([username])
   @@index([email])
@@ -467,16 +468,32 @@ model Classification {
 }
 
 model ExternalPerson {
-  id    Int     @id @default(autoincrement())
-  name  String  @map("nombre") @db.NVarChar(255)
-  phone String? @map("telefono") @db.VarChar(50)
-  email String? @map("email") @db.NVarChar(255)
-  notes String? @map("observaciones") @db.NVarChar(Max)
+  id Int @id @default(autoincrement())
 
-  involvedIncidents Incident[] @relation("IncidentInvolvedExternalPeople")
-  witnessIncidents  Incident[] @relation("IncidentWitnessExternalPeople")
+  versions          ExternalPersonVersion[]
+  involvedIncidents Incident[]              @relation("IncidentInvolvedExternalPeople")
+  witnessIncidents  Incident[]              @relation("IncidentWitnessExternalPeople")
 
   @@map("PERSONA_EXTERNA")
+}
+
+model ExternalPersonVersion {
+  id               Int      @id @default(autoincrement())
+  externalPersonId Int      @map("persona_externa_id")
+  name             String   @map("nombre") @db.NVarChar(255)
+  phone            String?  @map("telefono") @db.VarChar(50)
+  email            String?  @map("email") @db.NVarChar(255)
+  notes            String?  @map("observaciones") @db.NVarChar(Max)
+  active           Boolean  @default(true) @map("activo")
+  updatedAt        DateTime @default(now()) @map("actualizado_en")
+  updatedBy        Int      @map("actualizado_por_id")
+
+  externalPerson ExternalPerson @relation(fields: [externalPersonId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater        Employee       @relation("ExternalPersonVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([externalPersonId, updatedAt, id])
+  @@index([updatedBy])
+  @@map("PERSONA_EXTERNA_VERSION")
 }
 
 model File {

@@ -28,8 +28,8 @@ export function IncidentPeople({ incident, ...props }: IncidentPeopleProps) {
               <EmployeeItem key={employee.id} employee={employee} />
             ))}
 
-            {incident.involvedExternalPeople.map((person) => (
-              <ExternalPerson key={person.id} person={person} />
+            {incident.involvedExternalPeople.map((externalPerson) => (
+              <ExternalPerson key={externalPerson.id} externalPerson={externalPerson} />
             ))}
           </div>
         </div>
@@ -42,8 +42,8 @@ export function IncidentPeople({ incident, ...props }: IncidentPeopleProps) {
               <EmployeeItem key={employee.id} employee={employee} />
             ))}
 
-            {incident.witnessExternalPeople.map((person) => (
-              <ExternalPerson key={person.id} person={person} />
+            {incident.witnessExternalPeople.map((externalPerson) => (
+              <ExternalPerson key={externalPerson.id} externalPerson={externalPerson} />
             ))}
           </div>
         </div>

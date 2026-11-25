@@ -12,6 +12,7 @@ async function main() {
   await prisma.session.deleteMany();
   await prisma.account.deleteMany();
   await prisma.rolePermission.deleteMany();
+  await prisma.externalPersonVersion.deleteMany();
   await prisma.employee.deleteMany();
   await prisma.role.deleteMany();
   await prisma.permission.deleteMany();
@@ -267,55 +268,91 @@ async function main() {
   console.log("Creando personas externas...");
   const ext1 = await prisma.externalPerson.create({
     data: {
-      name: "Lionel Messi",
-      phone: "+54 9 11 1010-1010",
-      email: "lionel.messi@proveedor.com",
-      notes: "Auditor técnico contratista principal",
+      versions: {
+        create: {
+          name: "Lionel Messi",
+          phone: "+54 9 11 1010-1010",
+          email: "lionel.messi@proveedor.com",
+          notes: "Auditor técnico contratista principal",
+          active: true,
+          updatedBy: hse1.id,
+        },
+      },
     },
   });
 
   const ext2 = await prisma.externalPerson.create({
     data: {
-      name: "Rodrigo De Paul",
-      phone: "+54 9 11 2020-2020",
-      email: "rodrigo.depaul@servicios.com",
-      notes: "Especialista técnico de motores externos",
+      versions: {
+        create: {
+          name: "Rodrigo De Paul",
+          phone: "+54 9 11 2020-2020",
+          email: "rodrigo.depaul@servicios.com",
+          notes: "Especialista técnico de motores externos",
+          active: true,
+          updatedBy: hse1.id,
+        },
+      },
     },
   });
 
   const ext3 = await prisma.externalPerson.create({
     data: {
-      name: "Emiliano Martínez",
-      phone: "+54 9 11 3030-3030",
-      email: "emiliano.martinez@logistica.com",
-      notes: "Chofer transportista de carga pesada",
+      versions: {
+        create: {
+          name: "Emiliano Martínez",
+          phone: "+54 9 11 3030-3030",
+          email: "emiliano.martinez@logistica.com",
+          notes: "Chofer transportista de carga pesada",
+          active: true,
+          updatedBy: hse1.id,
+        },
+      },
     },
   });
 
   const ext4 = await prisma.externalPerson.create({
     data: {
-      name: "Julián Álvarez",
-      phone: "+54 9 11 4040-4040",
-      email: "julian.alvarez@auditoria.com",
-      notes: "Inspector externo de aseguramiento de calidad",
+      versions: {
+        create: {
+          name: "Julián Álvarez",
+          phone: "+54 9 11 4040-4040",
+          email: "julian.alvarez@auditoria.com",
+          notes: "Inspector externo de aseguramiento de calidad",
+          active: true,
+          updatedBy: hse1.id,
+        },
+      },
     },
   });
 
   const ext5 = await prisma.externalPerson.create({
     data: {
-      name: "Lautaro Martínez",
-      phone: "+54 9 11 5050-5050",
-      email: "lautaro.martinez@mantenimiento.com",
-      notes: "Contratista de mantenimiento de prensas e inyectoras",
+      versions: {
+        create: {
+          name: "Lautaro Martínez",
+          phone: "+54 9 11 5050-5050",
+          email: "lautaro.martinez@mantenimiento.com",
+          notes: "Contratista de mantenimiento de prensas e inyectoras",
+          active: true,
+          updatedBy: hse1.id,
+        },
+      },
     },
   });
 
   const ext6 = await prisma.externalPerson.create({
     data: {
-      name: "Ángel Di María",
-      phone: "+54 9 11 6060-6060",
-      email: "angel.dimaria@instalaciones.com",
-      notes: "Contratista de infraestructura edilicia y montaje",
+      versions: {
+        create: {
+          name: "Ángel Di María",
+          phone: "+54 9 11 6060-6060",
+          email: "angel.dimaria@instalaciones.com",
+          notes: "Contratista de infraestructura edilicia y montaje",
+          active: true,
+          updatedBy: hse1.id,
+        },
+      },
     },
   });
 

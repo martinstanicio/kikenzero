@@ -3,43 +3,75 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import type { ExternalPerson } from "@/modules/external-person/types";
+import {
+  LATEST_EXTERNAL_PERSON_VERSION_ORDER_BY,
+  toExternalPerson,
+} from "@/modules/external-person/util";
 
 export const deleteExternalPerson = async (id: number): Promise<ActionResponse<ExternalPerson>> => {
   if (!(await hasPermissions({ "external-person": ["delete"] }))) forbidden();
 
   try {
-    const incidentCount = await prisma.incident.count({
-      where: {
-        OR: [
-          { involvedExternalPeople: { some: { id } } },
-          { witnessExternalPeople: { some: { id } } },
-        ],
+    const user = await getCurrentUser();
+
+    const result = await prisma.$transaction(
+      async (tx): Promise<ActionResponse<ExternalPerson>> => {
+        const latestVersion = await tx.externalPersonVersion.findFirst({
+          where: { externalPersonId: id },
+          orderBy: LATEST_EXTERNAL_PERSON_VERSION_ORDER_BY,
+        });
+
+        if (!latestVersion) {
+          return {
+            success: false,
+            data: {
+              message: "Persona externa no encontrada",
+              errors: [],
+            },
+          };
+        }
+
+        if (!latestVersion.active) {
+          return {
+            success: false,
+            data: {
+              message: "La persona externa ya se encuentra eliminada",
+              errors: [],
+            },
+          };
+        }
+
+        const deletedVersion = await tx.externalPersonVersion.create({
+          data: {
+            externalPersonId: id,
+            name: latestVersion.name,
+            phone: latestVersion.phone,
+            email: latestVersion.email,
+            notes: latestVersion.notes,
+            active: false,
+            updatedAt: new Date(),
+            updatedBy: Number(user.id),
+          },
+        });
+
+        return {
+          success: true,
+          data: toExternalPerson(id, deletedVersion),
+        };
       },
-    });
+    );
 
-    if (incidentCount > 0) {
-      return {
-        success: false,
-        data: {
-          message:
-            "No se puede eliminar la persona externa porque está referenciada por uno o más incidentes.",
-          errors: [],
-        },
-      };
-    }
-
-    const externalPerson = await prisma.externalPerson.delete({
-      where: { id },
-    });
+    if (!result.success) return result;
 
     revalidatePath("/config/personas-externas");
     revalidatePath("/incidentes/nuevo");
 
-    return { success: true, data: externalPerson };
+    return result;
   } catch (error) {
     return {
       success: false,

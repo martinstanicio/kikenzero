@@ -48,7 +48,7 @@ export const hse = ac.newRole({
   "degree-of-injury": ["create", "read", "update", "delete"],
   department: ["create", "read", "update", "delete"],
   "employment-type": ["create", "read", "update", "delete"],
-  "external-person": ["create", "read", "update", "delete"],
+  "external-person": ["create", "read", "update", "delete", "restore"],
   incident: ["create", "read", "delete"],
   "injury-consequence": ["create", "read", "update", "delete"],
   "job-type": ["create", "read", "update", "delete"],

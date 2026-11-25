@@ -1,16 +1,22 @@
 import { z } from "zod";
 
-import type { ExternalPerson } from "@/generated/prisma/client";
+import type {
+  ExternalPerson as ExternalPersonModel,
+  ExternalPersonVersion as ExternalPersonVersionModel,
+  Prisma,
+} from "@/generated/prisma/client";
 
-export type { ExternalPerson };
+export type ExternalPerson = ExternalPersonModel &
+  Omit<
+    ExternalPersonVersionModel,
+    "id" | "externalPersonId" | "active" | "updatedAt" | "updatedBy"
+  >;
 
-const optionalText = (max: number, message: string) =>
-  z
-    .string()
-    .trim()
-    .max(max, message)
-    .optional()
-    .transform((val) => (val && val.length > 0 ? val : null));
+export type ExternalPersonVersion = Prisma.ExternalPersonVersionGetPayload<{
+  include: {
+    updater: true;
+  };
+}>;
 
 export const externalPersonFormSchema = z.object({
   name: z
@@ -18,21 +24,9 @@ export const externalPersonFormSchema = z.object({
     .trim()
     .min(1, "El nombre es requerido")
     .max(255, "El nombre no puede superar los 255 caracteres"),
-  phone: optionalText(50, "El teléfono no puede superar los 50 caracteres"),
-  email: z
-    .string()
-    .trim()
-    .max(255, "El correo electrónico no puede superar los 255 caracteres")
-    .refine((val) => val === "" || z.email().safeParse(val).success, {
-      message: "El correo electrónico no es válido",
-    })
-    .optional()
-    .transform((val) => (val && val.length > 0 ? val : null)),
-  notes: z
-    .string()
-    .trim()
-    .optional()
-    .transform((val) => (val && val.length > 0 ? val : null)),
+  phone: z.string().trim().optional(),
+  email: z.email().optional(),
+  notes: z.string().trim().optional(),
 });
 
 export type ExternalPersonForm = z.input<typeof externalPersonFormSchema>;

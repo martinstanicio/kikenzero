@@ -12,6 +12,10 @@ import { getDepartments } from "@/modules/department/actions/read";
 import { getEmployees } from "@/modules/employee/actions/read";
 import { getEmploymentTypes } from "@/modules/employment-type/actions/read";
 import { getExternalPeople } from "@/modules/external-person/actions/read";
+import {
+  LATEST_EXTERNAL_PERSON_VERSION_ORDER_BY,
+  toExternalPerson,
+} from "@/modules/external-person/util";
 import { getFiles } from "@/modules/file/actions/read";
 import type {
   IncidentFormData,
@@ -37,7 +41,14 @@ export const getIncidents = cache(
           creator: { include: { roles: true } },
           severity: true,
           involvedEmployees: { include: { roles: true } },
-          involvedExternalPeople: true,
+          involvedExternalPeople: {
+            include: {
+              versions: {
+                orderBy: LATEST_EXTERNAL_PERSON_VERSION_ORDER_BY,
+                take: 1,
+              },
+            },
+          },
           department: true,
         },
         orderBy: {
@@ -45,7 +56,17 @@ export const getIncidents = cache(
         },
       });
 
-      return { success: true, data: incidents };
+      const mappedIncidents = incidents.map((incident) => ({
+        ...incident,
+        involvedExternalPeople: incident.involvedExternalPeople.flatMap((externalPerson) => {
+          const latestVersion = externalPerson.versions[0];
+          if (!latestVersion) return [];
+
+          return [toExternalPerson(externalPerson.id, latestVersion)];
+        }),
+      }));
+
+      return { success: true, data: mappedIncidents };
     } catch (error) {
       return {
         success: false,
@@ -74,11 +95,25 @@ export const getIncident = cache(
           department: true,
           manager: { include: { roles: true } },
           involvedEmployees: { include: { roles: true } },
-          involvedExternalPeople: true,
+          involvedExternalPeople: {
+            include: {
+              versions: {
+                orderBy: LATEST_EXTERNAL_PERSON_VERSION_ORDER_BY,
+                take: 1,
+              },
+            },
+          },
           attachments: true,
           classifications: true,
           witnessEmployees: { include: { roles: true } },
-          witnessExternalPeople: true,
+          witnessExternalPeople: {
+            include: {
+              versions: {
+                orderBy: LATEST_EXTERNAL_PERSON_VERSION_ORDER_BY,
+                take: 1,
+              },
+            },
+          },
           shopAxis: true,
           operationProcedure: true,
           workClassification: true,
@@ -101,7 +136,23 @@ export const getIncident = cache(
 
     if (!incident) notFound();
 
-    return { success: true, data: incident };
+    const mappedIncident: IncidentWithDetails = {
+      ...incident,
+      involvedExternalPeople: incident.involvedExternalPeople.flatMap((externalPerson) => {
+        const latestVersion = externalPerson.versions[0];
+        if (!latestVersion) return [];
+
+        return [toExternalPerson(externalPerson.id, latestVersion)];
+      }),
+      witnessExternalPeople: incident.witnessExternalPeople.flatMap((externalPerson) => {
+        const latestVersion = externalPerson.versions[0];
+        if (!latestVersion) return [];
+
+        return [toExternalPerson(externalPerson.id, latestVersion)];
+      }),
+    };
+
+    return { success: true, data: mappedIncident };
   },
 );
 

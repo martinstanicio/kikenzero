@@ -6,17 +6,39 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import type { ExternalPerson, ExternalPersonWithCount } from "@/modules/external-person/types";
+import type {
+  ExternalPerson,
+  ExternalPersonVersion,
+  ExternalPersonWithCount,
+} from "@/modules/external-person/types";
+import {
+  LATEST_EXTERNAL_PERSON_VERSION_ORDER_BY,
+  toExternalPerson,
+} from "@/modules/external-person/util";
 
 export const getExternalPeople = cache(async (): Promise<ActionResponse<ExternalPerson[]>> => {
   if (!(await hasPermissions({ "external-person": ["read"] }))) forbidden();
 
   try {
     const externalPeople = await prisma.externalPerson.findMany({
-      orderBy: { name: "asc" },
+      include: {
+        versions: {
+          orderBy: LATEST_EXTERNAL_PERSON_VERSION_ORDER_BY,
+          take: 1,
+        },
+      },
     });
 
-    return { success: true, data: externalPeople };
+    const activeExternalPeople = externalPeople
+      .flatMap((externalPerson) => {
+        const latestVersion = externalPerson.versions[0];
+        if (!latestVersion || !latestVersion.active) return [];
+
+        return [toExternalPerson(externalPerson.id, latestVersion)];
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    return { success: true, data: activeExternalPeople };
   } catch (error) {
     return {
       success: false,
@@ -34,15 +56,32 @@ export const getExternalPeopleWithCount = cache(
 
     try {
       const externalPeople = await prisma.externalPerson.findMany({
-        orderBy: { name: "asc" },
         include: {
+          versions: {
+            orderBy: LATEST_EXTERNAL_PERSON_VERSION_ORDER_BY,
+            take: 1,
+          },
           _count: {
             select: { involvedIncidents: true, witnessIncidents: true },
           },
         },
       });
 
-      return { success: true, data: externalPeople };
+      const activeExternalPeople = externalPeople
+        .flatMap((externalPerson) => {
+          const latestVersion = externalPerson.versions[0];
+          if (!latestVersion || !latestVersion.active) return [];
+
+          return [
+            {
+              ...toExternalPerson(externalPerson.id, latestVersion),
+              _count: externalPerson._count,
+            },
+          ];
+        })
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      return { success: true, data: activeExternalPeople };
     } catch (error) {
       return {
         success: false,
@@ -64,6 +103,12 @@ export const getExternalPerson = cache(
     try {
       externalPerson = await prisma.externalPerson.findUnique({
         where: { id },
+        include: {
+          versions: {
+            orderBy: LATEST_EXTERNAL_PERSON_VERSION_ORDER_BY,
+            take: 1,
+          },
+        },
       });
     } catch (error) {
       return {
@@ -75,8 +120,43 @@ export const getExternalPerson = cache(
       };
     }
 
+    const latestVersion = externalPerson?.versions[0];
+    if (!externalPerson || !latestVersion || !latestVersion.active) notFound();
+
+    return { success: true, data: toExternalPerson(externalPerson.id, latestVersion) };
+  },
+);
+
+export const getExternalPersonVersions = cache(
+  async (id: number): Promise<ActionResponse<ExternalPersonVersion[]>> => {
+    if (!(await hasPermissions({ "external-person": ["read"] }))) forbidden();
+
+    let externalPerson;
+
+    try {
+      externalPerson = await prisma.externalPerson.findUnique({
+        where: { id },
+        include: {
+          versions: {
+            orderBy: LATEST_EXTERNAL_PERSON_VERSION_ORDER_BY,
+            include: {
+              updater: true,
+            },
+          },
+        },
+      });
+    } catch (error) {
+      return {
+        success: false,
+        data: {
+          message: "Error al obtener el historial de la persona externa",
+          errors: [error],
+        },
+      };
+    }
+
     if (!externalPerson) notFound();
 
-    return { success: true, data: externalPerson };
+    return { success: true, data: externalPerson.versions };
   },
 );

@@ -334,11 +334,21 @@ CREATE TABLE [dbo].[CLASIFICACION] (
 -- CreateTable
 CREATE TABLE [dbo].[PERSONA_EXTERNA] (
     [id] INT NOT NULL IDENTITY(1,1),
+    CONSTRAINT [PERSONA_EXTERNA_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[PERSONA_EXTERNA_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [persona_externa_id] INT NOT NULL,
     [nombre] NVARCHAR(255) NOT NULL,
     [telefono] VARCHAR(50),
     [email] NVARCHAR(255),
     [observaciones] NVARCHAR(max),
-    CONSTRAINT [PERSONA_EXTERNA_pkey] PRIMARY KEY CLUSTERED ([id])
+    [activo] BIT NOT NULL CONSTRAINT [PERSONA_EXTERNA_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [PERSONA_EXTERNA_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [PERSONA_EXTERNA_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
@@ -496,6 +506,12 @@ CREATE NONCLUSTERED INDEX [OBSERVACION_RAPIDA_revisado_por_id_idx] ON [dbo].[OBS
 CREATE NONCLUSTERED INDEX [OBSERVACION_RAPIDA_departamento_id_idx] ON [dbo].[OBSERVACION_RAPIDA]([departamento_id]);
 
 -- CreateIndex
+CREATE NONCLUSTERED INDEX [PERSONA_EXTERNA_VERSION_persona_externa_id_actualizado_en_id_idx] ON [dbo].[PERSONA_EXTERNA_VERSION]([persona_externa_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [PERSONA_EXTERNA_VERSION_actualizado_por_id_idx] ON [dbo].[PERSONA_EXTERNA_VERSION]([actualizado_por_id]);
+
+-- CreateIndex
 CREATE NONCLUSTERED INDEX [_PotentialHarmToQuickObservation_B_index] ON [dbo].[_PotentialHarmToQuickObservation]([B]);
 
 -- CreateIndex
@@ -617,6 +633,12 @@ ALTER TABLE [dbo].[OBSERVACION_RAPIDA] ADD CONSTRAINT [OBSERVACION_RAPIDA_elimin
 
 -- AddForeignKey
 ALTER TABLE [dbo].[OBSERVACION_RAPIDA] ADD CONSTRAINT [OBSERVACION_RAPIDA_departamento_id_fkey] FOREIGN KEY ([departamento_id]) REFERENCES [dbo].[DEPARTAMENTO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[PERSONA_EXTERNA_VERSION] ADD CONSTRAINT [PERSONA_EXTERNA_VERSION_persona_externa_id_fkey] FOREIGN KEY ([persona_externa_id]) REFERENCES [dbo].[PERSONA_EXTERNA]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[PERSONA_EXTERNA_VERSION] ADD CONSTRAINT [PERSONA_EXTERNA_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
 ALTER TABLE [dbo].[ARCHIVO] ADD CONSTRAINT [ARCHIVO_creado_por_id_fkey] FOREIGN KEY ([creado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;

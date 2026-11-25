@@ -64,10 +64,11 @@ export type IncidentWithCreatorDepartmentInvolvedPeopleSeverity = Prisma.Inciden
     creator: { include: { roles: true } };
     department: true;
     involvedEmployees: { include: { roles: true } };
-    involvedExternalPeople: true;
     severity: true;
   };
-}>;
+}> & {
+  involvedExternalPeople: ExternalPerson[];
+};
 
 export type IncidentWithDetails = Prisma.IncidentGetPayload<{
   include: {
@@ -77,11 +78,9 @@ export type IncidentWithDetails = Prisma.IncidentGetPayload<{
     department: true;
     manager: { include: { roles: true } };
     involvedEmployees: { include: { roles: true } };
-    involvedExternalPeople: true;
     attachments: true;
     classifications: true;
     witnessEmployees: { include: { roles: true } };
-    witnessExternalPeople: true;
     shopAxis: true;
     operationProcedure: true;
     workClassification: true;
@@ -91,7 +90,10 @@ export type IncidentWithDetails = Prisma.IncidentGetPayload<{
     workFrequency: true;
     jobType: true;
   };
-}>;
+}> & {
+  involvedExternalPeople: ExternalPerson[];
+  witnessExternalPeople: ExternalPerson[];
+};
 
 export type IncidentWithSeverity = Prisma.IncidentGetPayload<{
   include: {
