@@ -289,6 +289,21 @@
             "deny": ["h", "min-h", "max-h", "size", "w", "min-w", "max-w"]
           },
           {
+            "pattern": "^Collapsible$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^CollapsibleContent$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^CollapsibleTrigger$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
             "pattern": "^ComboboxChip$",
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"]
