@@ -47,7 +47,7 @@ export default async function DashboardPage() {
 
       <SeverityCardGroup severities={severities} />
 
-      <div className="flex gap-6 max-lg:flex-col">
+      <div className="flex gap-6 max-lg:flex-col lg:items-start">
         <Card className="flex-1">
           <CardHeader>
             <CardTitle>Pirámide de Bird</CardTitle>
