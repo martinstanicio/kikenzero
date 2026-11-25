@@ -3,38 +3,68 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { WorkFrequency } from "@/modules/work-frequency/types";
+import { toWorkFrequency } from "@/modules/work-frequency/util";
 
 export const deleteWorkFrequency = async (id: number): Promise<ActionResponse<WorkFrequency>> => {
   if (!(await hasPermissions({ "work-frequency": ["delete"] }))) forbidden();
 
   try {
-    const incidentCount = await prisma.incident.count({
-      where: { workFrequencyId: id },
-    });
+    const user = await getCurrentUser();
 
-    if (incidentCount > 0) {
-      return {
-        success: false,
+    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<WorkFrequency>> => {
+      const latestVersion = await tx.workFrequencyVersion.findFirst({
+        where: { workFrequencyId: id },
+        orderBy: LATEST_VERSION_ORDER_BY,
+      });
+
+      if (!latestVersion) {
+        return {
+          success: false,
+          data: {
+            message: "Registro no encontrado",
+            errors: [],
+          },
+        };
+      }
+
+      if (!latestVersion.active) {
+        return {
+          success: false,
+          data: {
+            message: "El registro ya se encuentra eliminado",
+            errors: [],
+          },
+        };
+      }
+
+      const deletedVersion = await tx.workFrequencyVersion.create({
         data: {
-          message:
-            "No se puede eliminar la frecuencia de trabajo porque está referenciada por uno o más incidentes.",
-          errors: [],
+          workFrequencyId: id,
+          name: latestVersion.name,
+          active: false,
+          updatedAt: new Date(),
+          updatedBy: Number(user.id),
         },
-      };
-    }
+      });
 
-    const workFrequency = await prisma.workFrequency.delete({
-      where: { id },
+      return {
+        success: true,
+        data: toWorkFrequency(id, deletedVersion),
+      };
     });
+
+    if (!result.success) return result;
 
     revalidatePath("/config/frecuencias-de-trabajo");
     revalidatePath("/incidentes/nuevo");
 
-    return { success: true, data: workFrequency };
+    return result;
   } catch (error) {
     return {
       success: false,

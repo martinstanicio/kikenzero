@@ -4,14 +4,17 @@ import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 import { z } from "zod";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import {
   type WorkFrequency,
   type WorkFrequencyForm,
   workFrequencyFormSchema,
 } from "@/modules/work-frequency/types";
+import { hasWorkFrequencyChanges, toWorkFrequency } from "@/modules/work-frequency/util";
 
 export const updateWorkFrequency = async (
   id: number,
@@ -20,34 +23,94 @@ export const updateWorkFrequency = async (
   if (!(await hasPermissions({ "work-frequency": ["update"] }))) forbidden();
 
   try {
+    const user = await getCurrentUser();
     const validated = workFrequencyFormSchema.parse(data);
+    let hasChanges = false;
 
-    const existing = await prisma.workFrequency.findFirst({
-      where: {
-        name: validated.name,
-        id: { not: id },
-      },
+    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<WorkFrequency>> => {
+      const latestVersion = await tx.workFrequencyVersion.findFirst({
+        where: { workFrequencyId: id },
+        orderBy: LATEST_VERSION_ORDER_BY,
+      });
+
+      if (!latestVersion) {
+        return {
+          success: false,
+          data: {
+            message: "Registro no encontrado",
+            errors: [],
+          },
+        };
+      }
+
+      if (!latestVersion.active) {
+        return {
+          success: false,
+          data: {
+            message: "No se puede modificar la frecuencia de trabajo si se encuentra eliminado",
+            errors: [],
+          },
+        };
+      }
+
+      if (!hasWorkFrequencyChanges(latestVersion, validated)) {
+        return {
+          success: true,
+          data: toWorkFrequency(id, latestVersion),
+        };
+      }
+
+      const otherItems = await tx.workFrequency.findMany({
+        where: { id: { not: id } },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
+        },
+      });
+
+      const hasDuplicate = otherItems.some(
+        (item) => item.versions[0]?.active && item.versions[0].name === validated.name,
+      );
+
+      if (hasDuplicate) {
+        return {
+          success: false,
+          data: {
+            message: `Ya existe otro registro con el nombre "${validated.name}".`,
+            errors: [],
+          },
+        };
+      }
+
+      const nextVersion = await tx.workFrequencyVersion.create({
+        data: {
+          workFrequencyId: id,
+          ...validated,
+          active: true,
+          updatedAt: new Date(),
+          updatedBy: Number(user.id),
+        },
+      });
+
+      hasChanges = true;
+
+      return {
+        success: true,
+        data: toWorkFrequency(id, nextVersion),
+      };
     });
 
-    if (existing) {
-      return {
-        success: false,
-        data: {
-          message: `Ya existe otra frecuencia de trabajo con el nombre "${validated.name}".`,
-          errors: [],
-        },
-      };
+    if (!result.success) return result;
+
+    if (hasChanges) {
+      revalidatePath("/config/frecuencias-de-trabajo");
+      revalidatePath("/incidentes/nuevo");
+      revalidatePath("/incidentes");
     }
 
-    const workFrequency = await prisma.workFrequency.update({
-      where: { id },
-      data: validated,
-    });
-
-    revalidatePath("/config/frecuencias-de-trabajo");
-    revalidatePath("/incidentes/nuevo");
-
-    return { success: true, data: workFrequency };
+    return result;
   } catch (error) {
     if (error instanceof z.ZodError) {
       return {

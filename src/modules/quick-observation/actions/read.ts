@@ -6,8 +6,11 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import { getDepartments } from "@/modules/department/actions/read";
+import { toDepartment } from "@/modules/department/util";
 import { getPotentialHarms } from "@/modules/potential-harm/actions/read";
+import { toPotentialHarm } from "@/modules/potential-harm/util";
 import type {
   QuickObservationFormData,
   QuickObservationWithDetails,
@@ -27,8 +30,22 @@ export const getQuickObservations = cache(
         },
         include: {
           creator: { include: { roles: true } },
-          department: true,
-          potentialHarms: true,
+          department: {
+            include: {
+              versions: {
+                orderBy: LATEST_VERSION_ORDER_BY,
+                take: 1,
+              },
+            },
+          },
+          potentialHarms: {
+            include: {
+              versions: {
+                orderBy: LATEST_VERSION_ORDER_BY,
+                take: 1,
+              },
+            },
+          },
           reviewer: { include: { roles: true } },
           deleter: { include: { roles: true } },
         },
@@ -42,7 +59,24 @@ export const getQuickObservations = cache(
         ],
       });
 
-      return { success: true, data: observations };
+      const mappedObservations: QuickObservationWithDetails[] = observations.map((observation) => {
+        const latestDepartmentVersion = observation.department.versions[0];
+
+        return {
+          ...observation,
+          department: latestDepartmentVersion
+            ? toDepartment(observation.department.id, latestDepartmentVersion)
+            : { id: observation.department.id, code: "", name: "" },
+          potentialHarms: observation.potentialHarms.flatMap((harm) => {
+            const latestVersion = harm.versions[0];
+            if (!latestVersion) return [];
+
+            return [toPotentialHarm(harm.id, latestVersion)];
+          }),
+        };
+      });
+
+      return { success: true, data: mappedObservations };
     } catch (error) {
       return {
         success: false,
@@ -72,8 +106,22 @@ export const getQuickObservation = cache(
         },
         include: {
           creator: { include: { roles: true } },
-          department: true,
-          potentialHarms: true,
+          department: {
+            include: {
+              versions: {
+                orderBy: LATEST_VERSION_ORDER_BY,
+                take: 1,
+              },
+            },
+          },
+          potentialHarms: {
+            include: {
+              versions: {
+                orderBy: LATEST_VERSION_ORDER_BY,
+                take: 1,
+              },
+            },
+          },
           reviewer: { include: { roles: true } },
           deleter: { include: { roles: true } },
         },
@@ -90,7 +138,22 @@ export const getQuickObservation = cache(
 
     if (!observation) notFound();
 
-    return { success: true, data: observation };
+    const latestDepartmentVersion = observation.department.versions[0];
+
+    const mappedObservation: QuickObservationWithDetails = {
+      ...observation,
+      department: latestDepartmentVersion
+        ? toDepartment(observation.department.id, latestDepartmentVersion)
+        : { id: observation.department.id, code: "", name: "" },
+      potentialHarms: observation.potentialHarms.flatMap((harm) => {
+        const latestVersion = harm.versions[0];
+        if (!latestVersion) return [];
+
+        return [toPotentialHarm(harm.id, latestVersion)];
+      }),
+    };
+
+    return { success: true, data: mappedObservation };
   },
 );
 

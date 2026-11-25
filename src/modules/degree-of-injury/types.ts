@@ -1,8 +1,22 @@
 import { z } from "zod";
 
-import type { DegreeOfInjury } from "@/generated/prisma/client";
+import type {
+  DegreeOfInjury as DegreeOfInjuryModel,
+  DegreeOfInjuryVersion as DegreeOfInjuryVersionModel,
+  Prisma,
+} from "@/generated/prisma/client";
 
-export type { DegreeOfInjury };
+export type DegreeOfInjury = DegreeOfInjuryModel &
+  Omit<
+    DegreeOfInjuryVersionModel,
+    "id" | "degreeOfInjuryId" | "active" | "updatedAt" | "updatedBy"
+  >;
+
+export type DegreeOfInjuryVersion = Prisma.DegreeOfInjuryVersionGetPayload<{
+  include: {
+    updater: true;
+  };
+}>;
 
 export const degreeOfInjuryFormSchema = z.object({
   name: z
@@ -15,7 +29,5 @@ export const degreeOfInjuryFormSchema = z.object({
 export type DegreeOfInjuryForm = z.infer<typeof degreeOfInjuryFormSchema>;
 
 export type DegreeOfInjuryWithCount = DegreeOfInjury & {
-  _count: {
-    incidents: number;
-  };
+  _count: { incidents: number };
 };

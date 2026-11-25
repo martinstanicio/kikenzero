@@ -3,10 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { InjuryConsequence } from "@/modules/injury-consequence/types";
+import { toInjuryConsequence } from "@/modules/injury-consequence/util";
 
 export const deleteInjuryConsequence = async (
   id: number,
@@ -14,28 +17,57 @@ export const deleteInjuryConsequence = async (
   if (!(await hasPermissions({ "injury-consequence": ["delete"] }))) forbidden();
 
   try {
-    const riskCount = await prisma.risk.count({
-      where: { consequenceId: id },
-    });
+    const user = await getCurrentUser();
 
-    if (riskCount > 0) {
-      return {
-        success: false,
-        data: {
-          message:
-            "No se puede eliminar la consecuencia de lesión porque está referenciada por uno o más riesgos.",
-          errors: [],
-        },
-      };
-    }
+    const result = await prisma.$transaction(
+      async (tx): Promise<ActionResponse<InjuryConsequence>> => {
+        const latestVersion = await tx.injuryConsequenceVersion.findFirst({
+          where: { injuryConsequenceId: id },
+          orderBy: LATEST_VERSION_ORDER_BY,
+        });
 
-    const injuryConsequence = await prisma.injuryConsequence.delete({
-      where: { id },
-    });
+        if (!latestVersion) {
+          return {
+            success: false,
+            data: {
+              message: "Registro no encontrado",
+              errors: [],
+            },
+          };
+        }
+
+        if (!latestVersion.active) {
+          return {
+            success: false,
+            data: {
+              message: "El registro ya se encuentra eliminado",
+              errors: [],
+            },
+          };
+        }
+
+        const deletedVersion = await tx.injuryConsequenceVersion.create({
+          data: {
+            injuryConsequenceId: id,
+            description: latestVersion.description,
+            active: false,
+            updatedAt: new Date(),
+            updatedBy: Number(user.id),
+          },
+        });
+
+        return {
+          success: true,
+          data: toInjuryConsequence(id, deletedVersion),
+        };
+      },
+    );
+
+    if (!result.success) return result;
 
     revalidatePath("/config/consecuencias-de-lesion");
 
-    return { success: true, data: injuryConsequence };
+    return result;
   } catch (error) {
     return {
       success: false,

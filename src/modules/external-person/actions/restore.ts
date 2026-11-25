@@ -7,11 +7,9 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { ExternalPerson } from "@/modules/external-person/types";
-import {
-  LATEST_EXTERNAL_PERSON_VERSION_ORDER_BY,
-  toExternalPerson,
-} from "@/modules/external-person/util";
+import { toExternalPerson } from "@/modules/external-person/util";
 
 export const restoreExternalPerson = async (
   id: number,
@@ -25,7 +23,7 @@ export const restoreExternalPerson = async (
       async (tx): Promise<ActionResponse<ExternalPerson>> => {
         const latestVersion = await tx.externalPersonVersion.findFirst({
           where: { externalPersonId: id },
-          orderBy: LATEST_EXTERNAL_PERSON_VERSION_ORDER_BY,
+          orderBy: LATEST_VERSION_ORDER_BY,
         });
 
         if (!latestVersion) {

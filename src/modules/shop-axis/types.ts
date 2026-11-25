@@ -1,8 +1,19 @@
 import { z } from "zod";
 
-import type { ShopAxis } from "@/generated/prisma/client";
+import type {
+  Prisma,
+  ShopAxis as ShopAxisModel,
+  ShopAxisVersion as ShopAxisVersionModel,
+} from "@/generated/prisma/client";
 
-export type { ShopAxis };
+export type ShopAxis = ShopAxisModel &
+  Omit<ShopAxisVersionModel, "id" | "shopAxisId" | "active" | "updatedAt" | "updatedBy">;
+
+export type ShopAxisVersion = Prisma.ShopAxisVersionGetPayload<{
+  include: {
+    updater: true;
+  };
+}>;
 
 export const shopAxisFormSchema = z.object({
   name: z
@@ -15,7 +26,5 @@ export const shopAxisFormSchema = z.object({
 export type ShopAxisForm = z.infer<typeof shopAxisFormSchema>;
 
 export type ShopAxisWithCount = ShopAxis & {
-  _count: {
-    incidents: number;
-  };
+  _count: { incidents: number };
 };

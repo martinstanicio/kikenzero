@@ -3,10 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { PersonalProtectiveEquipment } from "@/modules/personal-protective-equipment/types";
+import { toPersonalProtectiveEquipment } from "@/modules/personal-protective-equipment/util";
 
 export const deletePersonalProtectiveEquipment = async (
   id: number,
@@ -14,28 +17,57 @@ export const deletePersonalProtectiveEquipment = async (
   if (!(await hasPermissions({ "personal-protective-equipment": ["delete"] }))) forbidden();
 
   try {
-    const riskCount = await prisma.risk.count({
-      where: { personalProtectiveEquipment: { some: { id } } },
-    });
+    const user = await getCurrentUser();
 
-    if (riskCount > 0) {
-      return {
-        success: false,
-        data: {
-          message:
-            "No se puede eliminar el elemento de protección personal porque está referenciado por uno o más riesgos.",
-          errors: [],
-        },
-      };
-    }
+    const result = await prisma.$transaction(
+      async (tx): Promise<ActionResponse<PersonalProtectiveEquipment>> => {
+        const latestVersion = await tx.personalProtectiveEquipmentVersion.findFirst({
+          where: { personalProtectiveEquipmentId: id },
+          orderBy: LATEST_VERSION_ORDER_BY,
+        });
 
-    const item = await prisma.personalProtectiveEquipment.delete({
-      where: { id },
-    });
+        if (!latestVersion) {
+          return {
+            success: false,
+            data: {
+              message: "Registro no encontrado",
+              errors: [],
+            },
+          };
+        }
+
+        if (!latestVersion.active) {
+          return {
+            success: false,
+            data: {
+              message: "El registro ya se encuentra eliminado",
+              errors: [],
+            },
+          };
+        }
+
+        const deletedVersion = await tx.personalProtectiveEquipmentVersion.create({
+          data: {
+            personalProtectiveEquipmentId: id,
+            name: latestVersion.name,
+            active: false,
+            updatedAt: new Date(),
+            updatedBy: Number(user.id),
+          },
+        });
+
+        return {
+          success: true,
+          data: toPersonalProtectiveEquipment(id, deletedVersion),
+        };
+      },
+    );
+
+    if (!result.success) return result;
 
     revalidatePath("/config/elementos-de-proteccion-personal");
 
-    return { success: true, data: item };
+    return result;
   } catch (error) {
     return {
       success: false,

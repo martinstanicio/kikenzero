@@ -6,10 +6,13 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type {
   PersonalProtectiveEquipment,
+  PersonalProtectiveEquipmentVersion,
   PersonalProtectiveEquipmentWithCount,
 } from "@/modules/personal-protective-equipment/types";
+import { toPersonalProtectiveEquipment } from "@/modules/personal-protective-equipment/util";
 
 export const getPersonalProtectiveEquipments = cache(
   async (): Promise<ActionResponse<PersonalProtectiveEquipment[]>> => {
@@ -17,10 +20,24 @@ export const getPersonalProtectiveEquipments = cache(
 
     try {
       const items = await prisma.personalProtectiveEquipment.findMany({
-        orderBy: { name: "asc" },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
+        },
       });
 
-      return { success: true, data: items };
+      const activeItems = items
+        .flatMap((item) => {
+          const latestVersion = item.versions[0];
+          if (!latestVersion || !latestVersion.active) return [];
+
+          return [toPersonalProtectiveEquipment(item.id, latestVersion)];
+        })
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      return { success: true, data: activeItems };
     } catch (error) {
       return {
         success: false,
@@ -39,15 +56,32 @@ export const getPersonalProtectiveEquipmentsWithCount = cache(
 
     try {
       const items = await prisma.personalProtectiveEquipment.findMany({
-        orderBy: { name: "asc" },
         include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
           _count: {
             select: { risks: true },
           },
         },
       });
 
-      return { success: true, data: items };
+      const activeItems = items
+        .flatMap((item) => {
+          const latestVersion = item.versions[0];
+          if (!latestVersion || !latestVersion.active) return [];
+
+          return [
+            {
+              ...toPersonalProtectiveEquipment(item.id, latestVersion),
+              _count: item._count,
+            },
+          ];
+        })
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      return { success: true, data: activeItems };
     } catch (error) {
       return {
         success: false,
@@ -69,6 +103,12 @@ export const getPersonalProtectiveEquipment = cache(
     try {
       item = await prisma.personalProtectiveEquipment.findUnique({
         where: { id },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
+        },
       });
     } catch (error) {
       return {
@@ -80,8 +120,43 @@ export const getPersonalProtectiveEquipment = cache(
       };
     }
 
+    const latestVersion = item?.versions[0];
+    if (!item || !latestVersion || !latestVersion.active) notFound();
+
+    return { success: true, data: toPersonalProtectiveEquipment(item.id, latestVersion) };
+  },
+);
+
+export const getPersonalProtectiveEquipmentVersions = cache(
+  async (id: number): Promise<ActionResponse<PersonalProtectiveEquipmentVersion[]>> => {
+    if (!(await hasPermissions({ "personal-protective-equipment": ["read"] }))) forbidden();
+
+    let item;
+
+    try {
+      item = await prisma.personalProtectiveEquipment.findUnique({
+        where: { id },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            include: {
+              updater: true,
+            },
+          },
+        },
+      });
+    } catch (error) {
+      return {
+        success: false,
+        data: {
+          message: "Error al obtener el historial de el elemento de protección personal",
+          errors: [error],
+        },
+      };
+    }
+
     if (!item) notFound();
 
-    return { success: true, data: item };
+    return { success: true, data: item.versions };
   },
 );

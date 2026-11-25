@@ -1,8 +1,22 @@
 import { z } from "zod";
 
-import type { WorkClassification } from "@/generated/prisma/client";
+import type {
+  Prisma,
+  WorkClassification as WorkClassificationModel,
+  WorkClassificationVersion as WorkClassificationVersionModel,
+} from "@/generated/prisma/client";
 
-export type { WorkClassification };
+export type WorkClassification = WorkClassificationModel &
+  Omit<
+    WorkClassificationVersionModel,
+    "id" | "workClassificationId" | "active" | "updatedAt" | "updatedBy"
+  >;
+
+export type WorkClassificationVersion = Prisma.WorkClassificationVersionGetPayload<{
+  include: {
+    updater: true;
+  };
+}>;
 
 export const workClassificationFormSchema = z.object({
   name: z
@@ -15,7 +29,5 @@ export const workClassificationFormSchema = z.object({
 export type WorkClassificationForm = z.infer<typeof workClassificationFormSchema>;
 
 export type WorkClassificationWithCount = WorkClassification & {
-  _count: {
-    incidents: number;
-  };
+  _count: { incidents: number };
 };

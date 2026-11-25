@@ -57,16 +57,17 @@ export const incidentFormSchema = z.object({
 
 export type IncidentForm = z.infer<typeof incidentFormSchema>;
 
-export type { Department, Incident, Severity } from "@/generated/prisma/client";
+export type { Incident, Severity } from "@/generated/prisma/client";
+export type { Department } from "@/modules/department/types";
 
 export type IncidentWithCreatorDepartmentInvolvedPeopleSeverity = Prisma.IncidentGetPayload<{
   include: {
     creator: { include: { roles: true } };
-    department: true;
     involvedEmployees: { include: { roles: true } };
     severity: true;
   };
 }> & {
+  department: Department;
   involvedExternalPeople: ExternalPerson[];
 };
 
@@ -75,24 +76,24 @@ export type IncidentWithDetails = Prisma.IncidentGetPayload<{
     creator: { include: { roles: true } };
     deleter: { include: { roles: true } };
     severity: true;
-    department: true;
     manager: { include: { roles: true } };
     involvedEmployees: { include: { roles: true } };
     attachments: true;
-    classifications: true;
     witnessEmployees: { include: { roles: true } };
-    shopAxis: true;
-    operationProcedure: true;
-    workClassification: true;
-    degreeOfInjury: true;
-    yokotenRank: true;
-    employmentType: true;
-    workFrequency: true;
-    jobType: true;
   };
 }> & {
+  department: Department;
   involvedExternalPeople: ExternalPerson[];
   witnessExternalPeople: ExternalPerson[];
+  classifications: Classification[];
+  shopAxis: ShopAxis | null;
+  operationProcedure: OperationProcedure | null;
+  workClassification: WorkClassification | null;
+  degreeOfInjury: DegreeOfInjury | null;
+  yokotenRank: YokotenRank | null;
+  employmentType: EmploymentType | null;
+  workFrequency: WorkFrequency | null;
+  jobType: JobType | null;
 };
 
 export type IncidentWithSeverity = Prisma.IncidentGetPayload<{

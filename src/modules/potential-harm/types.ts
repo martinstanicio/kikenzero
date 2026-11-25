@@ -1,8 +1,19 @@
 import { z } from "zod";
 
-import type { PotentialHarm } from "@/generated/prisma/client";
+import type {
+  PotentialHarm as PotentialHarmModel,
+  PotentialHarmVersion as PotentialHarmVersionModel,
+  Prisma,
+} from "@/generated/prisma/client";
 
-export type { PotentialHarm };
+export type PotentialHarm = PotentialHarmModel &
+  Omit<PotentialHarmVersionModel, "id" | "potentialHarmId" | "active" | "updatedAt" | "updatedBy">;
+
+export type PotentialHarmVersion = Prisma.PotentialHarmVersionGetPayload<{
+  include: {
+    updater: true;
+  };
+}>;
 
 export const potentialHarmFormSchema = z.object({
   description: z
@@ -15,8 +26,5 @@ export const potentialHarmFormSchema = z.object({
 export type PotentialHarmForm = z.infer<typeof potentialHarmFormSchema>;
 
 export type PotentialHarmWithCount = PotentialHarm & {
-  _count: {
-    quickObservations: number;
-    risks: number;
-  };
+  _count: { quickObservations: number; risks: number };
 };

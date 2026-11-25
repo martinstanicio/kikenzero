@@ -3,38 +3,68 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { ShopAxis } from "@/modules/shop-axis/types";
+import { toShopAxis } from "@/modules/shop-axis/util";
 
 export const deleteShopAxis = async (id: number): Promise<ActionResponse<ShopAxis>> => {
   if (!(await hasPermissions({ "shop-axis": ["delete"] }))) forbidden();
 
   try {
-    const incidentCount = await prisma.incident.count({
-      where: { shopAxisId: id },
-    });
+    const user = await getCurrentUser();
 
-    if (incidentCount > 0) {
-      return {
-        success: false,
+    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<ShopAxis>> => {
+      const latestVersion = await tx.shopAxisVersion.findFirst({
+        where: { shopAxisId: id },
+        orderBy: LATEST_VERSION_ORDER_BY,
+      });
+
+      if (!latestVersion) {
+        return {
+          success: false,
+          data: {
+            message: "Registro no encontrado",
+            errors: [],
+          },
+        };
+      }
+
+      if (!latestVersion.active) {
+        return {
+          success: false,
+          data: {
+            message: "El registro ya se encuentra eliminado",
+            errors: [],
+          },
+        };
+      }
+
+      const deletedVersion = await tx.shopAxisVersion.create({
         data: {
-          message:
-            "No se puede eliminar el eje de planta porque está referenciado por uno o más incidentes.",
-          errors: [],
+          shopAxisId: id,
+          name: latestVersion.name,
+          active: false,
+          updatedAt: new Date(),
+          updatedBy: Number(user.id),
         },
-      };
-    }
+      });
 
-    const shopAxis = await prisma.shopAxis.delete({
-      where: { id },
+      return {
+        success: true,
+        data: toShopAxis(id, deletedVersion),
+      };
     });
+
+    if (!result.success) return result;
 
     revalidatePath("/config/ejes-de-planta");
     revalidatePath("/incidentes/nuevo");
 
-    return { success: true, data: shopAxis };
+    return result;
   } catch (error) {
     return {
       success: false,

@@ -1,3 +1,8 @@
+export const LATEST_VERSION_ORDER_BY: ({ updatedAt: "desc" } | { id: "desc" })[] = [
+  { updatedAt: "desc" },
+  { id: "desc" },
+];
+
 export function getInitials(name: string): string {
   if (!name) return "?";
 

@@ -88,41 +88,105 @@ model Risk {
 }
 
 model PotentialHarm {
-  id          Int    @id @default(autoincrement())
-  description String @map("descripcion") @db.NVarChar(255)
+  id Int @id @default(autoincrement())
 
+  versions          PotentialHarmVersion[]
   risks             Risk[]
   quickObservations QuickObservation[]
 
   @@map("DANO_POTENCIAL")
 }
 
-model InjuryConsequence {
-  id          Int    @id @default(autoincrement())
-  description String @map("descripcion") @db.NVarChar(255)
+model PotentialHarmVersion {
+  id              Int      @id @default(autoincrement())
+  potentialHarmId Int      @map("dano_potencial_id")
+  description     String   @map("descripcion") @db.NVarChar(255)
+  active          Boolean  @default(true) @map("activo")
+  updatedAt       DateTime @default(now()) @map("actualizado_en")
+  updatedBy       Int      @map("actualizado_por_id")
 
-  risks Risk[]
+  potentialHarm PotentialHarm @relation(fields: [potentialHarmId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater       Employee      @relation("PotentialHarmVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([potentialHarmId, updatedAt, id])
+  @@index([updatedBy])
+  @@map("DANO_POTENCIAL_VERSION")
+}
+
+model InjuryConsequence {
+  id Int @id @default(autoincrement())
+
+  versions InjuryConsequenceVersion[]
+  risks    Risk[]
 
   @@map("CONSECUENCIA_LESION")
 }
 
-model PersonalProtectiveEquipment {
-  id   Int    @id @default(autoincrement())
-  name String @map("nombre") @db.NVarChar(255)
+model InjuryConsequenceVersion {
+  id                  Int      @id @default(autoincrement())
+  injuryConsequenceId Int      @map("consecuencia_lesion_id")
+  description         String   @map("descripcion") @db.NVarChar(255)
+  active              Boolean  @default(true) @map("activo")
+  updatedAt           DateTime @default(now()) @map("actualizado_en")
+  updatedBy           Int      @map("actualizado_por_id")
 
-  risks Risk[]
+  injuryConsequence InjuryConsequence @relation(fields: [injuryConsequenceId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater           Employee          @relation("InjuryConsequenceVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([injuryConsequenceId, updatedAt, id])
+  @@index([updatedBy])
+  @@map("CONSECUENCIA_LESION_VERSION")
+}
+
+model PersonalProtectiveEquipment {
+  id Int @id @default(autoincrement())
+
+  versions PersonalProtectiveEquipmentVersion[]
+  risks    Risk[]
 
   @@map("ELEMENTO_PROTECCION_PERSONAL")
 }
 
-model CorporateSafetyProgram {
-  id   Int    @id @default(autoincrement())
-  code Int    @map("codigo")
-  name String @map("nombre") @db.NVarChar(255)
+model PersonalProtectiveEquipmentVersion {
+  id                            Int      @id @default(autoincrement())
+  personalProtectiveEquipmentId Int      @map("elemento_proteccion_personal_id")
+  name                          String   @map("nombre") @db.NVarChar(255)
+  active                        Boolean  @default(true) @map("activo")
+  updatedAt                     DateTime @default(now()) @map("actualizado_en")
+  updatedBy                     Int      @map("actualizado_por_id")
 
-  hazards Hazard[]
+  personalProtectiveEquipment PersonalProtectiveEquipment @relation(fields: [personalProtectiveEquipmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater                     Employee                    @relation("PersonalProtectiveEquipmentVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([personalProtectiveEquipmentId, updatedAt, id])
+  @@index([updatedBy])
+  @@map("ELEMENTO_PROTECCION_PERSONAL_VERSION")
+}
+
+model CorporateSafetyProgram {
+  id Int @id @default(autoincrement())
+
+  versions CorporateSafetyProgramVersion[]
+  hazards  Hazard[]
 
   @@map("PROGRAMA_CORPORATIVO_SEGURIDAD")
+}
+
+model CorporateSafetyProgramVersion {
+  id                       Int      @id @default(autoincrement())
+  corporateSafetyProgramId Int      @map("programa_corporativo_seguridad_id")
+  code                     Int      @map("codigo")
+  name                     String   @map("nombre") @db.NVarChar(255)
+  active                   Boolean  @default(true) @map("activo")
+  updatedAt                DateTime @default(now()) @map("actualizado_en")
+  updatedBy                Int      @map("actualizado_por_id")
+
+  corporateSafetyProgram CorporateSafetyProgram @relation(fields: [corporateSafetyProgramId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater                Employee               @relation("CorporateSafetyProgramVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([corporateSafetyProgramId, updatedAt, id])
+  @@index([updatedBy])
+  @@map("PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION")
 }
 
 model Measure {
@@ -187,10 +251,24 @@ model Employee {
   createdFiles       File[]     @relation("FileCreatedBy")
   deletedFiles       File[]     @relation("FileDeletedBy")
 
-  createdQuickObservations      QuickObservation[]      @relation("QuickObservationCreator")
-  reviewedQuickObservations     QuickObservation[]      @relation("QuickObservationReviewer")
-  deletedQuickObservations      QuickObservation[]      @relation("QuickObservationDeleter")
-  updatedExternalPersonVersions ExternalPersonVersion[] @relation("ExternalPersonVersionUpdatedBy")
+  createdQuickObservations                   QuickObservation[]                   @relation("QuickObservationCreator")
+  reviewedQuickObservations                  QuickObservation[]                   @relation("QuickObservationReviewer")
+  deletedQuickObservations                   QuickObservation[]                   @relation("QuickObservationDeleter")
+  updatedExternalPersonVersions              ExternalPersonVersion[]              @relation("ExternalPersonVersionUpdatedBy")
+  updatedPotentialHarmVersions               PotentialHarmVersion[]               @relation("PotentialHarmVersionUpdatedBy")
+  updatedInjuryConsequenceVersions           InjuryConsequenceVersion[]           @relation("InjuryConsequenceVersionUpdatedBy")
+  updatedPersonalProtectiveEquipmentVersions PersonalProtectiveEquipmentVersion[] @relation("PersonalProtectiveEquipmentVersionUpdatedBy")
+  updatedCorporateSafetyProgramVersions      CorporateSafetyProgramVersion[]      @relation("CorporateSafetyProgramVersionUpdatedBy")
+  updatedDepartmentVersions                  DepartmentVersion[]                  @relation("DepartmentVersionUpdatedBy")
+  updatedShopAxisVersions                    ShopAxisVersion[]                    @relation("ShopAxisVersionUpdatedBy")
+  updatedOperationProcedureVersions          OperationProcedureVersion[]          @relation("OperationProcedureVersionUpdatedBy")
+  updatedWorkClassificationVersions          WorkClassificationVersion[]          @relation("WorkClassificationVersionUpdatedBy")
+  updatedDegreeOfInjuryVersions              DegreeOfInjuryVersion[]              @relation("DegreeOfInjuryVersionUpdatedBy")
+  updatedYokotenRankVersions                 YokotenRankVersion[]                 @relation("YokotenRankVersionUpdatedBy")
+  updatedEmploymentTypeVersions              EmploymentTypeVersion[]              @relation("EmploymentTypeVersionUpdatedBy")
+  updatedWorkFrequencyVersions               WorkFrequencyVersion[]               @relation("WorkFrequencyVersionUpdatedBy")
+  updatedJobTypeVersions                     JobTypeVersion[]                     @relation("JobTypeVersionUpdatedBy")
+  updatedClassificationVersions              ClassificationVersion[]              @relation("ClassificationVersionUpdatedBy")
 
   @@index([username])
   @@index([email])
@@ -339,14 +417,31 @@ model Incident {
 }
 
 model Department {
-  id   Int    @id @default(autoincrement())
-  code String @unique @map("codigo") @db.VarChar(50)
-  name String @map("nombre") @db.NVarChar(255)
+  id Int @id @default(autoincrement())
 
+  versions          DepartmentVersion[]
   incidents         Incident[]
   quickObservations QuickObservation[]
 
   @@map("DEPARTAMENTO")
+}
+
+model DepartmentVersion {
+  id           Int      @id @default(autoincrement())
+  departmentId Int      @map("departamento_id")
+  code         String   @map("codigo") @db.VarChar(50)
+  name         String   @map("nombre") @db.NVarChar(255)
+  active       Boolean  @default(true) @map("activo")
+  updatedAt    DateTime @default(now()) @map("actualizado_en")
+  updatedBy    Int      @map("actualizado_por_id")
+
+  department Department @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater    Employee   @relation("DepartmentVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([departmentId, updatedAt, id])
+  @@index([code])
+  @@index([updatedBy])
+  @@map("DEPARTAMENTO_VERSION")
 }
 
 model QuickObservation {
@@ -375,11 +470,11 @@ model QuickObservation {
 }
 
 model Severity {
-  id       Int     @id @default(autoincrement())
-  code     String  @unique @map("codigo") @db.VarChar(10)
-  name     String  @map("nombre") @db.NVarChar(255)
-  color    String  @default("info") @map("color") @db.VarChar(50)
-  isActive Boolean @default(true) @map("activo")
+  id     Int     @id @default(autoincrement())
+  code   String  @unique @map("codigo") @db.VarChar(10)
+  name   String  @map("nombre") @db.NVarChar(255)
+  color  String  @default("info") @map("color") @db.VarChar(50)
+  active Boolean @default(true) @map("activo")
 
   incidents Incident[]
 
@@ -387,84 +482,228 @@ model Severity {
 }
 
 model ShopAxis {
-  id   Int    @id @default(autoincrement())
-  name String @map("nombre") @db.NVarChar(255)
+  id Int @id @default(autoincrement())
 
+  versions  ShopAxisVersion[]
   incidents Incident[]
 
   @@map("SHOP_AXIS")
 }
 
-model OperationProcedure {
-  id   Int    @id @default(autoincrement())
-  name String @map("nombre") @db.NVarChar(255)
+model ShopAxisVersion {
+  id         Int      @id @default(autoincrement())
+  shopAxisId Int      @map("shop_axis_id")
+  name       String   @map("nombre") @db.NVarChar(255)
+  active     Boolean  @default(true) @map("activo")
+  updatedAt  DateTime @default(now()) @map("actualizado_en")
+  updatedBy  Int      @map("actualizado_por_id")
 
+  shopAxis ShopAxis @relation(fields: [shopAxisId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater  Employee @relation("ShopAxisVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([shopAxisId, updatedAt, id])
+  @@index([updatedBy])
+  @@map("SHOP_AXIS_VERSION")
+}
+
+model OperationProcedure {
+  id Int @id @default(autoincrement())
+
+  versions  OperationProcedureVersion[]
   incidents Incident[]
 
   @@map("OPERATION_PROCEDURE")
 }
 
-model WorkClassification {
-  id   Int    @id @default(autoincrement())
-  name String @map("nombre") @db.NVarChar(255)
+model OperationProcedureVersion {
+  id                   Int      @id @default(autoincrement())
+  operationProcedureId Int      @map("operation_procedure_id")
+  name                 String   @map("nombre") @db.NVarChar(255)
+  active               Boolean  @default(true) @map("activo")
+  updatedAt            DateTime @default(now()) @map("actualizado_en")
+  updatedBy            Int      @map("actualizado_por_id")
 
+  operationProcedure OperationProcedure @relation(fields: [operationProcedureId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater            Employee           @relation("OperationProcedureVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([operationProcedureId, updatedAt, id])
+  @@index([updatedBy])
+  @@map("OPERATION_PROCEDURE_VERSION")
+}
+
+model WorkClassification {
+  id Int @id @default(autoincrement())
+
+  versions  WorkClassificationVersion[]
   incidents Incident[]
 
   @@map("WORK_CLASSIFICATION")
 }
 
-model DegreeOfInjury {
-  id   Int    @id @default(autoincrement())
-  name String @map("nombre") @db.NVarChar(255)
+model WorkClassificationVersion {
+  id                   Int      @id @default(autoincrement())
+  workClassificationId Int      @map("work_classification_id")
+  name                 String   @map("nombre") @db.NVarChar(255)
+  active               Boolean  @default(true) @map("activo")
+  updatedAt            DateTime @default(now()) @map("actualizado_en")
+  updatedBy            Int      @map("actualizado_por_id")
 
+  workClassification WorkClassification @relation(fields: [workClassificationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater            Employee           @relation("WorkClassificationVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([workClassificationId, updatedAt, id])
+  @@index([updatedBy])
+  @@map("WORK_CLASSIFICATION_VERSION")
+}
+
+model DegreeOfInjury {
+  id Int @id @default(autoincrement())
+
+  versions  DegreeOfInjuryVersion[]
   incidents Incident[]
 
   @@map("DEGREE_OF_INJURY")
 }
 
-model YokotenRank {
-  id   Int    @id @default(autoincrement())
-  name String @map("nombre") @db.NVarChar(255)
+model DegreeOfInjuryVersion {
+  id               Int      @id @default(autoincrement())
+  degreeOfInjuryId Int      @map("degree_of_injury_id")
+  name             String   @map("nombre") @db.NVarChar(255)
+  active           Boolean  @default(true) @map("activo")
+  updatedAt        DateTime @default(now()) @map("actualizado_en")
+  updatedBy        Int      @map("actualizado_por_id")
 
+  degreeOfInjury DegreeOfInjury @relation(fields: [degreeOfInjuryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater        Employee       @relation("DegreeOfInjuryVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([degreeOfInjuryId, updatedAt, id])
+  @@index([updatedBy])
+  @@map("DEGREE_OF_INJURY_VERSION")
+}
+
+model YokotenRank {
+  id Int @id @default(autoincrement())
+
+  versions  YokotenRankVersion[]
   incidents Incident[]
 
   @@map("YOKOTEN_RANK")
 }
 
-model EmploymentType {
-  id   Int    @id @default(autoincrement())
-  name String @map("nombre") @db.NVarChar(255)
+model YokotenRankVersion {
+  id            Int      @id @default(autoincrement())
+  yokotenRankId Int      @map("yokoten_rank_id")
+  name          String   @map("nombre") @db.NVarChar(255)
+  active        Boolean  @default(true) @map("activo")
+  updatedAt     DateTime @default(now()) @map("actualizado_en")
+  updatedBy     Int      @map("actualizado_por_id")
 
+  yokotenRank YokotenRank @relation(fields: [yokotenRankId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater     Employee    @relation("YokotenRankVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([yokotenRankId, updatedAt, id])
+  @@index([updatedBy])
+  @@map("YOKOTEN_RANK_VERSION")
+}
+
+model EmploymentType {
+  id Int @id @default(autoincrement())
+
+  versions  EmploymentTypeVersion[]
   incidents Incident[]
 
   @@map("EMPLOYMENT_TYPE")
 }
 
-model WorkFrequency {
-  id   Int    @id @default(autoincrement())
-  name String @map("nombre") @db.NVarChar(255)
+model EmploymentTypeVersion {
+  id               Int      @id @default(autoincrement())
+  employmentTypeId Int      @map("employment_type_id")
+  name             String   @map("nombre") @db.NVarChar(255)
+  active           Boolean  @default(true) @map("activo")
+  updatedAt        DateTime @default(now()) @map("actualizado_en")
+  updatedBy        Int      @map("actualizado_por_id")
 
+  employmentType EmploymentType @relation(fields: [employmentTypeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater        Employee       @relation("EmploymentTypeVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([employmentTypeId, updatedAt, id])
+  @@index([updatedBy])
+  @@map("EMPLOYMENT_TYPE_VERSION")
+}
+
+model WorkFrequency {
+  id Int @id @default(autoincrement())
+
+  versions  WorkFrequencyVersion[]
   incidents Incident[]
 
   @@map("WORK_FREQUENCY")
 }
 
-model JobType {
-  id   Int    @id @default(autoincrement())
-  name String @map("nombre") @db.NVarChar(255)
+model WorkFrequencyVersion {
+  id              Int      @id @default(autoincrement())
+  workFrequencyId Int      @map("work_frequency_id")
+  name            String   @map("nombre") @db.NVarChar(255)
+  active          Boolean  @default(true) @map("activo")
+  updatedAt       DateTime @default(now()) @map("actualizado_en")
+  updatedBy       Int      @map("actualizado_por_id")
 
+  workFrequency WorkFrequency @relation(fields: [workFrequencyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater       Employee      @relation("WorkFrequencyVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([workFrequencyId, updatedAt, id])
+  @@index([updatedBy])
+  @@map("WORK_FREQUENCY_VERSION")
+}
+
+model JobType {
+  id Int @id @default(autoincrement())
+
+  versions  JobTypeVersion[]
   incidents Incident[]
 
   @@map("JOB_TYPE")
 }
 
-model Classification {
-  id   Int    @id @default(autoincrement())
-  name String @map("nombre") @db.NVarChar(255)
+model JobTypeVersion {
+  id        Int      @id @default(autoincrement())
+  jobTypeId Int      @map("job_type_id")
+  name      String   @map("nombre") @db.NVarChar(255)
+  active    Boolean  @default(true) @map("activo")
+  updatedAt DateTime @default(now()) @map("actualizado_en")
+  updatedBy Int      @map("actualizado_por_id")
 
+  jobType JobType  @relation(fields: [jobTypeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater Employee @relation("JobTypeVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([jobTypeId, updatedAt, id])
+  @@index([updatedBy])
+  @@map("JOB_TYPE_VERSION")
+}
+
+model Classification {
+  id Int @id @default(autoincrement())
+
+  versions  ClassificationVersion[]
   incidents Incident[]
 
   @@map("CLASIFICACION")
+}
+
+model ClassificationVersion {
+  id               Int      @id @default(autoincrement())
+  classificationId Int      @map("clasificacion_id")
+  name             String   @map("nombre") @db.NVarChar(255)
+  active           Boolean  @default(true) @map("activo")
+  updatedAt        DateTime @default(now()) @map("actualizado_en")
+  updatedBy        Int      @map("actualizado_por_id")
+
+  classification Classification @relation(fields: [classificationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater        Employee       @relation("ClassificationVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([classificationId, updatedAt, id])
+  @@index([updatedBy])
+  @@map("CLASIFICACION_VERSION")
 }
 
 model ExternalPerson {

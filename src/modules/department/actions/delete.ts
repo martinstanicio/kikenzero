@@ -3,40 +3,70 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { Department } from "@/modules/department/types";
+import { toDepartment } from "@/modules/department/util";
 
 export const deleteDepartment = async (id: number): Promise<ActionResponse<Department>> => {
   if (!(await hasPermissions({ department: ["delete"] }))) forbidden();
 
   try {
-    const [incidentCount, quickObservationCount] = await Promise.all([
-      prisma.incident.count({ where: { departmentId: id } }),
-      prisma.quickObservation.count({ where: { departmentId: id } }),
-    ]);
+    const user = await getCurrentUser();
 
-    if (incidentCount + quickObservationCount > 0) {
-      return {
-        success: false,
+    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<Department>> => {
+      const latestVersion = await tx.departmentVersion.findFirst({
+        where: { departmentId: id },
+        orderBy: LATEST_VERSION_ORDER_BY,
+      });
+
+      if (!latestVersion) {
+        return {
+          success: false,
+          data: {
+            message: "Registro no encontrado",
+            errors: [],
+          },
+        };
+      }
+
+      if (!latestVersion.active) {
+        return {
+          success: false,
+          data: {
+            message: "El registro ya se encuentra eliminado",
+            errors: [],
+          },
+        };
+      }
+
+      const deletedVersion = await tx.departmentVersion.create({
         data: {
-          message:
-            "No se puede eliminar el departamento porque está referenciado por incidentes u observaciones rápidas.",
-          errors: [],
+          departmentId: id,
+          code: latestVersion.code,
+          name: latestVersion.name,
+          active: false,
+          updatedAt: new Date(),
+          updatedBy: Number(user.id),
         },
-      };
-    }
+      });
 
-    const department = await prisma.department.delete({
-      where: { id },
+      return {
+        success: true,
+        data: toDepartment(id, deletedVersion),
+      };
     });
+
+    if (!result.success) return result;
 
     revalidatePath("/config/departamentos");
     revalidatePath("/incidentes/nuevo");
     revalidatePath("/observaciones-rapidas/nueva");
 
-    return { success: true, data: department };
+    return result;
   } catch (error) {
     return {
       success: false,

@@ -13,6 +13,20 @@ async function main() {
   await prisma.account.deleteMany();
   await prisma.rolePermission.deleteMany();
   await prisma.externalPersonVersion.deleteMany();
+  await prisma.departmentVersion.deleteMany();
+  await prisma.shopAxisVersion.deleteMany();
+  await prisma.operationProcedureVersion.deleteMany();
+  await prisma.workClassificationVersion.deleteMany();
+  await prisma.degreeOfInjuryVersion.deleteMany();
+  await prisma.yokotenRankVersion.deleteMany();
+  await prisma.employmentTypeVersion.deleteMany();
+  await prisma.workFrequencyVersion.deleteMany();
+  await prisma.jobTypeVersion.deleteMany();
+  await prisma.classificationVersion.deleteMany();
+  await prisma.potentialHarmVersion.deleteMany();
+  await prisma.injuryConsequenceVersion.deleteMany();
+  await prisma.personalProtectiveEquipmentVersion.deleteMany();
+  await prisma.corporateSafetyProgramVersion.deleteMany();
   await prisma.employee.deleteMany();
   await prisma.role.deleteMany();
   await prisma.permission.deleteMany();
@@ -361,145 +375,199 @@ async function main() {
 
   // Shop axes (welding, inyectora, ensamblaje, despacho)
   const shopWelding = await prisma.shopAxis.create({
-    data: { name: "Welding" },
+    data: { versions: { create: { name: "Welding", active: true, updatedBy: hse1.id } } },
   });
   const shopInyectora = await prisma.shopAxis.create({
-    data: { name: "Inyectora" },
+    data: { versions: { create: { name: "Inyectora", active: true, updatedBy: hse1.id } } },
   });
   const shopEnsamblaje = await prisma.shopAxis.create({
-    data: { name: "Ensamblaje" },
+    data: { versions: { create: { name: "Ensamblaje", active: true, updatedBy: hse1.id } } },
   });
   const shopDespacho = await prisma.shopAxis.create({
-    data: { name: "Despacho" },
+    data: { versions: { create: { name: "Despacho", active: true, updatedBy: hse1.id } } },
   });
 
   // Work classifications (trabajo rutinario, trabajo no rutinario, mantenimiento)
   const workRoutine = await prisma.workClassification.create({
-    data: { name: "Trabajo rutinario" },
+    data: {
+      versions: { create: { name: "Trabajo rutinario", active: true, updatedBy: hse1.id } },
+    },
   });
   const workNonRoutine = await prisma.workClassification.create({
-    data: { name: "Trabajo no rutinario" },
+    data: {
+      versions: { create: { name: "Trabajo no rutinario", active: true, updatedBy: hse1.id } },
+    },
   });
   const workMaintenance = await prisma.workClassification.create({
-    data: { name: "Mantenimiento" },
+    data: { versions: { create: { name: "Mantenimiento", active: true, updatedBy: hse1.id } } },
   });
 
   // Degree of injury (sin lesión, lesión leve, lesión crónica, lesión inhabilidate)
   const injuryNone = await prisma.degreeOfInjury.create({
-    data: { name: "Sin lesión" },
+    data: { versions: { create: { name: "Sin lesión", active: true, updatedBy: hse1.id } } },
   });
   const injuryMinor = await prisma.degreeOfInjury.create({
-    data: { name: "Lesión leve" },
+    data: { versions: { create: { name: "Lesión leve", active: true, updatedBy: hse1.id } } },
   });
   const injuryChronic = await prisma.degreeOfInjury.create({
-    data: { name: "Lesión crónica" },
+    data: { versions: { create: { name: "Lesión crónica", active: true, updatedBy: hse1.id } } },
   });
   const injuryDisabling = await prisma.degreeOfInjury.create({
-    data: { name: "Lesión inhabilidate" },
+    data: {
+      versions: { create: { name: "Lesión inhabilidate", active: true, updatedBy: hse1.id } },
+    },
   });
 
   // Yokoten ranks (mismo puesto, misma línea, planta completa, otras plantas)
   const yokotenStation = await prisma.yokotenRank.create({
-    data: { name: "Mismo puesto" },
+    data: { versions: { create: { name: "Mismo puesto", active: true, updatedBy: hse1.id } } },
   });
   const yokotenLine = await prisma.yokotenRank.create({
-    data: { name: "Misma línea" },
+    data: { versions: { create: { name: "Misma línea", active: true, updatedBy: hse1.id } } },
   });
   const yokotenPlant = await prisma.yokotenRank.create({
-    data: { name: "Planta completa" },
+    data: { versions: { create: { name: "Planta completa", active: true, updatedBy: hse1.id } } },
   });
   const yokotenOtherPlants = await prisma.yokotenRank.create({
-    data: { name: "Otras plantas" },
+    data: { versions: { create: { name: "Otras plantas", active: true, updatedBy: hse1.id } } },
   });
 
   // Tipos de empleo (tiempo completo, contrato)
   const empFullTime = await prisma.employmentType.create({
-    data: { name: "Tiempo completo" },
+    data: { versions: { create: { name: "Tiempo completo", active: true, updatedBy: hse1.id } } },
   });
   const empContract = await prisma.employmentType.create({
-    data: { name: "Contrato" },
+    data: { versions: { create: { name: "Contrato", active: true, updatedBy: hse1.id } } },
   });
 
   // Frecuencia de trabajo (diaria, semanal, mensual, ocasional)
   const freqDaily = await prisma.workFrequency.create({
-    data: { name: "Diaria" },
+    data: { versions: { create: { name: "Diaria", active: true, updatedBy: hse1.id } } },
   });
   const freqWeekly = await prisma.workFrequency.create({
-    data: { name: "Semanal" },
+    data: { versions: { create: { name: "Semanal", active: true, updatedBy: hse1.id } } },
   });
   const freqMonthly = await prisma.workFrequency.create({
-    data: { name: "Mensual" },
+    data: { versions: { create: { name: "Mensual", active: true, updatedBy: hse1.id } } },
   });
   const freqOccasional = await prisma.workFrequency.create({
-    data: { name: "Ocasional" },
+    data: { versions: { create: { name: "Ocasional", active: true, updatedBy: hse1.id } } },
   });
 
   // Tipos de trabajo (operario de producción, técnico en mantenimiento, conductor de autoelevador, inspector de calidad)
   const jobProduction = await prisma.jobType.create({
-    data: { name: "Operario de producción" },
+    data: {
+      versions: { create: { name: "Operario de producción", active: true, updatedBy: hse1.id } },
+    },
   });
   const jobMaintenance = await prisma.jobType.create({
-    data: { name: "Técnico en mantenimiento" },
+    data: {
+      versions: { create: { name: "Técnico en mantenimiento", active: true, updatedBy: hse1.id } },
+    },
   });
   const jobForklift = await prisma.jobType.create({
-    data: { name: "Conductor de autoelevador" },
+    data: {
+      versions: { create: { name: "Conductor de autoelevador", active: true, updatedBy: hse1.id } },
+    },
   });
   const jobQuality = await prisma.jobType.create({
-    data: { name: "Inspector de calidad" },
+    data: {
+      versions: { create: { name: "Inspector de calidad", active: true, updatedBy: hse1.id } },
+    },
   });
 
   // Clasificaciones: Stop-Six
   const stop1 = await prisma.classification.create({
-    data: { name: "Aparatos en movimiento / Atrapamiento" },
+    data: {
+      versions: {
+        create: {
+          name: "Aparatos en movimiento / Atrapamiento",
+          active: true,
+          updatedBy: hse1.id,
+        },
+      },
+    },
   });
   const stop2 = await prisma.classification.create({
-    data: { name: "Caída de altura" },
+    data: { versions: { create: { name: "Caída de altura", active: true, updatedBy: hse1.id } } },
   });
   const stop3 = await prisma.classification.create({
-    data: { name: "Contacto con vehículos / autoelevadores" },
+    data: {
+      versions: {
+        create: {
+          name: "Contacto con vehículos / autoelevadores",
+          active: true,
+          updatedBy: hse1.id,
+        },
+      },
+    },
   });
   const stop4 = await prisma.classification.create({
-    data: { name: "Contacto eléctrico" },
+    data: {
+      versions: { create: { name: "Contacto eléctrico", active: true, updatedBy: hse1.id } },
+    },
   });
   const stop5 = await prisma.classification.create({
-    data: { name: "Contacto térmico" },
+    data: { versions: { create: { name: "Contacto térmico", active: true, updatedBy: hse1.id } } },
   });
   const stop6 = await prisma.classification.create({
-    data: { name: "Caída de objetos pesados" },
+    data: {
+      versions: {
+        create: { name: "Caída de objetos pesados", active: true, updatedBy: hse1.id },
+      },
+    },
   });
 
   // Daños potenciales (atrapamiento, caída al mismo nivel, quemadura, golpe, corte)
   const harmTrap = await prisma.potentialHarm.create({
-    data: { description: "Atrapamiento" },
+    data: {
+      versions: { create: { description: "Atrapamiento", active: true, updatedBy: hse1.id } },
+    },
   });
   const harmFall = await prisma.potentialHarm.create({
-    data: { description: "Caída al mismo nivel" },
+    data: {
+      versions: {
+        create: { description: "Caída al mismo nivel", active: true, updatedBy: hse1.id },
+      },
+    },
   });
   const harmBurn = await prisma.potentialHarm.create({
-    data: { description: "Quemadura" },
+    data: { versions: { create: { description: "Quemadura", active: true, updatedBy: hse1.id } } },
   });
   const harmImpact = await prisma.potentialHarm.create({
-    data: { description: "Golpe" },
+    data: { versions: { create: { description: "Golpe", active: true, updatedBy: hse1.id } } },
   });
   const harmCut = await prisma.potentialHarm.create({
-    data: { description: "Corte" },
+    data: { versions: { create: { description: "Corte", active: true, updatedBy: hse1.id } } },
   });
 
   // Departamentos (headliner, door, seat, calidad, pc)
   const deptHeadliner = await prisma.department.create({
-    data: { code: "HEADLINER", name: "Headliner" },
+    data: {
+      versions: {
+        create: { code: "HEADLINER", name: "Headliner", active: true, updatedBy: hse1.id },
+      },
+    },
   });
   const deptDoor = await prisma.department.create({
-    data: { code: "DOOR", name: "Door" },
+    data: {
+      versions: { create: { code: "DOOR", name: "Door", active: true, updatedBy: hse1.id } },
+    },
   });
   const deptSeat = await prisma.department.create({
-    data: { code: "SEAT", name: "Seat" },
+    data: {
+      versions: { create: { code: "SEAT", name: "Seat", active: true, updatedBy: hse1.id } },
+    },
   });
   const deptCalidad = await prisma.department.create({
-    data: { code: "CALIDAD", name: "Calidad" },
+    data: {
+      versions: { create: { code: "CALIDAD", name: "Calidad", active: true, updatedBy: hse1.id } },
+    },
   });
   const deptPc = await prisma.department.create({
-    data: { code: "PC", name: "PC" },
+    data: {
+      versions: { create: { code: "PC", name: "PC", active: true, updatedBy: hse1.id } },
+    },
   });
 
   // Severities requeridos
@@ -508,7 +576,7 @@ async function main() {
       code: "FATAL",
       name: "Fatal",
       color: "catastrophic",
-      isActive: true,
+      active: true,
     },
   });
   const _sevDisability = await prisma.severity.create({
@@ -516,7 +584,7 @@ async function main() {
       code: "DISABILITY",
       name: "Discapacidad",
       color: "catastrophic",
-      isActive: true,
+      active: true,
     },
   });
   const sevLtc = await prisma.severity.create({
@@ -524,7 +592,7 @@ async function main() {
       code: "LTC",
       name: "Caso con Tiempo Perdido",
       color: "critical",
-      isActive: true,
+      active: true,
     },
   });
   const sevD1 = await prisma.severity.create({
@@ -532,7 +600,7 @@ async function main() {
       code: "D1",
       name: "Accidente con un día perdido",
       color: "critical",
-      isActive: true,
+      active: true,
     },
   });
   const sevD2 = await prisma.severity.create({
@@ -540,7 +608,7 @@ async function main() {
       code: "D2",
       name: "Accidente con múltiples días perdidos",
       color: "critical",
-      isActive: true,
+      active: true,
     },
   });
   const sevFa = await prisma.severity.create({
@@ -548,7 +616,7 @@ async function main() {
       code: "FA",
       name: "Primeros Auxilios",
       color: "moderate",
-      isActive: true,
+      active: true,
     },
   });
   const sevNm = await prisma.severity.create({
@@ -556,22 +624,30 @@ async function main() {
       code: "NM",
       name: "Casi Accidente",
       color: "warning",
-      isActive: true,
+      active: true,
     },
   });
 
   // Procedimientos de Operación
   const procStandard = await prisma.operationProcedure.create({
-    data: { name: "Operación estándar" },
+    data: {
+      versions: { create: { name: "Operación estándar", active: true, updatedBy: hse1.id } },
+    },
   });
   const procNonStandard = await prisma.operationProcedure.create({
-    data: { name: "Operación no estándar" },
+    data: {
+      versions: { create: { name: "Operación no estándar", active: true, updatedBy: hse1.id } },
+    },
   });
   const procPreventive = await prisma.operationProcedure.create({
-    data: { name: "Mantenimiento preventivo" },
+    data: {
+      versions: { create: { name: "Mantenimiento preventivo", active: true, updatedBy: hse1.id } },
+    },
   });
   const procCorrective = await prisma.operationProcedure.create({
-    data: { name: "Mantenimiento correctivo" },
+    data: {
+      versions: { create: { name: "Mantenimiento correctivo", active: true, updatedBy: hse1.id } },
+    },
   });
 
   // 5. 10 Archivos (Files)

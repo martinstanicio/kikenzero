@@ -19,22 +19,19 @@ export const quickObservationFormSchema = z.object({
 
 export type QuickObservationForm = z.infer<typeof quickObservationFormSchema>;
 
-export type {
-  Department,
-  Employee,
-  PotentialHarm,
-  QuickObservation,
-} from "@/generated/prisma/client";
+export type { Employee, QuickObservation } from "@/generated/prisma/client";
+export type { Department, PotentialHarm };
 
 export type QuickObservationWithDetails = Prisma.QuickObservationGetPayload<{
   include: {
     creator: { include: { roles: true } };
-    department: true;
-    potentialHarms: true;
     reviewer: { include: { roles: true } };
     deleter: { include: { roles: true } };
   };
-}>;
+}> & {
+  department: Department;
+  potentialHarms: PotentialHarm[];
+};
 
 export type QuickObservationFormData = {
   departments: Department[];

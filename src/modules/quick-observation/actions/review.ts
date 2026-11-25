@@ -7,6 +7,9 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { toDepartment } from "@/modules/department/util";
+import { toPotentialHarm } from "@/modules/potential-harm/util";
 import type {
   QuickObservationStatus,
   QuickObservationWithDetails,
@@ -55,16 +58,45 @@ export const reviewQuickObservation = async (
       },
       include: {
         creator: { include: { roles: true } },
-        department: true,
-        potentialHarms: true,
+        department: {
+          include: {
+            versions: {
+              orderBy: LATEST_VERSION_ORDER_BY,
+              take: 1,
+            },
+          },
+        },
+        potentialHarms: {
+          include: {
+            versions: {
+              orderBy: LATEST_VERSION_ORDER_BY,
+              take: 1,
+            },
+          },
+        },
         reviewer: { include: { roles: true } },
         deleter: { include: { roles: true } },
       },
     });
 
+    const latestDepartmentVersion = observation.department.versions[0];
+
+    const mappedObservation: QuickObservationWithDetails = {
+      ...observation,
+      department: latestDepartmentVersion
+        ? toDepartment(observation.department.id, latestDepartmentVersion)
+        : { id: observation.department.id, code: "", name: "" },
+      potentialHarms: observation.potentialHarms.flatMap((harm) => {
+        const latestVersion = harm.versions[0];
+        if (!latestVersion) return [];
+
+        return [toPotentialHarm(harm.id, latestVersion)];
+      }),
+    };
+
     revalidatePath("/observaciones-rapidas");
 
-    return { success: true, data: observation };
+    return { success: true, data: mappedObservation };
   } catch (error) {
     return {
       success: false,

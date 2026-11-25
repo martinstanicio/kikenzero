@@ -4,14 +4,17 @@ import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 import { z } from "zod";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import {
   type YokotenRank,
   type YokotenRankForm,
   yokotenRankFormSchema,
 } from "@/modules/yokoten-rank/types";
+import { hasYokotenRankChanges, toYokotenRank } from "@/modules/yokoten-rank/util";
 
 export const updateYokotenRank = async (
   id: number,
@@ -20,34 +23,94 @@ export const updateYokotenRank = async (
   if (!(await hasPermissions({ "yokoten-rank": ["update"] }))) forbidden();
 
   try {
+    const user = await getCurrentUser();
     const validated = yokotenRankFormSchema.parse(data);
+    let hasChanges = false;
 
-    const existing = await prisma.yokotenRank.findFirst({
-      where: {
-        name: validated.name,
-        id: { not: id },
-      },
+    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<YokotenRank>> => {
+      const latestVersion = await tx.yokotenRankVersion.findFirst({
+        where: { yokotenRankId: id },
+        orderBy: LATEST_VERSION_ORDER_BY,
+      });
+
+      if (!latestVersion) {
+        return {
+          success: false,
+          data: {
+            message: "Registro no encontrado",
+            errors: [],
+          },
+        };
+      }
+
+      if (!latestVersion.active) {
+        return {
+          success: false,
+          data: {
+            message: "No se puede modificar el rango de Yokoten si se encuentra eliminado",
+            errors: [],
+          },
+        };
+      }
+
+      if (!hasYokotenRankChanges(latestVersion, validated)) {
+        return {
+          success: true,
+          data: toYokotenRank(id, latestVersion),
+        };
+      }
+
+      const otherItems = await tx.yokotenRank.findMany({
+        where: { id: { not: id } },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
+        },
+      });
+
+      const hasDuplicate = otherItems.some(
+        (item) => item.versions[0]?.active && item.versions[0].name === validated.name,
+      );
+
+      if (hasDuplicate) {
+        return {
+          success: false,
+          data: {
+            message: `Ya existe otro registro con el nombre "${validated.name}".`,
+            errors: [],
+          },
+        };
+      }
+
+      const nextVersion = await tx.yokotenRankVersion.create({
+        data: {
+          yokotenRankId: id,
+          ...validated,
+          active: true,
+          updatedAt: new Date(),
+          updatedBy: Number(user.id),
+        },
+      });
+
+      hasChanges = true;
+
+      return {
+        success: true,
+        data: toYokotenRank(id, nextVersion),
+      };
     });
 
-    if (existing) {
-      return {
-        success: false,
-        data: {
-          message: `Ya existe otro rango de yokoten con el nombre "${validated.name}".`,
-          errors: [],
-        },
-      };
+    if (!result.success) return result;
+
+    if (hasChanges) {
+      revalidatePath("/config/rangos-de-yokoten");
+      revalidatePath("/incidentes/nuevo");
+      revalidatePath("/incidentes");
     }
 
-    const yokotenRank = await prisma.yokotenRank.update({
-      where: { id },
-      data: validated,
-    });
-
-    revalidatePath("/config/rangos-de-yokoten");
-    revalidatePath("/incidentes/nuevo");
-
-    return { success: true, data: yokotenRank };
+    return result;
   } catch (error) {
     if (error instanceof z.ZodError) {
       return {
@@ -62,7 +125,7 @@ export const updateYokotenRank = async (
     return {
       success: false,
       data: {
-        message: "Error al actualizar el rango de yokoten",
+        message: "Error al actualizar el rango de Yokoten",
         errors: [error],
       },
     };

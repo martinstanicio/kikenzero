@@ -17,7 +17,7 @@ export const severityFormSchema = z.object({
     .string()
     .min(1, "El color es requerido")
     .max(50, "El color no puede superar los 50 caracteres"),
-  isActive: z.boolean(),
+  active: z.boolean(),
 });
 
 export type SeverityForm = z.infer<typeof severityFormSchema>;

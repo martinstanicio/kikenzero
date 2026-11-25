@@ -1,8 +1,19 @@
 import { z } from "zod";
 
-import type { YokotenRank } from "@/generated/prisma/client";
+import type {
+  Prisma,
+  YokotenRank as YokotenRankModel,
+  YokotenRankVersion as YokotenRankVersionModel,
+} from "@/generated/prisma/client";
 
-export type { YokotenRank };
+export type YokotenRank = YokotenRankModel &
+  Omit<YokotenRankVersionModel, "id" | "yokotenRankId" | "active" | "updatedAt" | "updatedBy">;
+
+export type YokotenRankVersion = Prisma.YokotenRankVersionGetPayload<{
+  include: {
+    updater: true;
+  };
+}>;
 
 export const yokotenRankFormSchema = z.object({
   name: z
@@ -15,7 +26,5 @@ export const yokotenRankFormSchema = z.object({
 export type YokotenRankForm = z.infer<typeof yokotenRankFormSchema>;
 
 export type YokotenRankWithCount = YokotenRank & {
-  _count: {
-    incidents: number;
-  };
+  _count: { incidents: number };
 };

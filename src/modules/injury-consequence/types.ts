@@ -1,8 +1,22 @@
 import { z } from "zod";
 
-import type { InjuryConsequence } from "@/generated/prisma/client";
+import type {
+  InjuryConsequence as InjuryConsequenceModel,
+  InjuryConsequenceVersion as InjuryConsequenceVersionModel,
+  Prisma,
+} from "@/generated/prisma/client";
 
-export type { InjuryConsequence };
+export type InjuryConsequence = InjuryConsequenceModel &
+  Omit<
+    InjuryConsequenceVersionModel,
+    "id" | "injuryConsequenceId" | "active" | "updatedAt" | "updatedBy"
+  >;
+
+export type InjuryConsequenceVersion = Prisma.InjuryConsequenceVersionGetPayload<{
+  include: {
+    updater: true;
+  };
+}>;
 
 export const injuryConsequenceFormSchema = z.object({
   description: z
@@ -15,7 +29,5 @@ export const injuryConsequenceFormSchema = z.object({
 export type InjuryConsequenceForm = z.infer<typeof injuryConsequenceFormSchema>;
 
 export type InjuryConsequenceWithCount = InjuryConsequence & {
-  _count: {
-    risks: number;
-  };
+  _count: { risks: number };
 };

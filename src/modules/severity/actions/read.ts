@@ -42,7 +42,7 @@ export const getActiveSeverities = cache(async (): Promise<ActionResponse<Severi
 
   try {
     const severities = await prisma.severity.findMany({
-      where: { isActive: true },
+      where: { active: true },
       orderBy: { id: "asc" },
     });
 
@@ -93,7 +93,7 @@ export const getSeveritiesWithLatestIncident = cache(
 
     try {
       const severitiesWithLatestIncident = await prisma.severity.findMany({
-        where: { isActive: true },
+        where: { active: true },
         orderBy: { id: "asc" },
         include: {
           incidents: {

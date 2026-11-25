@@ -1,8 +1,22 @@
 import { z } from "zod";
 
-import type { EmploymentType } from "@/generated/prisma/client";
+import type {
+  EmploymentType as EmploymentTypeModel,
+  EmploymentTypeVersion as EmploymentTypeVersionModel,
+  Prisma,
+} from "@/generated/prisma/client";
 
-export type { EmploymentType };
+export type EmploymentType = EmploymentTypeModel &
+  Omit<
+    EmploymentTypeVersionModel,
+    "id" | "employmentTypeId" | "active" | "updatedAt" | "updatedBy"
+  >;
+
+export type EmploymentTypeVersion = Prisma.EmploymentTypeVersionGetPayload<{
+  include: {
+    updater: true;
+  };
+}>;
 
 export const employmentTypeFormSchema = z.object({
   name: z
@@ -15,7 +29,5 @@ export const employmentTypeFormSchema = z.object({
 export type EmploymentTypeForm = z.infer<typeof employmentTypeFormSchema>;
 
 export type EmploymentTypeWithCount = EmploymentType & {
-  _count: {
-    incidents: number;
-  };
+  _count: { incidents: number };
 };

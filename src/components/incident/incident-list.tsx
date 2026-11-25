@@ -64,7 +64,7 @@ export function IncidentList({ canCreate, incidents, severities }: IncidentListP
   const availableSeverities = useMemo(
     () =>
       severities.filter(
-        (severity) => severity.isActive || incidents.some((i) => i.severityId === severity.id),
+        (severity) => severity.active || incidents.some((i) => i.severityId === severity.id),
       ),
     [incidents, severities],
   );

@@ -68,14 +68,14 @@ export const updateSeverity = async (
 
 export const toggleSeverityActive = async (
   id: number,
-  isActive: boolean,
+  active: boolean,
 ): Promise<ActionResponse<Severity>> => {
   if (!(await hasPermissions({ severity: ["update"] }))) forbidden();
 
   try {
     const severity = await prisma.severity.update({
       where: { id },
-      data: { isActive },
+      data: { active },
     });
 
     revalidatePath("/config/severidad");

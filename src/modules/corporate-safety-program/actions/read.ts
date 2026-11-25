@@ -6,21 +6,38 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type {
   CorporateSafetyProgram,
+  CorporateSafetyProgramVersion,
   CorporateSafetyProgramWithCount,
 } from "@/modules/corporate-safety-program/types";
+import { toCorporateSafetyProgram } from "@/modules/corporate-safety-program/util";
 
 export const getCorporateSafetyPrograms = cache(
   async (): Promise<ActionResponse<CorporateSafetyProgram[]>> => {
     if (!(await hasPermissions({ "corporate-safety-program": ["read"] }))) forbidden();
 
     try {
-      const programs = await prisma.corporateSafetyProgram.findMany({
-        orderBy: { code: "asc" },
+      const items = await prisma.corporateSafetyProgram.findMany({
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
+        },
       });
 
-      return { success: true, data: programs };
+      const activeItems = items
+        .flatMap((item) => {
+          const latestVersion = item.versions[0];
+          if (!latestVersion || !latestVersion.active) return [];
+
+          return [toCorporateSafetyProgram(item.id, latestVersion)];
+        })
+        .sort((a, b) => a.code - b.code);
+
+      return { success: true, data: activeItems };
     } catch (error) {
       return {
         success: false,
@@ -38,16 +55,33 @@ export const getCorporateSafetyProgramsWithCount = cache(
     if (!(await hasPermissions({ "corporate-safety-program": ["read"] }))) forbidden();
 
     try {
-      const programs = await prisma.corporateSafetyProgram.findMany({
-        orderBy: { code: "asc" },
+      const items = await prisma.corporateSafetyProgram.findMany({
         include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
           _count: {
             select: { hazards: true },
           },
         },
       });
 
-      return { success: true, data: programs };
+      const activeItems = items
+        .flatMap((item) => {
+          const latestVersion = item.versions[0];
+          if (!latestVersion || !latestVersion.active) return [];
+
+          return [
+            {
+              ...toCorporateSafetyProgram(item.id, latestVersion),
+              _count: item._count,
+            },
+          ];
+        })
+        .sort((a, b) => a.code - b.code);
+
+      return { success: true, data: activeItems };
     } catch (error) {
       return {
         success: false,
@@ -64,11 +98,17 @@ export const getCorporateSafetyProgram = cache(
   async (id: number): Promise<ActionResponse<CorporateSafetyProgram>> => {
     if (!(await hasPermissions({ "corporate-safety-program": ["read"] }))) forbidden();
 
-    let program;
+    let item;
 
     try {
-      program = await prisma.corporateSafetyProgram.findUnique({
+      item = await prisma.corporateSafetyProgram.findUnique({
         where: { id },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
+        },
       });
     } catch (error) {
       return {
@@ -80,8 +120,43 @@ export const getCorporateSafetyProgram = cache(
       };
     }
 
-    if (!program) notFound();
+    const latestVersion = item?.versions[0];
+    if (!item || !latestVersion || !latestVersion.active) notFound();
 
-    return { success: true, data: program };
+    return { success: true, data: toCorporateSafetyProgram(item.id, latestVersion) };
+  },
+);
+
+export const getCorporateSafetyProgramVersions = cache(
+  async (id: number): Promise<ActionResponse<CorporateSafetyProgramVersion[]>> => {
+    if (!(await hasPermissions({ "corporate-safety-program": ["read"] }))) forbidden();
+
+    let item;
+
+    try {
+      item = await prisma.corporateSafetyProgram.findUnique({
+        where: { id },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            include: {
+              updater: true,
+            },
+          },
+        },
+      });
+    } catch (error) {
+      return {
+        success: false,
+        data: {
+          message: "Error al obtener el historial de el programa corporativo de seguridad",
+          errors: [error],
+        },
+      };
+    }
+
+    if (!item) notFound();
+
+    return { success: true, data: item.versions };
   },
 );

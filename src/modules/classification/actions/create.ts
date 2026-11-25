@@ -4,14 +4,17 @@ import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 import { z } from "zod";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import {
   type Classification,
   type ClassificationForm,
   classificationFormSchema,
 } from "@/modules/classification/types";
+import { toClassification } from "@/modules/classification/util";
 
 export const createClassification = async (
   data: ClassificationForm,
@@ -19,30 +22,58 @@ export const createClassification = async (
   if (!(await hasPermissions({ classification: ["create"] }))) forbidden();
 
   try {
+    const user = await getCurrentUser();
     const validated = classificationFormSchema.parse(data);
 
-    const existing = await prisma.classification.findFirst({
-      where: { name: validated.name },
-    });
+    const result = await prisma.$transaction(
+      async (tx): Promise<ActionResponse<Classification>> => {
+        const existingItems = await tx.classification.findMany({
+          include: {
+            versions: {
+              orderBy: LATEST_VERSION_ORDER_BY,
+              take: 1,
+            },
+          },
+        });
 
-    if (existing) {
-      return {
-        success: false,
-        data: {
-          message: `Ya existe una clasificación con el nombre "${validated.name}".`,
-          errors: [],
-        },
-      };
-    }
+        const hasDuplicate = existingItems.some(
+          (item) => item.versions[0]?.active && item.versions[0].name === validated.name,
+        );
 
-    const classification = await prisma.classification.create({
-      data: validated,
-    });
+        if (hasDuplicate) {
+          return {
+            success: false,
+            data: {
+              message: `Ya existe la clasificación con el nombre "${validated.name}".`,
+              errors: [],
+            },
+          };
+        }
+
+        const entity = await tx.classification.create({ data: {} });
+        const version = await tx.classificationVersion.create({
+          data: {
+            classificationId: entity.id,
+            ...validated,
+            active: true,
+            updatedAt: new Date(),
+            updatedBy: Number(user.id),
+          },
+        });
+
+        return {
+          success: true,
+          data: toClassification(entity.id, version),
+        };
+      },
+    );
+
+    if (!result.success) return result;
 
     revalidatePath("/config/clasificaciones");
     revalidatePath("/incidentes/nuevo");
 
-    return { success: true, data: classification };
+    return result;
   } catch (error) {
     if (error instanceof z.ZodError) {
       return {

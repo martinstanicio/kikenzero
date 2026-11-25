@@ -6,17 +6,37 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import type { Classification, ClassificationWithCount } from "@/modules/classification/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import type {
+  Classification,
+  ClassificationVersion,
+  ClassificationWithCount,
+} from "@/modules/classification/types";
+import { toClassification } from "@/modules/classification/util";
 
 export const getClassifications = cache(async (): Promise<ActionResponse<Classification[]>> => {
   if (!(await hasPermissions({ classification: ["read"] }))) forbidden();
 
   try {
-    const classifications = await prisma.classification.findMany({
-      orderBy: { name: "asc" },
+    const items = await prisma.classification.findMany({
+      include: {
+        versions: {
+          orderBy: LATEST_VERSION_ORDER_BY,
+          take: 1,
+        },
+      },
     });
 
-    return { success: true, data: classifications };
+    const activeItems = items
+      .flatMap((item) => {
+        const latestVersion = item.versions[0];
+        if (!latestVersion || !latestVersion.active) return [];
+
+        return [toClassification(item.id, latestVersion)];
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    return { success: true, data: activeItems };
   } catch (error) {
     return {
       success: false,
@@ -33,16 +53,33 @@ export const getClassificationsWithCount = cache(
     if (!(await hasPermissions({ classification: ["read"] }))) forbidden();
 
     try {
-      const classifications = await prisma.classification.findMany({
-        orderBy: { name: "asc" },
+      const items = await prisma.classification.findMany({
         include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
           _count: {
             select: { incidents: true },
           },
         },
       });
 
-      return { success: true, data: classifications };
+      const activeItems = items
+        .flatMap((item) => {
+          const latestVersion = item.versions[0];
+          if (!latestVersion || !latestVersion.active) return [];
+
+          return [
+            {
+              ...toClassification(item.id, latestVersion),
+              _count: item._count,
+            },
+          ];
+        })
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      return { success: true, data: activeItems };
     } catch (error) {
       return {
         success: false,
@@ -59,11 +96,17 @@ export const getClassification = cache(
   async (id: number): Promise<ActionResponse<Classification>> => {
     if (!(await hasPermissions({ classification: ["read"] }))) forbidden();
 
-    let classification;
+    let item;
 
     try {
-      classification = await prisma.classification.findUnique({
+      item = await prisma.classification.findUnique({
         where: { id },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
+        },
       });
     } catch (error) {
       return {
@@ -75,8 +118,43 @@ export const getClassification = cache(
       };
     }
 
-    if (!classification) notFound();
+    const latestVersion = item?.versions[0];
+    if (!item || !latestVersion || !latestVersion.active) notFound();
 
-    return { success: true, data: classification };
+    return { success: true, data: toClassification(item.id, latestVersion) };
+  },
+);
+
+export const getClassificationVersions = cache(
+  async (id: number): Promise<ActionResponse<ClassificationVersion[]>> => {
+    if (!(await hasPermissions({ classification: ["read"] }))) forbidden();
+
+    let item;
+
+    try {
+      item = await prisma.classification.findUnique({
+        where: { id },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            include: {
+              updater: true,
+            },
+          },
+        },
+      });
+    } catch (error) {
+      return {
+        success: false,
+        data: {
+          message: "Error al obtener el historial de la clasificación",
+          errors: [error],
+        },
+      };
+    }
+
+    if (!item) notFound();
+
+    return { success: true, data: item.versions };
   },
 );

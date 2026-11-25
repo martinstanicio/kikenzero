@@ -1,15 +1,5 @@
-import type { ExternalPersonVersion, Prisma } from "@/generated/prisma/client";
+import type { ExternalPersonVersion } from "@/generated/prisma/client";
 import type { ExternalPerson } from "@/modules/external-person/types";
-
-export const LATEST_EXTERNAL_PERSON_VERSION_ORDER_BY: Prisma.ExternalPersonVersionOrderByWithRelationInput[] =
-  [{ updatedAt: "desc" }, { id: "desc" }];
-
-type ExternalPersonComparable = {
-  name: string;
-  phone?: string | null;
-  email?: string | null;
-  notes?: string | null;
-};
 
 export function toExternalPerson(id: number, version: ExternalPersonVersion): ExternalPerson {
   return {
@@ -22,8 +12,8 @@ export function toExternalPerson(id: number, version: ExternalPersonVersion): Ex
 }
 
 export function hasExternalPersonChanges(
-  current: ExternalPersonComparable,
-  next: ExternalPersonComparable,
+  current: ExternalPersonVersion,
+  next: Partial<ExternalPersonVersion>,
 ): boolean {
   return (
     current.name !== next.name ||

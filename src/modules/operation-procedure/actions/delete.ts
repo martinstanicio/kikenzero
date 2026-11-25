@@ -3,10 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { OperationProcedure } from "@/modules/operation-procedure/types";
+import { toOperationProcedure } from "@/modules/operation-procedure/util";
 
 export const deleteOperationProcedure = async (
   id: number,
@@ -14,29 +17,58 @@ export const deleteOperationProcedure = async (
   if (!(await hasPermissions({ "operation-procedure": ["delete"] }))) forbidden();
 
   try {
-    const incidentCount = await prisma.incident.count({
-      where: { operationProcedureId: id },
-    });
+    const user = await getCurrentUser();
 
-    if (incidentCount > 0) {
-      return {
-        success: false,
-        data: {
-          message:
-            "No se puede eliminar el procedimiento de operación porque está referenciado por uno o más incidentes.",
-          errors: [],
-        },
-      };
-    }
+    const result = await prisma.$transaction(
+      async (tx): Promise<ActionResponse<OperationProcedure>> => {
+        const latestVersion = await tx.operationProcedureVersion.findFirst({
+          where: { operationProcedureId: id },
+          orderBy: LATEST_VERSION_ORDER_BY,
+        });
 
-    const operationProcedure = await prisma.operationProcedure.delete({
-      where: { id },
-    });
+        if (!latestVersion) {
+          return {
+            success: false,
+            data: {
+              message: "Registro no encontrado",
+              errors: [],
+            },
+          };
+        }
+
+        if (!latestVersion.active) {
+          return {
+            success: false,
+            data: {
+              message: "El registro ya se encuentra eliminado",
+              errors: [],
+            },
+          };
+        }
+
+        const deletedVersion = await tx.operationProcedureVersion.create({
+          data: {
+            operationProcedureId: id,
+            name: latestVersion.name,
+            active: false,
+            updatedAt: new Date(),
+            updatedBy: Number(user.id),
+          },
+        });
+
+        return {
+          success: true,
+          data: toOperationProcedure(id, deletedVersion),
+        };
+      },
+    );
+
+    if (!result.success) return result;
 
     revalidatePath("/config/procedimientos-de-operacion");
     revalidatePath("/incidentes/nuevo");
 
-    return { success: true, data: operationProcedure };
+    return result;
   } catch (error) {
     return {
       success: false,

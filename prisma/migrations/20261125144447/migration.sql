@@ -58,30 +58,70 @@ CREATE TABLE [dbo].[RIESGO] (
 -- CreateTable
 CREATE TABLE [dbo].[DANO_POTENCIAL] (
     [id] INT NOT NULL IDENTITY(1,1),
-    [descripcion] NVARCHAR(255) NOT NULL,
     CONSTRAINT [DANO_POTENCIAL_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[DANO_POTENCIAL_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [dano_potencial_id] INT NOT NULL,
+    [descripcion] NVARCHAR(255) NOT NULL,
+    [activo] BIT NOT NULL CONSTRAINT [DANO_POTENCIAL_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [DANO_POTENCIAL_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [DANO_POTENCIAL_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
 CREATE TABLE [dbo].[CONSECUENCIA_LESION] (
     [id] INT NOT NULL IDENTITY(1,1),
-    [descripcion] NVARCHAR(255) NOT NULL,
     CONSTRAINT [CONSECUENCIA_LESION_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[CONSECUENCIA_LESION_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [consecuencia_lesion_id] INT NOT NULL,
+    [descripcion] NVARCHAR(255) NOT NULL,
+    [activo] BIT NOT NULL CONSTRAINT [CONSECUENCIA_LESION_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [CONSECUENCIA_LESION_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [CONSECUENCIA_LESION_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
 CREATE TABLE [dbo].[ELEMENTO_PROTECCION_PERSONAL] (
     [id] INT NOT NULL IDENTITY(1,1),
-    [nombre] NVARCHAR(255) NOT NULL,
     CONSTRAINT [ELEMENTO_PROTECCION_PERSONAL_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[ELEMENTO_PROTECCION_PERSONAL_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [elemento_proteccion_personal_id] INT NOT NULL,
+    [nombre] NVARCHAR(255) NOT NULL,
+    [activo] BIT NOT NULL CONSTRAINT [ELEMENTO_PROTECCION_PERSONAL_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [ELEMENTO_PROTECCION_PERSONAL_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [ELEMENTO_PROTECCION_PERSONAL_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
 CREATE TABLE [dbo].[PROGRAMA_CORPORATIVO_SEGURIDAD] (
     [id] INT NOT NULL IDENTITY(1,1),
+    CONSTRAINT [PROGRAMA_CORPORATIVO_SEGURIDAD_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [programa_corporativo_seguridad_id] INT NOT NULL,
     [codigo] INT NOT NULL,
     [nombre] NVARCHAR(255) NOT NULL,
-    CONSTRAINT [PROGRAMA_CORPORATIVO_SEGURIDAD_pkey] PRIMARY KEY CLUSTERED ([id])
+    [activo] BIT NOT NULL CONSTRAINT [PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
@@ -233,10 +273,19 @@ CREATE TABLE [dbo].[INCIDENTE] (
 -- CreateTable
 CREATE TABLE [dbo].[DEPARTAMENTO] (
     [id] INT NOT NULL IDENTITY(1,1),
+    CONSTRAINT [DEPARTAMENTO_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[DEPARTAMENTO_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [departamento_id] INT NOT NULL,
     [codigo] VARCHAR(50) NOT NULL,
     [nombre] NVARCHAR(255) NOT NULL,
-    CONSTRAINT [DEPARTAMENTO_pkey] PRIMARY KEY CLUSTERED ([id]),
-    CONSTRAINT [DEPARTAMENTO_codigo_key] UNIQUE NONCLUSTERED ([codigo])
+    [activo] BIT NOT NULL CONSTRAINT [DEPARTAMENTO_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [DEPARTAMENTO_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [DEPARTAMENTO_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
@@ -271,64 +320,154 @@ CREATE TABLE [dbo].[SEVERIDAD] (
 -- CreateTable
 CREATE TABLE [dbo].[SHOP_AXIS] (
     [id] INT NOT NULL IDENTITY(1,1),
-    [nombre] NVARCHAR(255) NOT NULL,
     CONSTRAINT [SHOP_AXIS_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[SHOP_AXIS_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [shop_axis_id] INT NOT NULL,
+    [nombre] NVARCHAR(255) NOT NULL,
+    [activo] BIT NOT NULL CONSTRAINT [SHOP_AXIS_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [SHOP_AXIS_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [SHOP_AXIS_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
 CREATE TABLE [dbo].[OPERATION_PROCEDURE] (
     [id] INT NOT NULL IDENTITY(1,1),
-    [nombre] NVARCHAR(255) NOT NULL,
     CONSTRAINT [OPERATION_PROCEDURE_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[OPERATION_PROCEDURE_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [operation_procedure_id] INT NOT NULL,
+    [nombre] NVARCHAR(255) NOT NULL,
+    [activo] BIT NOT NULL CONSTRAINT [OPERATION_PROCEDURE_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [OPERATION_PROCEDURE_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [OPERATION_PROCEDURE_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
 CREATE TABLE [dbo].[WORK_CLASSIFICATION] (
     [id] INT NOT NULL IDENTITY(1,1),
-    [nombre] NVARCHAR(255) NOT NULL,
     CONSTRAINT [WORK_CLASSIFICATION_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[WORK_CLASSIFICATION_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [work_classification_id] INT NOT NULL,
+    [nombre] NVARCHAR(255) NOT NULL,
+    [activo] BIT NOT NULL CONSTRAINT [WORK_CLASSIFICATION_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [WORK_CLASSIFICATION_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [WORK_CLASSIFICATION_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
 CREATE TABLE [dbo].[DEGREE_OF_INJURY] (
     [id] INT NOT NULL IDENTITY(1,1),
-    [nombre] NVARCHAR(255) NOT NULL,
     CONSTRAINT [DEGREE_OF_INJURY_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[DEGREE_OF_INJURY_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [degree_of_injury_id] INT NOT NULL,
+    [nombre] NVARCHAR(255) NOT NULL,
+    [activo] BIT NOT NULL CONSTRAINT [DEGREE_OF_INJURY_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [DEGREE_OF_INJURY_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [DEGREE_OF_INJURY_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
 CREATE TABLE [dbo].[YOKOTEN_RANK] (
     [id] INT NOT NULL IDENTITY(1,1),
-    [nombre] NVARCHAR(255) NOT NULL,
     CONSTRAINT [YOKOTEN_RANK_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[YOKOTEN_RANK_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [yokoten_rank_id] INT NOT NULL,
+    [nombre] NVARCHAR(255) NOT NULL,
+    [activo] BIT NOT NULL CONSTRAINT [YOKOTEN_RANK_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [YOKOTEN_RANK_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [YOKOTEN_RANK_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
 CREATE TABLE [dbo].[EMPLOYMENT_TYPE] (
     [id] INT NOT NULL IDENTITY(1,1),
-    [nombre] NVARCHAR(255) NOT NULL,
     CONSTRAINT [EMPLOYMENT_TYPE_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[EMPLOYMENT_TYPE_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [employment_type_id] INT NOT NULL,
+    [nombre] NVARCHAR(255) NOT NULL,
+    [activo] BIT NOT NULL CONSTRAINT [EMPLOYMENT_TYPE_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [EMPLOYMENT_TYPE_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [EMPLOYMENT_TYPE_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
 CREATE TABLE [dbo].[WORK_FREQUENCY] (
     [id] INT NOT NULL IDENTITY(1,1),
-    [nombre] NVARCHAR(255) NOT NULL,
     CONSTRAINT [WORK_FREQUENCY_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[WORK_FREQUENCY_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [work_frequency_id] INT NOT NULL,
+    [nombre] NVARCHAR(255) NOT NULL,
+    [activo] BIT NOT NULL CONSTRAINT [WORK_FREQUENCY_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [WORK_FREQUENCY_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [WORK_FREQUENCY_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
 CREATE TABLE [dbo].[JOB_TYPE] (
     [id] INT NOT NULL IDENTITY(1,1),
-    [nombre] NVARCHAR(255) NOT NULL,
     CONSTRAINT [JOB_TYPE_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[JOB_TYPE_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [job_type_id] INT NOT NULL,
+    [nombre] NVARCHAR(255) NOT NULL,
+    [activo] BIT NOT NULL CONSTRAINT [JOB_TYPE_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [JOB_TYPE_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [JOB_TYPE_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
 CREATE TABLE [dbo].[CLASIFICACION] (
     [id] INT NOT NULL IDENTITY(1,1),
-    [nombre] NVARCHAR(255) NOT NULL,
     CONSTRAINT [CLASIFICACION_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[CLASIFICACION_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [clasificacion_id] INT NOT NULL,
+    [nombre] NVARCHAR(255) NOT NULL,
+    [activo] BIT NOT NULL CONSTRAINT [CLASIFICACION_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [CLASIFICACION_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [CLASIFICACION_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
@@ -473,6 +612,30 @@ CREATE NONCLUSTERED INDEX [RIESGO_dano_potencial_id_idx] ON [dbo].[RIESGO]([dano
 CREATE NONCLUSTERED INDEX [RIESGO_consecuencia_id_idx] ON [dbo].[RIESGO]([consecuencia_id]);
 
 -- CreateIndex
+CREATE NONCLUSTERED INDEX [DANO_POTENCIAL_VERSION_dano_potencial_id_actualizado_en_id_idx] ON [dbo].[DANO_POTENCIAL_VERSION]([dano_potencial_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [DANO_POTENCIAL_VERSION_actualizado_por_id_idx] ON [dbo].[DANO_POTENCIAL_VERSION]([actualizado_por_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [CONSECUENCIA_LESION_VERSION_consecuencia_lesion_id_actualizado_en_id_idx] ON [dbo].[CONSECUENCIA_LESION_VERSION]([consecuencia_lesion_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [CONSECUENCIA_LESION_VERSION_actualizado_por_id_idx] ON [dbo].[CONSECUENCIA_LESION_VERSION]([actualizado_por_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [ELEMENTO_PROTECCION_PERSONAL_VERSION_elemento_proteccion_personal_id_actualizado_en_id_idx] ON [dbo].[ELEMENTO_PROTECCION_PERSONAL_VERSION]([elemento_proteccion_personal_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [ELEMENTO_PROTECCION_PERSONAL_VERSION_actualizado_por_id_idx] ON [dbo].[ELEMENTO_PROTECCION_PERSONAL_VERSION]([actualizado_por_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION_programa_corporativo_seguridad_id_actualizado_en_id_idx] ON [dbo].[PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION]([programa_corporativo_seguridad_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION_actualizado_por_id_idx] ON [dbo].[PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION]([actualizado_por_id]);
+
+-- CreateIndex
 CREATE NONCLUSTERED INDEX [PROCESO_COMPOSICION_proceso_id_idx] ON [dbo].[PROCESO_COMPOSICION]([proceso_id]);
 
 -- CreateIndex
@@ -500,10 +663,73 @@ CREATE NONCLUSTERED INDEX [CUENTA_user_id_idx] ON [dbo].[CUENTA]([user_id]);
 CREATE NONCLUSTERED INDEX [ROL_PERMISO_permiso_modulo_permiso_accion_idx] ON [dbo].[ROL_PERMISO]([permiso_modulo], [permiso_accion]);
 
 -- CreateIndex
+CREATE NONCLUSTERED INDEX [DEPARTAMENTO_VERSION_departamento_id_actualizado_en_id_idx] ON [dbo].[DEPARTAMENTO_VERSION]([departamento_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [DEPARTAMENTO_VERSION_codigo_idx] ON [dbo].[DEPARTAMENTO_VERSION]([codigo]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [DEPARTAMENTO_VERSION_actualizado_por_id_idx] ON [dbo].[DEPARTAMENTO_VERSION]([actualizado_por_id]);
+
+-- CreateIndex
 CREATE NONCLUSTERED INDEX [OBSERVACION_RAPIDA_revisado_por_id_idx] ON [dbo].[OBSERVACION_RAPIDA]([revisado_por_id]);
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [OBSERVACION_RAPIDA_departamento_id_idx] ON [dbo].[OBSERVACION_RAPIDA]([departamento_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [SHOP_AXIS_VERSION_shop_axis_id_actualizado_en_id_idx] ON [dbo].[SHOP_AXIS_VERSION]([shop_axis_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [SHOP_AXIS_VERSION_actualizado_por_id_idx] ON [dbo].[SHOP_AXIS_VERSION]([actualizado_por_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [OPERATION_PROCEDURE_VERSION_operation_procedure_id_actualizado_en_id_idx] ON [dbo].[OPERATION_PROCEDURE_VERSION]([operation_procedure_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [OPERATION_PROCEDURE_VERSION_actualizado_por_id_idx] ON [dbo].[OPERATION_PROCEDURE_VERSION]([actualizado_por_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [WORK_CLASSIFICATION_VERSION_work_classification_id_actualizado_en_id_idx] ON [dbo].[WORK_CLASSIFICATION_VERSION]([work_classification_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [WORK_CLASSIFICATION_VERSION_actualizado_por_id_idx] ON [dbo].[WORK_CLASSIFICATION_VERSION]([actualizado_por_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [DEGREE_OF_INJURY_VERSION_degree_of_injury_id_actualizado_en_id_idx] ON [dbo].[DEGREE_OF_INJURY_VERSION]([degree_of_injury_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [DEGREE_OF_INJURY_VERSION_actualizado_por_id_idx] ON [dbo].[DEGREE_OF_INJURY_VERSION]([actualizado_por_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [YOKOTEN_RANK_VERSION_yokoten_rank_id_actualizado_en_id_idx] ON [dbo].[YOKOTEN_RANK_VERSION]([yokoten_rank_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [YOKOTEN_RANK_VERSION_actualizado_por_id_idx] ON [dbo].[YOKOTEN_RANK_VERSION]([actualizado_por_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [EMPLOYMENT_TYPE_VERSION_employment_type_id_actualizado_en_id_idx] ON [dbo].[EMPLOYMENT_TYPE_VERSION]([employment_type_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [EMPLOYMENT_TYPE_VERSION_actualizado_por_id_idx] ON [dbo].[EMPLOYMENT_TYPE_VERSION]([actualizado_por_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [WORK_FREQUENCY_VERSION_work_frequency_id_actualizado_en_id_idx] ON [dbo].[WORK_FREQUENCY_VERSION]([work_frequency_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [WORK_FREQUENCY_VERSION_actualizado_por_id_idx] ON [dbo].[WORK_FREQUENCY_VERSION]([actualizado_por_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [JOB_TYPE_VERSION_job_type_id_actualizado_en_id_idx] ON [dbo].[JOB_TYPE_VERSION]([job_type_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [JOB_TYPE_VERSION_actualizado_por_id_idx] ON [dbo].[JOB_TYPE_VERSION]([actualizado_por_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [CLASIFICACION_VERSION_clasificacion_id_actualizado_en_id_idx] ON [dbo].[CLASIFICACION_VERSION]([clasificacion_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [CLASIFICACION_VERSION_actualizado_por_id_idx] ON [dbo].[CLASIFICACION_VERSION]([actualizado_por_id]);
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [PERSONA_EXTERNA_VERSION_persona_externa_id_actualizado_en_id_idx] ON [dbo].[PERSONA_EXTERNA_VERSION]([persona_externa_id], [actualizado_en], [id]);
@@ -558,6 +784,30 @@ ALTER TABLE [dbo].[RIESGO] ADD CONSTRAINT [RIESGO_dano_potencial_id_fkey] FOREIG
 
 -- AddForeignKey
 ALTER TABLE [dbo].[RIESGO] ADD CONSTRAINT [RIESGO_consecuencia_id_fkey] FOREIGN KEY ([consecuencia_id]) REFERENCES [dbo].[CONSECUENCIA_LESION]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[DANO_POTENCIAL_VERSION] ADD CONSTRAINT [DANO_POTENCIAL_VERSION_dano_potencial_id_fkey] FOREIGN KEY ([dano_potencial_id]) REFERENCES [dbo].[DANO_POTENCIAL]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[DANO_POTENCIAL_VERSION] ADD CONSTRAINT [DANO_POTENCIAL_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[CONSECUENCIA_LESION_VERSION] ADD CONSTRAINT [CONSECUENCIA_LESION_VERSION_consecuencia_lesion_id_fkey] FOREIGN KEY ([consecuencia_lesion_id]) REFERENCES [dbo].[CONSECUENCIA_LESION]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[CONSECUENCIA_LESION_VERSION] ADD CONSTRAINT [CONSECUENCIA_LESION_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[ELEMENTO_PROTECCION_PERSONAL_VERSION] ADD CONSTRAINT [ELEMENTO_PROTECCION_PERSONAL_VERSION_elemento_proteccion_personal_id_fkey] FOREIGN KEY ([elemento_proteccion_personal_id]) REFERENCES [dbo].[ELEMENTO_PROTECCION_PERSONAL]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[ELEMENTO_PROTECCION_PERSONAL_VERSION] ADD CONSTRAINT [ELEMENTO_PROTECCION_PERSONAL_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION] ADD CONSTRAINT [PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION_programa_corporativo_seguridad_id_fkey] FOREIGN KEY ([programa_corporativo_seguridad_id]) REFERENCES [dbo].[PROGRAMA_CORPORATIVO_SEGURIDAD]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION] ADD CONSTRAINT [PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
 ALTER TABLE [dbo].[PROCESO_COMPOSICION] ADD CONSTRAINT [PROCESO_COMPOSICION_proceso_id_fkey] FOREIGN KEY ([proceso_id]) REFERENCES [dbo].[PROCESO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
@@ -623,6 +873,12 @@ ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_creado_por_id_fkey] FORE
 ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_eliminado_por_id_fkey] FOREIGN KEY ([eliminado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
+ALTER TABLE [dbo].[DEPARTAMENTO_VERSION] ADD CONSTRAINT [DEPARTAMENTO_VERSION_departamento_id_fkey] FOREIGN KEY ([departamento_id]) REFERENCES [dbo].[DEPARTAMENTO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[DEPARTAMENTO_VERSION] ADD CONSTRAINT [DEPARTAMENTO_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
 ALTER TABLE [dbo].[OBSERVACION_RAPIDA] ADD CONSTRAINT [OBSERVACION_RAPIDA_creado_por_id_fkey] FOREIGN KEY ([creado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
@@ -633,6 +889,60 @@ ALTER TABLE [dbo].[OBSERVACION_RAPIDA] ADD CONSTRAINT [OBSERVACION_RAPIDA_elimin
 
 -- AddForeignKey
 ALTER TABLE [dbo].[OBSERVACION_RAPIDA] ADD CONSTRAINT [OBSERVACION_RAPIDA_departamento_id_fkey] FOREIGN KEY ([departamento_id]) REFERENCES [dbo].[DEPARTAMENTO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[SHOP_AXIS_VERSION] ADD CONSTRAINT [SHOP_AXIS_VERSION_shop_axis_id_fkey] FOREIGN KEY ([shop_axis_id]) REFERENCES [dbo].[SHOP_AXIS]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[SHOP_AXIS_VERSION] ADD CONSTRAINT [SHOP_AXIS_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[OPERATION_PROCEDURE_VERSION] ADD CONSTRAINT [OPERATION_PROCEDURE_VERSION_operation_procedure_id_fkey] FOREIGN KEY ([operation_procedure_id]) REFERENCES [dbo].[OPERATION_PROCEDURE]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[OPERATION_PROCEDURE_VERSION] ADD CONSTRAINT [OPERATION_PROCEDURE_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[WORK_CLASSIFICATION_VERSION] ADD CONSTRAINT [WORK_CLASSIFICATION_VERSION_work_classification_id_fkey] FOREIGN KEY ([work_classification_id]) REFERENCES [dbo].[WORK_CLASSIFICATION]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[WORK_CLASSIFICATION_VERSION] ADD CONSTRAINT [WORK_CLASSIFICATION_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[DEGREE_OF_INJURY_VERSION] ADD CONSTRAINT [DEGREE_OF_INJURY_VERSION_degree_of_injury_id_fkey] FOREIGN KEY ([degree_of_injury_id]) REFERENCES [dbo].[DEGREE_OF_INJURY]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[DEGREE_OF_INJURY_VERSION] ADD CONSTRAINT [DEGREE_OF_INJURY_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[YOKOTEN_RANK_VERSION] ADD CONSTRAINT [YOKOTEN_RANK_VERSION_yokoten_rank_id_fkey] FOREIGN KEY ([yokoten_rank_id]) REFERENCES [dbo].[YOKOTEN_RANK]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[YOKOTEN_RANK_VERSION] ADD CONSTRAINT [YOKOTEN_RANK_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[EMPLOYMENT_TYPE_VERSION] ADD CONSTRAINT [EMPLOYMENT_TYPE_VERSION_employment_type_id_fkey] FOREIGN KEY ([employment_type_id]) REFERENCES [dbo].[EMPLOYMENT_TYPE]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[EMPLOYMENT_TYPE_VERSION] ADD CONSTRAINT [EMPLOYMENT_TYPE_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[WORK_FREQUENCY_VERSION] ADD CONSTRAINT [WORK_FREQUENCY_VERSION_work_frequency_id_fkey] FOREIGN KEY ([work_frequency_id]) REFERENCES [dbo].[WORK_FREQUENCY]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[WORK_FREQUENCY_VERSION] ADD CONSTRAINT [WORK_FREQUENCY_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[JOB_TYPE_VERSION] ADD CONSTRAINT [JOB_TYPE_VERSION_job_type_id_fkey] FOREIGN KEY ([job_type_id]) REFERENCES [dbo].[JOB_TYPE]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[JOB_TYPE_VERSION] ADD CONSTRAINT [JOB_TYPE_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[CLASIFICACION_VERSION] ADD CONSTRAINT [CLASIFICACION_VERSION_clasificacion_id_fkey] FOREIGN KEY ([clasificacion_id]) REFERENCES [dbo].[CLASIFICACION]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[CLASIFICACION_VERSION] ADD CONSTRAINT [CLASIFICACION_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
 ALTER TABLE [dbo].[PERSONA_EXTERNA_VERSION] ADD CONSTRAINT [PERSONA_EXTERNA_VERSION_persona_externa_id_fkey] FOREIGN KEY ([persona_externa_id]) REFERENCES [dbo].[PERSONA_EXTERNA]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;

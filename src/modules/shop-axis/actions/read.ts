@@ -6,17 +6,33 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import type { ShopAxis, ShopAxisWithCount } from "@/modules/shop-axis/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import type { ShopAxis, ShopAxisVersion, ShopAxisWithCount } from "@/modules/shop-axis/types";
+import { toShopAxis } from "@/modules/shop-axis/util";
 
 export const getShopAxes = cache(async (): Promise<ActionResponse<ShopAxis[]>> => {
   if (!(await hasPermissions({ "shop-axis": ["read"] }))) forbidden();
 
   try {
-    const shopAxes = await prisma.shopAxis.findMany({
-      orderBy: { name: "asc" },
+    const items = await prisma.shopAxis.findMany({
+      include: {
+        versions: {
+          orderBy: LATEST_VERSION_ORDER_BY,
+          take: 1,
+        },
+      },
     });
 
-    return { success: true, data: shopAxes };
+    const activeItems = items
+      .flatMap((item) => {
+        const latestVersion = item.versions[0];
+        if (!latestVersion || !latestVersion.active) return [];
+
+        return [toShopAxis(item.id, latestVersion)];
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    return { success: true, data: activeItems };
   } catch (error) {
     return {
       success: false,
@@ -33,16 +49,33 @@ export const getShopAxesWithCount = cache(
     if (!(await hasPermissions({ "shop-axis": ["read"] }))) forbidden();
 
     try {
-      const shopAxes = await prisma.shopAxis.findMany({
-        orderBy: { name: "asc" },
+      const items = await prisma.shopAxis.findMany({
         include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
           _count: {
             select: { incidents: true },
           },
         },
       });
 
-      return { success: true, data: shopAxes };
+      const activeItems = items
+        .flatMap((item) => {
+          const latestVersion = item.versions[0];
+          if (!latestVersion || !latestVersion.active) return [];
+
+          return [
+            {
+              ...toShopAxis(item.id, latestVersion),
+              _count: item._count,
+            },
+          ];
+        })
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      return { success: true, data: activeItems };
     } catch (error) {
       return {
         success: false,
@@ -58,11 +91,17 @@ export const getShopAxesWithCount = cache(
 export const getShopAxis = cache(async (id: number): Promise<ActionResponse<ShopAxis>> => {
   if (!(await hasPermissions({ "shop-axis": ["read"] }))) forbidden();
 
-  let shopAxis;
+  let item;
 
   try {
-    shopAxis = await prisma.shopAxis.findUnique({
+    item = await prisma.shopAxis.findUnique({
       where: { id },
+      include: {
+        versions: {
+          orderBy: LATEST_VERSION_ORDER_BY,
+          take: 1,
+        },
+      },
     });
   } catch (error) {
     return {
@@ -74,7 +113,42 @@ export const getShopAxis = cache(async (id: number): Promise<ActionResponse<Shop
     };
   }
 
-  if (!shopAxis) notFound();
+  const latestVersion = item?.versions[0];
+  if (!item || !latestVersion || !latestVersion.active) notFound();
 
-  return { success: true, data: shopAxis };
+  return { success: true, data: toShopAxis(item.id, latestVersion) };
 });
+
+export const getShopAxisVersions = cache(
+  async (id: number): Promise<ActionResponse<ShopAxisVersion[]>> => {
+    if (!(await hasPermissions({ "shop-axis": ["read"] }))) forbidden();
+
+    let item;
+
+    try {
+      item = await prisma.shopAxis.findUnique({
+        where: { id },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            include: {
+              updater: true,
+            },
+          },
+        },
+      });
+    } catch (error) {
+      return {
+        success: false,
+        data: {
+          message: "Error al obtener el historial de el eje de planta",
+          errors: [error],
+        },
+      };
+    }
+
+    if (!item) notFound();
+
+    return { success: true, data: item.versions };
+  },
+);

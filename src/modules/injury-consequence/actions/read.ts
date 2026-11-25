@@ -6,21 +6,38 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type {
   InjuryConsequence,
+  InjuryConsequenceVersion,
   InjuryConsequenceWithCount,
 } from "@/modules/injury-consequence/types";
+import { toInjuryConsequence } from "@/modules/injury-consequence/util";
 
 export const getInjuryConsequences = cache(
   async (): Promise<ActionResponse<InjuryConsequence[]>> => {
     if (!(await hasPermissions({ "injury-consequence": ["read"] }))) forbidden();
 
     try {
-      const injuryConsequences = await prisma.injuryConsequence.findMany({
-        orderBy: { description: "asc" },
+      const items = await prisma.injuryConsequence.findMany({
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
+        },
       });
 
-      return { success: true, data: injuryConsequences };
+      const activeItems = items
+        .flatMap((item) => {
+          const latestVersion = item.versions[0];
+          if (!latestVersion || !latestVersion.active) return [];
+
+          return [toInjuryConsequence(item.id, latestVersion)];
+        })
+        .sort((a, b) => a.description.localeCompare(b.description));
+
+      return { success: true, data: activeItems };
     } catch (error) {
       return {
         success: false,
@@ -38,16 +55,33 @@ export const getInjuryConsequencesWithCount = cache(
     if (!(await hasPermissions({ "injury-consequence": ["read"] }))) forbidden();
 
     try {
-      const injuryConsequences = await prisma.injuryConsequence.findMany({
-        orderBy: { description: "asc" },
+      const items = await prisma.injuryConsequence.findMany({
         include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
           _count: {
             select: { risks: true },
           },
         },
       });
 
-      return { success: true, data: injuryConsequences };
+      const activeItems = items
+        .flatMap((item) => {
+          const latestVersion = item.versions[0];
+          if (!latestVersion || !latestVersion.active) return [];
+
+          return [
+            {
+              ...toInjuryConsequence(item.id, latestVersion),
+              _count: item._count,
+            },
+          ];
+        })
+        .sort((a, b) => a.description.localeCompare(b.description));
+
+      return { success: true, data: activeItems };
     } catch (error) {
       return {
         success: false,
@@ -64,11 +98,17 @@ export const getInjuryConsequence = cache(
   async (id: number): Promise<ActionResponse<InjuryConsequence>> => {
     if (!(await hasPermissions({ "injury-consequence": ["read"] }))) forbidden();
 
-    let injuryConsequence;
+    let item;
 
     try {
-      injuryConsequence = await prisma.injuryConsequence.findUnique({
+      item = await prisma.injuryConsequence.findUnique({
         where: { id },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
+        },
       });
     } catch (error) {
       return {
@@ -80,8 +120,43 @@ export const getInjuryConsequence = cache(
       };
     }
 
-    if (!injuryConsequence) notFound();
+    const latestVersion = item?.versions[0];
+    if (!item || !latestVersion || !latestVersion.active) notFound();
 
-    return { success: true, data: injuryConsequence };
+    return { success: true, data: toInjuryConsequence(item.id, latestVersion) };
+  },
+);
+
+export const getInjuryConsequenceVersions = cache(
+  async (id: number): Promise<ActionResponse<InjuryConsequenceVersion[]>> => {
+    if (!(await hasPermissions({ "injury-consequence": ["read"] }))) forbidden();
+
+    let item;
+
+    try {
+      item = await prisma.injuryConsequence.findUnique({
+        where: { id },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            include: {
+              updater: true,
+            },
+          },
+        },
+      });
+    } catch (error) {
+      return {
+        success: false,
+        data: {
+          message: "Error al obtener el historial de la consecuencia de lesión",
+          errors: [error],
+        },
+      };
+    }
+
+    if (!item) notFound();
+
+    return { success: true, data: item.versions };
   },
 );

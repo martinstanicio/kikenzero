@@ -3,43 +3,73 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { YokotenRank } from "@/modules/yokoten-rank/types";
+import { toYokotenRank } from "@/modules/yokoten-rank/util";
 
 export const deleteYokotenRank = async (id: number): Promise<ActionResponse<YokotenRank>> => {
   if (!(await hasPermissions({ "yokoten-rank": ["delete"] }))) forbidden();
 
   try {
-    const incidentCount = await prisma.incident.count({
-      where: { yokotenRankId: id },
-    });
+    const user = await getCurrentUser();
 
-    if (incidentCount > 0) {
-      return {
-        success: false,
+    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<YokotenRank>> => {
+      const latestVersion = await tx.yokotenRankVersion.findFirst({
+        where: { yokotenRankId: id },
+        orderBy: LATEST_VERSION_ORDER_BY,
+      });
+
+      if (!latestVersion) {
+        return {
+          success: false,
+          data: {
+            message: "Registro no encontrado",
+            errors: [],
+          },
+        };
+      }
+
+      if (!latestVersion.active) {
+        return {
+          success: false,
+          data: {
+            message: "El registro ya se encuentra eliminado",
+            errors: [],
+          },
+        };
+      }
+
+      const deletedVersion = await tx.yokotenRankVersion.create({
         data: {
-          message:
-            "No se puede eliminar el rango de yokoten porque está referenciado por uno o más incidentes.",
-          errors: [],
+          yokotenRankId: id,
+          name: latestVersion.name,
+          active: false,
+          updatedAt: new Date(),
+          updatedBy: Number(user.id),
         },
-      };
-    }
+      });
 
-    const yokotenRank = await prisma.yokotenRank.delete({
-      where: { id },
+      return {
+        success: true,
+        data: toYokotenRank(id, deletedVersion),
+      };
     });
+
+    if (!result.success) return result;
 
     revalidatePath("/config/rangos-de-yokoten");
     revalidatePath("/incidentes/nuevo");
 
-    return { success: true, data: yokotenRank };
+    return result;
   } catch (error) {
     return {
       success: false,
       data: {
-        message: "Error al eliminar el rango de yokoten",
+        message: "Error al eliminar el rango de Yokoten",
         errors: [error],
       },
     };

@@ -4,14 +4,17 @@ import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 import { z } from "zod";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import {
   type YokotenRank,
   type YokotenRankForm,
   yokotenRankFormSchema,
 } from "@/modules/yokoten-rank/types";
+import { toYokotenRank } from "@/modules/yokoten-rank/util";
 
 export const createYokotenRank = async (
   data: YokotenRankForm,
@@ -19,30 +22,56 @@ export const createYokotenRank = async (
   if (!(await hasPermissions({ "yokoten-rank": ["create"] }))) forbidden();
 
   try {
+    const user = await getCurrentUser();
     const validated = yokotenRankFormSchema.parse(data);
 
-    const existing = await prisma.yokotenRank.findFirst({
-      where: { name: validated.name },
-    });
-
-    if (existing) {
-      return {
-        success: false,
-        data: {
-          message: `Ya existe un rango de yokoten con el nombre "${validated.name}".`,
-          errors: [],
+    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<YokotenRank>> => {
+      const existingItems = await tx.yokotenRank.findMany({
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
         },
-      };
-    }
+      });
 
-    const yokotenRank = await prisma.yokotenRank.create({
-      data: validated,
+      const hasDuplicate = existingItems.some(
+        (item) => item.versions[0]?.active && item.versions[0].name === validated.name,
+      );
+
+      if (hasDuplicate) {
+        return {
+          success: false,
+          data: {
+            message: `Ya existe el rango de Yokoten con el nombre "${validated.name}".`,
+            errors: [],
+          },
+        };
+      }
+
+      const entity = await tx.yokotenRank.create({ data: {} });
+      const version = await tx.yokotenRankVersion.create({
+        data: {
+          yokotenRankId: entity.id,
+          ...validated,
+          active: true,
+          updatedAt: new Date(),
+          updatedBy: Number(user.id),
+        },
+      });
+
+      return {
+        success: true,
+        data: toYokotenRank(entity.id, version),
+      };
     });
+
+    if (!result.success) return result;
 
     revalidatePath("/config/rangos-de-yokoten");
     revalidatePath("/incidentes/nuevo");
 
-    return { success: true, data: yokotenRank };
+    return result;
   } catch (error) {
     if (error instanceof z.ZodError) {
       return {
@@ -57,7 +86,7 @@ export const createYokotenRank = async (
     return {
       success: false,
       data: {
-        message: "Error al crear el rango de yokoten",
+        message: "Error al crear el rango de Yokoten",
         errors: [error],
       },
     };

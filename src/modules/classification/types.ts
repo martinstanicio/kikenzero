@@ -1,8 +1,22 @@
 import { z } from "zod";
 
-import type { Classification } from "@/generated/prisma/client";
+import type {
+  Classification as ClassificationModel,
+  ClassificationVersion as ClassificationVersionModel,
+  Prisma,
+} from "@/generated/prisma/client";
 
-export type { Classification };
+export type Classification = ClassificationModel &
+  Omit<
+    ClassificationVersionModel,
+    "id" | "classificationId" | "active" | "updatedAt" | "updatedBy"
+  >;
+
+export type ClassificationVersion = Prisma.ClassificationVersionGetPayload<{
+  include: {
+    updater: true;
+  };
+}>;
 
 export const classificationFormSchema = z.object({
   name: z
@@ -15,7 +29,5 @@ export const classificationFormSchema = z.object({
 export type ClassificationForm = z.infer<typeof classificationFormSchema>;
 
 export type ClassificationWithCount = Classification & {
-  _count: {
-    incidents: number;
-  };
+  _count: { incidents: number };
 };

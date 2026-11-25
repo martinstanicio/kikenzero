@@ -1,8 +1,19 @@
 import { z } from "zod";
 
-import type { WorkFrequency } from "@/generated/prisma/client";
+import type {
+  Prisma,
+  WorkFrequency as WorkFrequencyModel,
+  WorkFrequencyVersion as WorkFrequencyVersionModel,
+} from "@/generated/prisma/client";
 
-export type { WorkFrequency };
+export type WorkFrequency = WorkFrequencyModel &
+  Omit<WorkFrequencyVersionModel, "id" | "workFrequencyId" | "active" | "updatedAt" | "updatedBy">;
+
+export type WorkFrequencyVersion = Prisma.WorkFrequencyVersionGetPayload<{
+  include: {
+    updater: true;
+  };
+}>;
 
 export const workFrequencyFormSchema = z.object({
   name: z
@@ -15,7 +26,5 @@ export const workFrequencyFormSchema = z.object({
 export type WorkFrequencyForm = z.infer<typeof workFrequencyFormSchema>;
 
 export type WorkFrequencyWithCount = WorkFrequency & {
-  _count: {
-    incidents: number;
-  };
+  _count: { incidents: number };
 };

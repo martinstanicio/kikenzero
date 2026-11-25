@@ -1,8 +1,22 @@
 import { z } from "zod";
 
-import type { OperationProcedure } from "@/generated/prisma/client";
+import type {
+  OperationProcedure as OperationProcedureModel,
+  OperationProcedureVersion as OperationProcedureVersionModel,
+  Prisma,
+} from "@/generated/prisma/client";
 
-export type { OperationProcedure };
+export type OperationProcedure = OperationProcedureModel &
+  Omit<
+    OperationProcedureVersionModel,
+    "id" | "operationProcedureId" | "active" | "updatedAt" | "updatedBy"
+  >;
+
+export type OperationProcedureVersion = Prisma.OperationProcedureVersionGetPayload<{
+  include: {
+    updater: true;
+  };
+}>;
 
 export const operationProcedureFormSchema = z.object({
   name: z
@@ -15,7 +29,5 @@ export const operationProcedureFormSchema = z.object({
 export type OperationProcedureForm = z.infer<typeof operationProcedureFormSchema>;
 
 export type OperationProcedureWithCount = OperationProcedure & {
-  _count: {
-    incidents: number;
-  };
+  _count: { incidents: number };
 };

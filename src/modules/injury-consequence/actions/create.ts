@@ -4,14 +4,17 @@ import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 import { z } from "zod";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import {
   type InjuryConsequence,
   type InjuryConsequenceForm,
   injuryConsequenceFormSchema,
 } from "@/modules/injury-consequence/types";
+import { toInjuryConsequence } from "@/modules/injury-consequence/util";
 
 export const createInjuryConsequence = async (
   data: InjuryConsequenceForm,
@@ -19,29 +22,58 @@ export const createInjuryConsequence = async (
   if (!(await hasPermissions({ "injury-consequence": ["create"] }))) forbidden();
 
   try {
+    const user = await getCurrentUser();
     const validated = injuryConsequenceFormSchema.parse(data);
 
-    const existing = await prisma.injuryConsequence.findFirst({
-      where: { description: validated.description },
-    });
+    const result = await prisma.$transaction(
+      async (tx): Promise<ActionResponse<InjuryConsequence>> => {
+        const existingItems = await tx.injuryConsequence.findMany({
+          include: {
+            versions: {
+              orderBy: LATEST_VERSION_ORDER_BY,
+              take: 1,
+            },
+          },
+        });
 
-    if (existing) {
-      return {
-        success: false,
-        data: {
-          message: `Ya existe una consecuencia de lesión con la descripción "${validated.description}".`,
-          errors: [],
-        },
-      };
-    }
+        const hasDuplicate = existingItems.some(
+          (item) =>
+            item.versions[0]?.active && item.versions[0].description === validated.description,
+        );
 
-    const injuryConsequence = await prisma.injuryConsequence.create({
-      data: validated,
-    });
+        if (hasDuplicate) {
+          return {
+            success: false,
+            data: {
+              message: `Ya existe la consecuencia de lesión con el descripción "${validated.description}".`,
+              errors: [],
+            },
+          };
+        }
+
+        const entity = await tx.injuryConsequence.create({ data: {} });
+        const version = await tx.injuryConsequenceVersion.create({
+          data: {
+            injuryConsequenceId: entity.id,
+            ...validated,
+            active: true,
+            updatedAt: new Date(),
+            updatedBy: Number(user.id),
+          },
+        });
+
+        return {
+          success: true,
+          data: toInjuryConsequence(entity.id, version),
+        };
+      },
+    );
+
+    if (!result.success) return result;
 
     revalidatePath("/config/consecuencias-de-lesion");
 
-    return { success: true, data: injuryConsequence };
+    return result;
   } catch (error) {
     if (error instanceof z.ZodError) {
       return {

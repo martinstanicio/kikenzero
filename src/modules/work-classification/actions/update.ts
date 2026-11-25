@@ -4,14 +4,20 @@ import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 import { z } from "zod";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import {
   type WorkClassification,
   type WorkClassificationForm,
   workClassificationFormSchema,
 } from "@/modules/work-classification/types";
+import {
+  hasWorkClassificationChanges,
+  toWorkClassification,
+} from "@/modules/work-classification/util";
 
 export const updateWorkClassification = async (
   id: number,
@@ -20,34 +26,97 @@ export const updateWorkClassification = async (
   if (!(await hasPermissions({ "work-classification": ["update"] }))) forbidden();
 
   try {
+    const user = await getCurrentUser();
     const validated = workClassificationFormSchema.parse(data);
+    let hasChanges = false;
 
-    const existing = await prisma.workClassification.findFirst({
-      where: {
-        name: validated.name,
-        id: { not: id },
+    const result = await prisma.$transaction(
+      async (tx): Promise<ActionResponse<WorkClassification>> => {
+        const latestVersion = await tx.workClassificationVersion.findFirst({
+          where: { workClassificationId: id },
+          orderBy: LATEST_VERSION_ORDER_BY,
+        });
+
+        if (!latestVersion) {
+          return {
+            success: false,
+            data: {
+              message: "Registro no encontrado",
+              errors: [],
+            },
+          };
+        }
+
+        if (!latestVersion.active) {
+          return {
+            success: false,
+            data: {
+              message:
+                "No se puede modificar la clasificación de trabajo si se encuentra eliminado",
+              errors: [],
+            },
+          };
+        }
+
+        if (!hasWorkClassificationChanges(latestVersion, validated)) {
+          return {
+            success: true,
+            data: toWorkClassification(id, latestVersion),
+          };
+        }
+
+        const otherItems = await tx.workClassification.findMany({
+          where: { id: { not: id } },
+          include: {
+            versions: {
+              orderBy: LATEST_VERSION_ORDER_BY,
+              take: 1,
+            },
+          },
+        });
+
+        const hasDuplicate = otherItems.some(
+          (item) => item.versions[0]?.active && item.versions[0].name === validated.name,
+        );
+
+        if (hasDuplicate) {
+          return {
+            success: false,
+            data: {
+              message: `Ya existe otro registro con el nombre "${validated.name}".`,
+              errors: [],
+            },
+          };
+        }
+
+        const nextVersion = await tx.workClassificationVersion.create({
+          data: {
+            workClassificationId: id,
+            ...validated,
+            active: true,
+            updatedAt: new Date(),
+            updatedBy: Number(user.id),
+          },
+        });
+
+        hasChanges = true;
+
+        return {
+          success: true,
+          data: toWorkClassification(id, nextVersion),
+        };
       },
-    });
+    );
 
-    if (existing) {
-      return {
-        success: false,
-        data: {
-          message: `Ya existe otra clasificación de trabajo con el nombre "${validated.name}".`,
-          errors: [],
-        },
-      };
+    if (!result.success) return result;
+
+    if (hasChanges) {
+      revalidatePath("/config/clasificaciones-de-trabajo");
+      revalidatePath("/incidentes/nuevo");
+      revalidatePath("/incidentes");
     }
 
-    const workClassification = await prisma.workClassification.update({
-      where: { id },
-      data: validated,
-    });
-
-    revalidatePath("/config/clasificaciones-de-trabajo");
-    revalidatePath("/incidentes/nuevo");
-
-    return { success: true, data: workClassification };
+    return result;
   } catch (error) {
     if (error instanceof z.ZodError) {
       return {

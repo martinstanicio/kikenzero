@@ -4,14 +4,17 @@ import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 import { z } from "zod";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import {
   type EmploymentType,
   type EmploymentTypeForm,
   employmentTypeFormSchema,
 } from "@/modules/employment-type/types";
+import { toEmploymentType } from "@/modules/employment-type/util";
 
 export const createEmploymentType = async (
   data: EmploymentTypeForm,
@@ -19,30 +22,58 @@ export const createEmploymentType = async (
   if (!(await hasPermissions({ "employment-type": ["create"] }))) forbidden();
 
   try {
+    const user = await getCurrentUser();
     const validated = employmentTypeFormSchema.parse(data);
 
-    const existing = await prisma.employmentType.findFirst({
-      where: { name: validated.name },
-    });
+    const result = await prisma.$transaction(
+      async (tx): Promise<ActionResponse<EmploymentType>> => {
+        const existingItems = await tx.employmentType.findMany({
+          include: {
+            versions: {
+              orderBy: LATEST_VERSION_ORDER_BY,
+              take: 1,
+            },
+          },
+        });
 
-    if (existing) {
-      return {
-        success: false,
-        data: {
-          message: `Ya existe un tipo de empleo con el nombre "${validated.name}".`,
-          errors: [],
-        },
-      };
-    }
+        const hasDuplicate = existingItems.some(
+          (item) => item.versions[0]?.active && item.versions[0].name === validated.name,
+        );
 
-    const employmentType = await prisma.employmentType.create({
-      data: validated,
-    });
+        if (hasDuplicate) {
+          return {
+            success: false,
+            data: {
+              message: `Ya existe el tipo de empleo con el nombre "${validated.name}".`,
+              errors: [],
+            },
+          };
+        }
+
+        const entity = await tx.employmentType.create({ data: {} });
+        const version = await tx.employmentTypeVersion.create({
+          data: {
+            employmentTypeId: entity.id,
+            ...validated,
+            active: true,
+            updatedAt: new Date(),
+            updatedBy: Number(user.id),
+          },
+        });
+
+        return {
+          success: true,
+          data: toEmploymentType(entity.id, version),
+        };
+      },
+    );
+
+    if (!result.success) return result;
 
     revalidatePath("/config/tipos-de-empleo");
     revalidatePath("/incidentes/nuevo");
 
-    return { success: true, data: employmentType };
+    return result;
   } catch (error) {
     if (error instanceof z.ZodError) {
       return {

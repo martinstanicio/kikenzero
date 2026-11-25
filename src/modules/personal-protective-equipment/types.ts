@@ -1,8 +1,23 @@
 import { z } from "zod";
 
-import type { PersonalProtectiveEquipment } from "@/generated/prisma/client";
+import type {
+  PersonalProtectiveEquipment as PersonalProtectiveEquipmentModel,
+  PersonalProtectiveEquipmentVersion as PersonalProtectiveEquipmentVersionModel,
+  Prisma,
+} from "@/generated/prisma/client";
 
-export type { PersonalProtectiveEquipment };
+export type PersonalProtectiveEquipment = PersonalProtectiveEquipmentModel &
+  Omit<
+    PersonalProtectiveEquipmentVersionModel,
+    "id" | "personalProtectiveEquipmentId" | "active" | "updatedAt" | "updatedBy"
+  >;
+
+export type PersonalProtectiveEquipmentVersion =
+  Prisma.PersonalProtectiveEquipmentVersionGetPayload<{
+    include: {
+      updater: true;
+    };
+  }>;
 
 export const personalProtectiveEquipmentFormSchema = z.object({
   name: z
@@ -15,7 +30,5 @@ export const personalProtectiveEquipmentFormSchema = z.object({
 export type PersonalProtectiveEquipmentForm = z.infer<typeof personalProtectiveEquipmentFormSchema>;
 
 export type PersonalProtectiveEquipmentWithCount = PersonalProtectiveEquipment & {
-  _count: {
-    risks: number;
-  };
+  _count: { risks: number };
 };

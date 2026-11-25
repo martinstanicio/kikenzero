@@ -4,10 +4,13 @@ import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 import { z } from "zod";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import { type ShopAxis, type ShopAxisForm, shopAxisFormSchema } from "@/modules/shop-axis/types";
+import { hasShopAxisChanges, toShopAxis } from "@/modules/shop-axis/util";
 
 export const updateShopAxis = async (
   id: number,
@@ -16,34 +19,94 @@ export const updateShopAxis = async (
   if (!(await hasPermissions({ "shop-axis": ["update"] }))) forbidden();
 
   try {
+    const user = await getCurrentUser();
     const validated = shopAxisFormSchema.parse(data);
+    let hasChanges = false;
 
-    const existing = await prisma.shopAxis.findFirst({
-      where: {
-        name: validated.name,
-        id: { not: id },
-      },
+    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<ShopAxis>> => {
+      const latestVersion = await tx.shopAxisVersion.findFirst({
+        where: { shopAxisId: id },
+        orderBy: LATEST_VERSION_ORDER_BY,
+      });
+
+      if (!latestVersion) {
+        return {
+          success: false,
+          data: {
+            message: "Registro no encontrado",
+            errors: [],
+          },
+        };
+      }
+
+      if (!latestVersion.active) {
+        return {
+          success: false,
+          data: {
+            message: "No se puede modificar el eje de planta si se encuentra eliminado",
+            errors: [],
+          },
+        };
+      }
+
+      if (!hasShopAxisChanges(latestVersion, validated)) {
+        return {
+          success: true,
+          data: toShopAxis(id, latestVersion),
+        };
+      }
+
+      const otherItems = await tx.shopAxis.findMany({
+        where: { id: { not: id } },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
+        },
+      });
+
+      const hasDuplicate = otherItems.some(
+        (item) => item.versions[0]?.active && item.versions[0].name === validated.name,
+      );
+
+      if (hasDuplicate) {
+        return {
+          success: false,
+          data: {
+            message: `Ya existe otro registro con el nombre "${validated.name}".`,
+            errors: [],
+          },
+        };
+      }
+
+      const nextVersion = await tx.shopAxisVersion.create({
+        data: {
+          shopAxisId: id,
+          ...validated,
+          active: true,
+          updatedAt: new Date(),
+          updatedBy: Number(user.id),
+        },
+      });
+
+      hasChanges = true;
+
+      return {
+        success: true,
+        data: toShopAxis(id, nextVersion),
+      };
     });
 
-    if (existing) {
-      return {
-        success: false,
-        data: {
-          message: `Ya existe otro eje de planta con el nombre "${validated.name}".`,
-          errors: [],
-        },
-      };
+    if (!result.success) return result;
+
+    if (hasChanges) {
+      revalidatePath("/config/ejes-de-planta");
+      revalidatePath("/incidentes/nuevo");
+      revalidatePath("/incidentes");
     }
 
-    const shopAxis = await prisma.shopAxis.update({
-      where: { id },
-      data: validated,
-    });
-
-    revalidatePath("/config/ejes-de-planta");
-    revalidatePath("/incidentes/nuevo");
-
-    return { success: true, data: shopAxis };
+    return result;
   } catch (error) {
     if (error instanceof z.ZodError) {
       return {

@@ -1,8 +1,19 @@
 import { z } from "zod";
 
-import type { Department } from "@/generated/prisma/client";
+import type {
+  Department as DepartmentModel,
+  DepartmentVersion as DepartmentVersionModel,
+  Prisma,
+} from "@/generated/prisma/client";
 
-export type { Department };
+export type Department = DepartmentModel &
+  Omit<DepartmentVersionModel, "id" | "departmentId" | "active" | "updatedAt" | "updatedBy">;
+
+export type DepartmentVersion = Prisma.DepartmentVersionGetPayload<{
+  include: {
+    updater: true;
+  };
+}>;
 
 export const departmentFormSchema = z.object({
   code: z
@@ -20,8 +31,5 @@ export const departmentFormSchema = z.object({
 export type DepartmentForm = z.infer<typeof departmentFormSchema>;
 
 export type DepartmentWithCount = Department & {
-  _count: {
-    incidents: number;
-    quickObservations: number;
-  };
+  _count: { incidents: number; quickObservations: number };
 };

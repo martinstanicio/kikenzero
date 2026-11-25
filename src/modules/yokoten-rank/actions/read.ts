@@ -6,22 +6,42 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import type { YokotenRank, YokotenRankWithCount } from "@/modules/yokoten-rank/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import type {
+  YokotenRank,
+  YokotenRankVersion,
+  YokotenRankWithCount,
+} from "@/modules/yokoten-rank/types";
+import { toYokotenRank } from "@/modules/yokoten-rank/util";
 
 export const getYokotenRanks = cache(async (): Promise<ActionResponse<YokotenRank[]>> => {
   if (!(await hasPermissions({ "yokoten-rank": ["read"] }))) forbidden();
 
   try {
-    const yokotenRanks = await prisma.yokotenRank.findMany({
-      orderBy: { name: "asc" },
+    const items = await prisma.yokotenRank.findMany({
+      include: {
+        versions: {
+          orderBy: LATEST_VERSION_ORDER_BY,
+          take: 1,
+        },
+      },
     });
 
-    return { success: true, data: yokotenRanks };
+    const activeItems = items
+      .flatMap((item) => {
+        const latestVersion = item.versions[0];
+        if (!latestVersion || !latestVersion.active) return [];
+
+        return [toYokotenRank(item.id, latestVersion)];
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    return { success: true, data: activeItems };
   } catch (error) {
     return {
       success: false,
       data: {
-        message: "Error al obtener los rangos de yokoten",
+        message: "Error al obtener los rangos de Yokoten",
         errors: [error],
       },
     };
@@ -33,21 +53,38 @@ export const getYokotenRanksWithCount = cache(
     if (!(await hasPermissions({ "yokoten-rank": ["read"] }))) forbidden();
 
     try {
-      const yokotenRanks = await prisma.yokotenRank.findMany({
-        orderBy: { name: "asc" },
+      const items = await prisma.yokotenRank.findMany({
         include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
           _count: {
             select: { incidents: true },
           },
         },
       });
 
-      return { success: true, data: yokotenRanks };
+      const activeItems = items
+        .flatMap((item) => {
+          const latestVersion = item.versions[0];
+          if (!latestVersion || !latestVersion.active) return [];
+
+          return [
+            {
+              ...toYokotenRank(item.id, latestVersion),
+              _count: item._count,
+            },
+          ];
+        })
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      return { success: true, data: activeItems };
     } catch (error) {
       return {
         success: false,
         data: {
-          message: "Error al obtener los rangos de yokoten",
+          message: "Error al obtener los rangos de Yokoten",
           errors: [error],
         },
       };
@@ -58,23 +95,64 @@ export const getYokotenRanksWithCount = cache(
 export const getYokotenRank = cache(async (id: number): Promise<ActionResponse<YokotenRank>> => {
   if (!(await hasPermissions({ "yokoten-rank": ["read"] }))) forbidden();
 
-  let yokotenRank;
+  let item;
 
   try {
-    yokotenRank = await prisma.yokotenRank.findUnique({
+    item = await prisma.yokotenRank.findUnique({
       where: { id },
+      include: {
+        versions: {
+          orderBy: LATEST_VERSION_ORDER_BY,
+          take: 1,
+        },
+      },
     });
   } catch (error) {
     return {
       success: false,
       data: {
-        message: "Error al obtener el rango de yokoten",
+        message: "Error al obtener el rango de Yokoten",
         errors: [error],
       },
     };
   }
 
-  if (!yokotenRank) notFound();
+  const latestVersion = item?.versions[0];
+  if (!item || !latestVersion || !latestVersion.active) notFound();
 
-  return { success: true, data: yokotenRank };
+  return { success: true, data: toYokotenRank(item.id, latestVersion) };
 });
+
+export const getYokotenRankVersions = cache(
+  async (id: number): Promise<ActionResponse<YokotenRankVersion[]>> => {
+    if (!(await hasPermissions({ "yokoten-rank": ["read"] }))) forbidden();
+
+    let item;
+
+    try {
+      item = await prisma.yokotenRank.findUnique({
+        where: { id },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            include: {
+              updater: true,
+            },
+          },
+        },
+      });
+    } catch (error) {
+      return {
+        success: false,
+        data: {
+          message: "Error al obtener el historial de el rango de Yokoten",
+          errors: [error],
+        },
+      };
+    }
+
+    if (!item) notFound();
+
+    return { success: true, data: item.versions };
+  },
+);

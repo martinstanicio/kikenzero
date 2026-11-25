@@ -4,14 +4,17 @@ import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 import { z } from "zod";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import {
   type Classification,
   type ClassificationForm,
   classificationFormSchema,
 } from "@/modules/classification/types";
+import { hasClassificationChanges, toClassification } from "@/modules/classification/util";
 
 export const updateClassification = async (
   id: number,
@@ -20,34 +23,96 @@ export const updateClassification = async (
   if (!(await hasPermissions({ classification: ["update"] }))) forbidden();
 
   try {
+    const user = await getCurrentUser();
     const validated = classificationFormSchema.parse(data);
+    let hasChanges = false;
 
-    const existing = await prisma.classification.findFirst({
-      where: {
-        name: validated.name,
-        id: { not: id },
+    const result = await prisma.$transaction(
+      async (tx): Promise<ActionResponse<Classification>> => {
+        const latestVersion = await tx.classificationVersion.findFirst({
+          where: { classificationId: id },
+          orderBy: LATEST_VERSION_ORDER_BY,
+        });
+
+        if (!latestVersion) {
+          return {
+            success: false,
+            data: {
+              message: "Registro no encontrado",
+              errors: [],
+            },
+          };
+        }
+
+        if (!latestVersion.active) {
+          return {
+            success: false,
+            data: {
+              message: "No se puede modificar la clasificación si se encuentra eliminado",
+              errors: [],
+            },
+          };
+        }
+
+        if (!hasClassificationChanges(latestVersion, validated)) {
+          return {
+            success: true,
+            data: toClassification(id, latestVersion),
+          };
+        }
+
+        const otherItems = await tx.classification.findMany({
+          where: { id: { not: id } },
+          include: {
+            versions: {
+              orderBy: LATEST_VERSION_ORDER_BY,
+              take: 1,
+            },
+          },
+        });
+
+        const hasDuplicate = otherItems.some(
+          (item) => item.versions[0]?.active && item.versions[0].name === validated.name,
+        );
+
+        if (hasDuplicate) {
+          return {
+            success: false,
+            data: {
+              message: `Ya existe otro registro con el nombre "${validated.name}".`,
+              errors: [],
+            },
+          };
+        }
+
+        const nextVersion = await tx.classificationVersion.create({
+          data: {
+            classificationId: id,
+            ...validated,
+            active: true,
+            updatedAt: new Date(),
+            updatedBy: Number(user.id),
+          },
+        });
+
+        hasChanges = true;
+
+        return {
+          success: true,
+          data: toClassification(id, nextVersion),
+        };
       },
-    });
+    );
 
-    if (existing) {
-      return {
-        success: false,
-        data: {
-          message: `Ya existe otra clasificación con el nombre "${validated.name}".`,
-          errors: [],
-        },
-      };
+    if (!result.success) return result;
+
+    if (hasChanges) {
+      revalidatePath("/config/clasificaciones");
+      revalidatePath("/incidentes/nuevo");
+      revalidatePath("/incidentes");
     }
 
-    const classification = await prisma.classification.update({
-      where: { id },
-      data: validated,
-    });
-
-    revalidatePath("/config/clasificaciones");
-    revalidatePath("/incidentes/nuevo");
-
-    return { success: true, data: classification };
+    return result;
   } catch (error) {
     if (error instanceof z.ZodError) {
       return {

@@ -4,14 +4,17 @@ import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 import { z } from "zod";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import {
   type WorkClassification,
   type WorkClassificationForm,
   workClassificationFormSchema,
 } from "@/modules/work-classification/types";
+import { toWorkClassification } from "@/modules/work-classification/util";
 
 export const createWorkClassification = async (
   data: WorkClassificationForm,
@@ -19,30 +22,58 @@ export const createWorkClassification = async (
   if (!(await hasPermissions({ "work-classification": ["create"] }))) forbidden();
 
   try {
+    const user = await getCurrentUser();
     const validated = workClassificationFormSchema.parse(data);
 
-    const existing = await prisma.workClassification.findFirst({
-      where: { name: validated.name },
-    });
+    const result = await prisma.$transaction(
+      async (tx): Promise<ActionResponse<WorkClassification>> => {
+        const existingItems = await tx.workClassification.findMany({
+          include: {
+            versions: {
+              orderBy: LATEST_VERSION_ORDER_BY,
+              take: 1,
+            },
+          },
+        });
 
-    if (existing) {
-      return {
-        success: false,
-        data: {
-          message: `Ya existe una clasificación de trabajo con el nombre "${validated.name}".`,
-          errors: [],
-        },
-      };
-    }
+        const hasDuplicate = existingItems.some(
+          (item) => item.versions[0]?.active && item.versions[0].name === validated.name,
+        );
 
-    const workClassification = await prisma.workClassification.create({
-      data: validated,
-    });
+        if (hasDuplicate) {
+          return {
+            success: false,
+            data: {
+              message: `Ya existe la clasificación de trabajo con el nombre "${validated.name}".`,
+              errors: [],
+            },
+          };
+        }
+
+        const entity = await tx.workClassification.create({ data: {} });
+        const version = await tx.workClassificationVersion.create({
+          data: {
+            workClassificationId: entity.id,
+            ...validated,
+            active: true,
+            updatedAt: new Date(),
+            updatedBy: Number(user.id),
+          },
+        });
+
+        return {
+          success: true,
+          data: toWorkClassification(entity.id, version),
+        };
+      },
+    );
+
+    if (!result.success) return result;
 
     revalidatePath("/config/clasificaciones-de-trabajo");
     revalidatePath("/incidentes/nuevo");
 
-    return { success: true, data: workClassification };
+    return result;
   } catch (error) {
     if (error instanceof z.ZodError) {
       return {

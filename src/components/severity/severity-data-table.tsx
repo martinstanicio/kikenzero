@@ -102,7 +102,7 @@ const SEVERITY_FIELDS: CatalogFieldConfig<keyof SeverityForm & string>[] = [
     },
   },
   {
-    name: "isActive",
+    name: "active",
     label: "Estado",
     formLabel: "Estado activo",
     description: "Si está inactivo, no podrá ser seleccionado en nuevos incidentes.",
@@ -127,7 +127,7 @@ export function SeverityDataTable({
         code: item.code,
         name: item.name,
         color: item.color,
-        isActive: item.isActive,
+        active: item.active,
         usageCount: item._count?.incidents ?? 0,
       })),
     [initialData],
