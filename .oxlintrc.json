@@ -1151,6 +1151,45 @@
             "pattern": "^TooltipTrigger$",
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^Trace$",
+            "allow": ["layout", "spacing"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^TraceCollapsible$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^TraceCollapsibleContent$",
+            "allow": ["layout", "spacing"]
+          },
+          {
+            "pattern": "^TraceCollapsibleTrigger$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^TraceDescription$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
+          },
+          {
+            "pattern": "^TraceIcon$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^TraceLine$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^TraceTitle$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
           }
         ]
       }
