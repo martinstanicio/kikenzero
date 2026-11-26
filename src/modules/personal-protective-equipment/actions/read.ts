@@ -9,7 +9,6 @@ import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type {
   PersonalProtectiveEquipment,
-  PersonalProtectiveEquipmentVersion,
   PersonalProtectiveEquipmentWithCount,
 } from "@/modules/personal-protective-equipment/types";
 import { toPersonalProtectiveEquipment } from "@/modules/personal-protective-equipment/util";
@@ -125,39 +124,5 @@ export const getPersonalProtectiveEquipment = cache(
     if (!item || !latestVersion || !latestVersion.active) notFound();
 
     return { success: true, data: toPersonalProtectiveEquipment(item.id, latestVersion) };
-  },
-);
-
-export const getPersonalProtectiveEquipmentVersions = cache(
-  async (id: number): Promise<ActionResponse<PersonalProtectiveEquipmentVersion[]>> => {
-    if (!(await hasPermissions({ "personal-protective-equipment": ["read"] }))) forbidden();
-
-    let item;
-
-    try {
-      item = await prisma.personalProtectiveEquipment.findUnique({
-        where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            include: {
-              updater: true,
-            },
-          },
-        },
-      });
-    } catch (error) {
-      return {
-        success: false,
-        data: {
-          message: "Error al obtener el historial de el elemento de protección personal",
-          errors: [error],
-        },
-      };
-    }
-
-    if (!item) notFound();
-
-    return { success: true, data: item.versions };
   },
 );

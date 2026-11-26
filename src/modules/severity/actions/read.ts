@@ -9,7 +9,6 @@ import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type {
   Severity,
-  SeverityVersion,
   SeverityWithCount,
   SeverityWithLatestIncident,
 } from "@/modules/severity/types";
@@ -124,40 +123,6 @@ export const getSeverity = cache(async (id: number): Promise<ActionResponse<Seve
 
   return { success: true, data: toSeverity(item.id, latestVersion) };
 });
-
-export const getSeverityVersions = cache(
-  async (id: number): Promise<ActionResponse<SeverityVersion[]>> => {
-    if (!(await hasPermissions({ severity: ["read"] }))) forbidden();
-
-    let item;
-
-    try {
-      item = await prisma.severity.findUnique({
-        where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            include: {
-              updater: true,
-            },
-          },
-        },
-      });
-    } catch (error) {
-      return {
-        success: false,
-        data: {
-          message: "Error al obtener el historial de la severidad",
-          errors: [error],
-        },
-      };
-    }
-
-    if (!item) notFound();
-
-    return { success: true, data: item.versions };
-  },
-);
 
 export const getSeveritiesWithLatestIncident = cache(
   async (): Promise<ActionResponse<SeverityWithLatestIncident[]>> => {

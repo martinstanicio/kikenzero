@@ -7,11 +7,7 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
-import type {
-  WorkFrequency,
-  WorkFrequencyVersion,
-  WorkFrequencyWithCount,
-} from "@/modules/work-frequency/types";
+import type { WorkFrequency, WorkFrequencyWithCount } from "@/modules/work-frequency/types";
 import { toWorkFrequency } from "@/modules/work-frequency/util";
 
 export const getWorkFrequencies = cache(async (): Promise<ActionResponse<WorkFrequency[]>> => {
@@ -125,39 +121,5 @@ export const getWorkFrequency = cache(
     if (!item || !latestVersion || !latestVersion.active) notFound();
 
     return { success: true, data: toWorkFrequency(item.id, latestVersion) };
-  },
-);
-
-export const getWorkFrequencyVersions = cache(
-  async (id: number): Promise<ActionResponse<WorkFrequencyVersion[]>> => {
-    if (!(await hasPermissions({ "work-frequency": ["read"] }))) forbidden();
-
-    let item;
-
-    try {
-      item = await prisma.workFrequency.findUnique({
-        where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            include: {
-              updater: true,
-            },
-          },
-        },
-      });
-    } catch (error) {
-      return {
-        success: false,
-        data: {
-          message: "Error al obtener el historial de la frecuencia de trabajo",
-          errors: [error],
-        },
-      };
-    }
-
-    if (!item) notFound();
-
-    return { success: true, data: item.versions };
   },
 );

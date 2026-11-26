@@ -11,7 +11,8 @@ import { IncidentIntroduction } from "@/components/incident/incident-introductio
 import { IncidentPeople } from "@/components/incident/incident-people";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
-import { getIncident, getIncidentVersions } from "@/modules/incident/actions/read";
+import { getIncidentVersions } from "@/modules/incident/actions/history";
+import { getIncident } from "@/modules/incident/actions/read";
 
 export async function generateMetadata({
   params,
@@ -40,16 +41,18 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
     redirect(`/incidentes/${incident.title}`);
   }
 
-  const [versionsResponse, canUpdate, canDeactivate, canReactivate] = await Promise.all([
-    getIncidentVersions(incident.id),
+  const [canUpdate, canDeactivate, canReactivate, canViewHistory] = await Promise.all([
     hasPermissions({ incident: ["update"] }),
     hasPermissions({ incident: ["deactivate"] }),
     hasPermissions({ incident: ["reactivate"] }),
+    hasPermissions({ incident: ["history"] }),
   ]);
 
-  if (!versionsResponse.success) throw new Error(versionsResponse.data.message);
+  const versionsResponse = canViewHistory ? await getIncidentVersions(incident.id) : null;
 
-  const versions = versionsResponse.data;
+  if (versionsResponse && !versionsResponse.success) throw new Error(versionsResponse.data.message);
+
+  const versions = versionsResponse?.success ? versionsResponse.data : [];
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
@@ -80,7 +83,7 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
         <IncidentIntroduction incident={incident} />
         <div className="flex flex-col gap-6">
           <IncidentPeople incident={incident} />
-          <IncidentHistory versions={versions} />
+          {canViewHistory && <IncidentHistory versions={versions} />}
         </div>
         <IncidentDetails className="lg:col-span-2" incident={incident} />
       </div>

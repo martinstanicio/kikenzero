@@ -7,11 +7,7 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
-import type {
-  Department,
-  DepartmentVersion,
-  DepartmentWithCount,
-} from "@/modules/department/types";
+import type { Department, DepartmentWithCount } from "@/modules/department/types";
 import { toDepartment } from "@/modules/department/util";
 
 export const getDepartments = cache(async (): Promise<ActionResponse<Department[]>> => {
@@ -129,37 +125,3 @@ export const getDepartment = cache(async (id: number): Promise<ActionResponse<De
 
   return { success: true, data: toDepartment(item.id, latestVersion) };
 });
-
-export const getDepartmentVersions = cache(
-  async (id: number): Promise<ActionResponse<DepartmentVersion[]>> => {
-    if (!(await hasPermissions({ department: ["read"] }))) forbidden();
-
-    let item;
-
-    try {
-      item = await prisma.department.findUnique({
-        where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            include: {
-              updater: true,
-            },
-          },
-        },
-      });
-    } catch (error) {
-      return {
-        success: false,
-        data: {
-          message: "Error al obtener el historial de el departamento",
-          errors: [error],
-        },
-      };
-    }
-
-    if (!item) notFound();
-
-    return { success: true, data: item.versions };
-  },
-);

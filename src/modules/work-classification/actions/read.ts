@@ -9,7 +9,6 @@ import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type {
   WorkClassification,
-  WorkClassificationVersion,
   WorkClassificationWithCount,
 } from "@/modules/work-classification/types";
 import { toWorkClassification } from "@/modules/work-classification/util";
@@ -127,39 +126,5 @@ export const getWorkClassification = cache(
     if (!item || !latestVersion || !latestVersion.active) notFound();
 
     return { success: true, data: toWorkClassification(item.id, latestVersion) };
-  },
-);
-
-export const getWorkClassificationVersions = cache(
-  async (id: number): Promise<ActionResponse<WorkClassificationVersion[]>> => {
-    if (!(await hasPermissions({ "work-classification": ["read"] }))) forbidden();
-
-    let item;
-
-    try {
-      item = await prisma.workClassification.findUnique({
-        where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            include: {
-              updater: true,
-            },
-          },
-        },
-      });
-    } catch (error) {
-      return {
-        success: false,
-        data: {
-          message: "Error al obtener el historial de la clasificación de trabajo",
-          errors: [error],
-        },
-      };
-    }
-
-    if (!item) notFound();
-
-    return { success: true, data: item.versions };
   },
 );

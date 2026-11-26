@@ -7,11 +7,7 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
-import type {
-  PotentialHarm,
-  PotentialHarmVersion,
-  PotentialHarmWithCount,
-} from "@/modules/potential-harm/types";
+import type { PotentialHarm, PotentialHarmWithCount } from "@/modules/potential-harm/types";
 import { toPotentialHarm } from "@/modules/potential-harm/util";
 
 export const getPotentialHarms = cache(async (): Promise<ActionResponse<PotentialHarm[]>> => {
@@ -123,39 +119,5 @@ export const getPotentialHarm = cache(
     if (!item || !latestVersion || !latestVersion.active) notFound();
 
     return { success: true, data: toPotentialHarm(item.id, latestVersion) };
-  },
-);
-
-export const getPotentialHarmVersions = cache(
-  async (id: number): Promise<ActionResponse<PotentialHarmVersion[]>> => {
-    if (!(await hasPermissions({ "potential-harm": ["read"] }))) forbidden();
-
-    let item;
-
-    try {
-      item = await prisma.potentialHarm.findUnique({
-        where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            include: {
-              updater: true,
-            },
-          },
-        },
-      });
-    } catch (error) {
-      return {
-        success: false,
-        data: {
-          message: "Error al obtener el historial de el daño potencial",
-          errors: [error],
-        },
-      };
-    }
-
-    if (!item) notFound();
-
-    return { success: true, data: item.versions };
   },
 );

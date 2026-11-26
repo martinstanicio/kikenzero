@@ -9,7 +9,6 @@ import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type {
   CorporateSafetyProgram,
-  CorporateSafetyProgramVersion,
   CorporateSafetyProgramWithCount,
 } from "@/modules/corporate-safety-program/types";
 import { toCorporateSafetyProgram } from "@/modules/corporate-safety-program/util";
@@ -125,39 +124,5 @@ export const getCorporateSafetyProgram = cache(
     if (!item || !latestVersion || !latestVersion.active) notFound();
 
     return { success: true, data: toCorporateSafetyProgram(item.id, latestVersion) };
-  },
-);
-
-export const getCorporateSafetyProgramVersions = cache(
-  async (id: number): Promise<ActionResponse<CorporateSafetyProgramVersion[]>> => {
-    if (!(await hasPermissions({ "corporate-safety-program": ["read"] }))) forbidden();
-
-    let item;
-
-    try {
-      item = await prisma.corporateSafetyProgram.findUnique({
-        where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            include: {
-              updater: true,
-            },
-          },
-        },
-      });
-    } catch (error) {
-      return {
-        success: false,
-        data: {
-          message: "Error al obtener el historial de el programa corporativo de seguridad",
-          errors: [error],
-        },
-      };
-    }
-
-    if (!item) notFound();
-
-    return { success: true, data: item.versions };
   },
 );

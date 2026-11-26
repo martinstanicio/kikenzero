@@ -1,4 +1,5 @@
 import { IconArrowLeft } from "@tabler/icons-react";
+import { cn } from "cn";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { forbidden, notFound } from "next/navigation";
@@ -9,11 +10,11 @@ import { ExternalPersonHistory } from "@/components/external-person/external-per
 import { ExternalPersonIntroduction } from "@/components/external-person/external-person-introduction";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
+import { getExternalPersonVersions } from "@/modules/external-person/actions/history";
 import {
+  getExternalPerson,
   getExternalPersonUsageCount,
-  getExternalPersonVersions,
 } from "@/modules/external-person/actions/read";
-import { toExternalPerson } from "@/modules/external-person/util";
 
 export async function generateMetadata({
   params,
@@ -25,17 +26,15 @@ export async function generateMetadata({
 
   if (!Number.isInteger(personId) || personId <= 0) notFound();
 
-  const response = await getExternalPersonVersions(personId);
+  const response = await getExternalPerson(personId);
 
   if (!response.success) throw new Error(response.data.message);
 
-  const latestVersion = response.data[0];
-
-  if (!latestVersion) notFound();
+  const person = response.data;
 
   return {
-    title: `${latestVersion.name} (#${personId})`,
-    description: `Detalle de la persona externa ${latestVersion.name} (#${personId})`,
+    title: `${person.name} (#${personId})`,
+    description: `Detalle de la persona externa ${person.name} (#${personId})`,
   };
 }
 
@@ -47,26 +46,35 @@ export default async function ExternalPersonPage({ params }: PageProps<"/persona
 
   if (!Number.isInteger(personId) || personId <= 0) notFound();
 
-  const [response, usageCountResponse, canUpdate, canDeactivate, canReactivate, canDelete] =
-    await Promise.all([
-      getExternalPersonVersions(personId),
-      getExternalPersonUsageCount(personId),
-      hasPermissions({ "external-person": ["update"] }),
-      hasPermissions({ "external-person": ["deactivate"] }),
-      hasPermissions({ "external-person": ["reactivate"] }),
-      hasPermissions({ "external-person": ["delete"] }),
-    ]);
+  const [
+    personResponse,
+    usageCountResponse,
+    canUpdate,
+    canDeactivate,
+    canReactivate,
+    canDelete,
+    canViewHistory,
+  ] = await Promise.all([
+    getExternalPerson(personId),
+    getExternalPersonUsageCount(personId),
+    hasPermissions({ "external-person": ["update"] }),
+    hasPermissions({ "external-person": ["deactivate"] }),
+    hasPermissions({ "external-person": ["reactivate"] }),
+    hasPermissions({ "external-person": ["delete"] }),
+    hasPermissions({ "external-person": ["history"] }),
+  ]);
 
-  if (!response.success) throw new Error(response.data.message);
+  if (!personResponse.success) throw new Error(personResponse.data.message);
   if (!usageCountResponse.success) throw new Error(usageCountResponse.data.message);
 
-  const versions = response.data;
+  const person = personResponse.data;
   const usageCount = usageCountResponse.data;
-  const latestVersion = versions[0];
 
-  if (!latestVersion) notFound();
+  const versionsResponse = canViewHistory ? await getExternalPersonVersions(personId) : null;
 
-  const person = toExternalPerson(personId, latestVersion);
+  if (versionsResponse && !versionsResponse.success) throw new Error(versionsResponse.data.message);
+
+  const versions = versionsResponse?.success ? versionsResponse.data : [];
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
@@ -84,7 +92,7 @@ export default async function ExternalPersonPage({ params }: PageProps<"/persona
         </Button>
 
         <ExternalPersonActions
-          active={latestVersion.active}
+          active={person.active}
           canDeactivate={canDeactivate}
           canDelete={canDelete}
           canReactivate={canReactivate}
@@ -94,13 +102,9 @@ export default async function ExternalPersonPage({ params }: PageProps<"/persona
         />
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-        <ExternalPersonIntroduction
-          active={latestVersion.active}
-          className="flex-1"
-          person={person}
-        />
-        <ExternalPersonHistory className="flex-1" versions={versions} />
+      <div className={cn("grid grid-cols-1 items-start gap-6", canViewHistory && "lg:grid-cols-2")}>
+        <ExternalPersonIntroduction active={person.active} className="flex-1" person={person} />
+        {canViewHistory && <ExternalPersonHistory className="flex-1" versions={versions} />}
       </div>
     </div>
   );

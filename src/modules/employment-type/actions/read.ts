@@ -7,11 +7,7 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
-import type {
-  EmploymentType,
-  EmploymentTypeVersion,
-  EmploymentTypeWithCount,
-} from "@/modules/employment-type/types";
+import type { EmploymentType, EmploymentTypeWithCount } from "@/modules/employment-type/types";
 import { toEmploymentType } from "@/modules/employment-type/util";
 
 export const getEmploymentTypes = cache(async (): Promise<ActionResponse<EmploymentType[]>> => {
@@ -125,39 +121,5 @@ export const getEmploymentType = cache(
     if (!item || !latestVersion || !latestVersion.active) notFound();
 
     return { success: true, data: toEmploymentType(item.id, latestVersion) };
-  },
-);
-
-export const getEmploymentTypeVersions = cache(
-  async (id: number): Promise<ActionResponse<EmploymentTypeVersion[]>> => {
-    if (!(await hasPermissions({ "employment-type": ["read"] }))) forbidden();
-
-    let item;
-
-    try {
-      item = await prisma.employmentType.findUnique({
-        where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            include: {
-              updater: true,
-            },
-          },
-        },
-      });
-    } catch (error) {
-      return {
-        success: false,
-        data: {
-          message: "Error al obtener el historial de el tipo de empleo",
-          errors: [error],
-        },
-      };
-    }
-
-    if (!item) notFound();
-
-    return { success: true, data: item.versions };
   },
 );

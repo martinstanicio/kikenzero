@@ -7,11 +7,7 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
-import type {
-  ExternalPerson,
-  ExternalPersonVersion,
-  ExternalPersonWithCount,
-} from "@/modules/external-person/types";
+import type { ExternalPerson, ExternalPersonWithCount } from "@/modules/external-person/types";
 import { toExternalPerson } from "@/modules/external-person/util";
 
 export const getExternalPeople = cache(async (): Promise<ActionResponse<ExternalPerson[]>> => {
@@ -103,7 +99,7 @@ export const getExternalPeopleWithCount = cache(
 );
 
 export const getExternalPerson = cache(
-  async (id: number): Promise<ActionResponse<ExternalPerson>> => {
+  async (id: number): Promise<ActionResponse<ExternalPerson & { active: boolean }>> => {
     if (!(await hasPermissions({ "external-person": ["read"] }))) forbidden();
 
     let externalPerson;
@@ -129,43 +125,15 @@ export const getExternalPerson = cache(
     }
 
     const latestVersion = externalPerson?.versions[0];
-    if (!externalPerson || !latestVersion || !latestVersion.active) notFound();
+    if (!externalPerson || !latestVersion) notFound();
 
-    return { success: true, data: toExternalPerson(externalPerson.id, latestVersion) };
-  },
-);
-
-export const getExternalPersonVersions = cache(
-  async (id: number): Promise<ActionResponse<ExternalPersonVersion[]>> => {
-    if (!(await hasPermissions({ "external-person": ["read"] }))) forbidden();
-
-    let externalPerson;
-
-    try {
-      externalPerson = await prisma.externalPerson.findUnique({
-        where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            include: {
-              updater: true,
-            },
-          },
-        },
-      });
-    } catch (error) {
-      return {
-        success: false,
-        data: {
-          message: "Error al obtener el historial de la persona externa",
-          errors: [error],
-        },
-      };
-    }
-
-    if (!externalPerson) notFound();
-
-    return { success: true, data: externalPerson.versions };
+    return {
+      success: true,
+      data: {
+        ...toExternalPerson(externalPerson.id, latestVersion),
+        active: latestVersion.active,
+      },
+    };
   },
 );
 

@@ -7,11 +7,7 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
-import type {
-  Classification,
-  ClassificationVersion,
-  ClassificationWithCount,
-} from "@/modules/classification/types";
+import type { Classification, ClassificationWithCount } from "@/modules/classification/types";
 import { toClassification } from "@/modules/classification/util";
 
 export const getClassifications = cache(async (): Promise<ActionResponse<Classification[]>> => {
@@ -125,39 +121,5 @@ export const getClassification = cache(
     if (!item || !latestVersion || !latestVersion.active) notFound();
 
     return { success: true, data: toClassification(item.id, latestVersion) };
-  },
-);
-
-export const getClassificationVersions = cache(
-  async (id: number): Promise<ActionResponse<ClassificationVersion[]>> => {
-    if (!(await hasPermissions({ classification: ["read"] }))) forbidden();
-
-    let item;
-
-    try {
-      item = await prisma.classification.findUnique({
-        where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            include: {
-              updater: true,
-            },
-          },
-        },
-      });
-    } catch (error) {
-      return {
-        success: false,
-        data: {
-          message: "Error al obtener el historial de la clasificación",
-          errors: [error],
-        },
-      };
-    }
-
-    if (!item) notFound();
-
-    return { success: true, data: item.versions };
   },
 );

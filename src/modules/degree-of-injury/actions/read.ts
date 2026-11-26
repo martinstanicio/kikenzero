@@ -7,11 +7,7 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
-import type {
-  DegreeOfInjury,
-  DegreeOfInjuryVersion,
-  DegreeOfInjuryWithCount,
-} from "@/modules/degree-of-injury/types";
+import type { DegreeOfInjury, DegreeOfInjuryWithCount } from "@/modules/degree-of-injury/types";
 import { toDegreeOfInjury } from "@/modules/degree-of-injury/util";
 
 export const getDegreeOfInjuries = cache(async (): Promise<ActionResponse<DegreeOfInjury[]>> => {
@@ -125,39 +121,5 @@ export const getDegreeOfInjury = cache(
     if (!item || !latestVersion || !latestVersion.active) notFound();
 
     return { success: true, data: toDegreeOfInjury(item.id, latestVersion) };
-  },
-);
-
-export const getDegreeOfInjuryVersions = cache(
-  async (id: number): Promise<ActionResponse<DegreeOfInjuryVersion[]>> => {
-    if (!(await hasPermissions({ "degree-of-injury": ["read"] }))) forbidden();
-
-    let item;
-
-    try {
-      item = await prisma.degreeOfInjury.findUnique({
-        where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            include: {
-              updater: true,
-            },
-          },
-        },
-      });
-    } catch (error) {
-      return {
-        success: false,
-        data: {
-          message: "Error al obtener el historial de el grado de lesión",
-          errors: [error],
-        },
-      };
-    }
-
-    if (!item) notFound();
-
-    return { success: true, data: item.versions };
   },
 );

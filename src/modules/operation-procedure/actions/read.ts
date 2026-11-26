@@ -9,7 +9,6 @@ import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type {
   OperationProcedure,
-  OperationProcedureVersion,
   OperationProcedureWithCount,
 } from "@/modules/operation-procedure/types";
 import { toOperationProcedure } from "@/modules/operation-procedure/util";
@@ -127,39 +126,5 @@ export const getOperationProcedure = cache(
     if (!item || !latestVersion || !latestVersion.active) notFound();
 
     return { success: true, data: toOperationProcedure(item.id, latestVersion) };
-  },
-);
-
-export const getOperationProcedureVersions = cache(
-  async (id: number): Promise<ActionResponse<OperationProcedureVersion[]>> => {
-    if (!(await hasPermissions({ "operation-procedure": ["read"] }))) forbidden();
-
-    let item;
-
-    try {
-      item = await prisma.operationProcedure.findUnique({
-        where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            include: {
-              updater: true,
-            },
-          },
-        },
-      });
-    } catch (error) {
-      return {
-        success: false,
-        data: {
-          message: "Error al obtener el historial de el procedimiento de operación",
-          errors: [error],
-        },
-      };
-    }
-
-    if (!item) notFound();
-
-    return { success: true, data: item.versions };
   },
 );
