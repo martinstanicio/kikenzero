@@ -8,7 +8,9 @@ import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { createPotentialHarm } from "@/modules/potential-harm/actions/create";
+import { deactivatePotentialHarm } from "@/modules/potential-harm/actions/deactivate";
 import { deletePotentialHarm } from "@/modules/potential-harm/actions/delete";
+import { reactivatePotentialHarm } from "@/modules/potential-harm/actions/reactivate";
 import { getPotentialHarmsWithCount } from "@/modules/potential-harm/actions/read";
 import { updatePotentialHarm } from "@/modules/potential-harm/actions/update";
 import type { PotentialHarmForm } from "@/modules/potential-harm/types";
@@ -21,16 +23,20 @@ export const metadata: Metadata = {
 export default async function PotentialHarmConfigPage() {
   if (!(await hasPermissions({ "potential-harm": ["read"] }))) forbidden();
 
-  const [canCreate, canUpdate, canDelete, response] = await Promise.all([
-    hasPermissions({ "potential-harm": ["create"] }),
-    hasPermissions({ "potential-harm": ["update"] }),
-    hasPermissions({ "potential-harm": ["delete"] }),
-    getPotentialHarmsWithCount(),
-  ]);
+  const [canCreate, canUpdate, canDeactivate, canReactivate, canDelete, response] =
+    await Promise.all([
+      hasPermissions({ "potential-harm": ["create"] }),
+      hasPermissions({ "potential-harm": ["update"] }),
+      hasPermissions({ "potential-harm": ["delete"] }),
+      hasPermissions({ "potential-harm": ["deactivate"] }),
+      hasPermissions({ "potential-harm": ["reactivate"] }),
+      getPotentialHarmsWithCount(),
+    ]);
 
   const initialData = response.success
     ? response.data.map((item) => ({
         id: item.id,
+        active: item.active,
         description: item.description,
         usageCount: item._count.quickObservations + item._count.risks,
       }))
@@ -65,7 +71,11 @@ export default async function PotentialHarmConfigPage() {
         canDelete={canDelete}
         canUpdate={canUpdate}
         createAction={createPotentialHarm}
+        canDeactivate={canDeactivate}
+        canReactivate={canReactivate}
+        deactivateAction={deactivatePotentialHarm}
         deleteAction={deletePotentialHarm}
+        reactivateAction={reactivatePotentialHarm}
         entityLabel={{
           singular: "daño potencial",
           article: "el",

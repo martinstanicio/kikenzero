@@ -8,7 +8,9 @@ import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { createYokotenRank } from "@/modules/yokoten-rank/actions/create";
+import { deactivateYokotenRank } from "@/modules/yokoten-rank/actions/deactivate";
 import { deleteYokotenRank } from "@/modules/yokoten-rank/actions/delete";
+import { reactivateYokotenRank } from "@/modules/yokoten-rank/actions/reactivate";
 import { getYokotenRanksWithCount } from "@/modules/yokoten-rank/actions/read";
 import { updateYokotenRank } from "@/modules/yokoten-rank/actions/update";
 import type { YokotenRankForm } from "@/modules/yokoten-rank/types";
@@ -21,16 +23,20 @@ export const metadata: Metadata = {
 export default async function YokotenRankConfigPage() {
   if (!(await hasPermissions({ "yokoten-rank": ["read"] }))) forbidden();
 
-  const [canCreate, canUpdate, canDelete, response] = await Promise.all([
-    hasPermissions({ "yokoten-rank": ["create"] }),
-    hasPermissions({ "yokoten-rank": ["update"] }),
-    hasPermissions({ "yokoten-rank": ["delete"] }),
-    getYokotenRanksWithCount(),
-  ]);
+  const [canCreate, canUpdate, canDeactivate, canReactivate, canDelete, response] =
+    await Promise.all([
+      hasPermissions({ "yokoten-rank": ["create"] }),
+      hasPermissions({ "yokoten-rank": ["update"] }),
+      hasPermissions({ "yokoten-rank": ["delete"] }),
+      hasPermissions({ "yokoten-rank": ["deactivate"] }),
+      hasPermissions({ "yokoten-rank": ["reactivate"] }),
+      getYokotenRanksWithCount(),
+    ]);
 
   const initialData = response.success
     ? response.data.map((item) => ({
         id: item.id,
+        active: item.active,
         name: item.name,
         usageCount: item._count.incidents,
       }))
@@ -64,7 +70,11 @@ export default async function YokotenRankConfigPage() {
         canDelete={canDelete}
         canUpdate={canUpdate}
         createAction={createYokotenRank}
+        canDeactivate={canDeactivate}
+        canReactivate={canReactivate}
+        deactivateAction={deactivateYokotenRank}
         deleteAction={deleteYokotenRank}
+        reactivateAction={reactivateYokotenRank}
         entityLabel={{
           singular: "rango de yokoten",
           article: "el",

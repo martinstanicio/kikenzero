@@ -42,7 +42,7 @@ export function ExternalPersonIntroduction({
 
         <CardAction>
           <Badge variant={active ? "success" : "destructive"}>
-            {active ? "Activa" : "Eliminada"}
+            {active ? "Activa" : "Desactivada"}
           </Badge>
         </CardAction>
       </CardHeader>

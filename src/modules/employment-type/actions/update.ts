@@ -48,7 +48,7 @@ export const updateEmploymentType = async (
           return {
             success: false,
             data: {
-              message: "No se puede modificar el tipo de empleo si se encuentra eliminado",
+              message: "No se puede modificar el tipo de empleo si se encuentra desactivado",
               errors: [],
             },
           };

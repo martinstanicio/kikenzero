@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
-import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
@@ -15,15 +14,23 @@ export const deletePotentialHarm = async (id: number): Promise<ActionResponse<Po
   if (!(await hasPermissions({ "potential-harm": ["delete"] }))) forbidden();
 
   try {
-    const user = await getCurrentUser();
-
     const result = await prisma.$transaction(async (tx): Promise<ActionResponse<PotentialHarm>> => {
-      const latestVersion = await tx.potentialHarmVersion.findFirst({
-        where: { potentialHarmId: id },
-        orderBy: LATEST_VERSION_ORDER_BY,
+      const entity = await tx.potentialHarm.findUnique({
+        where: { id },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
+          _count: {
+            select: { quickObservations: true, risks: true },
+          },
+        },
       });
 
-      if (!latestVersion) {
+      const latestVersion = entity?.versions[0];
+
+      if (!entity || !latestVersion) {
         return {
           success: false,
           data: {
@@ -33,29 +40,25 @@ export const deletePotentialHarm = async (id: number): Promise<ActionResponse<Po
         };
       }
 
-      if (!latestVersion.active) {
+      const usageCount = entity._count.quickObservations + entity._count.risks;
+
+      if (usageCount > 0) {
         return {
           success: false,
           data: {
-            message: "El registro ya se encuentra eliminado",
+            message:
+              "No se puede eliminar el daño potencial porque está referenciado por otros registros.",
             errors: [],
           },
         };
       }
 
-      const deletedVersion = await tx.potentialHarmVersion.create({
-        data: {
-          potentialHarmId: id,
-          description: latestVersion.description,
-          active: false,
-          updatedAt: new Date(),
-          updatedBy: Number(user.id),
-        },
-      });
+      await tx.potentialHarmVersion.deleteMany({ where: { potentialHarmId: id } });
+      await tx.potentialHarm.delete({ where: { id } });
 
       return {
         success: true,
-        data: toPotentialHarm(id, deletedVersion),
+        data: toPotentialHarm(id, latestVersion),
       };
     });
 

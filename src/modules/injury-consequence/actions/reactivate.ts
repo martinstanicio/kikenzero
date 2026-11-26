@@ -8,21 +8,21 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
-import type { WorkClassification } from "@/modules/work-classification/types";
-import { toWorkClassification } from "@/modules/work-classification/util";
+import type { InjuryConsequence } from "@/modules/injury-consequence/types";
+import { toInjuryConsequence } from "@/modules/injury-consequence/util";
 
-export const restoreWorkClassification = async (
+export const reactivateInjuryConsequence = async (
   id: number,
-): Promise<ActionResponse<WorkClassification>> => {
-  if (!(await hasPermissions({ "work-classification": ["restore"] }))) forbidden();
+): Promise<ActionResponse<InjuryConsequence>> => {
+  if (!(await hasPermissions({ "injury-consequence": ["reactivate"] }))) forbidden();
 
   try {
     const user = await getCurrentUser();
 
     const result = await prisma.$transaction(
-      async (tx): Promise<ActionResponse<WorkClassification>> => {
-        const latestVersion = await tx.workClassificationVersion.findFirst({
-          where: { workClassificationId: id },
+      async (tx): Promise<ActionResponse<InjuryConsequence>> => {
+        const latestVersion = await tx.injuryConsequenceVersion.findFirst({
+          where: { injuryConsequenceId: id },
           orderBy: LATEST_VERSION_ORDER_BY,
         });
 
@@ -40,13 +40,13 @@ export const restoreWorkClassification = async (
           return {
             success: false,
             data: {
-              message: "El registro ya se encuentra activo",
+              message: "El registro ya se encuentra activa",
               errors: [],
             },
           };
         }
 
-        const otherItems = await tx.workClassification.findMany({
+        const otherItems = await tx.injuryConsequence.findMany({
           where: { id: { not: id } },
           include: {
             versions: {
@@ -57,23 +57,24 @@ export const restoreWorkClassification = async (
         });
 
         const hasDuplicate = otherItems.some(
-          (item) => item.versions[0]?.active && item.versions[0].name === latestVersion.name,
+          (item) =>
+            item.versions[0]?.active && item.versions[0].description === latestVersion.description,
         );
 
         if (hasDuplicate) {
           return {
             success: false,
             data: {
-              message: `Ya existe otro registro activo con el nombre "${latestVersion.name}".`,
+              message: `Ya existe otro registro activo con el descripción "${latestVersion.description}".`,
               errors: [],
             },
           };
         }
 
-        const restoredVersion = await tx.workClassificationVersion.create({
+        const reactivatedVersion = await tx.injuryConsequenceVersion.create({
           data: {
-            workClassificationId: id,
-            name: latestVersion.name,
+            injuryConsequenceId: id,
+            description: latestVersion.description,
             active: true,
             updatedAt: new Date(),
             updatedBy: Number(user.id),
@@ -82,22 +83,21 @@ export const restoreWorkClassification = async (
 
         return {
           success: true,
-          data: toWorkClassification(id, restoredVersion),
+          data: toInjuryConsequence(id, reactivatedVersion),
         };
       },
     );
 
     if (!result.success) return result;
 
-    revalidatePath("/config/clasificaciones-de-trabajo");
-    revalidatePath("/incidentes/nuevo");
+    revalidatePath("/config/consecuencias-de-lesion");
 
     return result;
   } catch (error) {
     return {
       success: false,
       data: {
-        message: "Error al reactivar la clasificación de trabajo",
+        message: "Error al reactivar la consecuencia de lesión",
         errors: [error],
       },
     };

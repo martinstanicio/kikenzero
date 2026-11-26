@@ -29,5 +29,6 @@ export const workClassificationFormSchema = z.object({
 export type WorkClassificationForm = z.infer<typeof workClassificationFormSchema>;
 
 export type WorkClassificationWithCount = WorkClassification & {
+  active: boolean;
   _count: { incidents: number };
 };

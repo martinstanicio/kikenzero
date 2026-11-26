@@ -8,7 +8,9 @@ import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { createDepartment } from "@/modules/department/actions/create";
+import { deactivateDepartment } from "@/modules/department/actions/deactivate";
 import { deleteDepartment } from "@/modules/department/actions/delete";
+import { reactivateDepartment } from "@/modules/department/actions/reactivate";
 import { getDepartmentsWithCount } from "@/modules/department/actions/read";
 import { updateDepartment } from "@/modules/department/actions/update";
 import type { DepartmentForm } from "@/modules/department/types";
@@ -21,16 +23,20 @@ export const metadata: Metadata = {
 export default async function DepartmentsConfigPage() {
   if (!(await hasPermissions({ department: ["read"] }))) forbidden();
 
-  const [canCreate, canUpdate, canDelete, response] = await Promise.all([
-    hasPermissions({ department: ["create"] }),
-    hasPermissions({ department: ["update"] }),
-    hasPermissions({ department: ["delete"] }),
-    getDepartmentsWithCount(),
-  ]);
+  const [canCreate, canUpdate, canDeactivate, canReactivate, canDelete, response] =
+    await Promise.all([
+      hasPermissions({ department: ["create"] }),
+      hasPermissions({ department: ["update"] }),
+      hasPermissions({ department: ["delete"] }),
+      hasPermissions({ department: ["deactivate"] }),
+      hasPermissions({ department: ["reactivate"] }),
+      getDepartmentsWithCount(),
+    ]);
 
   const initialData = response.success
     ? response.data.map((item) => ({
         id: item.id,
+        active: item.active,
         code: item.code,
         name: item.name,
         usageCount: item._count.incidents + item._count.quickObservations,
@@ -65,7 +71,11 @@ export default async function DepartmentsConfigPage() {
         canDelete={canDelete}
         canUpdate={canUpdate}
         createAction={createDepartment}
+        canDeactivate={canDeactivate}
+        canReactivate={canReactivate}
+        deactivateAction={deactivateDepartment}
         deleteAction={deleteDepartment}
+        reactivateAction={reactivateDepartment}
         entityLabel={{
           singular: "departamento",
           article: "el",

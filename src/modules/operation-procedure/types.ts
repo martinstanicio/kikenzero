@@ -29,5 +29,6 @@ export const operationProcedureFormSchema = z.object({
 export type OperationProcedureForm = z.infer<typeof operationProcedureFormSchema>;
 
 export type OperationProcedureWithCount = OperationProcedure & {
+  active: boolean;
   _count: { incidents: number };
 };

@@ -28,7 +28,8 @@ import { getJobTypes } from "@/modules/job-type/actions/read";
 import { toJobType } from "@/modules/job-type/util";
 import { getOperationProcedures } from "@/modules/operation-procedure/actions/read";
 import { toOperationProcedure } from "@/modules/operation-procedure/util";
-import { getActiveSeverities } from "@/modules/severity/actions/read";
+import { getSeverities } from "@/modules/severity/actions/read";
+import { toSeverity } from "@/modules/severity/util";
 import { getShopAxes } from "@/modules/shop-axis/actions/read";
 import { toShopAxis } from "@/modules/shop-axis/util";
 import { getWorkClassifications } from "@/modules/work-classification/actions/read";
@@ -47,7 +48,14 @@ export const getIncidents = cache(
         where: { deletedAt: null },
         include: {
           creator: { include: { roles: true } },
-          severity: true,
+          severity: {
+            include: {
+              versions: {
+                orderBy: LATEST_VERSION_ORDER_BY,
+                take: 1,
+              },
+            },
+          },
           involvedEmployees: { include: { roles: true } },
           involvedExternalPeople: {
             include: {
@@ -79,6 +87,9 @@ export const getIncidents = cache(
           department: latestDepartmentVersion
             ? toDepartment(incident.department.id, latestDepartmentVersion)
             : { id: incident.department.id, code: "", name: "" },
+          severity: incident.severity?.versions[0]
+            ? toSeverity(incident.severity.id, incident.severity.versions[0])
+            : null,
           involvedExternalPeople: incident.involvedExternalPeople.flatMap((externalPerson) => {
             const latestVersion = externalPerson.versions[0];
             if (!latestVersion) return [];
@@ -113,7 +124,14 @@ export const getIncident = cache(
         include: {
           creator: { include: { roles: true } },
           deleter: { include: { roles: true } },
-          severity: true,
+          severity: {
+            include: {
+              versions: {
+                orderBy: LATEST_VERSION_ORDER_BY,
+                take: 1,
+              },
+            },
+          },
           department: {
             include: {
               versions: {
@@ -235,6 +253,9 @@ export const getIncident = cache(
       department: latestDepartmentVersion
         ? toDepartment(incident.department.id, latestDepartmentVersion)
         : { id: incident.department.id, code: "", name: "" },
+      severity: incident.severity?.versions[0]
+        ? toSeverity(incident.severity.id, incident.severity.versions[0])
+        : null,
       involvedExternalPeople: incident.involvedExternalPeople.flatMap((externalPerson) => {
         const latestVersion = externalPerson.versions[0];
         if (!latestVersion) return [];
@@ -330,7 +351,7 @@ export const getIncidentFormData = cache(async (): Promise<ActionResponse<Incide
   ] = await Promise.all([
     getEmployees(),
     getExternalPeople(),
-    getActiveSeverities(),
+    getSeverities(),
     getShopAxes(),
     getOperationProcedures(),
     getWorkClassifications(),

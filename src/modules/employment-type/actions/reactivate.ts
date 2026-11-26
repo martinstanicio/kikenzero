@@ -8,21 +8,21 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
-import type { InjuryConsequence } from "@/modules/injury-consequence/types";
-import { toInjuryConsequence } from "@/modules/injury-consequence/util";
+import type { EmploymentType } from "@/modules/employment-type/types";
+import { toEmploymentType } from "@/modules/employment-type/util";
 
-export const restoreInjuryConsequence = async (
+export const reactivateEmploymentType = async (
   id: number,
-): Promise<ActionResponse<InjuryConsequence>> => {
-  if (!(await hasPermissions({ "injury-consequence": ["restore"] }))) forbidden();
+): Promise<ActionResponse<EmploymentType>> => {
+  if (!(await hasPermissions({ "employment-type": ["reactivate"] }))) forbidden();
 
   try {
     const user = await getCurrentUser();
 
     const result = await prisma.$transaction(
-      async (tx): Promise<ActionResponse<InjuryConsequence>> => {
-        const latestVersion = await tx.injuryConsequenceVersion.findFirst({
-          where: { injuryConsequenceId: id },
+      async (tx): Promise<ActionResponse<EmploymentType>> => {
+        const latestVersion = await tx.employmentTypeVersion.findFirst({
+          where: { employmentTypeId: id },
           orderBy: LATEST_VERSION_ORDER_BY,
         });
 
@@ -46,7 +46,7 @@ export const restoreInjuryConsequence = async (
           };
         }
 
-        const otherItems = await tx.injuryConsequence.findMany({
+        const otherItems = await tx.employmentType.findMany({
           where: { id: { not: id } },
           include: {
             versions: {
@@ -57,24 +57,23 @@ export const restoreInjuryConsequence = async (
         });
 
         const hasDuplicate = otherItems.some(
-          (item) =>
-            item.versions[0]?.active && item.versions[0].description === latestVersion.description,
+          (item) => item.versions[0]?.active && item.versions[0].name === latestVersion.name,
         );
 
         if (hasDuplicate) {
           return {
             success: false,
             data: {
-              message: `Ya existe otro registro activo con el descripción "${latestVersion.description}".`,
+              message: `Ya existe otro registro activo con el nombre "${latestVersion.name}".`,
               errors: [],
             },
           };
         }
 
-        const restoredVersion = await tx.injuryConsequenceVersion.create({
+        const reactivatedVersion = await tx.employmentTypeVersion.create({
           data: {
-            injuryConsequenceId: id,
-            description: latestVersion.description,
+            employmentTypeId: id,
+            name: latestVersion.name,
             active: true,
             updatedAt: new Date(),
             updatedBy: Number(user.id),
@@ -83,21 +82,22 @@ export const restoreInjuryConsequence = async (
 
         return {
           success: true,
-          data: toInjuryConsequence(id, restoredVersion),
+          data: toEmploymentType(id, reactivatedVersion),
         };
       },
     );
 
     if (!result.success) return result;
 
-    revalidatePath("/config/consecuencias-de-lesion");
+    revalidatePath("/config/tipos-de-empleo");
+    revalidatePath("/incidentes/nuevo");
 
     return result;
   } catch (error) {
     return {
       success: false,
       data: {
-        message: "Error al reactivar la consecuencia de lesión",
+        message: "Error al reactivar el tipo de empleo",
         errors: [error],
       },
     };

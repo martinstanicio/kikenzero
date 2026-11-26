@@ -8,7 +8,9 @@ import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { createOperationProcedure } from "@/modules/operation-procedure/actions/create";
+import { deactivateOperationProcedure } from "@/modules/operation-procedure/actions/deactivate";
 import { deleteOperationProcedure } from "@/modules/operation-procedure/actions/delete";
+import { reactivateOperationProcedure } from "@/modules/operation-procedure/actions/reactivate";
 import { getOperationProceduresWithCount } from "@/modules/operation-procedure/actions/read";
 import { updateOperationProcedure } from "@/modules/operation-procedure/actions/update";
 import type { OperationProcedureForm } from "@/modules/operation-procedure/types";
@@ -21,16 +23,20 @@ export const metadata: Metadata = {
 export default async function OperationProcedureConfigPage() {
   if (!(await hasPermissions({ "operation-procedure": ["read"] }))) forbidden();
 
-  const [canCreate, canUpdate, canDelete, response] = await Promise.all([
-    hasPermissions({ "operation-procedure": ["create"] }),
-    hasPermissions({ "operation-procedure": ["update"] }),
-    hasPermissions({ "operation-procedure": ["delete"] }),
-    getOperationProceduresWithCount(),
-  ]);
+  const [canCreate, canUpdate, canDeactivate, canReactivate, canDelete, response] =
+    await Promise.all([
+      hasPermissions({ "operation-procedure": ["create"] }),
+      hasPermissions({ "operation-procedure": ["update"] }),
+      hasPermissions({ "operation-procedure": ["delete"] }),
+      hasPermissions({ "operation-procedure": ["deactivate"] }),
+      hasPermissions({ "operation-procedure": ["reactivate"] }),
+      getOperationProceduresWithCount(),
+    ]);
 
   const initialData = response.success
     ? response.data.map((item) => ({
         id: item.id,
+        active: item.active,
         name: item.name,
         usageCount: item._count.incidents,
       }))
@@ -64,7 +70,11 @@ export default async function OperationProcedureConfigPage() {
         canDelete={canDelete}
         canUpdate={canUpdate}
         createAction={createOperationProcedure}
+        canDeactivate={canDeactivate}
+        canReactivate={canReactivate}
+        deactivateAction={deactivateOperationProcedure}
         deleteAction={deleteOperationProcedure}
+        reactivateAction={reactivateOperationProcedure}
         entityLabel={{
           singular: "procedimiento de operación",
           article: "el",

@@ -27,17 +27,15 @@ import {
 } from "@/components/ui/pagination";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type {
-  IncidentWithCreatorDepartmentInvolvedPeopleSeverity,
-  Severity,
-} from "@/modules/incident/types";
+import type { IncidentWithCreatorDepartmentInvolvedPeopleSeverity } from "@/modules/incident/types";
+import type { SeverityWithCount } from "@/modules/severity/types";
 
 const ITEMS_PER_PAGE = 9;
 
 type IncidentListProps = {
   canCreate: boolean;
   incidents: IncidentWithCreatorDepartmentInvolvedPeopleSeverity[];
-  severities: Severity[];
+  severities: SeverityWithCount[];
 };
 
 export function IncidentList({ canCreate, incidents, severities }: IncidentListProps) {

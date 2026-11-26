@@ -8,21 +8,21 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
-import type { PersonalProtectiveEquipment } from "@/modules/personal-protective-equipment/types";
-import { toPersonalProtectiveEquipment } from "@/modules/personal-protective-equipment/util";
+import type { DegreeOfInjury } from "@/modules/degree-of-injury/types";
+import { toDegreeOfInjury } from "@/modules/degree-of-injury/util";
 
-export const restorePersonalProtectiveEquipment = async (
+export const reactivateDegreeOfInjury = async (
   id: number,
-): Promise<ActionResponse<PersonalProtectiveEquipment>> => {
-  if (!(await hasPermissions({ "personal-protective-equipment": ["restore"] }))) forbidden();
+): Promise<ActionResponse<DegreeOfInjury>> => {
+  if (!(await hasPermissions({ "degree-of-injury": ["reactivate"] }))) forbidden();
 
   try {
     const user = await getCurrentUser();
 
     const result = await prisma.$transaction(
-      async (tx): Promise<ActionResponse<PersonalProtectiveEquipment>> => {
-        const latestVersion = await tx.personalProtectiveEquipmentVersion.findFirst({
-          where: { personalProtectiveEquipmentId: id },
+      async (tx): Promise<ActionResponse<DegreeOfInjury>> => {
+        const latestVersion = await tx.degreeOfInjuryVersion.findFirst({
+          where: { degreeOfInjuryId: id },
           orderBy: LATEST_VERSION_ORDER_BY,
         });
 
@@ -46,7 +46,7 @@ export const restorePersonalProtectiveEquipment = async (
           };
         }
 
-        const otherItems = await tx.personalProtectiveEquipment.findMany({
+        const otherItems = await tx.degreeOfInjury.findMany({
           where: { id: { not: id } },
           include: {
             versions: {
@@ -70,9 +70,9 @@ export const restorePersonalProtectiveEquipment = async (
           };
         }
 
-        const restoredVersion = await tx.personalProtectiveEquipmentVersion.create({
+        const reactivatedVersion = await tx.degreeOfInjuryVersion.create({
           data: {
-            personalProtectiveEquipmentId: id,
+            degreeOfInjuryId: id,
             name: latestVersion.name,
             active: true,
             updatedAt: new Date(),
@@ -82,21 +82,22 @@ export const restorePersonalProtectiveEquipment = async (
 
         return {
           success: true,
-          data: toPersonalProtectiveEquipment(id, restoredVersion),
+          data: toDegreeOfInjury(id, reactivatedVersion),
         };
       },
     );
 
     if (!result.success) return result;
 
-    revalidatePath("/config/elementos-de-proteccion-personal");
+    revalidatePath("/config/grados-de-lesion");
+    revalidatePath("/incidentes/nuevo");
 
     return result;
   } catch (error) {
     return {
       success: false,
       data: {
-        message: "Error al reactivar el elemento de protección personal",
+        message: "Error al reactivar el grado de lesión",
         errors: [error],
       },
     };

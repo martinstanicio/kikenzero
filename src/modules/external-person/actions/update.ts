@@ -48,7 +48,7 @@ export const updateExternalPerson = async (
           return {
             success: false,
             data: {
-              message: "No se puede modificar una persona externa eliminada",
+              message: "No se puede modificar una persona externa desactivada",
               errors: [],
             },
           };

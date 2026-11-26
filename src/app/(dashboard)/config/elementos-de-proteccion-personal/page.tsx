@@ -8,7 +8,9 @@ import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { createPersonalProtectiveEquipment } from "@/modules/personal-protective-equipment/actions/create";
+import { deactivatePersonalProtectiveEquipment } from "@/modules/personal-protective-equipment/actions/deactivate";
 import { deletePersonalProtectiveEquipment } from "@/modules/personal-protective-equipment/actions/delete";
+import { reactivatePersonalProtectiveEquipment } from "@/modules/personal-protective-equipment/actions/reactivate";
 import { getPersonalProtectiveEquipmentsWithCount } from "@/modules/personal-protective-equipment/actions/read";
 import { updatePersonalProtectiveEquipment } from "@/modules/personal-protective-equipment/actions/update";
 import type { PersonalProtectiveEquipmentForm } from "@/modules/personal-protective-equipment/types";
@@ -21,16 +23,20 @@ export const metadata: Metadata = {
 export default async function PersonalProtectiveEquipmentConfigPage() {
   if (!(await hasPermissions({ "personal-protective-equipment": ["read"] }))) forbidden();
 
-  const [canCreate, canUpdate, canDelete, response] = await Promise.all([
-    hasPermissions({ "personal-protective-equipment": ["create"] }),
-    hasPermissions({ "personal-protective-equipment": ["update"] }),
-    hasPermissions({ "personal-protective-equipment": ["delete"] }),
-    getPersonalProtectiveEquipmentsWithCount(),
-  ]);
+  const [canCreate, canUpdate, canDeactivate, canReactivate, canDelete, response] =
+    await Promise.all([
+      hasPermissions({ "personal-protective-equipment": ["create"] }),
+      hasPermissions({ "personal-protective-equipment": ["update"] }),
+      hasPermissions({ "personal-protective-equipment": ["delete"] }),
+      hasPermissions({ "personal-protective-equipment": ["deactivate"] }),
+      hasPermissions({ "personal-protective-equipment": ["reactivate"] }),
+      getPersonalProtectiveEquipmentsWithCount(),
+    ]);
 
   const initialData = response.success
     ? response.data.map((item) => ({
         id: item.id,
+        active: item.active,
         name: item.name,
         usageCount: item._count.risks,
       }))
@@ -64,7 +70,11 @@ export default async function PersonalProtectiveEquipmentConfigPage() {
         canDelete={canDelete}
         canUpdate={canUpdate}
         createAction={createPersonalProtectiveEquipment}
+        canDeactivate={canDeactivate}
+        canReactivate={canReactivate}
+        deactivateAction={deactivatePersonalProtectiveEquipment}
         deleteAction={deletePersonalProtectiveEquipment}
+        reactivateAction={reactivatePersonalProtectiveEquipment}
         entityLabel={{
           singular: "elemento de protección personal",
           article: "el",

@@ -26,5 +26,6 @@ export const jobTypeFormSchema = z.object({
 export type JobTypeForm = z.infer<typeof jobTypeFormSchema>;
 
 export type JobTypeWithCount = JobType & {
+  active: boolean;
   _count: { incidents: number };
 };

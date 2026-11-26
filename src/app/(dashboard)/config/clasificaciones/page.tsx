@@ -8,7 +8,9 @@ import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { createClassification } from "@/modules/classification/actions/create";
+import { deactivateClassification } from "@/modules/classification/actions/deactivate";
 import { deleteClassification } from "@/modules/classification/actions/delete";
+import { reactivateClassification } from "@/modules/classification/actions/reactivate";
 import { getClassificationsWithCount } from "@/modules/classification/actions/read";
 import { updateClassification } from "@/modules/classification/actions/update";
 import type { ClassificationForm } from "@/modules/classification/types";
@@ -21,16 +23,20 @@ export const metadata: Metadata = {
 export default async function ClassificationsConfigPage() {
   if (!(await hasPermissions({ classification: ["read"] }))) forbidden();
 
-  const [canCreate, canUpdate, canDelete, response] = await Promise.all([
-    hasPermissions({ classification: ["create"] }),
-    hasPermissions({ classification: ["update"] }),
-    hasPermissions({ classification: ["delete"] }),
-    getClassificationsWithCount(),
-  ]);
+  const [canCreate, canUpdate, canDeactivate, canReactivate, canDelete, response] =
+    await Promise.all([
+      hasPermissions({ classification: ["create"] }),
+      hasPermissions({ classification: ["update"] }),
+      hasPermissions({ classification: ["delete"] }),
+      hasPermissions({ classification: ["deactivate"] }),
+      hasPermissions({ classification: ["reactivate"] }),
+      getClassificationsWithCount(),
+    ]);
 
   const initialData = response.success
     ? response.data.map((item) => ({
         id: item.id,
+        active: item.active,
         name: item.name,
         usageCount: item._count.incidents,
       }))
@@ -64,7 +70,11 @@ export default async function ClassificationsConfigPage() {
         canDelete={canDelete}
         canUpdate={canUpdate}
         createAction={createClassification}
+        canDeactivate={canDeactivate}
+        canReactivate={canReactivate}
+        deactivateAction={deactivateClassification}
         deleteAction={deleteClassification}
+        reactivateAction={reactivateClassification}
         entityLabel={{
           singular: "clasificación",
           article: "la",

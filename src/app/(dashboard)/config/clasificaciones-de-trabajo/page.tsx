@@ -8,7 +8,9 @@ import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { createWorkClassification } from "@/modules/work-classification/actions/create";
+import { deactivateWorkClassification } from "@/modules/work-classification/actions/deactivate";
 import { deleteWorkClassification } from "@/modules/work-classification/actions/delete";
+import { reactivateWorkClassification } from "@/modules/work-classification/actions/reactivate";
 import { getWorkClassificationsWithCount } from "@/modules/work-classification/actions/read";
 import { updateWorkClassification } from "@/modules/work-classification/actions/update";
 import type { WorkClassificationForm } from "@/modules/work-classification/types";
@@ -21,16 +23,20 @@ export const metadata: Metadata = {
 export default async function WorkClassificationConfigPage() {
   if (!(await hasPermissions({ "work-classification": ["read"] }))) forbidden();
 
-  const [canCreate, canUpdate, canDelete, response] = await Promise.all([
-    hasPermissions({ "work-classification": ["create"] }),
-    hasPermissions({ "work-classification": ["update"] }),
-    hasPermissions({ "work-classification": ["delete"] }),
-    getWorkClassificationsWithCount(),
-  ]);
+  const [canCreate, canUpdate, canDeactivate, canReactivate, canDelete, response] =
+    await Promise.all([
+      hasPermissions({ "work-classification": ["create"] }),
+      hasPermissions({ "work-classification": ["update"] }),
+      hasPermissions({ "work-classification": ["delete"] }),
+      hasPermissions({ "work-classification": ["deactivate"] }),
+      hasPermissions({ "work-classification": ["reactivate"] }),
+      getWorkClassificationsWithCount(),
+    ]);
 
   const initialData = response.success
     ? response.data.map((item) => ({
         id: item.id,
+        active: item.active,
         name: item.name,
         usageCount: item._count.incidents,
       }))
@@ -64,7 +70,11 @@ export default async function WorkClassificationConfigPage() {
         canDelete={canDelete}
         canUpdate={canUpdate}
         createAction={createWorkClassification}
+        canDeactivate={canDeactivate}
+        canReactivate={canReactivate}
+        deactivateAction={deactivateWorkClassification}
         deleteAction={deleteWorkClassification}
+        reactivateAction={reactivateWorkClassification}
         entityLabel={{
           singular: "clasificación de trabajo",
           article: "la",

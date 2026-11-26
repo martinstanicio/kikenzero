@@ -8,21 +8,21 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
-import type { EmploymentType } from "@/modules/employment-type/types";
-import { toEmploymentType } from "@/modules/employment-type/util";
+import type { WorkClassification } from "@/modules/work-classification/types";
+import { toWorkClassification } from "@/modules/work-classification/util";
 
-export const restoreEmploymentType = async (
+export const reactivateWorkClassification = async (
   id: number,
-): Promise<ActionResponse<EmploymentType>> => {
-  if (!(await hasPermissions({ "employment-type": ["restore"] }))) forbidden();
+): Promise<ActionResponse<WorkClassification>> => {
+  if (!(await hasPermissions({ "work-classification": ["reactivate"] }))) forbidden();
 
   try {
     const user = await getCurrentUser();
 
     const result = await prisma.$transaction(
-      async (tx): Promise<ActionResponse<EmploymentType>> => {
-        const latestVersion = await tx.employmentTypeVersion.findFirst({
-          where: { employmentTypeId: id },
+      async (tx): Promise<ActionResponse<WorkClassification>> => {
+        const latestVersion = await tx.workClassificationVersion.findFirst({
+          where: { workClassificationId: id },
           orderBy: LATEST_VERSION_ORDER_BY,
         });
 
@@ -40,13 +40,13 @@ export const restoreEmploymentType = async (
           return {
             success: false,
             data: {
-              message: "El registro ya se encuentra activo",
+              message: "El registro ya se encuentra activa",
               errors: [],
             },
           };
         }
 
-        const otherItems = await tx.employmentType.findMany({
+        const otherItems = await tx.workClassification.findMany({
           where: { id: { not: id } },
           include: {
             versions: {
@@ -70,9 +70,9 @@ export const restoreEmploymentType = async (
           };
         }
 
-        const restoredVersion = await tx.employmentTypeVersion.create({
+        const reactivatedVersion = await tx.workClassificationVersion.create({
           data: {
-            employmentTypeId: id,
+            workClassificationId: id,
             name: latestVersion.name,
             active: true,
             updatedAt: new Date(),
@@ -82,14 +82,14 @@ export const restoreEmploymentType = async (
 
         return {
           success: true,
-          data: toEmploymentType(id, restoredVersion),
+          data: toWorkClassification(id, reactivatedVersion),
         };
       },
     );
 
     if (!result.success) return result;
 
-    revalidatePath("/config/tipos-de-empleo");
+    revalidatePath("/config/clasificaciones-de-trabajo");
     revalidatePath("/incidentes/nuevo");
 
     return result;
@@ -97,7 +97,7 @@ export const restoreEmploymentType = async (
     return {
       success: false,
       data: {
-        message: "Error al reactivar el tipo de empleo",
+        message: "Error al reactivar la clasificación de trabajo",
         errors: [error],
       },
     };

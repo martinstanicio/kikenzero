@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
-import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
@@ -15,16 +14,24 @@ export const deleteEmploymentType = async (id: number): Promise<ActionResponse<E
   if (!(await hasPermissions({ "employment-type": ["delete"] }))) forbidden();
 
   try {
-    const user = await getCurrentUser();
-
     const result = await prisma.$transaction(
       async (tx): Promise<ActionResponse<EmploymentType>> => {
-        const latestVersion = await tx.employmentTypeVersion.findFirst({
-          where: { employmentTypeId: id },
-          orderBy: LATEST_VERSION_ORDER_BY,
+        const entity = await tx.employmentType.findUnique({
+          where: { id },
+          include: {
+            versions: {
+              orderBy: LATEST_VERSION_ORDER_BY,
+              take: 1,
+            },
+            _count: {
+              select: { incidents: true },
+            },
+          },
         });
 
-        if (!latestVersion) {
+        const latestVersion = entity?.versions[0];
+
+        if (!entity || !latestVersion) {
           return {
             success: false,
             data: {
@@ -34,29 +41,25 @@ export const deleteEmploymentType = async (id: number): Promise<ActionResponse<E
           };
         }
 
-        if (!latestVersion.active) {
+        const usageCount = entity._count.incidents;
+
+        if (usageCount > 0) {
           return {
             success: false,
             data: {
-              message: "El registro ya se encuentra eliminado",
+              message:
+                "No se puede eliminar el tipo de empleo porque está referenciado por otros registros.",
               errors: [],
             },
           };
         }
 
-        const deletedVersion = await tx.employmentTypeVersion.create({
-          data: {
-            employmentTypeId: id,
-            name: latestVersion.name,
-            active: false,
-            updatedAt: new Date(),
-            updatedBy: Number(user.id),
-          },
-        });
+        await tx.employmentTypeVersion.deleteMany({ where: { employmentTypeId: id } });
+        await tx.employmentType.delete({ where: { id } });
 
         return {
           success: true,
-          data: toEmploymentType(id, deletedVersion),
+          data: toEmploymentType(id, latestVersion),
         };
       },
     );

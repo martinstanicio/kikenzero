@@ -269,6 +269,7 @@ model Employee {
   updatedWorkFrequencyVersions               WorkFrequencyVersion[]               @relation("WorkFrequencyVersionUpdatedBy")
   updatedJobTypeVersions                     JobTypeVersion[]                     @relation("JobTypeVersionUpdatedBy")
   updatedClassificationVersions              ClassificationVersion[]              @relation("ClassificationVersionUpdatedBy")
+  updatedSeverityVersions                    SeverityVersion[]                    @relation("SeverityVersionUpdatedBy")
 
   @@index([username])
   @@index([email])
@@ -470,15 +471,31 @@ model QuickObservation {
 }
 
 model Severity {
-  id     Int     @id @default(autoincrement())
-  code   String  @unique @map("codigo") @db.VarChar(10)
-  name   String  @map("nombre") @db.NVarChar(255)
-  color  String  @default("info") @map("color") @db.VarChar(50)
-  active Boolean @default(true) @map("activo")
+  id Int @id @default(autoincrement())
 
+  versions  SeverityVersion[]
   incidents Incident[]
 
   @@map("SEVERIDAD")
+}
+
+model SeverityVersion {
+  id         Int      @id @default(autoincrement())
+  severityId Int      @map("severidad_id")
+  code       String   @map("codigo") @db.VarChar(10)
+  name       String   @map("nombre") @db.NVarChar(255)
+  color      String   @default("info") @map("color") @db.VarChar(50)
+  active     Boolean  @default(true) @map("activo")
+  updatedAt  DateTime @default(now()) @map("actualizado_en")
+  updatedBy  Int      @map("actualizado_por_id")
+
+  severity Severity @relation(fields: [severityId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater  Employee @relation("SeverityVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([severityId, updatedAt, id])
+  @@index([code])
+  @@index([updatedBy])
+  @@map("SEVERIDAD_VERSION")
 }
 
 model ShopAxis {

@@ -43,7 +43,7 @@ export const updateJobType = async (
         return {
           success: false,
           data: {
-            message: "No se puede modificar el tipo de trabajo si se encuentra eliminado",
+            message: "No se puede modificar el tipo de trabajo si se encuentra desactivado",
             errors: [],
           },
         };

@@ -52,7 +52,7 @@ export const updatePersonalProtectiveEquipment = async (
             success: false,
             data: {
               message:
-                "No se puede modificar el elemento de protección personal si se encuentra eliminado",
+                "No se puede modificar el elemento de protección personal si se encuentra desactivado",
               errors: [],
             },
           };

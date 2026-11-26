@@ -8,18 +8,18 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
-import type { JobType } from "@/modules/job-type/types";
-import { toJobType } from "@/modules/job-type/util";
+import type { Severity } from "@/modules/severity/types";
+import { toSeverity } from "@/modules/severity/util";
 
-export const restoreJobType = async (id: number): Promise<ActionResponse<JobType>> => {
-  if (!(await hasPermissions({ "job-type": ["restore"] }))) forbidden();
+export const reactivateSeverity = async (id: number): Promise<ActionResponse<Severity>> => {
+  if (!(await hasPermissions({ severity: ["reactivate"] }))) forbidden();
 
   try {
     const user = await getCurrentUser();
 
-    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<JobType>> => {
-      const latestVersion = await tx.jobTypeVersion.findFirst({
-        where: { jobTypeId: id },
+    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<Severity>> => {
+      const latestVersion = await tx.severityVersion.findFirst({
+        where: { severityId: id },
         orderBy: LATEST_VERSION_ORDER_BY,
       });
 
@@ -43,7 +43,7 @@ export const restoreJobType = async (id: number): Promise<ActionResponse<JobType
         };
       }
 
-      const otherItems = await tx.jobType.findMany({
+      const otherItems = await tx.severity.findMany({
         where: { id: { not: id } },
         include: {
           versions: {
@@ -54,23 +54,25 @@ export const restoreJobType = async (id: number): Promise<ActionResponse<JobType
       });
 
       const hasDuplicate = otherItems.some(
-        (item) => item.versions[0]?.active && item.versions[0].name === latestVersion.name,
+        (item) => item.versions[0]?.active && item.versions[0].code === latestVersion.code,
       );
 
       if (hasDuplicate) {
         return {
           success: false,
           data: {
-            message: `Ya existe otro registro activo con el nombre "${latestVersion.name}".`,
+            message: `Ya existe otra severidad activa con el código "${latestVersion.code}".`,
             errors: [],
           },
         };
       }
 
-      const restoredVersion = await tx.jobTypeVersion.create({
+      const reactivatedVersion = await tx.severityVersion.create({
         data: {
-          jobTypeId: id,
+          severityId: id,
+          code: latestVersion.code,
           name: latestVersion.name,
+          color: latestVersion.color,
           active: true,
           updatedAt: new Date(),
           updatedBy: Number(user.id),
@@ -79,21 +81,23 @@ export const restoreJobType = async (id: number): Promise<ActionResponse<JobType
 
       return {
         success: true,
-        data: toJobType(id, restoredVersion),
+        data: toSeverity(id, reactivatedVersion),
       };
     });
 
     if (!result.success) return result;
 
-    revalidatePath("/config/tipos-de-trabajo");
+    revalidatePath("/config/severidad");
     revalidatePath("/incidentes/nuevo");
+    revalidatePath("/incidentes");
+    revalidatePath("/");
 
     return result;
   } catch (error) {
     return {
       success: false,
       data: {
-        message: "Error al reactivar el tipo de trabajo",
+        message: "Error al reactivar la severidad",
         errors: [error],
       },
     };

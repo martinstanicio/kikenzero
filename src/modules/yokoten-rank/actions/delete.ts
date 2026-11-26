@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
-import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
@@ -15,15 +14,23 @@ export const deleteYokotenRank = async (id: number): Promise<ActionResponse<Yoko
   if (!(await hasPermissions({ "yokoten-rank": ["delete"] }))) forbidden();
 
   try {
-    const user = await getCurrentUser();
-
     const result = await prisma.$transaction(async (tx): Promise<ActionResponse<YokotenRank>> => {
-      const latestVersion = await tx.yokotenRankVersion.findFirst({
-        where: { yokotenRankId: id },
-        orderBy: LATEST_VERSION_ORDER_BY,
+      const entity = await tx.yokotenRank.findUnique({
+        where: { id },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
+          _count: {
+            select: { incidents: true },
+          },
+        },
       });
 
-      if (!latestVersion) {
+      const latestVersion = entity?.versions[0];
+
+      if (!entity || !latestVersion) {
         return {
           success: false,
           data: {
@@ -33,29 +40,25 @@ export const deleteYokotenRank = async (id: number): Promise<ActionResponse<Yoko
         };
       }
 
-      if (!latestVersion.active) {
+      const usageCount = entity._count.incidents;
+
+      if (usageCount > 0) {
         return {
           success: false,
           data: {
-            message: "El registro ya se encuentra eliminado",
+            message:
+              "No se puede eliminar el rango de Yokoten porque está referenciado por otros registros.",
             errors: [],
           },
         };
       }
 
-      const deletedVersion = await tx.yokotenRankVersion.create({
-        data: {
-          yokotenRankId: id,
-          name: latestVersion.name,
-          active: false,
-          updatedAt: new Date(),
-          updatedBy: Number(user.id),
-        },
-      });
+      await tx.yokotenRankVersion.deleteMany({ where: { yokotenRankId: id } });
+      await tx.yokotenRank.delete({ where: { id } });
 
       return {
         success: true,
-        data: toYokotenRank(id, deletedVersion),
+        data: toYokotenRank(id, latestVersion),
       };
     });
 

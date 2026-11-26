@@ -26,5 +26,6 @@ export const yokotenRankFormSchema = z.object({
 export type YokotenRankForm = z.infer<typeof yokotenRankFormSchema>;
 
 export type YokotenRankWithCount = YokotenRank & {
+  active: boolean;
   _count: { incidents: number };
 };

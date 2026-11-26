@@ -48,7 +48,7 @@ export const updateClassification = async (
           return {
             success: false,
             data: {
-              message: "No se puede modificar la clasificación si se encuentra eliminado",
+              message: "No se puede modificar la clasificación si se encuentra desactivado",
               errors: [],
             },
           };

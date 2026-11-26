@@ -8,21 +8,21 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
-import type { ExternalPerson } from "@/modules/external-person/types";
-import { toExternalPerson } from "@/modules/external-person/util";
+import type { WorkClassification } from "@/modules/work-classification/types";
+import { toWorkClassification } from "@/modules/work-classification/util";
 
-export const restoreExternalPerson = async (
+export const deactivateWorkClassification = async (
   id: number,
-): Promise<ActionResponse<ExternalPerson>> => {
-  if (!(await hasPermissions({ "external-person": ["restore"] }))) forbidden();
+): Promise<ActionResponse<WorkClassification>> => {
+  if (!(await hasPermissions({ "work-classification": ["deactivate"] }))) forbidden();
 
   try {
     const user = await getCurrentUser();
 
     const result = await prisma.$transaction(
-      async (tx): Promise<ActionResponse<ExternalPerson>> => {
-        const latestVersion = await tx.externalPersonVersion.findFirst({
-          where: { externalPersonId: id },
+      async (tx): Promise<ActionResponse<WorkClassification>> => {
+        const latestVersion = await tx.workClassificationVersion.findFirst({
+          where: { workClassificationId: id },
           orderBy: LATEST_VERSION_ORDER_BY,
         });
 
@@ -30,30 +30,27 @@ export const restoreExternalPerson = async (
           return {
             success: false,
             data: {
-              message: "Persona externa no encontrada",
+              message: "Registro no encontrado",
               errors: [],
             },
           };
         }
 
-        if (latestVersion.active) {
+        if (!latestVersion.active) {
           return {
             success: false,
             data: {
-              message: "La persona externa ya se encuentra activa",
+              message: "El registro ya se encuentra desactivada",
               errors: [],
             },
           };
         }
 
-        const restoredVersion = await tx.externalPersonVersion.create({
+        const deactivatedVersion = await tx.workClassificationVersion.create({
           data: {
-            externalPersonId: id,
+            workClassificationId: id,
             name: latestVersion.name,
-            phone: latestVersion.phone,
-            email: latestVersion.email,
-            notes: latestVersion.notes,
-            active: true,
+            active: false,
             updatedAt: new Date(),
             updatedBy: Number(user.id),
           },
@@ -61,15 +58,14 @@ export const restoreExternalPerson = async (
 
         return {
           success: true,
-          data: toExternalPerson(id, restoredVersion),
+          data: toWorkClassification(id, deactivatedVersion),
         };
       },
     );
 
     if (!result.success) return result;
 
-    revalidatePath("/personas-externas");
-    revalidatePath(`/personas-externas/${id}`);
+    revalidatePath("/config/clasificaciones-de-trabajo");
     revalidatePath("/incidentes/nuevo");
 
     return result;
@@ -77,7 +73,7 @@ export const restoreExternalPerson = async (
     return {
       success: false,
       data: {
-        message: "Error al reactivar la persona externa",
+        message: "Error al desactivar la clasificación de trabajo",
         errors: [error],
       },
     };

@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
-import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
@@ -17,16 +16,24 @@ export const deletePersonalProtectiveEquipment = async (
   if (!(await hasPermissions({ "personal-protective-equipment": ["delete"] }))) forbidden();
 
   try {
-    const user = await getCurrentUser();
-
     const result = await prisma.$transaction(
       async (tx): Promise<ActionResponse<PersonalProtectiveEquipment>> => {
-        const latestVersion = await tx.personalProtectiveEquipmentVersion.findFirst({
-          where: { personalProtectiveEquipmentId: id },
-          orderBy: LATEST_VERSION_ORDER_BY,
+        const entity = await tx.personalProtectiveEquipment.findUnique({
+          where: { id },
+          include: {
+            versions: {
+              orderBy: LATEST_VERSION_ORDER_BY,
+              take: 1,
+            },
+            _count: {
+              select: { risks: true },
+            },
+          },
         });
 
-        if (!latestVersion) {
+        const latestVersion = entity?.versions[0];
+
+        if (!entity || !latestVersion) {
           return {
             success: false,
             data: {
@@ -36,29 +43,27 @@ export const deletePersonalProtectiveEquipment = async (
           };
         }
 
-        if (!latestVersion.active) {
+        const usageCount = entity._count.risks;
+
+        if (usageCount > 0) {
           return {
             success: false,
             data: {
-              message: "El registro ya se encuentra eliminado",
+              message:
+                "No se puede eliminar el elemento de protección personal porque está referenciado por otros registros.",
               errors: [],
             },
           };
         }
 
-        const deletedVersion = await tx.personalProtectiveEquipmentVersion.create({
-          data: {
-            personalProtectiveEquipmentId: id,
-            name: latestVersion.name,
-            active: false,
-            updatedAt: new Date(),
-            updatedBy: Number(user.id),
-          },
+        await tx.personalProtectiveEquipmentVersion.deleteMany({
+          where: { personalProtectiveEquipmentId: id },
         });
+        await tx.personalProtectiveEquipment.delete({ where: { id } });
 
         return {
           success: true,
-          data: toPersonalProtectiveEquipment(id, deletedVersion),
+          data: toPersonalProtectiveEquipment(id, latestVersion),
         };
       },
     );

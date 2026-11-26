@@ -9,7 +9,10 @@ import { ExternalPersonHistory } from "@/components/external-person/external-per
 import { ExternalPersonIntroduction } from "@/components/external-person/external-person-introduction";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
-import { getExternalPersonVersions } from "@/modules/external-person/actions/read";
+import {
+  getExternalPersonUsageCount,
+  getExternalPersonVersions,
+} from "@/modules/external-person/actions/read";
 import { toExternalPerson } from "@/modules/external-person/util";
 
 export async function generateMetadata({
@@ -44,16 +47,21 @@ export default async function ExternalPersonPage({ params }: PageProps<"/persona
 
   if (!Number.isInteger(personId) || personId <= 0) notFound();
 
-  const [response, canUpdate, canDelete, canRestore] = await Promise.all([
-    getExternalPersonVersions(personId),
-    hasPermissions({ "external-person": ["update"] }),
-    hasPermissions({ "external-person": ["delete"] }),
-    hasPermissions({ "external-person": ["restore"] }),
-  ]);
+  const [response, usageCountResponse, canUpdate, canDeactivate, canReactivate, canDelete] =
+    await Promise.all([
+      getExternalPersonVersions(personId),
+      getExternalPersonUsageCount(personId),
+      hasPermissions({ "external-person": ["update"] }),
+      hasPermissions({ "external-person": ["deactivate"] }),
+      hasPermissions({ "external-person": ["reactivate"] }),
+      hasPermissions({ "external-person": ["delete"] }),
+    ]);
 
   if (!response.success) throw new Error(response.data.message);
+  if (!usageCountResponse.success) throw new Error(usageCountResponse.data.message);
 
   const versions = response.data;
+  const usageCount = usageCountResponse.data;
   const latestVersion = versions[0];
 
   if (!latestVersion) notFound();
@@ -77,10 +85,12 @@ export default async function ExternalPersonPage({ params }: PageProps<"/persona
 
         <ExternalPersonActions
           active={latestVersion.active}
+          canDeactivate={canDeactivate}
           canDelete={canDelete}
-          canRestore={canRestore}
+          canReactivate={canReactivate}
           canUpdate={canUpdate}
           externalPerson={person}
+          usageCount={usageCount}
         />
       </div>
 

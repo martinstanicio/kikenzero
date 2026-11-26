@@ -12,8 +12,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createSeverity } from "@/modules/severity/actions/create";
+import { deactivateSeverity } from "@/modules/severity/actions/deactivate";
 import { deleteSeverity } from "@/modules/severity/actions/delete";
-import { toggleSeverityActive, updateSeverity } from "@/modules/severity/actions/update";
+import { reactivateSeverity } from "@/modules/severity/actions/reactivate";
+import { updateSeverity } from "@/modules/severity/actions/update";
 import type { SeverityForm, SeverityWithCount } from "@/modules/severity/types";
 
 const COLOR_OPTIONS = [
@@ -29,6 +31,8 @@ export type SeverityDataTableProps = {
   initialData: SeverityWithCount[];
   canCreate?: boolean;
   canUpdate?: boolean;
+  canDeactivate?: boolean;
+  canReactivate?: boolean;
   canDelete?: boolean;
 };
 
@@ -38,7 +42,7 @@ const SEVERITY_FIELDS: CatalogFieldConfig<keyof SeverityForm & string>[] = [
     label: "Código",
     placeholder: "Ej: FATAL, D1, NM",
     required: true,
-    maxLength: 5,
+    maxLength: 10,
     monospace: true,
     uppercase: true,
   },
@@ -101,23 +105,14 @@ const SEVERITY_FIELDS: CatalogFieldConfig<keyof SeverityForm & string>[] = [
       );
     },
   },
-  {
-    name: "active",
-    label: "Estado",
-    formLabel: "Estado activo",
-    description: "Si está inactivo, no podrá ser seleccionado en nuevos incidentes.",
-    type: "boolean",
-    defaultValue: true,
-    trueLabel: "Activo",
-    falseLabel: "Inactivo",
-    toggleAction: toggleSeverityActive,
-  },
 ];
 
 export function SeverityDataTable({
   initialData,
   canCreate = true,
   canUpdate = true,
+  canDeactivate = true,
+  canReactivate = true,
   canDelete = true,
 }: SeverityDataTableProps) {
   const mappedData = useMemo(
@@ -136,9 +131,12 @@ export function SeverityDataTable({
   return (
     <CatalogDataTable<SeverityForm>
       canCreate={canCreate}
+      canDeactivate={canDeactivate}
       canDelete={canDelete}
+      canReactivate={canReactivate}
       canUpdate={canUpdate}
       createAction={createSeverity}
+      deactivateAction={deactivateSeverity}
       deleteAction={deleteSeverity}
       entityLabel={{
         singular: "severidad",
@@ -150,6 +148,7 @@ export function SeverityDataTable({
       fields={SEVERITY_FIELDS}
       initialData={mappedData}
       primaryField="name"
+      reactivateAction={reactivateSeverity}
       updateAction={updateSeverity}
     />
   );

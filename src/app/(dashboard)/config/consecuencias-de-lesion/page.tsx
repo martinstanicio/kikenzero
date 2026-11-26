@@ -8,7 +8,9 @@ import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { createInjuryConsequence } from "@/modules/injury-consequence/actions/create";
+import { deactivateInjuryConsequence } from "@/modules/injury-consequence/actions/deactivate";
 import { deleteInjuryConsequence } from "@/modules/injury-consequence/actions/delete";
+import { reactivateInjuryConsequence } from "@/modules/injury-consequence/actions/reactivate";
 import { getInjuryConsequencesWithCount } from "@/modules/injury-consequence/actions/read";
 import { updateInjuryConsequence } from "@/modules/injury-consequence/actions/update";
 import type { InjuryConsequenceForm } from "@/modules/injury-consequence/types";
@@ -21,16 +23,20 @@ export const metadata: Metadata = {
 export default async function InjuryConsequenceConfigPage() {
   if (!(await hasPermissions({ "injury-consequence": ["read"] }))) forbidden();
 
-  const [canCreate, canUpdate, canDelete, response] = await Promise.all([
-    hasPermissions({ "injury-consequence": ["create"] }),
-    hasPermissions({ "injury-consequence": ["update"] }),
-    hasPermissions({ "injury-consequence": ["delete"] }),
-    getInjuryConsequencesWithCount(),
-  ]);
+  const [canCreate, canUpdate, canDeactivate, canReactivate, canDelete, response] =
+    await Promise.all([
+      hasPermissions({ "injury-consequence": ["create"] }),
+      hasPermissions({ "injury-consequence": ["update"] }),
+      hasPermissions({ "injury-consequence": ["delete"] }),
+      hasPermissions({ "injury-consequence": ["deactivate"] }),
+      hasPermissions({ "injury-consequence": ["reactivate"] }),
+      getInjuryConsequencesWithCount(),
+    ]);
 
   const initialData = response.success
     ? response.data.map((item) => ({
         id: item.id,
+        active: item.active,
         description: item.description,
         usageCount: item._count.risks,
       }))
@@ -64,7 +70,11 @@ export default async function InjuryConsequenceConfigPage() {
         canDelete={canDelete}
         canUpdate={canUpdate}
         createAction={createInjuryConsequence}
+        canDeactivate={canDeactivate}
+        canReactivate={canReactivate}
+        deactivateAction={deactivateInjuryConsequence}
         deleteAction={deleteInjuryConsequence}
+        reactivateAction={reactivateInjuryConsequence}
         entityLabel={{
           singular: "consecuencia de lesión",
           article: "la",

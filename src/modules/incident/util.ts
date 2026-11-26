@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 
 import { IncidentForm } from "./types";
 
@@ -9,14 +10,15 @@ export async function generateTitle({
 }: IncidentForm): Promise<string> {
   const date = incidentDateTime.toISOString().slice(2, 10).replace(/-/g, ".");
   const PLANT = "TBAR";
-  const severity = await prisma.severity.findUnique({
-    where: { id: severityId },
+  const latestSeverityVersion = await prisma.severityVersion.findFirst({
+    where: { severityId },
+    orderBy: LATEST_VERSION_ORDER_BY,
     select: { code: true },
   });
 
-  if (!severity) throw new Error("Nivel de severidad no encontrado");
+  if (!latestSeverityVersion) throw new Error("Nivel de severidad no encontrado");
 
-  const baseTitle = `${date}_${PLANT}(${severity.code})${type}`;
+  const baseTitle = `${date}_${PLANT}(${latestSeverityVersion.code})${type}`;
 
   const existingIncidents = await prisma.incident.findMany({
     where: {

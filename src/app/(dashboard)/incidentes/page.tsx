@@ -4,7 +4,7 @@ import { forbidden } from "next/navigation";
 import { IncidentList } from "@/components/incident/incident-list";
 import { hasPermissions } from "@/lib/has-permissions";
 import { getIncidents } from "@/modules/incident/actions/read";
-import { getSeverities } from "@/modules/severity/actions/read";
+import { getSeveritiesWithCount } from "@/modules/severity/actions/read";
 
 export const metadata: Metadata = {
   title: "Incidentes",
@@ -17,7 +17,7 @@ export default async function IncidentsPage() {
   const [canCreate, incidentsRes, severitiesRes] = await Promise.all([
     hasPermissions({ incident: ["create"] }),
     getIncidents(),
-    getSeverities(),
+    getSeveritiesWithCount(),
   ]);
 
   const incidents = incidentsRes.success ? incidentsRes.data : [];

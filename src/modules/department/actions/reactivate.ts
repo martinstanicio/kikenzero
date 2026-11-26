@@ -8,18 +8,18 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
-import type { ShopAxis } from "@/modules/shop-axis/types";
-import { toShopAxis } from "@/modules/shop-axis/util";
+import type { Department } from "@/modules/department/types";
+import { toDepartment } from "@/modules/department/util";
 
-export const restoreShopAxis = async (id: number): Promise<ActionResponse<ShopAxis>> => {
-  if (!(await hasPermissions({ "shop-axis": ["restore"] }))) forbidden();
+export const reactivateDepartment = async (id: number): Promise<ActionResponse<Department>> => {
+  if (!(await hasPermissions({ department: ["reactivate"] }))) forbidden();
 
   try {
     const user = await getCurrentUser();
 
-    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<ShopAxis>> => {
-      const latestVersion = await tx.shopAxisVersion.findFirst({
-        where: { shopAxisId: id },
+    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<Department>> => {
+      const latestVersion = await tx.departmentVersion.findFirst({
+        where: { departmentId: id },
         orderBy: LATEST_VERSION_ORDER_BY,
       });
 
@@ -43,7 +43,7 @@ export const restoreShopAxis = async (id: number): Promise<ActionResponse<ShopAx
         };
       }
 
-      const otherItems = await tx.shopAxis.findMany({
+      const otherItems = await tx.department.findMany({
         where: { id: { not: id } },
         include: {
           versions: {
@@ -54,22 +54,23 @@ export const restoreShopAxis = async (id: number): Promise<ActionResponse<ShopAx
       });
 
       const hasDuplicate = otherItems.some(
-        (item) => item.versions[0]?.active && item.versions[0].name === latestVersion.name,
+        (item) => item.versions[0]?.active && item.versions[0].code === latestVersion.code,
       );
 
       if (hasDuplicate) {
         return {
           success: false,
           data: {
-            message: `Ya existe otro registro activo con el nombre "${latestVersion.name}".`,
+            message: `Ya existe otro registro activo con el código "${latestVersion.code}".`,
             errors: [],
           },
         };
       }
 
-      const restoredVersion = await tx.shopAxisVersion.create({
+      const reactivatedVersion = await tx.departmentVersion.create({
         data: {
-          shopAxisId: id,
+          departmentId: id,
+          code: latestVersion.code,
           name: latestVersion.name,
           active: true,
           updatedAt: new Date(),
@@ -79,21 +80,22 @@ export const restoreShopAxis = async (id: number): Promise<ActionResponse<ShopAx
 
       return {
         success: true,
-        data: toShopAxis(id, restoredVersion),
+        data: toDepartment(id, reactivatedVersion),
       };
     });
 
     if (!result.success) return result;
 
-    revalidatePath("/config/ejes-de-planta");
+    revalidatePath("/config/departamentos");
     revalidatePath("/incidentes/nuevo");
+    revalidatePath("/observaciones-rapidas/nueva");
 
     return result;
   } catch (error) {
     return {
       success: false,
       data: {
-        message: "Error al reactivar el eje de planta",
+        message: "Error al reactivar el departamento",
         errors: [error],
       },
     };

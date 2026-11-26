@@ -8,7 +8,9 @@ import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { createJobType } from "@/modules/job-type/actions/create";
+import { deactivateJobType } from "@/modules/job-type/actions/deactivate";
 import { deleteJobType } from "@/modules/job-type/actions/delete";
+import { reactivateJobType } from "@/modules/job-type/actions/reactivate";
 import { getJobTypesWithCount } from "@/modules/job-type/actions/read";
 import { updateJobType } from "@/modules/job-type/actions/update";
 import type { JobTypeForm } from "@/modules/job-type/types";
@@ -21,16 +23,20 @@ export const metadata: Metadata = {
 export default async function JobTypeConfigPage() {
   if (!(await hasPermissions({ "job-type": ["read"] }))) forbidden();
 
-  const [canCreate, canUpdate, canDelete, response] = await Promise.all([
-    hasPermissions({ "job-type": ["create"] }),
-    hasPermissions({ "job-type": ["update"] }),
-    hasPermissions({ "job-type": ["delete"] }),
-    getJobTypesWithCount(),
-  ]);
+  const [canCreate, canUpdate, canDeactivate, canReactivate, canDelete, response] =
+    await Promise.all([
+      hasPermissions({ "job-type": ["create"] }),
+      hasPermissions({ "job-type": ["update"] }),
+      hasPermissions({ "job-type": ["delete"] }),
+      hasPermissions({ "job-type": ["deactivate"] }),
+      hasPermissions({ "job-type": ["reactivate"] }),
+      getJobTypesWithCount(),
+    ]);
 
   const initialData = response.success
     ? response.data.map((item) => ({
         id: item.id,
+        active: item.active,
         name: item.name,
         usageCount: item._count.incidents,
       }))
@@ -64,7 +70,11 @@ export default async function JobTypeConfigPage() {
         canDelete={canDelete}
         canUpdate={canUpdate}
         createAction={createJobType}
+        canDeactivate={canDeactivate}
+        canReactivate={canReactivate}
+        deactivateAction={deactivateJobType}
         deleteAction={deleteJobType}
+        reactivateAction={reactivateJobType}
         entityLabel={{
           singular: "tipo de trabajo",
           article: "el",

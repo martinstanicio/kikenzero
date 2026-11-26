@@ -8,18 +8,18 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
-import type { PotentialHarm } from "@/modules/potential-harm/types";
-import { toPotentialHarm } from "@/modules/potential-harm/util";
+import type { YokotenRank } from "@/modules/yokoten-rank/types";
+import { toYokotenRank } from "@/modules/yokoten-rank/util";
 
-export const restorePotentialHarm = async (id: number): Promise<ActionResponse<PotentialHarm>> => {
-  if (!(await hasPermissions({ "potential-harm": ["restore"] }))) forbidden();
+export const reactivateYokotenRank = async (id: number): Promise<ActionResponse<YokotenRank>> => {
+  if (!(await hasPermissions({ "yokoten-rank": ["reactivate"] }))) forbidden();
 
   try {
     const user = await getCurrentUser();
 
-    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<PotentialHarm>> => {
-      const latestVersion = await tx.potentialHarmVersion.findFirst({
-        where: { potentialHarmId: id },
+    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<YokotenRank>> => {
+      const latestVersion = await tx.yokotenRankVersion.findFirst({
+        where: { yokotenRankId: id },
         orderBy: LATEST_VERSION_ORDER_BY,
       });
 
@@ -43,7 +43,7 @@ export const restorePotentialHarm = async (id: number): Promise<ActionResponse<P
         };
       }
 
-      const otherItems = await tx.potentialHarm.findMany({
+      const otherItems = await tx.yokotenRank.findMany({
         where: { id: { not: id } },
         include: {
           versions: {
@@ -54,24 +54,23 @@ export const restorePotentialHarm = async (id: number): Promise<ActionResponse<P
       });
 
       const hasDuplicate = otherItems.some(
-        (item) =>
-          item.versions[0]?.active && item.versions[0].description === latestVersion.description,
+        (item) => item.versions[0]?.active && item.versions[0].name === latestVersion.name,
       );
 
       if (hasDuplicate) {
         return {
           success: false,
           data: {
-            message: `Ya existe otro registro activo con el descripción "${latestVersion.description}".`,
+            message: `Ya existe otro registro activo con el nombre "${latestVersion.name}".`,
             errors: [],
           },
         };
       }
 
-      const restoredVersion = await tx.potentialHarmVersion.create({
+      const reactivatedVersion = await tx.yokotenRankVersion.create({
         data: {
-          potentialHarmId: id,
-          description: latestVersion.description,
+          yokotenRankId: id,
+          name: latestVersion.name,
           active: true,
           updatedAt: new Date(),
           updatedBy: Number(user.id),
@@ -80,21 +79,21 @@ export const restorePotentialHarm = async (id: number): Promise<ActionResponse<P
 
       return {
         success: true,
-        data: toPotentialHarm(id, restoredVersion),
+        data: toYokotenRank(id, reactivatedVersion),
       };
     });
 
     if (!result.success) return result;
 
-    revalidatePath("/config/danos-potenciales");
-    revalidatePath("/observaciones-rapidas/nueva");
+    revalidatePath("/config/rangos-de-yokoten");
+    revalidatePath("/incidentes/nuevo");
 
     return result;
   } catch (error) {
     return {
       success: false,
       data: {
-        message: "Error al reactivar el daño potencial",
+        message: "Error al reactivar el rango de Yokoten",
         errors: [error],
       },
     };

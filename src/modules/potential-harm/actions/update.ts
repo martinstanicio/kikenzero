@@ -47,7 +47,7 @@ export const updatePotentialHarm = async (
         return {
           success: false,
           data: {
-            message: "No se puede modificar el daño potencial si se encuentra eliminado",
+            message: "No se puede modificar el daño potencial si se encuentra desactivado",
             errors: [],
           },
         };

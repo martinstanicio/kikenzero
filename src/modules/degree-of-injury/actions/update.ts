@@ -48,7 +48,7 @@ export const updateDegreeOfInjury = async (
           return {
             success: false,
             data: {
-              message: "No se puede modificar el grado de lesión si se encuentra eliminado",
+              message: "No se puede modificar el grado de lesión si se encuentra desactivado",
               errors: [],
             },
           };

@@ -57,25 +57,25 @@ export const incidentFormSchema = z.object({
 
 export type IncidentForm = z.infer<typeof incidentFormSchema>;
 
-export type { Incident, Severity } from "@/generated/prisma/client";
+export type { Incident } from "@/generated/prisma/client";
 export type { Department } from "@/modules/department/types";
+export type { Severity } from "@/modules/severity/types";
 
 export type IncidentWithCreatorDepartmentInvolvedPeopleSeverity = Prisma.IncidentGetPayload<{
   include: {
     creator: { include: { roles: true } };
     involvedEmployees: { include: { roles: true } };
-    severity: true;
   };
 }> & {
   department: Department;
   involvedExternalPeople: ExternalPerson[];
+  severity: Severity | null;
 };
 
 export type IncidentWithDetails = Prisma.IncidentGetPayload<{
   include: {
     creator: { include: { roles: true } };
     deleter: { include: { roles: true } };
-    severity: true;
     manager: { include: { roles: true } };
     involvedEmployees: { include: { roles: true } };
     attachments: true;
@@ -86,6 +86,7 @@ export type IncidentWithDetails = Prisma.IncidentGetPayload<{
   involvedExternalPeople: ExternalPerson[];
   witnessExternalPeople: ExternalPerson[];
   classifications: Classification[];
+  severity: Severity | null;
   shopAxis: ShopAxis | null;
   operationProcedure: OperationProcedure | null;
   workClassification: WorkClassification | null;
@@ -96,11 +97,9 @@ export type IncidentWithDetails = Prisma.IncidentGetPayload<{
   jobType: JobType | null;
 };
 
-export type IncidentWithSeverity = Prisma.IncidentGetPayload<{
-  include: {
-    severity: true;
-  };
-}>;
+export type IncidentWithSeverity = Prisma.IncidentGetPayload<Record<string, never>> & {
+  severity: Severity | null;
+};
 
 export type IncidentFormData = {
   classifications: Classification[];

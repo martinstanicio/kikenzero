@@ -6,7 +6,7 @@ import {
   IconPencil,
   IconPlus,
   IconRestore,
-  IconTrash,
+  IconX,
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -37,7 +37,7 @@ type ExternalPersonHistoryProps = React.ComponentProps<typeof Card> & {
 };
 
 type VersionEvent = {
-  kind: "create" | "update" | "delete" | "restore";
+  kind: "create" | "update" | "deactivate" | "reactivate";
   label: string;
   icon: Icon;
   status?: "error";
@@ -63,16 +63,16 @@ function getVersionEvent(
 
   if (previousVersion.active && !version.active) {
     return {
-      kind: "delete",
-      label: "Eliminación",
-      icon: IconTrash,
+      kind: "deactivate",
+      label: "Desactivación",
+      icon: IconX,
       status: "error",
     };
   }
 
   if (!previousVersion.active && version.active) {
     return {
-      kind: "restore",
+      kind: "reactivate",
       label: "Reactivación",
       icon: IconRestore,
     };
@@ -241,11 +241,11 @@ export function ExternalPersonHistory({ versions, ...props }: ExternalPersonHist
                         </div>
                       )}
 
-                      {event.kind === "delete" && (
-                        <p className="text-destructive">Se eliminó la persona externa.</p>
+                      {event.kind === "deactivate" && (
+                        <p className="text-destructive">Se desactivó la persona externa.</p>
                       )}
 
-                      {event.kind === "restore" && (
+                      {event.kind === "reactivate" && (
                         <p className="text-foreground">Se reactivó la persona externa.</p>
                       )}
                     </div>

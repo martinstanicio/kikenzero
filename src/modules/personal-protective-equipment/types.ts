@@ -30,5 +30,6 @@ export const personalProtectiveEquipmentFormSchema = z.object({
 export type PersonalProtectiveEquipmentForm = z.infer<typeof personalProtectiveEquipmentFormSchema>;
 
 export type PersonalProtectiveEquipmentWithCount = PersonalProtectiveEquipment & {
+  active: boolean;
   _count: { risks: number };
 };

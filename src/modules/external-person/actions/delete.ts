@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
-import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
@@ -15,51 +14,52 @@ export const deleteExternalPerson = async (id: number): Promise<ActionResponse<E
   if (!(await hasPermissions({ "external-person": ["delete"] }))) forbidden();
 
   try {
-    const user = await getCurrentUser();
-
     const result = await prisma.$transaction(
       async (tx): Promise<ActionResponse<ExternalPerson>> => {
-        const latestVersion = await tx.externalPersonVersion.findFirst({
-          where: { externalPersonId: id },
-          orderBy: LATEST_VERSION_ORDER_BY,
-        });
-
-        if (!latestVersion) {
-          return {
-            success: false,
-            data: {
-              message: "Persona externa no encontrada",
-              errors: [],
+        const entity = await tx.externalPerson.findUnique({
+          where: { id },
+          include: {
+            versions: {
+              orderBy: LATEST_VERSION_ORDER_BY,
+              take: 1,
             },
-          };
-        }
-
-        if (!latestVersion.active) {
-          return {
-            success: false,
-            data: {
-              message: "La persona externa ya se encuentra eliminada",
-              errors: [],
+            _count: {
+              select: { involvedIncidents: true, witnessIncidents: true },
             },
-          };
-        }
-
-        const deletedVersion = await tx.externalPersonVersion.create({
-          data: {
-            externalPersonId: id,
-            name: latestVersion.name,
-            phone: latestVersion.phone,
-            email: latestVersion.email,
-            notes: latestVersion.notes,
-            active: false,
-            updatedAt: new Date(),
-            updatedBy: Number(user.id),
           },
         });
 
+        const latestVersion = entity?.versions[0];
+
+        if (!entity || !latestVersion) {
+          return {
+            success: false,
+            data: {
+              message: "Registro no encontrado",
+              errors: [],
+            },
+          };
+        }
+
+        const usageCount = entity._count.involvedIncidents + entity._count.witnessIncidents;
+
+        if (usageCount > 0) {
+          return {
+            success: false,
+            data: {
+              message:
+                "No se puede eliminar la persona externa porque está referenciado por otros registros.",
+              errors: [],
+            },
+          };
+        }
+
+        await tx.externalPersonVersion.deleteMany({ where: { externalPersonId: id } });
+        await tx.externalPerson.delete({ where: { id } });
+
         return {
           success: true,
-          data: toExternalPerson(id, deletedVersion),
+          data: toExternalPerson(id, latestVersion),
         };
       },
     );
@@ -67,8 +67,8 @@ export const deleteExternalPerson = async (id: number): Promise<ActionResponse<E
     if (!result.success) return result;
 
     revalidatePath("/personas-externas");
-    revalidatePath(`/personas-externas/${id}`);
     revalidatePath("/incidentes/nuevo");
+    revalidatePath(`/personas-externas/${id}`);
 
     return result;
   } catch (error) {

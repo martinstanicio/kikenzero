@@ -29,5 +29,6 @@ export const classificationFormSchema = z.object({
 export type ClassificationForm = z.infer<typeof classificationFormSchema>;
 
 export type ClassificationWithCount = Classification & {
+  active: boolean;
   _count: { incidents: number };
 };

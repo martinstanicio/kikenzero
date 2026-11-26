@@ -8,18 +8,20 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
-import type { YokotenRank } from "@/modules/yokoten-rank/types";
-import { toYokotenRank } from "@/modules/yokoten-rank/util";
+import type { WorkFrequency } from "@/modules/work-frequency/types";
+import { toWorkFrequency } from "@/modules/work-frequency/util";
 
-export const restoreYokotenRank = async (id: number): Promise<ActionResponse<YokotenRank>> => {
-  if (!(await hasPermissions({ "yokoten-rank": ["restore"] }))) forbidden();
+export const reactivateWorkFrequency = async (
+  id: number,
+): Promise<ActionResponse<WorkFrequency>> => {
+  if (!(await hasPermissions({ "work-frequency": ["reactivate"] }))) forbidden();
 
   try {
     const user = await getCurrentUser();
 
-    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<YokotenRank>> => {
-      const latestVersion = await tx.yokotenRankVersion.findFirst({
-        where: { yokotenRankId: id },
+    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<WorkFrequency>> => {
+      const latestVersion = await tx.workFrequencyVersion.findFirst({
+        where: { workFrequencyId: id },
         orderBy: LATEST_VERSION_ORDER_BY,
       });
 
@@ -37,13 +39,13 @@ export const restoreYokotenRank = async (id: number): Promise<ActionResponse<Yok
         return {
           success: false,
           data: {
-            message: "El registro ya se encuentra activo",
+            message: "El registro ya se encuentra activa",
             errors: [],
           },
         };
       }
 
-      const otherItems = await tx.yokotenRank.findMany({
+      const otherItems = await tx.workFrequency.findMany({
         where: { id: { not: id } },
         include: {
           versions: {
@@ -67,9 +69,9 @@ export const restoreYokotenRank = async (id: number): Promise<ActionResponse<Yok
         };
       }
 
-      const restoredVersion = await tx.yokotenRankVersion.create({
+      const reactivatedVersion = await tx.workFrequencyVersion.create({
         data: {
-          yokotenRankId: id,
+          workFrequencyId: id,
           name: latestVersion.name,
           active: true,
           updatedAt: new Date(),
@@ -79,13 +81,13 @@ export const restoreYokotenRank = async (id: number): Promise<ActionResponse<Yok
 
       return {
         success: true,
-        data: toYokotenRank(id, restoredVersion),
+        data: toWorkFrequency(id, reactivatedVersion),
       };
     });
 
     if (!result.success) return result;
 
-    revalidatePath("/config/rangos-de-yokoten");
+    revalidatePath("/config/frecuencias-de-trabajo");
     revalidatePath("/incidentes/nuevo");
 
     return result;
@@ -93,7 +95,7 @@ export const restoreYokotenRank = async (id: number): Promise<ActionResponse<Yok
     return {
       success: false,
       data: {
-        message: "Error al reactivar el rango de Yokoten",
+        message: "Error al reactivar la frecuencia de trabajo",
         errors: [error],
       },
     };

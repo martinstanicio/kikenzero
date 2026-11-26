@@ -309,12 +309,20 @@ CREATE TABLE [dbo].[OBSERVACION_RAPIDA] (
 -- CreateTable
 CREATE TABLE [dbo].[SEVERIDAD] (
     [id] INT NOT NULL IDENTITY(1,1),
+    CONSTRAINT [SEVERIDAD_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[SEVERIDAD_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [severidad_id] INT NOT NULL,
     [codigo] VARCHAR(10) NOT NULL,
     [nombre] NVARCHAR(255) NOT NULL,
-    [color] VARCHAR(50) NOT NULL CONSTRAINT [SEVERIDAD_color_df] DEFAULT 'info',
-    [activo] BIT NOT NULL CONSTRAINT [SEVERIDAD_activo_df] DEFAULT 1,
-    CONSTRAINT [SEVERIDAD_pkey] PRIMARY KEY CLUSTERED ([id]),
-    CONSTRAINT [SEVERIDAD_codigo_key] UNIQUE NONCLUSTERED ([codigo])
+    [color] VARCHAR(50) NOT NULL CONSTRAINT [SEVERIDAD_VERSION_color_df] DEFAULT 'info',
+    [activo] BIT NOT NULL CONSTRAINT [SEVERIDAD_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [SEVERIDAD_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [SEVERIDAD_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
@@ -678,6 +686,15 @@ CREATE NONCLUSTERED INDEX [OBSERVACION_RAPIDA_revisado_por_id_idx] ON [dbo].[OBS
 CREATE NONCLUSTERED INDEX [OBSERVACION_RAPIDA_departamento_id_idx] ON [dbo].[OBSERVACION_RAPIDA]([departamento_id]);
 
 -- CreateIndex
+CREATE NONCLUSTERED INDEX [SEVERIDAD_VERSION_severidad_id_actualizado_en_id_idx] ON [dbo].[SEVERIDAD_VERSION]([severidad_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [SEVERIDAD_VERSION_codigo_idx] ON [dbo].[SEVERIDAD_VERSION]([codigo]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [SEVERIDAD_VERSION_actualizado_por_id_idx] ON [dbo].[SEVERIDAD_VERSION]([actualizado_por_id]);
+
+-- CreateIndex
 CREATE NONCLUSTERED INDEX [SHOP_AXIS_VERSION_shop_axis_id_actualizado_en_id_idx] ON [dbo].[SHOP_AXIS_VERSION]([shop_axis_id], [actualizado_en], [id]);
 
 -- CreateIndex
@@ -889,6 +906,12 @@ ALTER TABLE [dbo].[OBSERVACION_RAPIDA] ADD CONSTRAINT [OBSERVACION_RAPIDA_elimin
 
 -- AddForeignKey
 ALTER TABLE [dbo].[OBSERVACION_RAPIDA] ADD CONSTRAINT [OBSERVACION_RAPIDA_departamento_id_fkey] FOREIGN KEY ([departamento_id]) REFERENCES [dbo].[DEPARTAMENTO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[SEVERIDAD_VERSION] ADD CONSTRAINT [SEVERIDAD_VERSION_severidad_id_fkey] FOREIGN KEY ([severidad_id]) REFERENCES [dbo].[SEVERIDAD]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[SEVERIDAD_VERSION] ADD CONSTRAINT [SEVERIDAD_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
 ALTER TABLE [dbo].[SHOP_AXIS_VERSION] ADD CONSTRAINT [SHOP_AXIS_VERSION_shop_axis_id_fkey] FOREIGN KEY ([shop_axis_id]) REFERENCES [dbo].[SHOP_AXIS]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;

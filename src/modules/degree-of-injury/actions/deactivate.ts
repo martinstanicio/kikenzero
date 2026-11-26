@@ -11,10 +11,10 @@ import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { DegreeOfInjury } from "@/modules/degree-of-injury/types";
 import { toDegreeOfInjury } from "@/modules/degree-of-injury/util";
 
-export const restoreDegreeOfInjury = async (
+export const deactivateDegreeOfInjury = async (
   id: number,
 ): Promise<ActionResponse<DegreeOfInjury>> => {
-  if (!(await hasPermissions({ "degree-of-injury": ["restore"] }))) forbidden();
+  if (!(await hasPermissions({ "degree-of-injury": ["deactivate"] }))) forbidden();
 
   try {
     const user = await getCurrentUser();
@@ -36,45 +36,21 @@ export const restoreDegreeOfInjury = async (
           };
         }
 
-        if (latestVersion.active) {
+        if (!latestVersion.active) {
           return {
             success: false,
             data: {
-              message: "El registro ya se encuentra activo",
+              message: "El registro ya se encuentra desactivado",
               errors: [],
             },
           };
         }
 
-        const otherItems = await tx.degreeOfInjury.findMany({
-          where: { id: { not: id } },
-          include: {
-            versions: {
-              orderBy: LATEST_VERSION_ORDER_BY,
-              take: 1,
-            },
-          },
-        });
-
-        const hasDuplicate = otherItems.some(
-          (item) => item.versions[0]?.active && item.versions[0].name === latestVersion.name,
-        );
-
-        if (hasDuplicate) {
-          return {
-            success: false,
-            data: {
-              message: `Ya existe otro registro activo con el nombre "${latestVersion.name}".`,
-              errors: [],
-            },
-          };
-        }
-
-        const restoredVersion = await tx.degreeOfInjuryVersion.create({
+        const deactivatedVersion = await tx.degreeOfInjuryVersion.create({
           data: {
             degreeOfInjuryId: id,
             name: latestVersion.name,
-            active: true,
+            active: false,
             updatedAt: new Date(),
             updatedBy: Number(user.id),
           },
@@ -82,7 +58,7 @@ export const restoreDegreeOfInjury = async (
 
         return {
           success: true,
-          data: toDegreeOfInjury(id, restoredVersion),
+          data: toDegreeOfInjury(id, deactivatedVersion),
         };
       },
     );
@@ -97,7 +73,7 @@ export const restoreDegreeOfInjury = async (
     return {
       success: false,
       data: {
-        message: "Error al reactivar el grado de lesión",
+        message: "Error al desactivar el grado de lesión",
         errors: [error],
       },
     };

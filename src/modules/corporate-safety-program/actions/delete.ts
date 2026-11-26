@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
-import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
@@ -17,16 +16,24 @@ export const deleteCorporateSafetyProgram = async (
   if (!(await hasPermissions({ "corporate-safety-program": ["delete"] }))) forbidden();
 
   try {
-    const user = await getCurrentUser();
-
     const result = await prisma.$transaction(
       async (tx): Promise<ActionResponse<CorporateSafetyProgram>> => {
-        const latestVersion = await tx.corporateSafetyProgramVersion.findFirst({
-          where: { corporateSafetyProgramId: id },
-          orderBy: LATEST_VERSION_ORDER_BY,
+        const entity = await tx.corporateSafetyProgram.findUnique({
+          where: { id },
+          include: {
+            versions: {
+              orderBy: LATEST_VERSION_ORDER_BY,
+              take: 1,
+            },
+            _count: {
+              select: { hazards: true },
+            },
+          },
         });
 
-        if (!latestVersion) {
+        const latestVersion = entity?.versions[0];
+
+        if (!entity || !latestVersion) {
           return {
             success: false,
             data: {
@@ -36,30 +43,27 @@ export const deleteCorporateSafetyProgram = async (
           };
         }
 
-        if (!latestVersion.active) {
+        const usageCount = entity._count.hazards;
+
+        if (usageCount > 0) {
           return {
             success: false,
             data: {
-              message: "El registro ya se encuentra eliminado",
+              message:
+                "No se puede eliminar el programa corporativo de seguridad porque está referenciado por otros registros.",
               errors: [],
             },
           };
         }
 
-        const deletedVersion = await tx.corporateSafetyProgramVersion.create({
-          data: {
-            corporateSafetyProgramId: id,
-            code: latestVersion.code,
-            name: latestVersion.name,
-            active: false,
-            updatedAt: new Date(),
-            updatedBy: Number(user.id),
-          },
+        await tx.corporateSafetyProgramVersion.deleteMany({
+          where: { corporateSafetyProgramId: id },
         });
+        await tx.corporateSafetyProgram.delete({ where: { id } });
 
         return {
           success: true,
-          data: toCorporateSafetyProgram(id, deletedVersion),
+          data: toCorporateSafetyProgram(id, latestVersion),
         };
       },
     );

@@ -8,7 +8,9 @@ import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { createDegreeOfInjury } from "@/modules/degree-of-injury/actions/create";
+import { deactivateDegreeOfInjury } from "@/modules/degree-of-injury/actions/deactivate";
 import { deleteDegreeOfInjury } from "@/modules/degree-of-injury/actions/delete";
+import { reactivateDegreeOfInjury } from "@/modules/degree-of-injury/actions/reactivate";
 import { getDegreeOfInjuriesWithCount } from "@/modules/degree-of-injury/actions/read";
 import { updateDegreeOfInjury } from "@/modules/degree-of-injury/actions/update";
 import type { DegreeOfInjuryForm } from "@/modules/degree-of-injury/types";
@@ -21,16 +23,20 @@ export const metadata: Metadata = {
 export default async function DegreeOfInjuryConfigPage() {
   if (!(await hasPermissions({ "degree-of-injury": ["read"] }))) forbidden();
 
-  const [canCreate, canUpdate, canDelete, response] = await Promise.all([
-    hasPermissions({ "degree-of-injury": ["create"] }),
-    hasPermissions({ "degree-of-injury": ["update"] }),
-    hasPermissions({ "degree-of-injury": ["delete"] }),
-    getDegreeOfInjuriesWithCount(),
-  ]);
+  const [canCreate, canUpdate, canDeactivate, canReactivate, canDelete, response] =
+    await Promise.all([
+      hasPermissions({ "degree-of-injury": ["create"] }),
+      hasPermissions({ "degree-of-injury": ["update"] }),
+      hasPermissions({ "degree-of-injury": ["delete"] }),
+      hasPermissions({ "degree-of-injury": ["deactivate"] }),
+      hasPermissions({ "degree-of-injury": ["reactivate"] }),
+      getDegreeOfInjuriesWithCount(),
+    ]);
 
   const initialData = response.success
     ? response.data.map((item) => ({
         id: item.id,
+        active: item.active,
         name: item.name,
         usageCount: item._count.incidents,
       }))
@@ -64,7 +70,11 @@ export default async function DegreeOfInjuryConfigPage() {
         canDelete={canDelete}
         canUpdate={canUpdate}
         createAction={createDegreeOfInjury}
+        canDeactivate={canDeactivate}
+        canReactivate={canReactivate}
+        deactivateAction={deactivateDegreeOfInjury}
         deleteAction={deleteDegreeOfInjury}
+        reactivateAction={reactivateDegreeOfInjury}
         entityLabel={{
           singular: "grado de lesión",
           article: "el",

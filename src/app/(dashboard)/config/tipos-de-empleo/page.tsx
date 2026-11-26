@@ -8,7 +8,9 @@ import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { createEmploymentType } from "@/modules/employment-type/actions/create";
+import { deactivateEmploymentType } from "@/modules/employment-type/actions/deactivate";
 import { deleteEmploymentType } from "@/modules/employment-type/actions/delete";
+import { reactivateEmploymentType } from "@/modules/employment-type/actions/reactivate";
 import { getEmploymentTypesWithCount } from "@/modules/employment-type/actions/read";
 import { updateEmploymentType } from "@/modules/employment-type/actions/update";
 import type { EmploymentTypeForm } from "@/modules/employment-type/types";
@@ -21,16 +23,20 @@ export const metadata: Metadata = {
 export default async function EmploymentTypeConfigPage() {
   if (!(await hasPermissions({ "employment-type": ["read"] }))) forbidden();
 
-  const [canCreate, canUpdate, canDelete, response] = await Promise.all([
-    hasPermissions({ "employment-type": ["create"] }),
-    hasPermissions({ "employment-type": ["update"] }),
-    hasPermissions({ "employment-type": ["delete"] }),
-    getEmploymentTypesWithCount(),
-  ]);
+  const [canCreate, canUpdate, canDeactivate, canReactivate, canDelete, response] =
+    await Promise.all([
+      hasPermissions({ "employment-type": ["create"] }),
+      hasPermissions({ "employment-type": ["update"] }),
+      hasPermissions({ "employment-type": ["delete"] }),
+      hasPermissions({ "employment-type": ["deactivate"] }),
+      hasPermissions({ "employment-type": ["reactivate"] }),
+      getEmploymentTypesWithCount(),
+    ]);
 
   const initialData = response.success
     ? response.data.map((item) => ({
         id: item.id,
+        active: item.active,
         name: item.name,
         usageCount: item._count.incidents,
       }))
@@ -64,7 +70,11 @@ export default async function EmploymentTypeConfigPage() {
         canDelete={canDelete}
         canUpdate={canUpdate}
         createAction={createEmploymentType}
+        canDeactivate={canDeactivate}
+        canReactivate={canReactivate}
+        deactivateAction={deactivateEmploymentType}
         deleteAction={deleteEmploymentType}
+        reactivateAction={reactivateEmploymentType}
         entityLabel={{
           singular: "tipo de empleo",
           article: "el",

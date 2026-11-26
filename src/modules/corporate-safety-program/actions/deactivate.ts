@@ -11,10 +11,10 @@ import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { CorporateSafetyProgram } from "@/modules/corporate-safety-program/types";
 import { toCorporateSafetyProgram } from "@/modules/corporate-safety-program/util";
 
-export const restoreCorporateSafetyProgram = async (
+export const deactivateCorporateSafetyProgram = async (
   id: number,
 ): Promise<ActionResponse<CorporateSafetyProgram>> => {
-  if (!(await hasPermissions({ "corporate-safety-program": ["restore"] }))) forbidden();
+  if (!(await hasPermissions({ "corporate-safety-program": ["deactivate"] }))) forbidden();
 
   try {
     const user = await getCurrentUser();
@@ -36,46 +36,22 @@ export const restoreCorporateSafetyProgram = async (
           };
         }
 
-        if (latestVersion.active) {
+        if (!latestVersion.active) {
           return {
             success: false,
             data: {
-              message: "El registro ya se encuentra activo",
+              message: "El registro ya se encuentra desactivado",
               errors: [],
             },
           };
         }
 
-        const otherItems = await tx.corporateSafetyProgram.findMany({
-          where: { id: { not: id } },
-          include: {
-            versions: {
-              orderBy: LATEST_VERSION_ORDER_BY,
-              take: 1,
-            },
-          },
-        });
-
-        const hasDuplicate = otherItems.some(
-          (item) => item.versions[0]?.active && item.versions[0].code === latestVersion.code,
-        );
-
-        if (hasDuplicate) {
-          return {
-            success: false,
-            data: {
-              message: `Ya existe otro registro activo con el código "${latestVersion.code}".`,
-              errors: [],
-            },
-          };
-        }
-
-        const restoredVersion = await tx.corporateSafetyProgramVersion.create({
+        const deactivatedVersion = await tx.corporateSafetyProgramVersion.create({
           data: {
             corporateSafetyProgramId: id,
             code: latestVersion.code,
             name: latestVersion.name,
-            active: true,
+            active: false,
             updatedAt: new Date(),
             updatedBy: Number(user.id),
           },
@@ -83,7 +59,7 @@ export const restoreCorporateSafetyProgram = async (
 
         return {
           success: true,
-          data: toCorporateSafetyProgram(id, restoredVersion),
+          data: toCorporateSafetyProgram(id, deactivatedVersion),
         };
       },
     );
@@ -97,7 +73,7 @@ export const restoreCorporateSafetyProgram = async (
     return {
       success: false,
       data: {
-        message: "Error al reactivar el programa corporativo de seguridad",
+        message: "Error al desactivar el programa corporativo de seguridad",
         errors: [error],
       },
     };

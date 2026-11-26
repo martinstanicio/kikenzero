@@ -29,5 +29,6 @@ export const degreeOfInjuryFormSchema = z.object({
 export type DegreeOfInjuryForm = z.infer<typeof degreeOfInjuryFormSchema>;
 
 export type DegreeOfInjuryWithCount = DegreeOfInjury & {
+  active: boolean;
   _count: { incidents: number };
 };

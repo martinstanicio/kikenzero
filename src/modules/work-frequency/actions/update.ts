@@ -47,7 +47,7 @@ export const updateWorkFrequency = async (
         return {
           success: false,
           data: {
-            message: "No se puede modificar la frecuencia de trabajo si se encuentra eliminado",
+            message: "No se puede modificar la frecuencia de trabajo si se encuentra desactivado",
             errors: [],
           },
         };

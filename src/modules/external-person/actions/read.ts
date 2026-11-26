@@ -158,3 +158,40 @@ export const getExternalPersonVersions = cache(
     return { success: true, data: externalPerson.versions };
   },
 );
+
+export const getExternalPersonUsageCount = cache(
+  async (id: number): Promise<ActionResponse<number>> => {
+    if (!(await hasPermissions({ "external-person": ["read"] }))) forbidden();
+
+    let externalPerson;
+
+    try {
+      externalPerson = await prisma.externalPerson.findUnique({
+        where: { id },
+        include: {
+          _count: {
+            select: {
+              involvedIncidents: true,
+              witnessIncidents: true,
+            },
+          },
+        },
+      });
+    } catch (error) {
+      return {
+        success: false,
+        data: {
+          message: "Error al obtener las referencias de la persona externa",
+          errors: [error],
+        },
+      };
+    }
+
+    if (!externalPerson) notFound();
+
+    return {
+      success: true,
+      data: externalPerson._count.involvedIncidents + externalPerson._count.witnessIncidents,
+    };
+  },
+);

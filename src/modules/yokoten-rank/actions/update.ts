@@ -47,7 +47,7 @@ export const updateYokotenRank = async (
         return {
           success: false,
           data: {
-            message: "No se puede modificar el rango de Yokoten si se encuentra eliminado",
+            message: "No se puede modificar el rango de Yokoten si se encuentra desactivado",
             errors: [],
           },
         };

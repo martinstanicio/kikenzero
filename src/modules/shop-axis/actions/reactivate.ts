@@ -8,18 +8,18 @@ import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
-import type { WorkFrequency } from "@/modules/work-frequency/types";
-import { toWorkFrequency } from "@/modules/work-frequency/util";
+import type { ShopAxis } from "@/modules/shop-axis/types";
+import { toShopAxis } from "@/modules/shop-axis/util";
 
-export const restoreWorkFrequency = async (id: number): Promise<ActionResponse<WorkFrequency>> => {
-  if (!(await hasPermissions({ "work-frequency": ["restore"] }))) forbidden();
+export const reactivateShopAxis = async (id: number): Promise<ActionResponse<ShopAxis>> => {
+  if (!(await hasPermissions({ "shop-axis": ["reactivate"] }))) forbidden();
 
   try {
     const user = await getCurrentUser();
 
-    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<WorkFrequency>> => {
-      const latestVersion = await tx.workFrequencyVersion.findFirst({
-        where: { workFrequencyId: id },
+    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<ShopAxis>> => {
+      const latestVersion = await tx.shopAxisVersion.findFirst({
+        where: { shopAxisId: id },
         orderBy: LATEST_VERSION_ORDER_BY,
       });
 
@@ -43,7 +43,7 @@ export const restoreWorkFrequency = async (id: number): Promise<ActionResponse<W
         };
       }
 
-      const otherItems = await tx.workFrequency.findMany({
+      const otherItems = await tx.shopAxis.findMany({
         where: { id: { not: id } },
         include: {
           versions: {
@@ -67,9 +67,9 @@ export const restoreWorkFrequency = async (id: number): Promise<ActionResponse<W
         };
       }
 
-      const restoredVersion = await tx.workFrequencyVersion.create({
+      const reactivatedVersion = await tx.shopAxisVersion.create({
         data: {
-          workFrequencyId: id,
+          shopAxisId: id,
           name: latestVersion.name,
           active: true,
           updatedAt: new Date(),
@@ -79,13 +79,13 @@ export const restoreWorkFrequency = async (id: number): Promise<ActionResponse<W
 
       return {
         success: true,
-        data: toWorkFrequency(id, restoredVersion),
+        data: toShopAxis(id, reactivatedVersion),
       };
     });
 
     if (!result.success) return result;
 
-    revalidatePath("/config/frecuencias-de-trabajo");
+    revalidatePath("/config/ejes-de-planta");
     revalidatePath("/incidentes/nuevo");
 
     return result;
@@ -93,7 +93,7 @@ export const restoreWorkFrequency = async (id: number): Promise<ActionResponse<W
     return {
       success: false,
       data: {
-        message: "Error al reactivar la frecuencia de trabajo",
+        message: "Error al reactivar el eje de planta",
         errors: [error],
       },
     };

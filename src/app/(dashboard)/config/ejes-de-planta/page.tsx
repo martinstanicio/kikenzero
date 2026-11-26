@@ -8,7 +8,9 @@ import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { createShopAxis } from "@/modules/shop-axis/actions/create";
+import { deactivateShopAxis } from "@/modules/shop-axis/actions/deactivate";
 import { deleteShopAxis } from "@/modules/shop-axis/actions/delete";
+import { reactivateShopAxis } from "@/modules/shop-axis/actions/reactivate";
 import { getShopAxesWithCount } from "@/modules/shop-axis/actions/read";
 import { updateShopAxis } from "@/modules/shop-axis/actions/update";
 import type { ShopAxisForm } from "@/modules/shop-axis/types";
@@ -21,16 +23,20 @@ export const metadata: Metadata = {
 export default async function ShopAxisConfigPage() {
   if (!(await hasPermissions({ "shop-axis": ["read"] }))) forbidden();
 
-  const [canCreate, canUpdate, canDelete, response] = await Promise.all([
-    hasPermissions({ "shop-axis": ["create"] }),
-    hasPermissions({ "shop-axis": ["update"] }),
-    hasPermissions({ "shop-axis": ["delete"] }),
-    getShopAxesWithCount(),
-  ]);
+  const [canCreate, canUpdate, canDeactivate, canReactivate, canDelete, response] =
+    await Promise.all([
+      hasPermissions({ "shop-axis": ["create"] }),
+      hasPermissions({ "shop-axis": ["update"] }),
+      hasPermissions({ "shop-axis": ["delete"] }),
+      hasPermissions({ "shop-axis": ["deactivate"] }),
+      hasPermissions({ "shop-axis": ["reactivate"] }),
+      getShopAxesWithCount(),
+    ]);
 
   const initialData = response.success
     ? response.data.map((item) => ({
         id: item.id,
+        active: item.active,
         name: item.name,
         usageCount: item._count.incidents,
       }))
@@ -64,7 +70,11 @@ export default async function ShopAxisConfigPage() {
         canDelete={canDelete}
         canUpdate={canUpdate}
         createAction={createShopAxis}
+        canDeactivate={canDeactivate}
+        canReactivate={canReactivate}
+        deactivateAction={deactivateShopAxis}
         deleteAction={deleteShopAxis}
+        reactivateAction={reactivateShopAxis}
         entityLabel={{
           singular: "eje de planta",
           article: "el",

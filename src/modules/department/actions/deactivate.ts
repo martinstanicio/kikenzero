@@ -11,8 +11,8 @@ import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { Department } from "@/modules/department/types";
 import { toDepartment } from "@/modules/department/util";
 
-export const restoreDepartment = async (id: number): Promise<ActionResponse<Department>> => {
-  if (!(await hasPermissions({ department: ["restore"] }))) forbidden();
+export const deactivateDepartment = async (id: number): Promise<ActionResponse<Department>> => {
+  if (!(await hasPermissions({ department: ["deactivate"] }))) forbidden();
 
   try {
     const user = await getCurrentUser();
@@ -33,46 +33,22 @@ export const restoreDepartment = async (id: number): Promise<ActionResponse<Depa
         };
       }
 
-      if (latestVersion.active) {
+      if (!latestVersion.active) {
         return {
           success: false,
           data: {
-            message: "El registro ya se encuentra activo",
+            message: "El registro ya se encuentra desactivado",
             errors: [],
           },
         };
       }
 
-      const otherItems = await tx.department.findMany({
-        where: { id: { not: id } },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-          },
-        },
-      });
-
-      const hasDuplicate = otherItems.some(
-        (item) => item.versions[0]?.active && item.versions[0].code === latestVersion.code,
-      );
-
-      if (hasDuplicate) {
-        return {
-          success: false,
-          data: {
-            message: `Ya existe otro registro activo con el código "${latestVersion.code}".`,
-            errors: [],
-          },
-        };
-      }
-
-      const restoredVersion = await tx.departmentVersion.create({
+      const deactivatedVersion = await tx.departmentVersion.create({
         data: {
           departmentId: id,
           code: latestVersion.code,
           name: latestVersion.name,
-          active: true,
+          active: false,
           updatedAt: new Date(),
           updatedBy: Number(user.id),
         },
@@ -80,7 +56,7 @@ export const restoreDepartment = async (id: number): Promise<ActionResponse<Depa
 
       return {
         success: true,
-        data: toDepartment(id, restoredVersion),
+        data: toDepartment(id, deactivatedVersion),
       };
     });
 
@@ -95,7 +71,7 @@ export const restoreDepartment = async (id: number): Promise<ActionResponse<Depa
     return {
       success: false,
       data: {
-        message: "Error al reactivar el departamento",
+        message: "Error al desactivar el departamento",
         errors: [error],
       },
     };

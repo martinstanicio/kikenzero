@@ -52,7 +52,7 @@ export const updateWorkClassification = async (
             success: false,
             data: {
               message:
-                "No se puede modificar la clasificación de trabajo si se encuentra eliminado",
+                "No se puede modificar la clasificación de trabajo si se encuentra desactivado",
               errors: [],
             },
           };

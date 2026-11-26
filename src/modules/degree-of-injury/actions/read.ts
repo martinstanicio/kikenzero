@@ -68,11 +68,12 @@ export const getDegreeOfInjuriesWithCount = cache(
       const activeItems = items
         .flatMap((item) => {
           const latestVersion = item.versions[0];
-          if (!latestVersion || !latestVersion.active) return [];
+          if (!latestVersion) return [];
 
           return [
             {
               ...toDegreeOfInjury(item.id, latestVersion),
+              active: latestVersion.active,
               _count: item._count,
             },
           ];

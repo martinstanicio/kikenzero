@@ -47,7 +47,7 @@ export const updateDepartment = async (
         return {
           success: false,
           data: {
-            message: "No se puede modificar el departamento si se encuentra eliminado",
+            message: "No se puede modificar el departamento si se encuentra desactivado",
             errors: [],
           },
         };

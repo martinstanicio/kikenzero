@@ -52,7 +52,7 @@ export const updateCorporateSafetyProgram = async (
             success: false,
             data: {
               message:
-                "No se puede modificar el programa corporativo de seguridad si se encuentra eliminado",
+                "No se puede modificar el programa corporativo de seguridad si se encuentra desactivado",
               errors: [],
             },
           };

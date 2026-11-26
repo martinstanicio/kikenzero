@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
-import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
@@ -15,16 +14,24 @@ export const deleteDegreeOfInjury = async (id: number): Promise<ActionResponse<D
   if (!(await hasPermissions({ "degree-of-injury": ["delete"] }))) forbidden();
 
   try {
-    const user = await getCurrentUser();
-
     const result = await prisma.$transaction(
       async (tx): Promise<ActionResponse<DegreeOfInjury>> => {
-        const latestVersion = await tx.degreeOfInjuryVersion.findFirst({
-          where: { degreeOfInjuryId: id },
-          orderBy: LATEST_VERSION_ORDER_BY,
+        const entity = await tx.degreeOfInjury.findUnique({
+          where: { id },
+          include: {
+            versions: {
+              orderBy: LATEST_VERSION_ORDER_BY,
+              take: 1,
+            },
+            _count: {
+              select: { incidents: true },
+            },
+          },
         });
 
-        if (!latestVersion) {
+        const latestVersion = entity?.versions[0];
+
+        if (!entity || !latestVersion) {
           return {
             success: false,
             data: {
@@ -34,29 +41,25 @@ export const deleteDegreeOfInjury = async (id: number): Promise<ActionResponse<D
           };
         }
 
-        if (!latestVersion.active) {
+        const usageCount = entity._count.incidents;
+
+        if (usageCount > 0) {
           return {
             success: false,
             data: {
-              message: "El registro ya se encuentra eliminado",
+              message:
+                "No se puede eliminar el grado de lesión porque está referenciado por otros registros.",
               errors: [],
             },
           };
         }
 
-        const deletedVersion = await tx.degreeOfInjuryVersion.create({
-          data: {
-            degreeOfInjuryId: id,
-            name: latestVersion.name,
-            active: false,
-            updatedAt: new Date(),
-            updatedBy: Number(user.id),
-          },
-        });
+        await tx.degreeOfInjuryVersion.deleteMany({ where: { degreeOfInjuryId: id } });
+        await tx.degreeOfInjury.delete({ where: { id } });
 
         return {
           success: true,
-          data: toDegreeOfInjury(id, deletedVersion),
+          data: toDegreeOfInjury(id, latestVersion),
         };
       },
     );

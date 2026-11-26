@@ -11,10 +11,10 @@ import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { Classification } from "@/modules/classification/types";
 import { toClassification } from "@/modules/classification/util";
 
-export const restoreClassification = async (
+export const deactivateClassification = async (
   id: number,
 ): Promise<ActionResponse<Classification>> => {
-  if (!(await hasPermissions({ classification: ["restore"] }))) forbidden();
+  if (!(await hasPermissions({ classification: ["deactivate"] }))) forbidden();
 
   try {
     const user = await getCurrentUser();
@@ -36,45 +36,21 @@ export const restoreClassification = async (
           };
         }
 
-        if (latestVersion.active) {
+        if (!latestVersion.active) {
           return {
             success: false,
             data: {
-              message: "El registro ya se encuentra activo",
+              message: "El registro ya se encuentra desactivada",
               errors: [],
             },
           };
         }
 
-        const otherItems = await tx.classification.findMany({
-          where: { id: { not: id } },
-          include: {
-            versions: {
-              orderBy: LATEST_VERSION_ORDER_BY,
-              take: 1,
-            },
-          },
-        });
-
-        const hasDuplicate = otherItems.some(
-          (item) => item.versions[0]?.active && item.versions[0].name === latestVersion.name,
-        );
-
-        if (hasDuplicate) {
-          return {
-            success: false,
-            data: {
-              message: `Ya existe otro registro activo con el nombre "${latestVersion.name}".`,
-              errors: [],
-            },
-          };
-        }
-
-        const restoredVersion = await tx.classificationVersion.create({
+        const deactivatedVersion = await tx.classificationVersion.create({
           data: {
             classificationId: id,
             name: latestVersion.name,
-            active: true,
+            active: false,
             updatedAt: new Date(),
             updatedBy: Number(user.id),
           },
@@ -82,7 +58,7 @@ export const restoreClassification = async (
 
         return {
           success: true,
-          data: toClassification(id, restoredVersion),
+          data: toClassification(id, deactivatedVersion),
         };
       },
     );
@@ -97,7 +73,7 @@ export const restoreClassification = async (
     return {
       success: false,
       data: {
-        message: "Error al reactivar la clasificación",
+        message: "Error al desactivar la clasificación",
         errors: [error],
       },
     };

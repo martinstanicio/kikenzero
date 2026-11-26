@@ -8,7 +8,9 @@ import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { createCorporateSafetyProgram } from "@/modules/corporate-safety-program/actions/create";
+import { deactivateCorporateSafetyProgram } from "@/modules/corporate-safety-program/actions/deactivate";
 import { deleteCorporateSafetyProgram } from "@/modules/corporate-safety-program/actions/delete";
+import { reactivateCorporateSafetyProgram } from "@/modules/corporate-safety-program/actions/reactivate";
 import { getCorporateSafetyProgramsWithCount } from "@/modules/corporate-safety-program/actions/read";
 import { updateCorporateSafetyProgram } from "@/modules/corporate-safety-program/actions/update";
 import type { CorporateSafetyProgramForm } from "@/modules/corporate-safety-program/types";
@@ -21,16 +23,20 @@ export const metadata: Metadata = {
 export default async function CorporateSafetyProgramConfigPage() {
   if (!(await hasPermissions({ "corporate-safety-program": ["read"] }))) forbidden();
 
-  const [canCreate, canUpdate, canDelete, response] = await Promise.all([
-    hasPermissions({ "corporate-safety-program": ["create"] }),
-    hasPermissions({ "corporate-safety-program": ["update"] }),
-    hasPermissions({ "corporate-safety-program": ["delete"] }),
-    getCorporateSafetyProgramsWithCount(),
-  ]);
+  const [canCreate, canUpdate, canDeactivate, canReactivate, canDelete, response] =
+    await Promise.all([
+      hasPermissions({ "corporate-safety-program": ["create"] }),
+      hasPermissions({ "corporate-safety-program": ["update"] }),
+      hasPermissions({ "corporate-safety-program": ["delete"] }),
+      hasPermissions({ "corporate-safety-program": ["deactivate"] }),
+      hasPermissions({ "corporate-safety-program": ["reactivate"] }),
+      getCorporateSafetyProgramsWithCount(),
+    ]);
 
   const initialData = response.success
     ? response.data.map((item) => ({
         id: item.id,
+        active: item.active,
         code: item.code,
         name: item.name,
         usageCount: item._count.hazards,
@@ -67,7 +73,11 @@ export default async function CorporateSafetyProgramConfigPage() {
         canDelete={canDelete}
         canUpdate={canUpdate}
         createAction={createCorporateSafetyProgram}
+        canDeactivate={canDeactivate}
+        canReactivate={canReactivate}
+        deactivateAction={deactivateCorporateSafetyProgram}
         deleteAction={deleteCorporateSafetyProgram}
+        reactivateAction={reactivateCorporateSafetyProgram}
         entityLabel={{
           singular: "programa corporativo de seguridad",
           article: "el",

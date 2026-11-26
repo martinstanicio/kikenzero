@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
-import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
@@ -17,16 +16,24 @@ export const deleteInjuryConsequence = async (
   if (!(await hasPermissions({ "injury-consequence": ["delete"] }))) forbidden();
 
   try {
-    const user = await getCurrentUser();
-
     const result = await prisma.$transaction(
       async (tx): Promise<ActionResponse<InjuryConsequence>> => {
-        const latestVersion = await tx.injuryConsequenceVersion.findFirst({
-          where: { injuryConsequenceId: id },
-          orderBy: LATEST_VERSION_ORDER_BY,
+        const entity = await tx.injuryConsequence.findUnique({
+          where: { id },
+          include: {
+            versions: {
+              orderBy: LATEST_VERSION_ORDER_BY,
+              take: 1,
+            },
+            _count: {
+              select: { risks: true },
+            },
+          },
         });
 
-        if (!latestVersion) {
+        const latestVersion = entity?.versions[0];
+
+        if (!entity || !latestVersion) {
           return {
             success: false,
             data: {
@@ -36,29 +43,25 @@ export const deleteInjuryConsequence = async (
           };
         }
 
-        if (!latestVersion.active) {
+        const usageCount = entity._count.risks;
+
+        if (usageCount > 0) {
           return {
             success: false,
             data: {
-              message: "El registro ya se encuentra eliminado",
+              message:
+                "No se puede eliminar la consecuencia de lesión porque está referenciado por otros registros.",
               errors: [],
             },
           };
         }
 
-        const deletedVersion = await tx.injuryConsequenceVersion.create({
-          data: {
-            injuryConsequenceId: id,
-            description: latestVersion.description,
-            active: false,
-            updatedAt: new Date(),
-            updatedBy: Number(user.id),
-          },
-        });
+        await tx.injuryConsequenceVersion.deleteMany({ where: { injuryConsequenceId: id } });
+        await tx.injuryConsequence.delete({ where: { id } });
 
         return {
           success: true,
-          data: toInjuryConsequence(id, deletedVersion),
+          data: toInjuryConsequence(id, latestVersion),
         };
       },
     );

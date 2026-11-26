@@ -23,6 +23,7 @@ async function main() {
   await prisma.workFrequencyVersion.deleteMany();
   await prisma.jobTypeVersion.deleteMany();
   await prisma.classificationVersion.deleteMany();
+  await prisma.severityVersion.deleteMany();
   await prisma.potentialHarmVersion.deleteMany();
   await prisma.injuryConsequenceVersion.deleteMany();
   await prisma.personalProtectiveEquipmentVersion.deleteMany();
@@ -573,58 +574,93 @@ async function main() {
   // Severities requeridos
   const _sevFatal = await prisma.severity.create({
     data: {
-      code: "FATAL",
-      name: "Fatal",
-      color: "catastrophic",
-      active: true,
+      versions: {
+        create: {
+          code: "FATAL",
+          name: "Fatal",
+          color: "catastrophic",
+          active: true,
+          updatedBy: hse1.id,
+        },
+      },
     },
   });
   const _sevDisability = await prisma.severity.create({
     data: {
-      code: "DISABILITY",
-      name: "Discapacidad",
-      color: "catastrophic",
-      active: true,
+      versions: {
+        create: {
+          code: "DISABILITY",
+          name: "Discapacidad",
+          color: "catastrophic",
+          active: true,
+          updatedBy: hse1.id,
+        },
+      },
     },
   });
   const sevLtc = await prisma.severity.create({
     data: {
-      code: "LTC",
-      name: "Caso con Tiempo Perdido",
-      color: "critical",
-      active: true,
+      versions: {
+        create: {
+          code: "LTC",
+          name: "Caso con Tiempo Perdido",
+          color: "critical",
+          active: true,
+          updatedBy: hse1.id,
+        },
+      },
     },
   });
   const sevD1 = await prisma.severity.create({
     data: {
-      code: "D1",
-      name: "Accidente con un día perdido",
-      color: "critical",
-      active: true,
+      versions: {
+        create: {
+          code: "D1",
+          name: "Accidente con un día perdido",
+          color: "critical",
+          active: true,
+          updatedBy: hse1.id,
+        },
+      },
     },
   });
   const sevD2 = await prisma.severity.create({
     data: {
-      code: "D2",
-      name: "Accidente con múltiples días perdidos",
-      color: "critical",
-      active: true,
+      versions: {
+        create: {
+          code: "D2",
+          name: "Accidente con múltiples días perdidos",
+          color: "critical",
+          active: true,
+          updatedBy: hse1.id,
+        },
+      },
     },
   });
   const sevFa = await prisma.severity.create({
     data: {
-      code: "FA",
-      name: "Primeros Auxilios",
-      color: "moderate",
-      active: true,
+      versions: {
+        create: {
+          code: "FA",
+          name: "Primeros Auxilios",
+          color: "moderate",
+          active: true,
+          updatedBy: hse1.id,
+        },
+      },
     },
   });
   const sevNm = await prisma.severity.create({
     data: {
-      code: "NM",
-      name: "Casi Accidente",
-      color: "warning",
-      active: true,
+      versions: {
+        create: {
+          code: "NM",
+          name: "Casi Accidente",
+          color: "warning",
+          active: true,
+          updatedBy: hse1.id,
+        },
+      },
     },
   });
 

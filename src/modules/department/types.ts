@@ -31,5 +31,6 @@ export const departmentFormSchema = z.object({
 export type DepartmentForm = z.infer<typeof departmentFormSchema>;
 
 export type DepartmentWithCount = Department & {
+  active: boolean;
   _count: { incidents: number; quickObservations: number };
 };

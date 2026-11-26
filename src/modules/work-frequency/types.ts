@@ -26,5 +26,6 @@ export const workFrequencyFormSchema = z.object({
 export type WorkFrequencyForm = z.infer<typeof workFrequencyFormSchema>;
 
 export type WorkFrequencyWithCount = WorkFrequency & {
+  active: boolean;
   _count: { incidents: number };
 };

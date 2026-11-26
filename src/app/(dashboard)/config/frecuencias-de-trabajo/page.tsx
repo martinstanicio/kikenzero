@@ -8,7 +8,9 @@ import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
 import { createWorkFrequency } from "@/modules/work-frequency/actions/create";
+import { deactivateWorkFrequency } from "@/modules/work-frequency/actions/deactivate";
 import { deleteWorkFrequency } from "@/modules/work-frequency/actions/delete";
+import { reactivateWorkFrequency } from "@/modules/work-frequency/actions/reactivate";
 import { getWorkFrequenciesWithCount } from "@/modules/work-frequency/actions/read";
 import { updateWorkFrequency } from "@/modules/work-frequency/actions/update";
 import type { WorkFrequencyForm } from "@/modules/work-frequency/types";
@@ -21,16 +23,20 @@ export const metadata: Metadata = {
 export default async function WorkFrequencyConfigPage() {
   if (!(await hasPermissions({ "work-frequency": ["read"] }))) forbidden();
 
-  const [canCreate, canUpdate, canDelete, response] = await Promise.all([
-    hasPermissions({ "work-frequency": ["create"] }),
-    hasPermissions({ "work-frequency": ["update"] }),
-    hasPermissions({ "work-frequency": ["delete"] }),
-    getWorkFrequenciesWithCount(),
-  ]);
+  const [canCreate, canUpdate, canDeactivate, canReactivate, canDelete, response] =
+    await Promise.all([
+      hasPermissions({ "work-frequency": ["create"] }),
+      hasPermissions({ "work-frequency": ["update"] }),
+      hasPermissions({ "work-frequency": ["delete"] }),
+      hasPermissions({ "work-frequency": ["deactivate"] }),
+      hasPermissions({ "work-frequency": ["reactivate"] }),
+      getWorkFrequenciesWithCount(),
+    ]);
 
   const initialData = response.success
     ? response.data.map((item) => ({
         id: item.id,
+        active: item.active,
         name: item.name,
         usageCount: item._count.incidents,
       }))
@@ -64,7 +70,11 @@ export default async function WorkFrequencyConfigPage() {
         canDelete={canDelete}
         canUpdate={canUpdate}
         createAction={createWorkFrequency}
+        canDeactivate={canDeactivate}
+        canReactivate={canReactivate}
+        deactivateAction={deactivateWorkFrequency}
         deleteAction={deleteWorkFrequency}
+        reactivateAction={reactivateWorkFrequency}
         entityLabel={{
           singular: "frecuencia de trabajo",
           article: "la",

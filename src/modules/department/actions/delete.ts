@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
-import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/has-permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
@@ -15,15 +14,23 @@ export const deleteDepartment = async (id: number): Promise<ActionResponse<Depar
   if (!(await hasPermissions({ department: ["delete"] }))) forbidden();
 
   try {
-    const user = await getCurrentUser();
-
     const result = await prisma.$transaction(async (tx): Promise<ActionResponse<Department>> => {
-      const latestVersion = await tx.departmentVersion.findFirst({
-        where: { departmentId: id },
-        orderBy: LATEST_VERSION_ORDER_BY,
+      const entity = await tx.department.findUnique({
+        where: { id },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+          },
+          _count: {
+            select: { incidents: true, quickObservations: true },
+          },
+        },
       });
 
-      if (!latestVersion) {
+      const latestVersion = entity?.versions[0];
+
+      if (!entity || !latestVersion) {
         return {
           success: false,
           data: {
@@ -33,30 +40,25 @@ export const deleteDepartment = async (id: number): Promise<ActionResponse<Depar
         };
       }
 
-      if (!latestVersion.active) {
+      const usageCount = entity._count.incidents + entity._count.quickObservations;
+
+      if (usageCount > 0) {
         return {
           success: false,
           data: {
-            message: "El registro ya se encuentra eliminado",
+            message:
+              "No se puede eliminar el departamento porque está referenciado por otros registros.",
             errors: [],
           },
         };
       }
 
-      const deletedVersion = await tx.departmentVersion.create({
-        data: {
-          departmentId: id,
-          code: latestVersion.code,
-          name: latestVersion.name,
-          active: false,
-          updatedAt: new Date(),
-          updatedBy: Number(user.id),
-        },
-      });
+      await tx.departmentVersion.deleteMany({ where: { departmentId: id } });
+      await tx.department.delete({ where: { id } });
 
       return {
         success: true,
-        data: toDepartment(id, deletedVersion),
+        data: toDepartment(id, latestVersion),
       };
     });
 

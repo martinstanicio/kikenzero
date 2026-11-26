@@ -7,7 +7,7 @@ import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { SeverityDataTable } from "@/components/severity/severity-data-table";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
-import { getSeverities } from "@/modules/severity/actions/read";
+import { getSeveritiesWithCount } from "@/modules/severity/actions/read";
 
 export const metadata: Metadata = {
   title: "Severidades",
@@ -17,12 +17,15 @@ export const metadata: Metadata = {
 export default async function SeverityConfigPage() {
   if (!(await hasPermissions({ severity: ["read"] }))) forbidden();
 
-  const [canCreate, canUpdate, canDelete, severitiesRes] = await Promise.all([
-    hasPermissions({ severity: ["create"] }),
-    hasPermissions({ severity: ["update"] }),
-    hasPermissions({ severity: ["delete"] }),
-    getSeverities(),
-  ]);
+  const [canCreate, canUpdate, canDeactivate, canReactivate, canDelete, severitiesRes] =
+    await Promise.all([
+      hasPermissions({ severity: ["create"] }),
+      hasPermissions({ severity: ["update"] }),
+      hasPermissions({ severity: ["deactivate"] }),
+      hasPermissions({ severity: ["reactivate"] }),
+      hasPermissions({ severity: ["delete"] }),
+      getSeveritiesWithCount(),
+    ]);
 
   const severities = severitiesRes.success ? severitiesRes.data : [];
 
@@ -53,7 +56,9 @@ export default async function SeverityConfigPage() {
 
       <SeverityDataTable
         canCreate={canCreate}
+        canDeactivate={canDeactivate}
         canDelete={canDelete}
+        canReactivate={canReactivate}
         canUpdate={canUpdate}
         initialData={severities}
       />

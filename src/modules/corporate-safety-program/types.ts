@@ -33,5 +33,6 @@ export const corporateSafetyProgramFormSchema = z.object({
 export type CorporateSafetyProgramForm = { code: number | string; name: string };
 
 export type CorporateSafetyProgramWithCount = CorporateSafetyProgram & {
+  active: boolean;
   _count: { hazards: number };
 };

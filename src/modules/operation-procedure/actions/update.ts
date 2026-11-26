@@ -52,7 +52,7 @@ export const updateOperationProcedure = async (
             success: false,
             data: {
               message:
-                "No se puede modificar el procedimiento de operación si se encuentra eliminado",
+                "No se puede modificar el procedimiento de operación si se encuentra desactivado",
               errors: [],
             },
           };

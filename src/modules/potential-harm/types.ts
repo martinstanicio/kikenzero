@@ -26,5 +26,6 @@ export const potentialHarmFormSchema = z.object({
 export type PotentialHarmForm = z.infer<typeof potentialHarmFormSchema>;
 
 export type PotentialHarmWithCount = PotentialHarm & {
+  active: boolean;
   _count: { quickObservations: number; risks: number };
 };

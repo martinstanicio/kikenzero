@@ -51,7 +51,8 @@ export const updateInjuryConsequence = async (
           return {
             success: false,
             data: {
-              message: "No se puede modificar la consecuencia de lesión si se encuentra eliminado",
+              message:
+                "No se puede modificar la consecuencia de lesión si se encuentra desactivado",
               errors: [],
             },
           };

@@ -6,7 +6,9 @@ import {
   IconLoader,
   IconPencil,
   IconPlus,
+  IconRestore,
   IconTrash,
+  IconX,
 } from "@tabler/icons-react";
 import { createColumnHelper, useTable } from "@tanstack/react-table";
 import { useRouter } from "next/navigation";
@@ -28,23 +30,16 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -54,6 +49,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { type DataTableFeatures, dataTableFeatures } from "@/lib/data-table";
 import type { ActionResponse } from "@/lib/types";
 
@@ -61,6 +57,7 @@ export type CatalogValue = string | number | boolean | null | undefined;
 
 export type CatalogItem = {
   id: number;
+  active?: boolean;
   usageCount: number;
   [key: string]: string | number | boolean | null | undefined;
 };
@@ -77,7 +74,6 @@ export type CatalogFieldConfig<TFieldName extends string = string> = {
   name: TFieldName;
   label: string;
   formLabel?: string;
-  description?: string;
   placeholder?: string;
   required?: boolean;
   maxLength?: number;
@@ -85,11 +81,8 @@ export type CatalogFieldConfig<TFieldName extends string = string> = {
   monospace?: boolean;
   uppercase?: boolean;
   inputType?: "text" | "email" | "tel" | "number";
-  type?: "text" | "boolean" | "custom";
-  defaultValue?: string | boolean;
-  trueLabel?: string;
-  falseLabel?: string;
-  toggleAction?: (id: number, value: boolean) => Promise<ActionResponse<unknown>>;
+  type?: "text" | "custom";
+  defaultValue?: string;
   renderCell?: (value: CatalogValue, item: CatalogItem) => React.ReactNode;
   renderField?: (props: CatalogFieldRenderProps) => React.ReactNode;
 };
@@ -119,9 +112,13 @@ export type CatalogDataTableProps<TForm extends Record<string, CatalogValue>> = 
     ActionResponse<{ id: number } & Record<string, string | number | boolean | null | undefined>>
   >;
   deleteAction: (id: number) => Promise<ActionResponse<unknown>>;
+  deactivateAction?: (id: number) => Promise<ActionResponse<unknown>>;
+  reactivateAction?: (id: number) => Promise<ActionResponse<unknown>>;
   canCreate?: boolean;
   canUpdate?: boolean;
   canDelete?: boolean;
+  canDeactivate?: boolean;
+  canReactivate?: boolean;
 };
 
 const columnHelper = createColumnHelper<DataTableFeatures, CatalogItem>();
@@ -134,25 +131,29 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
   createAction,
   updateAction,
   deleteAction,
+  deactivateAction,
+  reactivateAction,
   canCreate = true,
   canUpdate = true,
   canDelete = true,
+  canDeactivate = true,
+  canReactivate = true,
 }: CatalogDataTableProps<TForm>) {
   const router = useRouter();
+  const isMobile = useIsMobile();
+  const isVersioned = Boolean(deactivateAction && reactivateAction);
   const [data, setData] = useState<CatalogItem[]>(initialData);
 
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<CatalogItem | null>(null);
   const [deletingItem, setDeletingItem] = useState<CatalogItem | null>(null);
+  const [deactivatingItem, setDeactivatingItem] = useState<CatalogItem | null>(null);
+  const [reactivatingItem, setReactivatingItem] = useState<CatalogItem | null>(null);
 
   const defaultValues = useMemo(() => {
     const initial: Record<string, CatalogValue> = {};
     for (const field of fields) {
-      if (field.type === "boolean") {
-        initial[field.name] = typeof field.defaultValue === "boolean" ? field.defaultValue : false;
-      } else {
-        initial[field.name] = typeof field.defaultValue === "string" ? field.defaultValue : "";
-      }
+      initial[field.name] = typeof field.defaultValue === "string" ? field.defaultValue : "";
     }
 
     return initial;
@@ -162,7 +163,8 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [togglingId, setTogglingId] = useState<number | null>(null);
+  const [isDeactivating, setIsDeactivating] = useState(false);
+  const [isReactivating, setIsReactivating] = useState(false);
 
   const capitalizedSingular =
     entityLabel.singular.charAt(0).toUpperCase() + entityLabel.singular.slice(1);
@@ -171,7 +173,7 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
     setEditingItem(null);
     setValues(defaultValues);
     setErrors({});
-    setDialogOpen(true);
+    setDrawerOpen(true);
   };
 
   const handleOpenEdit = useCallback(
@@ -179,15 +181,14 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
       const nextValues: Record<string, CatalogValue> = {};
       for (const field of fields) {
         const raw = item[field.name];
-        if (field.type === "boolean") nextValues[field.name] = Boolean(raw);
-        else if (typeof raw === "number") nextValues[field.name] = String(raw);
+        if (typeof raw === "number") nextValues[field.name] = String(raw);
         else nextValues[field.name] = typeof raw === "string" ? raw : "";
       }
 
       setEditingItem(item);
       setValues(nextValues);
       setErrors({});
-      setDialogOpen(true);
+      setDrawerOpen(true);
     },
     [fields],
   );
@@ -196,39 +197,13 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
     setDeletingItem(item);
   }, []);
 
-  const handleToggleBoolean = useCallback(
-    async (
-      item: CatalogItem,
-      field: CatalogFieldConfig<keyof TForm & string>,
-      nextValue: boolean,
-    ) => {
-      if (!field.toggleAction) return;
+  const handleOpenDeactivate = useCallback((item: CatalogItem) => {
+    setDeactivatingItem(item);
+  }, []);
 
-      setTogglingId(item.id);
-
-      try {
-        const response = await field.toggleAction(item.id, nextValue);
-
-        if (response.success) {
-          setData((prev) =>
-            prev.map((row) => (row.id === item.id ? { ...row, [field.name]: nextValue } : row)),
-          );
-          const labelValue = String(item[primaryField] ?? "");
-          toast.success(
-            nextValue
-              ? `${capitalizedSingular} "${labelValue}" ${entityLabel.article === "la" ? "activada" : "activado"}.`
-              : `${capitalizedSingular} "${labelValue}" ${entityLabel.article === "la" ? "marcada como inactiva" : "marcado como inactivo"}.`,
-          );
-          router.refresh();
-        } else toast.error(response.data.message || "Error al modificar el estado.");
-      } catch {
-        toast.error("Error inesperado al modificar el estado.");
-      } finally {
-        setTogglingId(null);
-      }
-    },
-    [capitalizedSingular, entityLabel.article, primaryField, router],
-  );
+  const handleOpenReactivate = useCallback((item: CatalogItem) => {
+    setReactivatingItem(item);
+  }, []);
 
   const columns = useMemo(
     () =>
@@ -244,26 +219,6 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
                 typeof rawValue === "number" ? String(rawValue) : rawValue;
 
               if (field.renderCell) return field.renderCell(catalogValue, item);
-
-              if (field.type === "boolean") {
-                const boolVal = Boolean(rawValue);
-                const isTogglingThis = togglingId === item.id;
-
-                return (
-                  <div className="flex items-center gap-2">
-                    {canUpdate && field.toggleAction && (
-                      <Switch
-                        checked={boolVal}
-                        disabled={isTogglingThis}
-                        onCheckedChange={(checked) => handleToggleBoolean(item, field, checked)}
-                      />
-                    )}
-                    <Badge variant={boolVal ? "success" : "outline"}>
-                      {boolVal ? (field.trueLabel ?? "Activo") : (field.falseLabel ?? "Inactivo")}
-                    </Badge>
-                  </div>
-                );
-              }
 
               const displayValue =
                 typeof rawValue === "string"
@@ -282,6 +237,12 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
                     <Badge variant={count > 0 ? "secondary" : "outline"}>
                       {count} {count === 1 ? entityLabel.usageSingular : entityLabel.usagePlural}
                     </Badge>
+
+                    {isVersioned && item.active === false && (
+                      <Badge variant="destructive">
+                        {entityLabel.article === "la" ? "Desactivada" : "Desactivado"}
+                      </Badge>
+                    )}
                   </div>
                 );
               }
@@ -302,10 +263,15 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
           cell: ({ row }) => {
             const item = row.original;
             const isReferenced = item.usageCount > 0;
+            const isItemActive = item.active !== false;
+            const showDelete = canDelete && !isReferenced;
+            const showDeactivate = isVersioned && canDeactivate && isItemActive;
+            const showReactivate = isVersioned && canReactivate && !isItemActive;
+            const showUpdate = isVersioned ? canUpdate && isItemActive : canUpdate;
 
             return (
               <div className="flex items-center justify-end gap-2">
-                {canDelete && !isReferenced && (
+                {showDelete && (
                   <DataTableActionButton
                     icon={IconTrash}
                     onClick={() => handleOpenDelete(item)}
@@ -315,7 +281,27 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
                   </DataTableActionButton>
                 )}
 
-                {canUpdate && (
+                {showDeactivate && (
+                  <DataTableActionButton
+                    icon={IconX}
+                    onClick={() => handleOpenDeactivate(item)}
+                    variant="warning"
+                  >
+                    Desactivar
+                  </DataTableActionButton>
+                )}
+
+                {showReactivate && (
+                  <DataTableActionButton
+                    icon={IconRestore}
+                    onClick={() => handleOpenReactivate(item)}
+                    variant="success"
+                  >
+                    Reactivar
+                  </DataTableActionButton>
+                )}
+
+                {showUpdate && (
                   <DataTableActionButton
                     icon={IconPencil}
                     onClick={() => handleOpenEdit(item)}
@@ -333,12 +319,15 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
       fields,
       primaryField,
       entityLabel,
+      isVersioned,
       canUpdate,
       canDelete,
-      togglingId,
+      canDeactivate,
+      canReactivate,
       handleOpenEdit,
       handleOpenDelete,
-      handleToggleBoolean,
+      handleOpenDeactivate,
+      handleOpenReactivate,
     ],
   );
 
@@ -348,18 +337,13 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
     columns,
   });
 
-  const handleSubmit = async (event: React.SubmitEvent) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const payload: Record<string, CatalogValue> = {};
     const newErrors: Record<string, string> = {};
 
     for (const field of fields) {
-      if (field.type === "boolean") {
-        payload[field.name] = Boolean(values[field.name]);
-        continue;
-      }
-
       const raw = values[field.name];
       let trimmed =
         typeof raw === "string" ? raw.trim() : typeof raw === "number" ? String(raw) : "";
@@ -394,13 +378,15 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
       if (response.success) {
         setData((prev) =>
           prev.map((item) =>
-            item.id === editingItem.id ? { ...response.data, usageCount: item.usageCount } : item,
+            item.id === editingItem.id
+              ? { ...response.data, active: item.active, usageCount: item.usageCount }
+              : item,
           ),
         );
         toast.success(
           `${capitalizedSingular} ${entityLabel.article === "la" ? "actualizada" : "actualizado"} con éxito.`,
         );
-        setDialogOpen(false);
+        setDrawerOpen(false);
         router.refresh();
       } else {
         toast.error(
@@ -414,11 +400,14 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
       setIsSubmitting(false);
 
       if (response.success) {
-        setData((prev) => [...prev, { ...response.data, usageCount: 0 }]);
+        setData((prev) => [
+          ...prev,
+          { ...response.data, ...(isVersioned ? { active: true } : {}), usageCount: 0 },
+        ]);
         toast.success(
           `${capitalizedSingular} ${entityLabel.article === "la" ? "creada" : "creado"} con éxito.`,
         );
-        setDialogOpen(false);
+        setDrawerOpen(false);
         router.refresh();
       } else {
         toast.error(
@@ -438,6 +427,7 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
 
       if (response.success) {
         setData((prev) => prev.filter((item) => item.id !== deletingItem.id));
+
         const labelValue = String(deletingItem[primaryField] ?? "");
         toast.success(
           `${capitalizedSingular} "${labelValue}" ${entityLabel.article === "la" ? "eliminada" : "eliminado"} exitosamente.`,
@@ -454,6 +444,68 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
       toast.error(`Error inesperado al eliminar ${entityLabel.article} ${entityLabel.singular}.`);
     } finally {
       setIsDeleting(false);
+    }
+  };
+
+  const handleConfirmDeactivate = async () => {
+    if (!deactivatingItem || !deactivateAction) return;
+
+    setIsDeactivating(true);
+
+    try {
+      const response = await deactivateAction(deactivatingItem.id);
+
+      if (response.success) {
+        setData((prev) =>
+          prev.map((item) => (item.id === deactivatingItem.id ? { ...item, active: false } : item)),
+        );
+        const labelValue = String(deactivatingItem[primaryField] ?? "");
+        toast.success(
+          `${capitalizedSingular} "${labelValue}" ${entityLabel.article === "la" ? "desactivada" : "desactivado"} exitosamente.`,
+        );
+        setDeactivatingItem(null);
+        router.refresh();
+      } else {
+        toast.error(
+          response.data.message ||
+            `Error al desactivar ${entityLabel.article} ${entityLabel.singular}.`,
+        );
+      }
+    } catch {
+      toast.error(`Error inesperado al desactivar ${entityLabel.article} ${entityLabel.singular}.`);
+    } finally {
+      setIsDeactivating(false);
+    }
+  };
+
+  const handleConfirmReactivate = async () => {
+    if (!reactivatingItem || !reactivateAction) return;
+
+    setIsReactivating(true);
+
+    try {
+      const response = await reactivateAction(reactivatingItem.id);
+
+      if (response.success) {
+        setData((prev) =>
+          prev.map((item) => (item.id === reactivatingItem.id ? { ...item, active: true } : item)),
+        );
+        const labelValue = String(reactivatingItem[primaryField] ?? "");
+        toast.success(
+          `${capitalizedSingular} "${labelValue}" ${entityLabel.article === "la" ? "reactivada" : "reactivado"} exitosamente.`,
+        );
+        setReactivatingItem(null);
+        router.refresh();
+      } else {
+        toast.error(
+          response.data.message ||
+            `Error al reactivar ${entityLabel.article} ${entityLabel.singular}.`,
+        );
+      }
+    } catch {
+      toast.error(`Error inesperado al reactivar ${entityLabel.article} ${entityLabel.singular}.`);
+    } finally {
+      setIsReactivating(false);
     }
   };
 
@@ -505,142 +557,126 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
         </Table>
       </div>
 
-      <Dialog
+      <Drawer
         onOpenChange={(open) => {
-          if (!isSubmitting) setDialogOpen(open);
+          if (!isSubmitting) setDrawerOpen(open);
         }}
-        open={dialogOpen}
+        open={drawerOpen}
+        showSwipeHandle
+        swipeDirection={isMobile ? "down" : "right"}
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>
               {editingItem ? `Modificar ${entityLabel.singular}` : entityLabel.newButton}
-            </DialogTitle>
-            <DialogDescription>
+            </DrawerTitle>
+            <DrawerDescription>
               {editingItem
                 ? `Actualice los datos de ${entityLabel.article} ${entityLabel.singular}.`
                 : `Complete los campos para registrar ${entityLabel.article === "la" ? "una nueva" : "un nuevo"} ${entityLabel.singular}.`}
-            </DialogDescription>
-          </DialogHeader>
+            </DrawerDescription>
+          </DrawerHeader>
 
-          <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-            <FieldGroup>
-              {fields.map((field) => {
-                const inputId = `catalog-${field.name}`;
-                const value = values[field.name];
-                const error = errors[field.name];
+          <form className="flex min-h-0 flex-1 flex-col" onSubmit={handleSubmit}>
+            <div className="flex-1 overflow-y-auto p-4">
+              <FieldGroup>
+                {fields.map((field) => {
+                  const inputId = `catalog-${field.name}`;
+                  const value = values[field.name];
+                  const error = errors[field.name];
 
-                if (field.renderField) {
+                  if (field.renderField) {
+                    return (
+                      <Field data-invalid={!!error} key={field.name}>
+                        <FieldLabel htmlFor={inputId}>
+                          {field.formLabel ?? field.label}{" "}
+                          {field.required && <span className="text-destructive">*</span>}
+                        </FieldLabel>
+                        {field.renderField({
+                          id: inputId,
+                          value,
+                          onChange: (nextVal) => {
+                            setValues((prev) => ({ ...prev, [field.name]: nextVal }));
+                            if (error) setErrors((prev) => ({ ...prev, [field.name]: "" }));
+                          },
+                          disabled: isSubmitting,
+                          error,
+                        })}
+                        {error && <FieldError>{error}</FieldError>}
+                      </Field>
+                    );
+                  }
+
+                  const stringValue = typeof value === "string" ? value : "";
+
                   return (
                     <Field data-invalid={!!error} key={field.name}>
                       <FieldLabel htmlFor={inputId}>
                         {field.formLabel ?? field.label}{" "}
                         {field.required && <span className="text-destructive">*</span>}
                       </FieldLabel>
-                      {field.renderField({
-                        id: inputId,
-                        value,
-                        onChange: (nextVal) => {
-                          setValues((prev) => ({ ...prev, [field.name]: nextVal }));
-                          if (error) setErrors((prev) => ({ ...prev, [field.name]: "" }));
-                        },
-                        disabled: isSubmitting,
-                        error,
-                      })}
+                      {field.multiline ? (
+                        <Textarea
+                          aria-invalid={!!error}
+                          autoComplete="off"
+                          disabled={isSubmitting}
+                          id={inputId}
+                          maxLength={field.maxLength}
+                          onChange={(e) => {
+                            setValues((prev) => ({ ...prev, [field.name]: e.target.value }));
+                            if (error) setErrors((prev) => ({ ...prev, [field.name]: "" }));
+                          }}
+                          placeholder={field.placeholder}
+                          value={stringValue}
+                        />
+                      ) : (
+                        <Input
+                          aria-invalid={!!error}
+                          autoComplete="off"
+                          disabled={isSubmitting}
+                          id={inputId}
+                          maxLength={field.maxLength}
+                          onChange={(e) => {
+                            setValues((prev) => ({ ...prev, [field.name]: e.target.value }));
+                            if (error) setErrors((prev) => ({ ...prev, [field.name]: "" }));
+                          }}
+                          placeholder={field.placeholder}
+                          type={field.inputType ?? "text"}
+                          value={stringValue}
+                        />
+                      )}
                       {error && <FieldError>{error}</FieldError>}
                     </Field>
                   );
-                }
+                })}
+              </FieldGroup>
+            </div>
 
-                if (field.type === "boolean") {
-                  return (
-                    <Field key={field.name} orientation="horizontal">
-                      <FieldContent>
-                        <FieldLabel htmlFor={inputId}>{field.formLabel ?? field.label}</FieldLabel>
-                        {field.description && (
-                          <FieldDescription>{field.description}</FieldDescription>
-                        )}
-                      </FieldContent>
-                      <Switch
-                        checked={Boolean(value)}
-                        disabled={isSubmitting}
-                        id={inputId}
-                        onCheckedChange={(checked) =>
-                          setValues((prev) => ({ ...prev, [field.name]: checked }))
-                        }
-                      />
-                    </Field>
-                  );
-                }
-
-                const stringValue = typeof value === "string" ? value : "";
-
-                return (
-                  <Field data-invalid={!!error} key={field.name}>
-                    <FieldLabel htmlFor={inputId}>
-                      {field.formLabel ?? field.label}{" "}
-                      {field.required && <span className="text-destructive">*</span>}
-                    </FieldLabel>
-                    {field.multiline ? (
-                      <Textarea
-                        autoComplete="off"
-                        disabled={isSubmitting}
-                        id={inputId}
-                        maxLength={field.maxLength}
-                        onChange={(e) => {
-                          setValues((prev) => ({ ...prev, [field.name]: e.target.value }));
-                          if (error) setErrors((prev) => ({ ...prev, [field.name]: "" }));
-                        }}
-                        placeholder={field.placeholder}
-                        value={stringValue}
-                      />
-                    ) : (
-                      <Input
-                        autoComplete="off"
-                        disabled={isSubmitting}
-                        id={inputId}
-                        maxLength={field.maxLength}
-                        onChange={(e) => {
-                          setValues((prev) => ({ ...prev, [field.name]: e.target.value }));
-                          if (error) setErrors((prev) => ({ ...prev, [field.name]: "" }));
-                        }}
-                        placeholder={field.placeholder}
-                        type={field.inputType ?? "text"}
-                        value={stringValue}
-                      />
-                    )}
-                    {error && <FieldError>{error}</FieldError>}
-                  </Field>
-                );
-              })}
-            </FieldGroup>
-
-            <DialogFooter>
-              <Button
-                disabled={isSubmitting}
-                onClick={() => setDialogOpen(false)}
-                type="button"
-                variant="outline"
-              >
-                Cancelar
-              </Button>
+            <DrawerFooter>
               <Button disabled={isSubmitting} type="submit">
                 {isSubmitting ? (
                   <>
                     <IconLoader className="animate-spin" data-icon="inline-start" />
-                    Guardando...
+                    <span>Guardando...</span>
                   </>
                 ) : (
                   <>
                     <IconCheck data-icon="inline-start" />
-                    Guardar
+                    <span>Guardar</span>
                   </>
                 )}
               </Button>
-            </DialogFooter>
+              <DrawerClose
+                render={
+                  <Button disabled={isSubmitting} type="button" variant="outline">
+                    Cancelar
+                  </Button>
+                }
+              />
+            </DrawerFooter>
           </form>
-        </DialogContent>
-      </Dialog>
+        </DrawerContent>
+      </Drawer>
 
       <AlertDialog
         onOpenChange={(open) => {
@@ -672,7 +708,7 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
             >
               {isDeleting ? (
                 <>
-                  <IconLoader className="animate-spin" />
+                  <IconLoader className="animate-spin" data-icon="inline-start" />
                   <span>Eliminando...</span>
                 </>
               ) : (
@@ -682,6 +718,92 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {isVersioned && (
+        <>
+          <AlertDialog
+            onOpenChange={(open) => {
+              if (!open && !isDeactivating) setDeactivatingItem(null);
+            }}
+            open={!!deactivatingItem}
+          >
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogMedia variant="default">
+                  <IconX />
+                </AlertDialogMedia>
+                <AlertDialogTitle>
+                  ¿Está seguro de desactivar {demonstrative} {entityLabel.singular}?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  {capitalizedSingular}{" "}
+                  <strong>&quot;{String(deactivatingItem?.[primaryField] ?? "")}&quot;</strong>{" "}
+                  dejará de aparecer en los formularios de creación. Se conservará su historial y
+                  podrá reactivarse más adelante.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={isDeactivating}>Cancelar</AlertDialogCancel>
+                <AlertDialogAction
+                  disabled={isDeactivating}
+                  onClick={handleConfirmDeactivate}
+                  variant="warning"
+                >
+                  {isDeactivating ? (
+                    <>
+                      <IconLoader className="animate-spin" data-icon="inline-start" />
+                      <span>Desactivando...</span>
+                    </>
+                  ) : (
+                    <span>Desactivar {entityLabel.singular}</span>
+                  )}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          <AlertDialog
+            onOpenChange={(open) => {
+              if (!open && !isReactivating) setReactivatingItem(null);
+            }}
+            open={!!reactivatingItem}
+          >
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogMedia variant="success">
+                  <IconRestore />
+                </AlertDialogMedia>
+                <AlertDialogTitle>
+                  ¿Está seguro de reactivar {demonstrative} {entityLabel.singular}?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  {capitalizedSingular}{" "}
+                  <strong>&quot;{String(reactivatingItem?.[primaryField] ?? "")}&quot;</strong>{" "}
+                  volverá a estar {entityLabel.article === "la" ? "activa" : "activo"} en el
+                  catálogo y disponible en los formularios.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={isReactivating}>Cancelar</AlertDialogCancel>
+                <AlertDialogAction
+                  disabled={isReactivating}
+                  onClick={handleConfirmReactivate}
+                  variant="success"
+                >
+                  {isReactivating ? (
+                    <>
+                      <IconLoader className="animate-spin" data-icon="inline-start" />
+                      <span>Reactivando...</span>
+                    </>
+                  ) : (
+                    <span>Reactivar {entityLabel.singular}</span>
+                  )}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </>
+      )}
     </div>
   );
 }

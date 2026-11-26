@@ -43,7 +43,7 @@ export const updateShopAxis = async (
         return {
           success: false,
           data: {
-            message: "No se puede modificar el eje de planta si se encuentra eliminado",
+            message: "No se puede modificar el eje de planta si se encuentra desactivado",
             errors: [],
           },
         };

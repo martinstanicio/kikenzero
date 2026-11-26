@@ -26,5 +26,6 @@ export const shopAxisFormSchema = z.object({
 export type ShopAxisForm = z.infer<typeof shopAxisFormSchema>;
 
 export type ShopAxisWithCount = ShopAxis & {
+  active: boolean;
   _count: { incidents: number };
 };
