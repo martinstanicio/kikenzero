@@ -59,8 +59,11 @@ export const getExternalPeopleWithCount = cache(
             orderBy: LATEST_VERSION_ORDER_BY,
             take: 1,
           },
-          _count: {
-            select: { involvedIncidents: true, witnessIncidents: true },
+          involvedIncidentVersions: {
+            select: { incidentId: true },
+          },
+          witnessIncidentVersions: {
+            select: { incidentId: true },
           },
         },
       });
@@ -73,7 +76,14 @@ export const getExternalPeopleWithCount = cache(
           return [
             {
               ...toExternalPerson(externalPerson.id, latestVersion),
-              _count: externalPerson._count,
+              _count: {
+                involvedIncidents: new Set(
+                  externalPerson.involvedIncidentVersions.map((v) => v.incidentId),
+                ).size,
+                witnessIncidents: new Set(
+                  externalPerson.witnessIncidentVersions.map((v) => v.incidentId),
+                ).size,
+              },
             },
           ];
         })
@@ -171,8 +181,8 @@ export const getExternalPersonUsageCount = cache(
         include: {
           _count: {
             select: {
-              involvedIncidents: true,
-              witnessIncidents: true,
+              involvedIncidentVersions: true,
+              witnessIncidentVersions: true,
             },
           },
         },
@@ -191,7 +201,9 @@ export const getExternalPersonUsageCount = cache(
 
     return {
       success: true,
-      data: externalPerson._count.involvedIncidents + externalPerson._count.witnessIncidents,
+      data:
+        externalPerson._count.involvedIncidentVersions +
+        externalPerson._count.witnessIncidentVersions,
     };
   },
 );

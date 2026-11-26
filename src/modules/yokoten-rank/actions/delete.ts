@@ -23,7 +23,7 @@ export const deleteYokotenRank = async (id: number): Promise<ActionResponse<Yoko
             take: 1,
           },
           _count: {
-            select: { incidents: true },
+            select: { incidentVersions: true },
           },
         },
       });
@@ -40,7 +40,7 @@ export const deleteYokotenRank = async (id: number): Promise<ActionResponse<Yoko
         };
       }
 
-      const usageCount = entity._count.incidents;
+      const usageCount = entity._count.incidentVersions;
 
       if (usageCount > 0) {
         return {

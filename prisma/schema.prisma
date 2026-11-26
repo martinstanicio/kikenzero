@@ -243,13 +243,11 @@ model Employee {
   accounts Account[]
   roles    Role[]
 
-  managedIncidents   Incident[] @relation("IncidentManager")
-  involvedIncidents  Incident[] @relation("IncidentInvolvedEmployees")
-  witnessedIncidents Incident[] @relation("IncidentWitnessEmployees")
-  createdIncidents   Incident[] @relation("IncidentCreatedBy")
-  deletedIncidents   Incident[] @relation("IncidentDeletedBy")
-  createdFiles       File[]     @relation("FileCreatedBy")
-  deletedFiles       File[]     @relation("FileDeletedBy")
+  managedIncidentVersions   IncidentVersion[] @relation("IncidentVersionManager")
+  involvedIncidentVersions  IncidentVersion[] @relation("IncidentVersionInvolvedEmployees")
+  witnessedIncidentVersions IncidentVersion[] @relation("IncidentVersionWitnessEmployees")
+  createdFiles              File[]            @relation("FileCreatedBy")
+  deletedFiles              File[]            @relation("FileDeletedBy")
 
   createdQuickObservations                   QuickObservation[]                   @relation("QuickObservationCreator")
   reviewedQuickObservations                  QuickObservation[]                   @relation("QuickObservationReviewer")
@@ -270,6 +268,7 @@ model Employee {
   updatedJobTypeVersions                     JobTypeVersion[]                     @relation("JobTypeVersionUpdatedBy")
   updatedClassificationVersions              ClassificationVersion[]              @relation("ClassificationVersionUpdatedBy")
   updatedSeverityVersions                    SeverityVersion[]                    @relation("SeverityVersionUpdatedBy")
+  updatedIncidentVersions                    IncidentVersion[]                    @relation("IncidentVersionUpdatedBy")
 
   @@index([username])
   @@index([email])
@@ -362,66 +361,74 @@ model RolePermission {
 }
 
 model Incident {
-  id               Int      @id @default(autoincrement())
-  title            String   @map("titulo") @db.VarChar(50)
-  type             String   @map("tipo") @db.Char(1)
-  description      String   @map("descripcion") @db.NVarChar(Max)
-  incidentDateTime DateTime @map("fecha_hora_incidente")
-  location         String   @map("ubicacion") @db.NVarChar(255)
-  area             String?  @map("area") @db.NVarChar(255)
-  departmentId     Int      @map("departamento_id")
-  managerId        Int      @map("gerente_responsable_id")
-  machineEquipment String   @map("maquina_equipo") @db.NVarChar(255)
-  severityId       Int      @map("severidad_id")
+  id Int @id @default(autoincrement())
 
-  shopAxisId           Int     @map("shop_axis_id")
-  operationProcedureId Int     @map("operation_procedure_id")
-  workClassificationId Int     @map("work_classification_id")
-  degreeOfInjuryId     Int     @map("degree_of_injury_id")
-  yokotenRankId        Int     @map("yokoten_rank_id")
-  employmentTypeId     Int     @map("employment_type_id")
-  workFrequencyId      Int     @map("work_frequency_id")
-  jobTypeId            Int     @map("job_type_id")
-  workstationName      String  @map("nombre_estacion_trabajo") @db.NVarChar(255)
-  isGrabable           Boolean @map("es_grabable")
-  isPrivacyCase        Boolean @map("es_caso_privacidad")
-  isOffsite            Boolean @map("es_fuera_instalaciones")
+  versions IncidentVersion[]
 
-  department         Department          @relation(fields: [departmentId], references: [id])
-  manager            Employee            @relation("IncidentManager", fields: [managerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  shopAxis           ShopAxis?           @relation(fields: [shopAxisId], references: [id])
-  operationProcedure OperationProcedure? @relation(fields: [operationProcedureId], references: [id])
-  workClassification WorkClassification? @relation(fields: [workClassificationId], references: [id])
-  degreeOfInjury     DegreeOfInjury?     @relation(fields: [degreeOfInjuryId], references: [id])
-  yokotenRank        YokotenRank?        @relation(fields: [yokotenRankId], references: [id])
-  employmentType     EmploymentType?     @relation(fields: [employmentTypeId], references: [id])
-  workFrequency      WorkFrequency?      @relation(fields: [workFrequencyId], references: [id])
-  jobType            JobType?            @relation(fields: [jobTypeId], references: [id])
-  severity           Severity?           @relation(fields: [severityId], references: [id])
+  @@map("INCIDENTE")
+}
 
-  createdAt DateTime  @default(now()) @map("creado_en")
-  createdBy Int       @map("creado_por_id")
-  deletedAt DateTime? @map("eliminado_en")
-  deletedBy Int?      @map("eliminado_por_id")
+model IncidentVersion {
+  id                   Int      @id @default(autoincrement())
+  incidentId           Int      @map("incidente_id")
+  title                String   @map("titulo") @db.VarChar(50)
+  type                 String   @map("tipo") @db.Char(1)
+  description          String   @map("descripcion") @db.NVarChar(Max)
+  incidentDateTime     DateTime @map("fecha_hora_incidente")
+  location             String   @map("ubicacion") @db.NVarChar(255)
+  area                 String?  @map("area") @db.NVarChar(255)
+  departmentId         Int      @map("departamento_id")
+  managerId            Int      @map("gerente_responsable_id")
+  machineEquipment     String   @map("maquina_equipo") @db.NVarChar(255)
+  severityId           Int      @map("severidad_id")
+  shopAxisId           Int      @map("shop_axis_id")
+  operationProcedureId Int      @map("operation_procedure_id")
+  workClassificationId Int      @map("work_classification_id")
+  degreeOfInjuryId     Int      @map("degree_of_injury_id")
+  yokotenRankId        Int      @map("yokoten_rank_id")
+  employmentTypeId     Int      @map("employment_type_id")
+  workFrequencyId      Int      @map("work_frequency_id")
+  jobTypeId            Int      @map("job_type_id")
+  workstationName      String   @map("nombre_estacion_trabajo") @db.NVarChar(255)
+  isGrabable           Boolean  @map("es_grabable")
+  isPrivacyCase        Boolean  @map("es_caso_privacidad")
+  isOffsite            Boolean  @map("es_fuera_instalaciones")
+  active               Boolean  @default(true) @map("activo")
+  updatedAt            DateTime @default(now()) @map("actualizado_en")
+  updatedBy            Int      @map("actualizado_por_id")
 
-  creator Employee  @relation("IncidentCreatedBy", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  deleter Employee? @relation("IncidentDeletedBy", fields: [deletedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  incident           Incident           @relation(fields: [incidentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  department         Department         @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  manager            Employee           @relation("IncidentVersionManager", fields: [managerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  shopAxis           ShopAxis           @relation(fields: [shopAxisId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  operationProcedure OperationProcedure @relation(fields: [operationProcedureId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workClassification WorkClassification @relation(fields: [workClassificationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  degreeOfInjury     DegreeOfInjury     @relation(fields: [degreeOfInjuryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  yokotenRank        YokotenRank        @relation(fields: [yokotenRankId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employmentType     EmploymentType     @relation(fields: [employmentTypeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workFrequency      WorkFrequency      @relation(fields: [workFrequencyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  jobType            JobType            @relation(fields: [jobTypeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  severity           Severity           @relation(fields: [severityId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater            Employee           @relation("IncidentVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  involvedEmployees      Employee[]       @relation("IncidentInvolvedEmployees")
-  witnessEmployees       Employee[]       @relation("IncidentWitnessEmployees")
-  involvedExternalPeople ExternalPerson[] @relation("IncidentInvolvedExternalPeople")
-  witnessExternalPeople  ExternalPerson[] @relation("IncidentWitnessExternalPeople")
+  involvedEmployees      Employee[]       @relation("IncidentVersionInvolvedEmployees")
+  witnessEmployees       Employee[]       @relation("IncidentVersionWitnessEmployees")
+  involvedExternalPeople ExternalPerson[] @relation("IncidentVersionInvolvedExternalPeople")
+  witnessExternalPeople  ExternalPerson[] @relation("IncidentVersionWitnessExternalPeople")
   classifications        Classification[]
   attachments            File[]
 
-  @@map("INCIDENTE")
+  @@index([incidentId, updatedAt, id])
+  @@index([title])
+  @@index([updatedBy])
+  @@map("INCIDENTE_VERSION")
 }
 
 model Department {
   id Int @id @default(autoincrement())
 
   versions          DepartmentVersion[]
-  incidents         Incident[]
+  incidentVersions  IncidentVersion[]
   quickObservations QuickObservation[]
 
   @@map("DEPARTAMENTO")
@@ -473,8 +480,8 @@ model QuickObservation {
 model Severity {
   id Int @id @default(autoincrement())
 
-  versions  SeverityVersion[]
-  incidents Incident[]
+  versions         SeverityVersion[]
+  incidentVersions IncidentVersion[]
 
   @@map("SEVERIDAD")
 }
@@ -501,8 +508,8 @@ model SeverityVersion {
 model ShopAxis {
   id Int @id @default(autoincrement())
 
-  versions  ShopAxisVersion[]
-  incidents Incident[]
+  versions         ShopAxisVersion[]
+  incidentVersions IncidentVersion[]
 
   @@map("SHOP_AXIS")
 }
@@ -526,8 +533,8 @@ model ShopAxisVersion {
 model OperationProcedure {
   id Int @id @default(autoincrement())
 
-  versions  OperationProcedureVersion[]
-  incidents Incident[]
+  versions         OperationProcedureVersion[]
+  incidentVersions IncidentVersion[]
 
   @@map("OPERATION_PROCEDURE")
 }
@@ -551,8 +558,8 @@ model OperationProcedureVersion {
 model WorkClassification {
   id Int @id @default(autoincrement())
 
-  versions  WorkClassificationVersion[]
-  incidents Incident[]
+  versions         WorkClassificationVersion[]
+  incidentVersions IncidentVersion[]
 
   @@map("WORK_CLASSIFICATION")
 }
@@ -576,8 +583,8 @@ model WorkClassificationVersion {
 model DegreeOfInjury {
   id Int @id @default(autoincrement())
 
-  versions  DegreeOfInjuryVersion[]
-  incidents Incident[]
+  versions         DegreeOfInjuryVersion[]
+  incidentVersions IncidentVersion[]
 
   @@map("DEGREE_OF_INJURY")
 }
@@ -601,8 +608,8 @@ model DegreeOfInjuryVersion {
 model YokotenRank {
   id Int @id @default(autoincrement())
 
-  versions  YokotenRankVersion[]
-  incidents Incident[]
+  versions         YokotenRankVersion[]
+  incidentVersions IncidentVersion[]
 
   @@map("YOKOTEN_RANK")
 }
@@ -626,8 +633,8 @@ model YokotenRankVersion {
 model EmploymentType {
   id Int @id @default(autoincrement())
 
-  versions  EmploymentTypeVersion[]
-  incidents Incident[]
+  versions         EmploymentTypeVersion[]
+  incidentVersions IncidentVersion[]
 
   @@map("EMPLOYMENT_TYPE")
 }
@@ -651,8 +658,8 @@ model EmploymentTypeVersion {
 model WorkFrequency {
   id Int @id @default(autoincrement())
 
-  versions  WorkFrequencyVersion[]
-  incidents Incident[]
+  versions         WorkFrequencyVersion[]
+  incidentVersions IncidentVersion[]
 
   @@map("WORK_FREQUENCY")
 }
@@ -676,8 +683,8 @@ model WorkFrequencyVersion {
 model JobType {
   id Int @id @default(autoincrement())
 
-  versions  JobTypeVersion[]
-  incidents Incident[]
+  versions         JobTypeVersion[]
+  incidentVersions IncidentVersion[]
 
   @@map("JOB_TYPE")
 }
@@ -701,8 +708,8 @@ model JobTypeVersion {
 model Classification {
   id Int @id @default(autoincrement())
 
-  versions  ClassificationVersion[]
-  incidents Incident[]
+  versions         ClassificationVersion[]
+  incidentVersions IncidentVersion[]
 
   @@map("CLASIFICACION")
 }
@@ -726,9 +733,9 @@ model ClassificationVersion {
 model ExternalPerson {
   id Int @id @default(autoincrement())
 
-  versions          ExternalPersonVersion[]
-  involvedIncidents Incident[]              @relation("IncidentInvolvedExternalPeople")
-  witnessIncidents  Incident[]              @relation("IncidentWitnessExternalPeople")
+  versions                 ExternalPersonVersion[]
+  involvedIncidentVersions IncidentVersion[]       @relation("IncidentVersionInvolvedExternalPeople")
+  witnessIncidentVersions  IncidentVersion[]       @relation("IncidentVersionWitnessExternalPeople")
 
   @@map("PERSONA_EXTERNA")
 }
@@ -766,8 +773,8 @@ model File {
   creator Employee  @relation("FileCreatedBy", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
   deleter Employee? @relation("FileDeletedBy", fields: [deletedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  incidents Incident[]
-  hazards   Hazard[]
+  incidentVersions IncidentVersion[]
+  hazards          Hazard[]
 
   @@map("ARCHIVO")
 }

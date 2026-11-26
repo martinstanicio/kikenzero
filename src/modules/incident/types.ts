@@ -1,6 +1,10 @@
 import z from "zod";
 
-import type { Prisma } from "@/generated/prisma/client";
+import type {
+  Employee,
+  Incident as IncidentModel,
+  IncidentVersion as IncidentVersionModel,
+} from "@/generated/prisma/client";
 import type { Classification } from "@/modules/classification/types";
 import type { DegreeOfInjury } from "@/modules/degree-of-injury/types";
 import type { Department } from "@/modules/department/types";
@@ -57,36 +61,36 @@ export const incidentFormSchema = z.object({
 
 export type IncidentForm = z.infer<typeof incidentFormSchema>;
 
-export type { Incident } from "@/generated/prisma/client";
 export type { Department } from "@/modules/department/types";
 export type { Severity } from "@/modules/severity/types";
 
-export type IncidentWithCreatorDepartmentInvolvedPeopleSeverity = Prisma.IncidentGetPayload<{
-  include: {
-    creator: { include: { roles: true } };
-    involvedEmployees: { include: { roles: true } };
-  };
-}> & {
+export type Incident = IncidentModel &
+  Omit<IncidentVersionModel, "id" | "incidentId" | "active" | "updatedAt" | "updatedBy">;
+
+export type IncidentWithCreatorDepartmentInvolvedPeopleSeverity = Incident & {
+  updatedAt: Date;
+  updatedBy: number;
+  updater: EmployeeWithDetails;
   department: Department;
+  involvedEmployees: EmployeeWithDetails[];
   involvedExternalPeople: ExternalPerson[];
   severity: Severity | null;
 };
 
-export type IncidentWithDetails = Prisma.IncidentGetPayload<{
-  include: {
-    creator: { include: { roles: true } };
-    deleter: { include: { roles: true } };
-    manager: { include: { roles: true } };
-    involvedEmployees: { include: { roles: true } };
-    attachments: true;
-    witnessEmployees: { include: { roles: true } };
-  };
-}> & {
+export type IncidentWithDetails = Incident & {
+  active: boolean;
+  updatedAt: Date;
+  updatedBy: number;
+  updater: EmployeeWithDetails;
+  manager: EmployeeWithDetails;
   department: Department;
+  severity: Severity | null;
+  involvedEmployees: EmployeeWithDetails[];
+  witnessEmployees: EmployeeWithDetails[];
   involvedExternalPeople: ExternalPerson[];
   witnessExternalPeople: ExternalPerson[];
   classifications: Classification[];
-  severity: Severity | null;
+  attachments: FileRecord[];
   shopAxis: ShopAxis | null;
   operationProcedure: OperationProcedure | null;
   workClassification: WorkClassification | null;
@@ -97,8 +101,29 @@ export type IncidentWithDetails = Prisma.IncidentGetPayload<{
   jobType: JobType | null;
 };
 
-export type IncidentWithSeverity = Prisma.IncidentGetPayload<Record<string, never>> & {
+export type IncidentWithSeverity = Incident & {
   severity: Severity | null;
+};
+
+export type IncidentVersion = IncidentVersionModel & {
+  updater: Employee;
+  manager: Employee;
+  department: Department;
+  severity: Severity | null;
+  shopAxis: ShopAxis | null;
+  operationProcedure: OperationProcedure | null;
+  workClassification: WorkClassification | null;
+  degreeOfInjury: DegreeOfInjury | null;
+  yokotenRank: YokotenRank | null;
+  employmentType: EmploymentType | null;
+  workFrequency: WorkFrequency | null;
+  jobType: JobType | null;
+  involvedEmployees: Employee[];
+  witnessEmployees: Employee[];
+  involvedExternalPeople: ExternalPerson[];
+  witnessExternalPeople: ExternalPerson[];
+  classifications: Classification[];
+  attachments: FileRecord[];
 };
 
 export type IncidentFormData = {

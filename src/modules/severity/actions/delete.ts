@@ -23,7 +23,7 @@ export const deleteSeverity = async (id: number): Promise<ActionResponse<Severit
             take: 1,
           },
           _count: {
-            select: { incidents: true },
+            select: { incidentVersions: true },
           },
         },
       });
@@ -40,7 +40,7 @@ export const deleteSeverity = async (id: number): Promise<ActionResponse<Severit
         };
       }
 
-      if (entity._count.incidents > 0) {
+      if (entity._count.incidentVersions > 0) {
         return {
           success: false,
           data: {

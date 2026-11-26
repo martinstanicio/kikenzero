@@ -21,9 +21,11 @@ import { toExternalPerson } from "@/modules/external-person/util";
 import { getFiles } from "@/modules/file/actions/read";
 import type {
   IncidentFormData,
+  IncidentVersion,
   IncidentWithCreatorDepartmentInvolvedPeopleSeverity,
   IncidentWithDetails,
 } from "@/modules/incident/types";
+import { toIncident } from "@/modules/incident/util";
 import { getJobTypes } from "@/modules/job-type/actions/read";
 import { toJobType } from "@/modules/job-type/util";
 import { getOperationProcedures } from "@/modules/operation-procedure/actions/read";
@@ -45,59 +47,74 @@ export const getIncidents = cache(
 
     try {
       const incidents = await prisma.incident.findMany({
-        where: { deletedAt: null },
         include: {
-          creator: { include: { roles: true } },
-          severity: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
             include: {
-              versions: {
-                orderBy: LATEST_VERSION_ORDER_BY,
-                take: 1,
+              updater: { include: { roles: true } },
+              severity: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
               },
-            },
-          },
-          involvedEmployees: { include: { roles: true } },
-          involvedExternalPeople: {
-            include: {
-              versions: {
-                orderBy: LATEST_VERSION_ORDER_BY,
-                take: 1,
+              involvedEmployees: { include: { roles: true } },
+              involvedExternalPeople: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
               },
-            },
-          },
-          department: {
-            include: {
-              versions: {
-                orderBy: LATEST_VERSION_ORDER_BY,
-                take: 1,
+              department: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
               },
             },
           },
         },
-        orderBy: {
-          incidentDateTime: "desc",
-        },
       });
 
-      const mappedIncidents = incidents.map((incident) => {
-        const latestDepartmentVersion = incident.department.versions[0];
+      const mappedIncidents = incidents
+        .flatMap((incident) => {
+          const latestVersion = incident.versions[0];
+          if (!latestVersion || !latestVersion.active) return [];
 
-        return {
-          ...incident,
-          department: latestDepartmentVersion
-            ? toDepartment(incident.department.id, latestDepartmentVersion)
-            : { id: incident.department.id, code: "", name: "" },
-          severity: incident.severity?.versions[0]
-            ? toSeverity(incident.severity.id, incident.severity.versions[0])
-            : null,
-          involvedExternalPeople: incident.involvedExternalPeople.flatMap((externalPerson) => {
-            const latestVersion = externalPerson.versions[0];
-            if (!latestVersion) return [];
+          const latestDepartmentVersion = latestVersion.department.versions[0];
 
-            return [toExternalPerson(externalPerson.id, latestVersion)];
-          }),
-        };
-      });
+          return [
+            {
+              ...toIncident(incident.id, latestVersion),
+              updatedAt: latestVersion.updatedAt,
+              updatedBy: latestVersion.updatedBy,
+              updater: latestVersion.updater,
+              department: latestDepartmentVersion
+                ? toDepartment(latestVersion.department.id, latestDepartmentVersion)
+                : { id: latestVersion.department.id, code: "", name: "" },
+              severity: latestVersion.severity?.versions[0]
+                ? toSeverity(latestVersion.severity.id, latestVersion.severity.versions[0])
+                : null,
+              involvedEmployees: latestVersion.involvedEmployees,
+              involvedExternalPeople: latestVersion.involvedExternalPeople.flatMap(
+                (externalPerson) => {
+                  const latestExtVersion = externalPerson.versions[0];
+                  if (!latestExtVersion) return [];
+
+                  return [toExternalPerson(externalPerson.id, latestExtVersion)];
+                },
+              ),
+            },
+          ];
+        })
+        .sort((a, b) => b.incidentDateTime.getTime() - a.incidentDateTime.getTime());
 
       return { success: true, data: mappedIncidents };
     } catch (error) {
@@ -119,116 +136,129 @@ export const getIncident = cache(
     let incident;
 
     try {
-      incident = await prisma.incident.findFirst({
+      const versionMatch = await prisma.incidentVersion.findFirst({
         where: { title },
+        orderBy: LATEST_VERSION_ORDER_BY,
+        select: { incidentId: true },
+      });
+
+      if (!versionMatch) notFound();
+
+      incident = await prisma.incident.findUnique({
+        where: { id: versionMatch.incidentId },
         include: {
-          creator: { include: { roles: true } },
-          deleter: { include: { roles: true } },
-          severity: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
             include: {
-              versions: {
-                orderBy: LATEST_VERSION_ORDER_BY,
-                take: 1,
+              updater: { include: { roles: true } },
+              severity: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
               },
-            },
-          },
-          department: {
-            include: {
-              versions: {
-                orderBy: LATEST_VERSION_ORDER_BY,
-                take: 1,
+              department: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
               },
-            },
-          },
-          manager: { include: { roles: true } },
-          involvedEmployees: { include: { roles: true } },
-          involvedExternalPeople: {
-            include: {
-              versions: {
-                orderBy: LATEST_VERSION_ORDER_BY,
-                take: 1,
+              manager: { include: { roles: true } },
+              involvedEmployees: { include: { roles: true } },
+              involvedExternalPeople: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
               },
-            },
-          },
-          attachments: true,
-          classifications: {
-            include: {
-              versions: {
-                orderBy: LATEST_VERSION_ORDER_BY,
-                take: 1,
+              attachments: true,
+              classifications: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
               },
-            },
-          },
-          witnessEmployees: { include: { roles: true } },
-          witnessExternalPeople: {
-            include: {
-              versions: {
-                orderBy: LATEST_VERSION_ORDER_BY,
-                take: 1,
+              witnessEmployees: { include: { roles: true } },
+              witnessExternalPeople: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
               },
-            },
-          },
-          shopAxis: {
-            include: {
-              versions: {
-                orderBy: LATEST_VERSION_ORDER_BY,
-                take: 1,
+              shopAxis: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
               },
-            },
-          },
-          operationProcedure: {
-            include: {
-              versions: {
-                orderBy: LATEST_VERSION_ORDER_BY,
-                take: 1,
+              operationProcedure: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
               },
-            },
-          },
-          workClassification: {
-            include: {
-              versions: {
-                orderBy: LATEST_VERSION_ORDER_BY,
-                take: 1,
+              workClassification: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
               },
-            },
-          },
-          degreeOfInjury: {
-            include: {
-              versions: {
-                orderBy: LATEST_VERSION_ORDER_BY,
-                take: 1,
+              degreeOfInjury: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
               },
-            },
-          },
-          yokotenRank: {
-            include: {
-              versions: {
-                orderBy: LATEST_VERSION_ORDER_BY,
-                take: 1,
+              yokotenRank: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
               },
-            },
-          },
-          employmentType: {
-            include: {
-              versions: {
-                orderBy: LATEST_VERSION_ORDER_BY,
-                take: 1,
+              employmentType: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
               },
-            },
-          },
-          workFrequency: {
-            include: {
-              versions: {
-                orderBy: LATEST_VERSION_ORDER_BY,
-                take: 1,
+              workFrequency: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
               },
-            },
-          },
-          jobType: {
-            include: {
-              versions: {
-                orderBy: LATEST_VERSION_ORDER_BY,
-                take: 1,
+              jobType: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
               },
             },
           },
@@ -244,65 +274,80 @@ export const getIncident = cache(
       };
     }
 
-    if (!incident) notFound();
+    const latestVersion = incident?.versions[0];
+    if (!incident || !latestVersion) notFound();
 
-    const latestDepartmentVersion = incident.department.versions[0];
+    const latestDepartmentVersion = latestVersion.department.versions[0];
 
     const mappedIncident: IncidentWithDetails = {
-      ...incident,
+      ...toIncident(incident.id, latestVersion),
+      active: latestVersion.active,
+      updatedAt: latestVersion.updatedAt,
+      updatedBy: latestVersion.updatedBy,
+      updater: latestVersion.updater,
+      manager: latestVersion.manager,
+      involvedEmployees: latestVersion.involvedEmployees,
+      witnessEmployees: latestVersion.witnessEmployees,
+      attachments: latestVersion.attachments,
       department: latestDepartmentVersion
-        ? toDepartment(incident.department.id, latestDepartmentVersion)
-        : { id: incident.department.id, code: "", name: "" },
-      severity: incident.severity?.versions[0]
-        ? toSeverity(incident.severity.id, incident.severity.versions[0])
+        ? toDepartment(latestVersion.department.id, latestDepartmentVersion)
+        : { id: latestVersion.department.id, code: "", name: "" },
+      severity: latestVersion.severity?.versions[0]
+        ? toSeverity(latestVersion.severity.id, latestVersion.severity.versions[0])
         : null,
-      involvedExternalPeople: incident.involvedExternalPeople.flatMap((externalPerson) => {
-        const latestVersion = externalPerson.versions[0];
-        if (!latestVersion) return [];
+      involvedExternalPeople: latestVersion.involvedExternalPeople.flatMap((externalPerson) => {
+        const latestExtVersion = externalPerson.versions[0];
+        if (!latestExtVersion) return [];
 
-        return [toExternalPerson(externalPerson.id, latestVersion)];
+        return [toExternalPerson(externalPerson.id, latestExtVersion)];
       }),
-      witnessExternalPeople: incident.witnessExternalPeople.flatMap((externalPerson) => {
-        const latestVersion = externalPerson.versions[0];
-        if (!latestVersion) return [];
+      witnessExternalPeople: latestVersion.witnessExternalPeople.flatMap((externalPerson) => {
+        const latestExtVersion = externalPerson.versions[0];
+        if (!latestExtVersion) return [];
 
-        return [toExternalPerson(externalPerson.id, latestVersion)];
+        return [toExternalPerson(externalPerson.id, latestExtVersion)];
       }),
-      classifications: incident.classifications.flatMap((classification) => {
-        const latestVersion = classification.versions[0];
-        if (!latestVersion) return [];
+      classifications: latestVersion.classifications.flatMap((classification) => {
+        const latestClsVersion = classification.versions[0];
+        if (!latestClsVersion) return [];
 
-        return [toClassification(classification.id, latestVersion)];
+        return [toClassification(classification.id, latestClsVersion)];
       }),
-      shopAxis: incident.shopAxis?.versions[0]
-        ? toShopAxis(incident.shopAxis.id, incident.shopAxis.versions[0])
+      shopAxis: latestVersion.shopAxis?.versions[0]
+        ? toShopAxis(latestVersion.shopAxis.id, latestVersion.shopAxis.versions[0])
         : null,
-      operationProcedure: incident.operationProcedure?.versions[0]
+      operationProcedure: latestVersion.operationProcedure?.versions[0]
         ? toOperationProcedure(
-            incident.operationProcedure.id,
-            incident.operationProcedure.versions[0],
+            latestVersion.operationProcedure.id,
+            latestVersion.operationProcedure.versions[0],
           )
         : null,
-      workClassification: incident.workClassification?.versions[0]
+      workClassification: latestVersion.workClassification?.versions[0]
         ? toWorkClassification(
-            incident.workClassification.id,
-            incident.workClassification.versions[0],
+            latestVersion.workClassification.id,
+            latestVersion.workClassification.versions[0],
           )
         : null,
-      degreeOfInjury: incident.degreeOfInjury?.versions[0]
-        ? toDegreeOfInjury(incident.degreeOfInjury.id, incident.degreeOfInjury.versions[0])
+      degreeOfInjury: latestVersion.degreeOfInjury?.versions[0]
+        ? toDegreeOfInjury(
+            latestVersion.degreeOfInjury.id,
+            latestVersion.degreeOfInjury.versions[0],
+          )
         : null,
-      yokotenRank: incident.yokotenRank?.versions[0]
-        ? toYokotenRank(incident.yokotenRank.id, incident.yokotenRank.versions[0])
+      yokotenRank: latestVersion.yokotenRank?.versions[0]
+        ? toYokotenRank(latestVersion.yokotenRank.id, latestVersion.yokotenRank.versions[0])
         : null,
-      employmentType: incident.employmentType?.versions[0]
-        ? toEmploymentType(incident.employmentType.id, incident.employmentType.versions[0])
+      employmentType: latestVersion.employmentType?.versions[0]
+        ? toEmploymentType(
+            latestVersion.employmentType.id,
+            latestVersion.employmentType.versions[0],
+          )
         : null,
-      workFrequency: incident.workFrequency?.versions[0]
-        ? toWorkFrequency(incident.workFrequency.id, incident.workFrequency.versions[0])
+      workFrequency: latestVersion.workFrequency?.versions[0]
+        ? toWorkFrequency(latestVersion.workFrequency.id, latestVersion.workFrequency.versions[0])
         : null,
-      jobType: incident.jobType?.versions[0]
-        ? toJobType(incident.jobType.id, incident.jobType.versions[0])
+      jobType: latestVersion.jobType?.versions[0]
+        ? toJobType(latestVersion.jobType.id, latestVersion.jobType.versions[0])
         : null,
     };
 
@@ -310,8 +355,214 @@ export const getIncident = cache(
   },
 );
 
+export const getIncidentVersions = cache(
+  async (id: number): Promise<ActionResponse<IncidentVersion[]>> => {
+    if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
+
+    let incident;
+
+    try {
+      incident = await prisma.incident.findUnique({
+        where: { id },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            include: {
+              updater: true,
+              manager: true,
+              department: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
+              },
+              severity: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
+              },
+              shopAxis: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
+              },
+              operationProcedure: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
+              },
+              workClassification: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
+              },
+              degreeOfInjury: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
+              },
+              yokotenRank: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
+              },
+              employmentType: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
+              },
+              workFrequency: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
+              },
+              jobType: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
+              },
+              involvedEmployees: true,
+              witnessEmployees: true,
+              involvedExternalPeople: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
+              },
+              witnessExternalPeople: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
+              },
+              classifications: {
+                include: {
+                  versions: {
+                    orderBy: LATEST_VERSION_ORDER_BY,
+                    take: 1,
+                  },
+                },
+              },
+              attachments: true,
+            },
+          },
+        },
+      });
+    } catch (error) {
+      return {
+        success: false,
+        data: {
+          message: "Error al obtener el historial del incidente",
+          errors: [error],
+        },
+      };
+    }
+
+    if (!incident) notFound();
+
+    const mappedVersions: IncidentVersion[] = incident.versions.map((version) => ({
+      ...version,
+      department: version.department.versions[0]
+        ? toDepartment(version.department.id, version.department.versions[0])
+        : { id: version.department.id, code: "", name: "" },
+      severity: version.severity?.versions[0]
+        ? toSeverity(version.severity.id, version.severity.versions[0])
+        : null,
+      shopAxis: version.shopAxis?.versions[0]
+        ? toShopAxis(version.shopAxis.id, version.shopAxis.versions[0])
+        : null,
+      operationProcedure: version.operationProcedure?.versions[0]
+        ? toOperationProcedure(
+            version.operationProcedure.id,
+            version.operationProcedure.versions[0],
+          )
+        : null,
+      workClassification: version.workClassification?.versions[0]
+        ? toWorkClassification(
+            version.workClassification.id,
+            version.workClassification.versions[0],
+          )
+        : null,
+      degreeOfInjury: version.degreeOfInjury?.versions[0]
+        ? toDegreeOfInjury(version.degreeOfInjury.id, version.degreeOfInjury.versions[0])
+        : null,
+      yokotenRank: version.yokotenRank?.versions[0]
+        ? toYokotenRank(version.yokotenRank.id, version.yokotenRank.versions[0])
+        : null,
+      employmentType: version.employmentType?.versions[0]
+        ? toEmploymentType(version.employmentType.id, version.employmentType.versions[0])
+        : null,
+      workFrequency: version.workFrequency?.versions[0]
+        ? toWorkFrequency(version.workFrequency.id, version.workFrequency.versions[0])
+        : null,
+      jobType: version.jobType?.versions[0]
+        ? toJobType(version.jobType.id, version.jobType.versions[0])
+        : null,
+      involvedExternalPeople: version.involvedExternalPeople.flatMap((ext) => {
+        const latestExtVersion = ext.versions[0];
+        if (!latestExtVersion) return [];
+
+        return [toExternalPerson(ext.id, latestExtVersion)];
+      }),
+      witnessExternalPeople: version.witnessExternalPeople.flatMap((ext) => {
+        const latestExtVersion = ext.versions[0];
+        if (!latestExtVersion) return [];
+
+        return [toExternalPerson(ext.id, latestExtVersion)];
+      }),
+      classifications: version.classifications.flatMap((cls) => {
+        const latestClsVersion = cls.versions[0];
+        if (!latestClsVersion) return [];
+
+        return [toClassification(cls.id, latestClsVersion)];
+      }),
+    }));
+
+    return { success: true, data: mappedVersions };
+  },
+);
+
 export const getIncidentFormData = cache(async (): Promise<ActionResponse<IncidentFormData>> => {
+  const [canCreate, canUpdate] = await Promise.all([
+    hasPermissions({ incident: ["create"] }),
+    hasPermissions({ incident: ["update"] }),
+  ]);
+
   if (
+    (!canCreate && !canUpdate) ||
     !(await hasPermissions({
       classification: ["read"],
       "degree-of-injury": ["read"],
@@ -320,7 +571,6 @@ export const getIncidentFormData = cache(async (): Promise<ActionResponse<Incide
       "employment-type": ["read"],
       "external-person": ["read"],
       file: ["read"],
-      incident: ["create"],
       "job-type": ["read"],
       "operation-procedure": ["read"],
       severity: ["read"],

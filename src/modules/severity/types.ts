@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import type {
-  Incident,
   Prisma,
   Severity as SeverityModel,
   SeverityVersion as SeverityVersionModel,
@@ -44,5 +43,5 @@ export type SeverityWithCount = Severity & {
 };
 
 export type SeverityWithLatestIncident = Severity & {
-  incidents: Pick<Incident, "id" | "title" | "incidentDateTime">[];
+  incidents: { id: number; title: string; incidentDateTime: Date }[];
 };

@@ -1,16 +1,17 @@
 import { IconArrowLeft } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { forbidden } from "next/navigation";
+import { forbidden, redirect } from "next/navigation";
 
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { IncidentActions } from "@/components/incident/incident-actions";
 import { IncidentDetails } from "@/components/incident/incident-details";
+import { IncidentHistory } from "@/components/incident/incident-history";
 import { IncidentIntroduction } from "@/components/incident/incident-introduction";
 import { IncidentPeople } from "@/components/incident/incident-people";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/has-permissions";
-import { getIncident } from "@/modules/incident/actions/read";
+import { getIncident, getIncidentVersions } from "@/modules/incident/actions/read";
 
 export async function generateMetadata({
   params,
@@ -29,14 +30,26 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
   if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
 
   const { title } = await params;
-  const [response, canDelete] = await Promise.all([
-    getIncident(title),
-    hasPermissions({ incident: ["delete"] }),
-  ]);
+  const response = await getIncident(title);
 
   if (!response.success) throw new Error(response.data.message);
 
   const incident = response.data;
+
+  if (incident.title !== title) {
+    redirect(`/incidentes/${incident.title}`);
+  }
+
+  const [versionsResponse, canUpdate, canDeactivate, canReactivate] = await Promise.all([
+    getIncidentVersions(incident.id),
+    hasPermissions({ incident: ["update"] }),
+    hasPermissions({ incident: ["deactivate"] }),
+    hasPermissions({ incident: ["reactivate"] }),
+  ]);
+
+  if (!versionsResponse.success) throw new Error(versionsResponse.data.message);
+
+  const versions = versionsResponse.data;
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
@@ -53,13 +66,23 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
           <span>Volver a incidentes</span>
         </Button>
 
-        {!incident.deletedAt && canDelete && <IncidentActions incidentId={incident.id} />}
+        <IncidentActions
+          active={incident.active}
+          canDeactivate={canDeactivate}
+          canReactivate={canReactivate}
+          canUpdate={canUpdate}
+          incidentId={incident.id}
+          incidentTitle={incident.title}
+        />
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-        <IncidentIntroduction className="flex-1" incident={incident} />
-        <IncidentPeople className="flex-1" incident={incident} />
-        <IncidentDetails className="flex-1 lg:col-span-2" incident={incident} />
+        <IncidentIntroduction incident={incident} />
+        <div className="flex flex-col gap-6">
+          <IncidentPeople incident={incident} />
+          <IncidentHistory versions={versions} />
+        </div>
+        <IncidentDetails className="lg:col-span-2" incident={incident} />
       </div>
     </div>
   );

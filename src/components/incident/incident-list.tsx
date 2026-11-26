@@ -80,7 +80,7 @@ export function IncidentList({ canCreate, incidents, severities }: IncidentListP
       new Fuse(severityFilteredIncidents, {
         keys: [
           "area",
-          "creator.name",
+          "updater.name",
           "department.name",
           "description",
           "involvedEmployees.name",

@@ -1,4 +1,4 @@
-import { IconBuilding, IconCalendar, IconMapPin, IconPencil, IconTrash } from "@tabler/icons-react";
+import { IconBuilding, IconCalendar, IconMapPin, IconPencil } from "@tabler/icons-react";
 
 import { EmployeeItem } from "@/components/employee/employee-item";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +20,6 @@ import {
 } from "@/components/ui/item";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDateTime } from "@/lib/datetime";
-import type { User as UserData } from "@/lib/types";
 import { IncidentWithDetails } from "@/modules/incident/types";
 
 type IncidentIntroductionProps = React.ComponentProps<typeof Card> & {
@@ -51,28 +50,13 @@ export function IncidentIntroduction({ incident, ...props }: IncidentIntroductio
     },
   ];
 
-  const people = [
-    {
-      title: `Creado el ${formatDateTime(incident.createdAt)}`,
-      icon: IconPencil,
-      user: incident.creator as unknown as UserData,
-    },
-  ];
-
-  if (incident.deletedAt) {
-    people.push({
-      title: `Eliminado el ${formatDateTime(incident.deletedAt)}`,
-      icon: IconTrash,
-      user: incident.deleter as unknown as UserData,
-    });
-  }
-
   return (
     <Card {...props}>
       <CardHeader>
         <CardTitle className="text-2xl tracking-tight">{incident.title}</CardTitle>
 
         <CardAction className="flex flex-wrap gap-1">
+          {!incident.active && <Badge variant="destructive">Desactivado</Badge>}
           {incident.severity && (
             <Tooltip>
               <TooltipTrigger>
@@ -124,23 +108,13 @@ export function IncidentIntroduction({ incident, ...props }: IncidentIntroductio
       </CardContent>
 
       <CardFooter className="flex-col items-stretch gap-4 border-t">
-        {incident.creator && (
+        {incident.updater && (
           <div className="flex flex-col gap-2">
             <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
               <IconPencil className="size-4" />
-              Registrado el {formatDateTime(incident.createdAt)} por:
+              Actualizado el {formatDateTime(incident.updatedAt)} por:
             </span>
-            <EmployeeItem employee={incident.creator} />
-          </div>
-        )}
-
-        {incident.deleter && incident.deletedAt && (
-          <div className="flex flex-col gap-2">
-            <span className="flex items-center gap-1 text-xs font-medium text-destructive">
-              <IconTrash className="size-4" />
-              Eliminado el {formatDateTime(incident.deletedAt)} por:
-            </span>
-            <EmployeeItem employee={incident.deleter} />
+            <EmployeeItem employee={incident.updater} />
           </div>
         )}
       </CardFooter>

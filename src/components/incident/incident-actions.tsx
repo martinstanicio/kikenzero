@@ -1,6 +1,8 @@
 "use client";
 
-import { IconAlertTriangle, IconLoader, IconTrash } from "@tabler/icons-react";
+import { IconLoader, IconPencil, IconRestore, IconX } from "@tabler/icons-react";
+import { cn } from "cn";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -18,76 +20,196 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { deleteIncident } from "@/modules/incident/actions/delete";
+import { deactivateIncident } from "@/modules/incident/actions/deactivate";
+import { reactivateIncident } from "@/modules/incident/actions/reactivate";
 
-export type IncidentActionsProps = React.ComponentProps<typeof Button> & {
+export type IncidentActionsProps = React.ComponentProps<"div"> & {
+  active: boolean;
+  canDeactivate: boolean;
+  canReactivate: boolean;
+  canUpdate: boolean;
   incidentId: number;
+  incidentTitle: string;
 };
 
-export function IncidentActions({ incidentId, ...props }: IncidentActionsProps) {
+export function IncidentActions({
+  active,
+  canDeactivate,
+  canReactivate,
+  canUpdate,
+  incidentId,
+  incidentTitle,
+  className,
+  ...props
+}: IncidentActionsProps) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [deactivateDialogOpen, setDeactivateDialogOpen] = useState(false);
+  const [reactivateDialogOpen, setReactivateDialogOpen] = useState(false);
+  const [isDeactivating, setIsDeactivating] = useState(false);
+  const [isReactivating, setIsReactivating] = useState(false);
 
-  const handleDelete = async () => {
-    setIsDeleting(true);
+  const showUpdateAction = canUpdate && active;
+  const showDeactivateAction = canDeactivate && active;
+  const showReactivateAction = canReactivate && !active;
+
+  if (!showUpdateAction && !showDeactivateAction && !showReactivateAction) {
+    return null;
+  }
+
+  const handleDeactivate = async () => {
+    setIsDeactivating(true);
 
     try {
-      const response = await deleteIncident(incidentId);
+      const response = await deactivateIncident(incidentId);
 
       if (!response.success) {
-        toast.error(response.data.message || "Error al eliminar el incidente.");
-        setIsDeleting(false);
+        toast.error(response.data.message || "Error al desactivar el incidente.");
 
         return;
       }
 
-      toast.success("Incidente eliminado exitosamente.");
-      setOpen(false);
-      router.push("/incidentes");
+      toast.success("Incidente desactivado exitosamente.");
+      setDeactivateDialogOpen(false);
       router.refresh();
     } catch {
-      toast.error("Error inesperado al eliminar el incidente.");
-      setIsDeleting(false);
+      toast.error("Error inesperado al desactivar el incidente.");
+    } finally {
+      setIsDeactivating(false);
+    }
+  };
+
+  const handleReactivate = async () => {
+    setIsReactivating(true);
+
+    try {
+      const response = await reactivateIncident(incidentId);
+
+      if (!response.success) {
+        toast.error(response.data.message || "Error al reactivar el incidente.");
+
+        return;
+      }
+
+      toast.success("Incidente reactivado exitosamente.");
+      setReactivateDialogOpen(false);
+      router.refresh();
+    } catch {
+      toast.error("Error inesperado al reactivar el incidente.");
+    } finally {
+      setIsReactivating(false);
     }
   };
 
   return (
-    <AlertDialog onOpenChange={setOpen} open={open}>
-      <AlertDialogTrigger
-        render={
-          <Button size="sm" variant="destructive" {...props}>
-            <IconTrash />
-            <span>Eliminar incidente</span>
-          </Button>
-        }
-      />
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogMedia variant="destructive">
-            <IconAlertTriangle />
-          </AlertDialogMedia>
-          <AlertDialogTitle>¿Está seguro de que desea eliminar este incidente?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Esta acción marcará el incidente como eliminado. El registro ya no aparecerá en el
-            listado de incidentes activos y quedará registrado quién y cuándo realizó la
-            eliminación.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={isDeleting}>Cancelar</AlertDialogCancel>
-          <AlertDialogAction disabled={isDeleting} onClick={handleDelete} variant="destructive">
-            {isDeleting ? (
-              <>
-                <IconLoader className="animate-spin" />
-                <span>Eliminando...</span>
-              </>
-            ) : (
-              <span>Eliminar incidente</span>
-            )}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <div className={cn("flex flex-wrap items-center gap-2", className)} {...props}>
+      {showUpdateAction && (
+        <Button
+          nativeButton={false}
+          render={<Link href={`/incidentes/${incidentTitle}/editar`} />}
+          size="sm"
+          variant="outline"
+        >
+          <IconPencil data-icon="inline-start" />
+          <span>Modificar</span>
+        </Button>
+      )}
+
+      {showDeactivateAction && (
+        <AlertDialog
+          onOpenChange={(open) => {
+            if (!isDeactivating) setDeactivateDialogOpen(open);
+          }}
+          open={deactivateDialogOpen}
+        >
+          <AlertDialogTrigger
+            render={
+              <Button size="sm" variant="warning">
+                <IconX data-icon="inline-start" />
+                <span>Desactivar</span>
+              </Button>
+            }
+          />
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogMedia variant="default">
+                <IconX />
+              </AlertDialogMedia>
+              <AlertDialogTitle>
+                ¿Está seguro de que desea desactivar este incidente?
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                El incidente dejará de aparecer en el listado de incidentes activos. Se conservará
+                su historial de modificaciones y podrá reactivarse más adelante.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={isDeactivating}>Cancelar</AlertDialogCancel>
+              <AlertDialogAction
+                disabled={isDeactivating}
+                onClick={handleDeactivate}
+                variant="warning"
+              >
+                {isDeactivating ? (
+                  <>
+                    <IconLoader className="animate-spin" data-icon="inline-start" />
+                    <span>Desactivando...</span>
+                  </>
+                ) : (
+                  <span>Desactivar</span>
+                )}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
+
+      {showReactivateAction && (
+        <AlertDialog
+          onOpenChange={(open) => {
+            if (!isReactivating) setReactivateDialogOpen(open);
+          }}
+          open={reactivateDialogOpen}
+        >
+          <AlertDialogTrigger
+            render={
+              <Button size="sm" variant="success">
+                <IconRestore data-icon="inline-start" />
+                <span>Reactivar</span>
+              </Button>
+            }
+          />
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogMedia variant="success">
+                <IconRestore />
+              </AlertDialogMedia>
+              <AlertDialogTitle>
+                ¿Está seguro de que desea reactivar este incidente?
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                El incidente volverá a aparecer en el listado de incidentes activos.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={isReactivating}>Cancelar</AlertDialogCancel>
+              <AlertDialogAction
+                disabled={isReactivating}
+                onClick={handleReactivate}
+                variant="success"
+              >
+                {isReactivating ? (
+                  <>
+                    <IconLoader className="animate-spin" data-icon="inline-start" />
+                    <span>Reactivando...</span>
+                  </>
+                ) : (
+                  <span>Reactivar</span>
+                )}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
+    </div>
   );
 }

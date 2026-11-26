@@ -1,9 +1,9 @@
 "use client";
 
-import { IconAlertCircle, IconFile, IconLoader } from "@tabler/icons-react";
+import { IconAlertCircle, IconFile, IconLoader, IconPencil } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { DateTimePicker } from "@/components/datetime-picker";
@@ -11,6 +11,17 @@ import { EmployeeItem } from "@/components/employee/employee-item";
 import { ExternalPersonItem } from "@/components/external-person/external-person-item";
 import { MultiCombobox } from "@/components/multi-combobox";
 import { SingleCombobox } from "@/components/single-combobox";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   Attachment,
   AttachmentContent,
@@ -40,14 +51,17 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { createIncident } from "@/modules/incident/actions/create";
+import { updateIncident } from "@/modules/incident/actions/update";
 import {
   type IncidentFormData,
   type IncidentForm as IncidentFormType,
+  type IncidentWithDetails,
   incidentFormSchema,
 } from "@/modules/incident/types";
 
 export type IncidentFormProps = {
   data: IncidentFormData;
+  incident?: IncidentWithDetails;
 };
 
 type FormState = {
@@ -85,40 +99,117 @@ const INCIDENT_TYPES: Record<string, string> = {
   E: "Ergo",
 };
 
-export function IncidentForm({ data }: IncidentFormProps) {
+function mergeWithSelected<T extends { id: number }>(
+  items: T[],
+  selected: (T | null | undefined)[],
+): T[] {
+  const existingIds = new Set(items.map((item) => item.id));
+  const extras = selected.filter((item): item is T => item != null && !existingIds.has(item.id));
+
+  return extras.length > 0 ? [...items, ...extras] : items;
+}
+
+export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
   const router = useRouter();
+  const isEditing = Boolean(incident);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
+  const [pendingData, setPendingData] = useState<IncidentFormType | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const [formData, setFormData] = useState<FormState>({
-    type: "T",
-    description: "",
-    incidentDateTime: new Date(),
-    location: "",
-    area: "",
-    departmentId: undefined,
-    managerId: undefined,
-    machineEquipment: "",
-    workstationName: "",
-    severityId: undefined,
-    shopAxisId: undefined,
-    operationProcedureId: undefined,
-    workClassificationId: undefined,
-    degreeOfInjuryId: undefined,
-    yokotenRankId: undefined,
-    employmentTypeId: undefined,
-    workFrequencyId: undefined,
-    jobTypeId: undefined,
-    isGrabable: false,
-    isPrivacyCase: false,
-    isOffsite: false,
-    involvedEmployeesIds: [],
-    witnessEmployeesIds: [],
-    involvedExternalPeopleIds: [],
-    witnessExternalPeopleIds: [],
-    classificationsIds: [],
-    attachmentsIds: [],
-  });
+  const data = useMemo<IncidentFormData>(() => {
+    if (!incident) return rawData;
+
+    return {
+      classifications: mergeWithSelected(rawData.classifications, incident.classifications),
+      degreeOfInjuries: mergeWithSelected(rawData.degreeOfInjuries, [incident.degreeOfInjury]),
+      departments: mergeWithSelected(rawData.departments, [incident.department]),
+      employees: mergeWithSelected(rawData.employees, [
+        incident.manager,
+        ...incident.involvedEmployees,
+        ...incident.witnessEmployees,
+      ]),
+      employmentTypes: mergeWithSelected(rawData.employmentTypes, [incident.employmentType]),
+      externalPeople: mergeWithSelected(rawData.externalPeople, [
+        ...incident.involvedExternalPeople,
+        ...incident.witnessExternalPeople,
+      ]),
+      files: mergeWithSelected(rawData.files, incident.attachments),
+      jobTypes: mergeWithSelected(rawData.jobTypes, [incident.jobType]),
+      operationProcedures: mergeWithSelected(rawData.operationProcedures, [
+        incident.operationProcedure,
+      ]),
+      severities: mergeWithSelected(rawData.severities, [incident.severity]),
+      shopAxes: mergeWithSelected(rawData.shopAxes, [incident.shopAxis]),
+      workClassifications: mergeWithSelected(rawData.workClassifications, [
+        incident.workClassification,
+      ]),
+      workFrequencies: mergeWithSelected(rawData.workFrequencies, [incident.workFrequency]),
+      yokotenRanks: mergeWithSelected(rawData.yokotenRanks, [incident.yokotenRank]),
+    };
+  }, [incident, rawData]);
+
+  const [formData, setFormData] = useState<FormState>(() =>
+    incident
+      ? {
+          type: incident.type as "T" | "E",
+          description: incident.description,
+          incidentDateTime: new Date(incident.incidentDateTime),
+          location: incident.location,
+          area: incident.area ?? "",
+          departmentId: incident.departmentId,
+          managerId: incident.managerId,
+          machineEquipment: incident.machineEquipment,
+          workstationName: incident.workstationName,
+          severityId: incident.severityId,
+          shopAxisId: incident.shopAxisId,
+          operationProcedureId: incident.operationProcedureId,
+          workClassificationId: incident.workClassificationId,
+          degreeOfInjuryId: incident.degreeOfInjuryId,
+          yokotenRankId: incident.yokotenRankId,
+          employmentTypeId: incident.employmentTypeId,
+          workFrequencyId: incident.workFrequencyId,
+          jobTypeId: incident.jobTypeId,
+          isGrabable: incident.isGrabable,
+          isPrivacyCase: incident.isPrivacyCase,
+          isOffsite: incident.isOffsite,
+          involvedEmployeesIds: incident.involvedEmployees.map((emp) => emp.id),
+          witnessEmployeesIds: incident.witnessEmployees.map((emp) => emp.id),
+          involvedExternalPeopleIds: incident.involvedExternalPeople.map((ext) => ext.id),
+          witnessExternalPeopleIds: incident.witnessExternalPeople.map((ext) => ext.id),
+          classificationsIds: incident.classifications.map((cls) => cls.id),
+          attachmentsIds: incident.attachments.map((file) => file.id),
+        }
+      : {
+          type: "T",
+          description: "",
+          incidentDateTime: new Date(),
+          location: "",
+          area: "",
+          departmentId: undefined,
+          managerId: undefined,
+          machineEquipment: "",
+          workstationName: "",
+          severityId: undefined,
+          shopAxisId: undefined,
+          operationProcedureId: undefined,
+          workClassificationId: undefined,
+          degreeOfInjuryId: undefined,
+          yokotenRankId: undefined,
+          employmentTypeId: undefined,
+          workFrequencyId: undefined,
+          jobTypeId: undefined,
+          isGrabable: false,
+          isPrivacyCase: false,
+          isOffsite: false,
+          involvedEmployeesIds: [],
+          witnessEmployeesIds: [],
+          involvedExternalPeopleIds: [],
+          witnessExternalPeopleIds: [],
+          classificationsIds: [],
+          attachmentsIds: [],
+        },
+  );
 
   const setFieldValue = <K extends keyof FormState>(field: K, value: FormState[K]) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -151,6 +242,13 @@ export function IncidentForm({ data }: IncidentFormProps) {
       return;
     }
 
+    if (isEditing) {
+      setPendingData(result.data as IncidentFormType);
+      setConfirmDialogOpen(true);
+
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -168,6 +266,31 @@ export function IncidentForm({ data }: IncidentFormProps) {
       router.refresh();
     } catch {
       toast.error("Error inesperado al crear el incidente.");
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleConfirmUpdate = async () => {
+    if (!incident || !pendingData) return;
+
+    setIsSubmitting(true);
+
+    try {
+      const response = await updateIncident(incident.id, pendingData);
+
+      if (!response.success) {
+        toast.error(response.data.message || "Error al actualizar el incidente.");
+        setIsSubmitting(false);
+
+        return;
+      }
+
+      toast.success("Incidente actualizado exitosamente.");
+      setConfirmDialogOpen(false);
+      router.push(`/incidentes/${response.data.title}`);
+      router.refresh();
+    } catch {
+      toast.error("Error inesperado al actualizar el incidente.");
       setIsSubmitting(false);
     }
   };
@@ -716,7 +839,7 @@ export function IncidentForm({ data }: IncidentFormProps) {
         <Button
           disabled={isSubmitting}
           nativeButton={false}
-          render={<Link href="/incidentes" />}
+          render={<Link href={incident ? `/incidentes/${incident.title}` : "/incidentes"} />}
           variant="outline"
         >
           Cancelar
@@ -728,10 +851,47 @@ export function IncidentForm({ data }: IncidentFormProps) {
               <span>Guardando...</span>
             </>
           ) : (
-            <span>Guardar incidente</span>
+            <span>{isEditing ? "Guardar cambios" : "Guardar incidente"}</span>
           )}
         </Button>
       </div>
+
+      {isEditing && (
+        <AlertDialog
+          onOpenChange={(open) => {
+            if (!isSubmitting) setConfirmDialogOpen(open);
+          }}
+          open={confirmDialogOpen}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogMedia variant="default">
+                <IconPencil />
+              </AlertDialogMedia>
+              <AlertDialogTitle>
+                ¿Está seguro de que desea modificar este incidente?
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                Se registrará una nueva versión del incidente con los cambios realizados y quedará
+                constancia en el historial de modificaciones.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={isSubmitting}>Cancelar</AlertDialogCancel>
+              <AlertDialogAction disabled={isSubmitting} onClick={handleConfirmUpdate}>
+                {isSubmitting ? (
+                  <>
+                    <IconLoader className="animate-spin" data-icon="inline-start" />
+                    <span>Guardando...</span>
+                  </>
+                ) : (
+                  <span>Confirmar modificaciones</span>
+                )}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
     </form>
   );
 }

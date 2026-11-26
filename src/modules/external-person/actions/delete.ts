@@ -24,7 +24,7 @@ export const deleteExternalPerson = async (id: number): Promise<ActionResponse<E
               take: 1,
             },
             _count: {
-              select: { involvedIncidents: true, witnessIncidents: true },
+              select: { involvedIncidentVersions: true, witnessIncidentVersions: true },
             },
           },
         });
@@ -41,7 +41,8 @@ export const deleteExternalPerson = async (id: number): Promise<ActionResponse<E
           };
         }
 
-        const usageCount = entity._count.involvedIncidents + entity._count.witnessIncidents;
+        const usageCount =
+          entity._count.involvedIncidentVersions + entity._count.witnessIncidentVersions;
 
         if (usageCount > 0) {
           return {

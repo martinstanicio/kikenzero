@@ -59,8 +59,11 @@ export const getDepartmentsWithCount = cache(
             orderBy: LATEST_VERSION_ORDER_BY,
             take: 1,
           },
+          incidentVersions: {
+            select: { incidentId: true },
+          },
           _count: {
-            select: { incidents: true, quickObservations: true },
+            select: { quickObservations: true },
           },
         },
       });
@@ -74,7 +77,10 @@ export const getDepartmentsWithCount = cache(
             {
               ...toDepartment(item.id, latestVersion),
               active: latestVersion.active,
-              _count: item._count,
+              _count: {
+                incidents: new Set(item.incidentVersions.map((v) => v.incidentId)).size,
+                quickObservations: item._count.quickObservations,
+              },
             },
           ];
         })

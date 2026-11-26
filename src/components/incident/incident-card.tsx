@@ -90,13 +90,13 @@ export function IncidentCard({ incident, ...props }: IncidentCardProps) {
       </CardContent>
 
       <CardFooter className="flex flex-col gap-4 border-t">
-        {incident.creator && (
+        {incident.updater && (
           <div className="flex w-full flex-col gap-2">
             <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
               <IconPencil className="size-4" />
-              Registrado el {formatDateTime(incident.createdAt)} por:
+              Actualizado el {formatDateTime(incident.updatedAt)} por:
             </span>
-            <EmployeeItem employee={incident.creator} />
+            <EmployeeItem employee={incident.updater} />
           </div>
         )}
 

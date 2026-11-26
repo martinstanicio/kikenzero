@@ -241,6 +241,13 @@ CREATE TABLE [dbo].[ROL_PERMISO] (
 -- CreateTable
 CREATE TABLE [dbo].[INCIDENTE] (
     [id] INT NOT NULL IDENTITY(1,1),
+    CONSTRAINT [INCIDENTE_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[INCIDENTE_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [incidente_id] INT NOT NULL,
     [titulo] VARCHAR(50) NOT NULL,
     [tipo] CHAR(1) NOT NULL,
     [descripcion] NVARCHAR(max) NOT NULL,
@@ -263,11 +270,10 @@ CREATE TABLE [dbo].[INCIDENTE] (
     [es_grabable] BIT NOT NULL,
     [es_caso_privacidad] BIT NOT NULL,
     [es_fuera_instalaciones] BIT NOT NULL,
-    [creado_en] DATETIME2 NOT NULL CONSTRAINT [INCIDENTE_creado_en_df] DEFAULT CURRENT_TIMESTAMP,
-    [creado_por_id] INT NOT NULL,
-    [eliminado_en] DATETIME2,
-    [eliminado_por_id] INT,
-    CONSTRAINT [INCIDENTE_pkey] PRIMARY KEY CLUSTERED ([id])
+    [activo] BIT NOT NULL CONSTRAINT [INCIDENTE_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [INCIDENTE_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [INCIDENTE_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
@@ -547,45 +553,45 @@ CREATE TABLE [dbo].[_EmployeeToRole] (
 );
 
 -- CreateTable
-CREATE TABLE [dbo].[_IncidentInvolvedEmployees] (
+CREATE TABLE [dbo].[_IncidentVersionInvolvedEmployees] (
     [A] INT NOT NULL,
     [B] INT NOT NULL,
-    CONSTRAINT [_IncidentInvolvedEmployees_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
+    CONSTRAINT [_IncidentVersionInvolvedEmployees_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
 );
 
 -- CreateTable
-CREATE TABLE [dbo].[_IncidentWitnessEmployees] (
+CREATE TABLE [dbo].[_IncidentVersionWitnessEmployees] (
     [A] INT NOT NULL,
     [B] INT NOT NULL,
-    CONSTRAINT [_IncidentWitnessEmployees_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
+    CONSTRAINT [_IncidentVersionWitnessEmployees_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
 );
 
 -- CreateTable
-CREATE TABLE [dbo].[_ClassificationToIncident] (
+CREATE TABLE [dbo].[_ClassificationToIncidentVersion] (
     [A] INT NOT NULL,
     [B] INT NOT NULL,
-    CONSTRAINT [_ClassificationToIncident_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
+    CONSTRAINT [_ClassificationToIncidentVersion_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
 );
 
 -- CreateTable
-CREATE TABLE [dbo].[_IncidentInvolvedExternalPeople] (
+CREATE TABLE [dbo].[_IncidentVersionInvolvedExternalPeople] (
     [A] INT NOT NULL,
     [B] INT NOT NULL,
-    CONSTRAINT [_IncidentInvolvedExternalPeople_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
+    CONSTRAINT [_IncidentVersionInvolvedExternalPeople_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
 );
 
 -- CreateTable
-CREATE TABLE [dbo].[_IncidentWitnessExternalPeople] (
+CREATE TABLE [dbo].[_IncidentVersionWitnessExternalPeople] (
     [A] INT NOT NULL,
     [B] INT NOT NULL,
-    CONSTRAINT [_IncidentWitnessExternalPeople_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
+    CONSTRAINT [_IncidentVersionWitnessExternalPeople_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
 );
 
 -- CreateTable
-CREATE TABLE [dbo].[_FileToIncident] (
+CREATE TABLE [dbo].[_FileToIncidentVersion] (
     [A] INT NOT NULL,
     [B] INT NOT NULL,
-    CONSTRAINT [_FileToIncident_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
+    CONSTRAINT [_FileToIncidentVersion_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
 );
 
 -- CreateTable
@@ -669,6 +675,15 @@ CREATE NONCLUSTERED INDEX [CUENTA_user_id_idx] ON [dbo].[CUENTA]([user_id]);
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [ROL_PERMISO_permiso_modulo_permiso_accion_idx] ON [dbo].[ROL_PERMISO]([permiso_modulo], [permiso_accion]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [INCIDENTE_VERSION_incidente_id_actualizado_en_id_idx] ON [dbo].[INCIDENTE_VERSION]([incidente_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [INCIDENTE_VERSION_titulo_idx] ON [dbo].[INCIDENTE_VERSION]([titulo]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [INCIDENTE_VERSION_actualizado_por_id_idx] ON [dbo].[INCIDENTE_VERSION]([actualizado_por_id]);
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [DEPARTAMENTO_VERSION_departamento_id_actualizado_en_id_idx] ON [dbo].[DEPARTAMENTO_VERSION]([departamento_id], [actualizado_en], [id]);
@@ -770,22 +785,22 @@ CREATE NONCLUSTERED INDEX [_MeasureToRisk_B_index] ON [dbo].[_MeasureToRisk]([B]
 CREATE NONCLUSTERED INDEX [_EmployeeToRole_B_index] ON [dbo].[_EmployeeToRole]([B]);
 
 -- CreateIndex
-CREATE NONCLUSTERED INDEX [_IncidentInvolvedEmployees_B_index] ON [dbo].[_IncidentInvolvedEmployees]([B]);
+CREATE NONCLUSTERED INDEX [_IncidentVersionInvolvedEmployees_B_index] ON [dbo].[_IncidentVersionInvolvedEmployees]([B]);
 
 -- CreateIndex
-CREATE NONCLUSTERED INDEX [_IncidentWitnessEmployees_B_index] ON [dbo].[_IncidentWitnessEmployees]([B]);
+CREATE NONCLUSTERED INDEX [_IncidentVersionWitnessEmployees_B_index] ON [dbo].[_IncidentVersionWitnessEmployees]([B]);
 
 -- CreateIndex
-CREATE NONCLUSTERED INDEX [_ClassificationToIncident_B_index] ON [dbo].[_ClassificationToIncident]([B]);
+CREATE NONCLUSTERED INDEX [_ClassificationToIncidentVersion_B_index] ON [dbo].[_ClassificationToIncidentVersion]([B]);
 
 -- CreateIndex
-CREATE NONCLUSTERED INDEX [_IncidentInvolvedExternalPeople_B_index] ON [dbo].[_IncidentInvolvedExternalPeople]([B]);
+CREATE NONCLUSTERED INDEX [_IncidentVersionInvolvedExternalPeople_B_index] ON [dbo].[_IncidentVersionInvolvedExternalPeople]([B]);
 
 -- CreateIndex
-CREATE NONCLUSTERED INDEX [_IncidentWitnessExternalPeople_B_index] ON [dbo].[_IncidentWitnessExternalPeople]([B]);
+CREATE NONCLUSTERED INDEX [_IncidentVersionWitnessExternalPeople_B_index] ON [dbo].[_IncidentVersionWitnessExternalPeople]([B]);
 
 -- CreateIndex
-CREATE NONCLUSTERED INDEX [_FileToIncident_B_index] ON [dbo].[_FileToIncident]([B]);
+CREATE NONCLUSTERED INDEX [_FileToIncidentVersion_B_index] ON [dbo].[_FileToIncidentVersion]([B]);
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [_FileToHazard_B_index] ON [dbo].[_FileToHazard]([B]);
@@ -851,43 +866,43 @@ ALTER TABLE [dbo].[ROL_PERMISO] ADD CONSTRAINT [ROL_PERMISO_rol_id_fkey] FOREIGN
 ALTER TABLE [dbo].[ROL_PERMISO] ADD CONSTRAINT [ROL_PERMISO_permiso_modulo_permiso_accion_fkey] FOREIGN KEY ([permiso_modulo], [permiso_accion]) REFERENCES [dbo].[PERMISO]([modulo],[accion]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_departamento_id_fkey] FOREIGN KEY ([departamento_id]) REFERENCES [dbo].[DEPARTAMENTO]([id]) ON DELETE NO ACTION ON UPDATE CASCADE;
+ALTER TABLE [dbo].[INCIDENTE_VERSION] ADD CONSTRAINT [INCIDENTE_VERSION_incidente_id_fkey] FOREIGN KEY ([incidente_id]) REFERENCES [dbo].[INCIDENTE]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_gerente_responsable_id_fkey] FOREIGN KEY ([gerente_responsable_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE [dbo].[INCIDENTE_VERSION] ADD CONSTRAINT [INCIDENTE_VERSION_departamento_id_fkey] FOREIGN KEY ([departamento_id]) REFERENCES [dbo].[DEPARTAMENTO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_shop_axis_id_fkey] FOREIGN KEY ([shop_axis_id]) REFERENCES [dbo].[SHOP_AXIS]([id]) ON DELETE NO ACTION ON UPDATE CASCADE;
+ALTER TABLE [dbo].[INCIDENTE_VERSION] ADD CONSTRAINT [INCIDENTE_VERSION_gerente_responsable_id_fkey] FOREIGN KEY ([gerente_responsable_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_operation_procedure_id_fkey] FOREIGN KEY ([operation_procedure_id]) REFERENCES [dbo].[OPERATION_PROCEDURE]([id]) ON DELETE NO ACTION ON UPDATE CASCADE;
+ALTER TABLE [dbo].[INCIDENTE_VERSION] ADD CONSTRAINT [INCIDENTE_VERSION_shop_axis_id_fkey] FOREIGN KEY ([shop_axis_id]) REFERENCES [dbo].[SHOP_AXIS]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_work_classification_id_fkey] FOREIGN KEY ([work_classification_id]) REFERENCES [dbo].[WORK_CLASSIFICATION]([id]) ON DELETE NO ACTION ON UPDATE CASCADE;
+ALTER TABLE [dbo].[INCIDENTE_VERSION] ADD CONSTRAINT [INCIDENTE_VERSION_operation_procedure_id_fkey] FOREIGN KEY ([operation_procedure_id]) REFERENCES [dbo].[OPERATION_PROCEDURE]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_degree_of_injury_id_fkey] FOREIGN KEY ([degree_of_injury_id]) REFERENCES [dbo].[DEGREE_OF_INJURY]([id]) ON DELETE NO ACTION ON UPDATE CASCADE;
+ALTER TABLE [dbo].[INCIDENTE_VERSION] ADD CONSTRAINT [INCIDENTE_VERSION_work_classification_id_fkey] FOREIGN KEY ([work_classification_id]) REFERENCES [dbo].[WORK_CLASSIFICATION]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_yokoten_rank_id_fkey] FOREIGN KEY ([yokoten_rank_id]) REFERENCES [dbo].[YOKOTEN_RANK]([id]) ON DELETE NO ACTION ON UPDATE CASCADE;
+ALTER TABLE [dbo].[INCIDENTE_VERSION] ADD CONSTRAINT [INCIDENTE_VERSION_degree_of_injury_id_fkey] FOREIGN KEY ([degree_of_injury_id]) REFERENCES [dbo].[DEGREE_OF_INJURY]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_employment_type_id_fkey] FOREIGN KEY ([employment_type_id]) REFERENCES [dbo].[EMPLOYMENT_TYPE]([id]) ON DELETE NO ACTION ON UPDATE CASCADE;
+ALTER TABLE [dbo].[INCIDENTE_VERSION] ADD CONSTRAINT [INCIDENTE_VERSION_yokoten_rank_id_fkey] FOREIGN KEY ([yokoten_rank_id]) REFERENCES [dbo].[YOKOTEN_RANK]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_work_frequency_id_fkey] FOREIGN KEY ([work_frequency_id]) REFERENCES [dbo].[WORK_FREQUENCY]([id]) ON DELETE NO ACTION ON UPDATE CASCADE;
+ALTER TABLE [dbo].[INCIDENTE_VERSION] ADD CONSTRAINT [INCIDENTE_VERSION_employment_type_id_fkey] FOREIGN KEY ([employment_type_id]) REFERENCES [dbo].[EMPLOYMENT_TYPE]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_job_type_id_fkey] FOREIGN KEY ([job_type_id]) REFERENCES [dbo].[JOB_TYPE]([id]) ON DELETE NO ACTION ON UPDATE CASCADE;
+ALTER TABLE [dbo].[INCIDENTE_VERSION] ADD CONSTRAINT [INCIDENTE_VERSION_work_frequency_id_fkey] FOREIGN KEY ([work_frequency_id]) REFERENCES [dbo].[WORK_FREQUENCY]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_severidad_id_fkey] FOREIGN KEY ([severidad_id]) REFERENCES [dbo].[SEVERIDAD]([id]) ON DELETE NO ACTION ON UPDATE CASCADE;
+ALTER TABLE [dbo].[INCIDENTE_VERSION] ADD CONSTRAINT [INCIDENTE_VERSION_job_type_id_fkey] FOREIGN KEY ([job_type_id]) REFERENCES [dbo].[JOB_TYPE]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_creado_por_id_fkey] FOREIGN KEY ([creado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE [dbo].[INCIDENTE_VERSION] ADD CONSTRAINT [INCIDENTE_VERSION_severidad_id_fkey] FOREIGN KEY ([severidad_id]) REFERENCES [dbo].[SEVERIDAD]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[INCIDENTE] ADD CONSTRAINT [INCIDENTE_eliminado_por_id_fkey] FOREIGN KEY ([eliminado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE [dbo].[INCIDENTE_VERSION] ADD CONSTRAINT [INCIDENTE_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
 ALTER TABLE [dbo].[DEPARTAMENTO_VERSION] ADD CONSTRAINT [DEPARTAMENTO_VERSION_departamento_id_fkey] FOREIGN KEY ([departamento_id]) REFERENCES [dbo].[DEPARTAMENTO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
@@ -1010,40 +1025,40 @@ ALTER TABLE [dbo].[_EmployeeToRole] ADD CONSTRAINT [_EmployeeToRole_A_fkey] FORE
 ALTER TABLE [dbo].[_EmployeeToRole] ADD CONSTRAINT [_EmployeeToRole_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[ROL]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[_IncidentInvolvedEmployees] ADD CONSTRAINT [_IncidentInvolvedEmployees_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE [dbo].[_IncidentVersionInvolvedEmployees] ADD CONSTRAINT [_IncidentVersionInvolvedEmployees_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[_IncidentInvolvedEmployees] ADD CONSTRAINT [_IncidentInvolvedEmployees_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[INCIDENTE]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE [dbo].[_IncidentVersionInvolvedEmployees] ADD CONSTRAINT [_IncidentVersionInvolvedEmployees_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[INCIDENTE_VERSION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[_IncidentWitnessEmployees] ADD CONSTRAINT [_IncidentWitnessEmployees_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE [dbo].[_IncidentVersionWitnessEmployees] ADD CONSTRAINT [_IncidentVersionWitnessEmployees_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[_IncidentWitnessEmployees] ADD CONSTRAINT [_IncidentWitnessEmployees_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[INCIDENTE]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE [dbo].[_IncidentVersionWitnessEmployees] ADD CONSTRAINT [_IncidentVersionWitnessEmployees_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[INCIDENTE_VERSION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[_ClassificationToIncident] ADD CONSTRAINT [_ClassificationToIncident_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[CLASIFICACION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE [dbo].[_ClassificationToIncidentVersion] ADD CONSTRAINT [_ClassificationToIncidentVersion_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[CLASIFICACION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[_ClassificationToIncident] ADD CONSTRAINT [_ClassificationToIncident_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[INCIDENTE]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE [dbo].[_ClassificationToIncidentVersion] ADD CONSTRAINT [_ClassificationToIncidentVersion_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[INCIDENTE_VERSION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[_IncidentInvolvedExternalPeople] ADD CONSTRAINT [_IncidentInvolvedExternalPeople_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[PERSONA_EXTERNA]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE [dbo].[_IncidentVersionInvolvedExternalPeople] ADD CONSTRAINT [_IncidentVersionInvolvedExternalPeople_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[PERSONA_EXTERNA]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[_IncidentInvolvedExternalPeople] ADD CONSTRAINT [_IncidentInvolvedExternalPeople_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[INCIDENTE]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE [dbo].[_IncidentVersionInvolvedExternalPeople] ADD CONSTRAINT [_IncidentVersionInvolvedExternalPeople_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[INCIDENTE_VERSION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[_IncidentWitnessExternalPeople] ADD CONSTRAINT [_IncidentWitnessExternalPeople_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[PERSONA_EXTERNA]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE [dbo].[_IncidentVersionWitnessExternalPeople] ADD CONSTRAINT [_IncidentVersionWitnessExternalPeople_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[PERSONA_EXTERNA]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[_IncidentWitnessExternalPeople] ADD CONSTRAINT [_IncidentWitnessExternalPeople_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[INCIDENTE]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE [dbo].[_IncidentVersionWitnessExternalPeople] ADD CONSTRAINT [_IncidentVersionWitnessExternalPeople_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[INCIDENTE_VERSION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[_FileToIncident] ADD CONSTRAINT [_FileToIncident_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[ARCHIVO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE [dbo].[_FileToIncidentVersion] ADD CONSTRAINT [_FileToIncidentVersion_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[ARCHIVO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[_FileToIncident] ADD CONSTRAINT [_FileToIncident_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[INCIDENTE]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE [dbo].[_FileToIncidentVersion] ADD CONSTRAINT [_FileToIncidentVersion_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[INCIDENTE_VERSION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE [dbo].[_FileToHazard] ADD CONSTRAINT [_FileToHazard_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[ARCHIVO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;

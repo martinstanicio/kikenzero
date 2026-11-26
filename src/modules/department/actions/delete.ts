@@ -23,7 +23,7 @@ export const deleteDepartment = async (id: number): Promise<ActionResponse<Depar
             take: 1,
           },
           _count: {
-            select: { incidents: true, quickObservations: true },
+            select: { incidentVersions: true, quickObservations: true },
           },
         },
       });
@@ -40,7 +40,7 @@ export const deleteDepartment = async (id: number): Promise<ActionResponse<Depar
         };
       }
 
-      const usageCount = entity._count.incidents + entity._count.quickObservations;
+      const usageCount = entity._count.incidentVersions + entity._count.quickObservations;
 
       if (usageCount > 0) {
         return {

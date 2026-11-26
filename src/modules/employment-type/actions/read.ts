@@ -59,8 +59,8 @@ export const getEmploymentTypesWithCount = cache(
             orderBy: LATEST_VERSION_ORDER_BY,
             take: 1,
           },
-          _count: {
-            select: { incidents: true },
+          incidentVersions: {
+            select: { incidentId: true },
           },
         },
       });
@@ -74,7 +74,9 @@ export const getEmploymentTypesWithCount = cache(
             {
               ...toEmploymentType(item.id, latestVersion),
               active: latestVersion.active,
-              _count: item._count,
+              _count: {
+                incidents: new Set(item.incidentVersions.map((v) => v.incidentId)).size,
+              },
             },
           ];
         })

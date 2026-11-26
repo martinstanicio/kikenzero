@@ -1,0 +1,135 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { forbidden } from "next/navigation";
+
+import { getCurrentUser } from "@/auth";
+import { hasPermissions } from "@/lib/has-permissions";
+import { prisma } from "@/lib/prisma";
+import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import type { Incident } from "@/modules/incident/types";
+import { toIncident } from "@/modules/incident/util";
+
+export const reactivateIncident = async (id: number): Promise<ActionResponse<Incident>> => {
+  if (!(await hasPermissions({ incident: ["reactivate"] }))) forbidden();
+
+  try {
+    const user = await getCurrentUser();
+    let title = "";
+
+    const result = await prisma.$transaction(async (tx): Promise<ActionResponse<Incident>> => {
+      const incident = await tx.incident.findUnique({
+        where: { id },
+        include: {
+          versions: {
+            orderBy: LATEST_VERSION_ORDER_BY,
+            take: 1,
+            include: {
+              involvedEmployees: { select: { id: true } },
+              witnessEmployees: { select: { id: true } },
+              involvedExternalPeople: { select: { id: true } },
+              witnessExternalPeople: { select: { id: true } },
+              classifications: { select: { id: true } },
+              attachments: { select: { id: true } },
+            },
+          },
+        },
+      });
+
+      const latestVersion = incident?.versions[0];
+
+      if (!incident || !latestVersion) {
+        return {
+          success: false,
+          data: {
+            message: "Incidente no encontrado",
+            errors: [],
+          },
+        };
+      }
+
+      if (latestVersion.active) {
+        return {
+          success: false,
+          data: {
+            message: "El incidente ya se encuentra activo",
+            errors: [],
+          },
+        };
+      }
+
+      title = latestVersion.title;
+
+      const reactivatedVersion = await tx.incidentVersion.create({
+        data: {
+          incidentId: id,
+          title: latestVersion.title,
+          type: latestVersion.type,
+          description: latestVersion.description,
+          incidentDateTime: latestVersion.incidentDateTime,
+          location: latestVersion.location,
+          area: latestVersion.area,
+          departmentId: latestVersion.departmentId,
+          managerId: latestVersion.managerId,
+          machineEquipment: latestVersion.machineEquipment,
+          severityId: latestVersion.severityId,
+          shopAxisId: latestVersion.shopAxisId,
+          operationProcedureId: latestVersion.operationProcedureId,
+          workClassificationId: latestVersion.workClassificationId,
+          degreeOfInjuryId: latestVersion.degreeOfInjuryId,
+          yokotenRankId: latestVersion.yokotenRankId,
+          employmentTypeId: latestVersion.employmentTypeId,
+          workFrequencyId: latestVersion.workFrequencyId,
+          jobTypeId: latestVersion.jobTypeId,
+          workstationName: latestVersion.workstationName,
+          isGrabable: latestVersion.isGrabable,
+          isPrivacyCase: latestVersion.isPrivacyCase,
+          isOffsite: latestVersion.isOffsite,
+          active: true,
+          updatedAt: new Date(),
+          updatedBy: Number(user.id),
+          involvedEmployees: {
+            connect: latestVersion.involvedEmployees.map((emp) => ({ id: emp.id })),
+          },
+          witnessEmployees: {
+            connect: latestVersion.witnessEmployees.map((emp) => ({ id: emp.id })),
+          },
+          involvedExternalPeople: {
+            connect: latestVersion.involvedExternalPeople.map((ext) => ({ id: ext.id })),
+          },
+          witnessExternalPeople: {
+            connect: latestVersion.witnessExternalPeople.map((ext) => ({ id: ext.id })),
+          },
+          classifications: {
+            connect: latestVersion.classifications.map((cls) => ({ id: cls.id })),
+          },
+          attachments: {
+            connect: latestVersion.attachments.map((file) => ({ id: file.id })),
+          },
+        },
+      });
+
+      return {
+        success: true,
+        data: toIncident(id, reactivatedVersion),
+      };
+    });
+
+    if (!result.success) return result;
+
+    revalidatePath("/incidentes");
+    revalidatePath("/");
+    revalidatePath(`/incidentes/${title}`);
+
+    return result;
+  } catch (error) {
+    return {
+      success: false,
+      data: {
+        message: "Error al reactivar el incidente",
+        errors: [error],
+      },
+    };
+  }
+};

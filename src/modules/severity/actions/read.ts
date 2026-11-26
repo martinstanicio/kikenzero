@@ -60,8 +60,8 @@ export const getSeveritiesWithCount = cache(
             orderBy: LATEST_VERSION_ORDER_BY,
             take: 1,
           },
-          _count: {
-            select: { incidents: true },
+          incidentVersions: {
+            select: { incidentId: true },
           },
         },
       });
@@ -74,7 +74,9 @@ export const getSeveritiesWithCount = cache(
           {
             ...toSeverity(item.id, latestVersion),
             active: latestVersion.active,
-            _count: item._count,
+            _count: {
+              incidents: new Set(item.incidentVersions.map((v) => v.incidentId)).size,
+            },
           },
         ];
       });
@@ -162,34 +164,61 @@ export const getSeveritiesWithLatestIncident = cache(
     if (!(await hasPermissions({ severity: ["read"] }))) forbidden();
 
     try {
-      const items = await prisma.severity.findMany({
-        orderBy: { id: "asc" },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-          },
-          incidents: {
-            where: { deletedAt: null },
-            orderBy: { incidentDateTime: "desc" },
-            take: 1,
-            select: {
-              id: true,
-              title: true,
-              incidentDateTime: true,
+      const [items, incidents] = await Promise.all([
+        prisma.severity.findMany({
+          orderBy: { id: "asc" },
+          include: {
+            versions: {
+              orderBy: LATEST_VERSION_ORDER_BY,
+              take: 1,
             },
           },
-        },
-      });
+        }),
+        prisma.incident.findMany({
+          include: {
+            versions: {
+              orderBy: LATEST_VERSION_ORDER_BY,
+              take: 1,
+              select: {
+                title: true,
+                incidentDateTime: true,
+                severityId: true,
+                active: true,
+              },
+            },
+          },
+        }),
+      ]);
+
+      const latestIncidentBySeverity = new Map<
+        number,
+        { id: number; title: string; incidentDateTime: Date }
+      >();
+
+      for (const incident of incidents) {
+        const latestVersion = incident.versions[0];
+        if (!latestVersion || !latestVersion.active) continue;
+
+        const existing = latestIncidentBySeverity.get(latestVersion.severityId);
+        if (!existing || latestVersion.incidentDateTime > existing.incidentDateTime) {
+          latestIncidentBySeverity.set(latestVersion.severityId, {
+            id: incident.id,
+            title: latestVersion.title,
+            incidentDateTime: latestVersion.incidentDateTime,
+          });
+        }
+      }
 
       const severitiesWithLatestIncident = items.flatMap((item) => {
         const latestVersion = item.versions[0];
         if (!latestVersion || !latestVersion.active) return [];
 
+        const latestIncident = latestIncidentBySeverity.get(item.id);
+
         return [
           {
             ...toSeverity(item.id, latestVersion),
-            incidents: item.incidents,
+            incidents: latestIncident ? [latestIncident] : [],
           },
         ];
       });

@@ -26,7 +26,7 @@ export const deleteWorkClassification = async (
               take: 1,
             },
             _count: {
-              select: { incidents: true },
+              select: { incidentVersions: true },
             },
           },
         });
@@ -43,7 +43,7 @@ export const deleteWorkClassification = async (
           };
         }
 
-        const usageCount = entity._count.incidents;
+        const usageCount = entity._count.incidentVersions;
 
         if (usageCount > 0) {
           return {
