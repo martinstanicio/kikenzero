@@ -1,9 +1,11 @@
 import { IconArrowLeft } from "@tabler/icons-react";
+import { cn } from "cn";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
+import { EmployeeHierarchy } from "@/components/employee/employee-hierarchy";
 import { EmployeeIntroduction } from "@/components/employee/employee-introduction";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/permissions";
@@ -37,6 +39,9 @@ export default async function EmployeePage({ params }: PageProps<"/empleados/[us
   if (!response.success) throw new Error(response.data.message);
 
   const employee = response.data;
+  const hasSupervisor = employee.supervisorId !== employee.id;
+  const hasTeam = employee.subordinates.length > 0;
+  const showHierarchy = hasSupervisor || hasTeam;
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
@@ -54,7 +59,10 @@ export default async function EmployeePage({ params }: PageProps<"/empleados/[us
         </Button>
       </div>
 
-      <EmployeeIntroduction className="flex-1" employee={employee} />
+      <div className={cn(showHierarchy && "grid grid-cols-1 items-start gap-6 lg:grid-cols-2")}>
+        <EmployeeIntroduction employee={employee} />
+        {showHierarchy && <EmployeeHierarchy employee={employee} />}
+      </div>
     </div>
   );
 }

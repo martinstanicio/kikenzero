@@ -22,6 +22,10 @@ export const auth = betterAuth({
         type: "string",
         required: true,
       },
+      supervisorId: {
+        type: "number",
+        required: true,
+      },
       active: {
         type: "boolean",
         required: false,

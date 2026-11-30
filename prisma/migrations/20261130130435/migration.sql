@@ -156,6 +156,7 @@ CREATE TABLE [dbo].[EMPLEADO] (
     [imagen] NVARCHAR(255),
     [posicion] NVARCHAR(255) NOT NULL,
     [unidad_organizativa] NVARCHAR(255) NOT NULL,
+    [supervisor_id] INT NOT NULL,
     [activo] BIT NOT NULL CONSTRAINT [EMPLEADO_activo_df] DEFAULT 1,
     [rol] VARCHAR(50) CONSTRAINT [EMPLEADO_rol_df] DEFAULT 'tm',
     [banned] BIT CONSTRAINT [EMPLEADO_banned_df] DEFAULT 0,
@@ -668,6 +669,9 @@ CREATE NONCLUSTERED INDEX [EMPLEADO_legajo_idx] ON [dbo].[EMPLEADO]([legajo]);
 CREATE NONCLUSTERED INDEX [EMPLEADO_email_idx] ON [dbo].[EMPLEADO]([email]);
 
 -- CreateIndex
+CREATE NONCLUSTERED INDEX [EMPLEADO_supervisor_id_idx] ON [dbo].[EMPLEADO]([supervisor_id]);
+
+-- CreateIndex
 CREATE NONCLUSTERED INDEX [SESION_user_id_idx] ON [dbo].[SESION]([user_id]);
 
 -- CreateIndex
@@ -852,6 +856,9 @@ ALTER TABLE [dbo].[PROCESO_COMPOSICION] ADD CONSTRAINT [PROCESO_COMPOSICION_peli
 
 -- AddForeignKey
 ALTER TABLE [dbo].[PROCESO_COMPOSICION] ADD CONSTRAINT [PROCESO_COMPOSICION_riesgo_id_fkey] FOREIGN KEY ([riesgo_id]) REFERENCES [dbo].[RIESGO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[EMPLEADO] ADD CONSTRAINT [EMPLEADO_supervisor_id_fkey] FOREIGN KEY ([supervisor_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
 ALTER TABLE [dbo].[SESION] ADD CONSTRAINT [SESION_user_id_fkey] FOREIGN KEY ([user_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;

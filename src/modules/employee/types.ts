@@ -7,3 +7,19 @@ export type EmployeeWithDetails = Prisma.EmployeeGetPayload<{
     roles: true;
   };
 }>;
+
+export type EmployeeWithHierarchy = Prisma.EmployeeGetPayload<{
+  include: {
+    roles: true;
+    supervisor: {
+      include: {
+        roles: true;
+      };
+    };
+    subordinates: {
+      include: {
+        roles: true;
+      };
+    };
+  };
+}>;

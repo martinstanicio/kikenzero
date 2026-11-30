@@ -6,7 +6,7 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import type { EmployeeWithDetails } from "@/modules/employee/types";
+import type { EmployeeWithDetails, EmployeeWithHierarchy } from "@/modules/employee/types";
 
 export const getEmployees = cache(async (): Promise<ActionResponse<EmployeeWithDetails[]>> => {
   if (!(await hasPermissions({ employee: ["read"] }))) forbidden();
@@ -32,7 +32,7 @@ export const getEmployees = cache(async (): Promise<ActionResponse<EmployeeWithD
 });
 
 export const getEmployee = cache(
-  async (username: number): Promise<ActionResponse<EmployeeWithDetails>> => {
+  async (username: number): Promise<ActionResponse<EmployeeWithHierarchy>> => {
     if (!(await hasPermissions({ employee: ["read"] }))) forbidden();
 
     let employee;
@@ -42,6 +42,20 @@ export const getEmployee = cache(
         where: { username },
         include: {
           roles: true,
+          supervisor: {
+            include: {
+              roles: true,
+            },
+          },
+          subordinates: {
+            where: {
+              active: true,
+            },
+            include: {
+              roles: true,
+            },
+            orderBy: { name: "asc" },
+          },
         },
       });
     } catch (error) {
@@ -56,6 +70,11 @@ export const getEmployee = cache(
 
     if (!employee) notFound();
 
-    return { success: true, data: employee };
+    const employeeWithTeam: EmployeeWithHierarchy = {
+      ...employee,
+      subordinates: employee.subordinates.filter((subordinate) => subordinate.id !== employee.id),
+    };
+
+    return { success: true, data: employeeWithTeam };
   },
 );

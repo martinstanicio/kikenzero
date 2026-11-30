@@ -58,55 +58,49 @@ async function main() {
     position: string;
     organizationalUnit: string;
     role: string;
+    supervisorId?: number;
   }) {
-    const { role, ...signUpBody } = data;
-    const res = await auth.api.signUpEmail({ body: signUpBody });
+    const { role, supervisorId, ...signUpBody } = data;
+
+    let resolvedSupervisorId = supervisorId;
+
+    if (resolvedSupervisorId === undefined) {
+      const [{ nextId }] = await prisma.$queryRaw<{ nextId: number }[]>`
+        SELECT CASE
+          WHEN last_value IS NULL THEN CAST(seed_value AS INT)
+          ELSE CAST(last_value AS INT) + CAST(increment_value AS INT)
+        END AS nextId
+        FROM sys.identity_columns
+        WHERE object_id = OBJECT_ID(N'dbo.EMPLEADO')
+      `;
+      resolvedSupervisorId = nextId;
+    }
+
+    const res = await auth.api.signUpEmail({
+      body: {
+        ...signUpBody,
+        supervisorId: resolvedSupervisorId,
+      },
+    });
     const employeeId = Number(res.user.id);
 
     const updated = await prisma.employee.update({
       where: { id: employeeId },
-      data: { role },
+      data: {
+        role,
+        ...(supervisorId === undefined && resolvedSupervisorId !== employeeId
+          ? { supervisorId: employeeId }
+          : {}),
+      },
     });
 
     return updated;
   }
 
-  // 2. Creación de Empleados
+  // 2. Creación de Empleados (orden jerárquico top-down)
   console.log("Creando empleados...");
 
-  // HSE
-  const hse1 = await createEmployee({
-    name: "Matias Anselmo",
-    email: "matias.anselmo@tbar-test.com",
-    username: "1",
-    password: "12345678",
-    position: "Especialista HSE",
-    organizationalUnit: "Seguridad e Higiene",
-    role: "hse",
-  });
-
-  const hse2 = await createEmployee({
-    name: "Martin Stanicio",
-    email: "martin.stanicio@tbar-test.com",
-    username: "2",
-    password: "12345678",
-    position: "Pasante DX",
-    organizationalUnit: "Seguridad e Higiene",
-    role: "hse",
-  });
-
-  // Admin (Max Verstappen)
-  const _adminUser = await createEmployee({
-    name: "Max Verstappen",
-    email: "max.verstappen@tbar-test.com",
-    username: "3",
-    password: "12345678",
-    position: "Administrador de Sistemas HSE",
-    organizationalUnit: "Sistemas",
-    role: "admin",
-  });
-
-  // Gerencia (Lewis Hamilton y Fernando Alonso)
+  // Gerencia
   const manager1 = await createEmployee({
     name: "Lewis Hamilton",
     email: "lewis.hamilton@tbar-test.com",
@@ -125,37 +119,42 @@ async function main() {
     position: "Gerente de Operaciones",
     organizationalUnit: "Gerencia de Operaciones",
     role: "management",
+    supervisorId: manager1.id,
   });
 
-  // Team Leaders (TL)
-  const tl1 = await createEmployee({
-    name: "Charles Leclerc",
-    email: "charles.leclerc@tbar-test.com",
-    username: "6",
+  // Admin (Max Verstappen)
+  const _adminUser = await createEmployee({
+    name: "Max Verstappen",
+    email: "max.verstappen@tbar-test.com",
+    username: "3",
     password: "12345678",
-    position: "Team Leader Ensamble",
-    organizationalUnit: "Ensamblaje",
-    role: "tl",
+    position: "Administrador de Sistemas HSE",
+    organizationalUnit: "Sistemas",
+    role: "admin",
+    supervisorId: manager1.id,
   });
 
-  const tl2 = await createEmployee({
-    name: "Lando Norris",
-    email: "lando.norris@tbar-test.com",
-    username: "7",
+  // HSE
+  const hse1 = await createEmployee({
+    name: "Matias Anselmo",
+    email: "matias.anselmo@tbar-test.com",
+    username: "1",
     password: "12345678",
-    position: "Team Leader Welding",
-    organizationalUnit: "Welding",
-    role: "tl",
+    position: "Especialista HSE",
+    organizationalUnit: "Seguridad e Higiene",
+    role: "hse",
+    supervisorId: manager1.id,
   });
 
-  const tl3 = await createEmployee({
-    name: "George Russell",
-    email: "george.russell@tbar-test.com",
-    username: "8",
+  const hse2 = await createEmployee({
+    name: "Martin Stanicio",
+    email: "martin.stanicio@tbar-test.com",
+    username: "2",
     password: "12345678",
-    position: "Team Leader Inyectora",
-    organizationalUnit: "Inyectora",
-    role: "tl",
+    position: "Pasante DX",
+    organizationalUnit: "Seguridad e Higiene",
+    role: "hse",
+    supervisorId: hse1.id,
   });
 
   // Group Leaders (GL)
@@ -167,6 +166,7 @@ async function main() {
     position: "Group Leader Ensamble y Despacho",
     organizationalUnit: "Ensamblaje",
     role: "gl",
+    supervisorId: manager2.id,
   });
 
   const gl2 = await createEmployee({
@@ -177,6 +177,41 @@ async function main() {
     position: "Group Leader Puertas y Asientos",
     organizationalUnit: "Door",
     role: "gl",
+    supervisorId: manager2.id,
+  });
+
+  // Team Leaders (TL)
+  const tl1 = await createEmployee({
+    name: "Charles Leclerc",
+    email: "charles.leclerc@tbar-test.com",
+    username: "6",
+    password: "12345678",
+    position: "Team Leader Ensamble",
+    organizationalUnit: "Ensamblaje",
+    role: "tl",
+    supervisorId: gl1.id,
+  });
+
+  const tl2 = await createEmployee({
+    name: "Lando Norris",
+    email: "lando.norris@tbar-test.com",
+    username: "7",
+    password: "12345678",
+    position: "Team Leader Welding",
+    organizationalUnit: "Welding",
+    role: "tl",
+    supervisorId: gl1.id,
+  });
+
+  const tl3 = await createEmployee({
+    name: "George Russell",
+    email: "george.russell@tbar-test.com",
+    username: "8",
+    password: "12345678",
+    position: "Team Leader Inyectora",
+    organizationalUnit: "Inyectora",
+    role: "tl",
+    supervisorId: gl2.id,
   });
 
   // Team Members (TM)
@@ -188,6 +223,7 @@ async function main() {
     position: "Operario de Producción",
     organizationalUnit: "Ensamblaje",
     role: "tm",
+    supervisorId: tl1.id,
   });
 
   const tm2 = await createEmployee({
@@ -198,6 +234,7 @@ async function main() {
     position: "Técnico de Mantenimiento",
     organizationalUnit: "Mantenimiento",
     role: "tm",
+    supervisorId: tl2.id,
   });
 
   const tm3 = await createEmployee({
@@ -208,6 +245,7 @@ async function main() {
     position: "Operario de Soldadura",
     organizationalUnit: "Welding",
     role: "tm",
+    supervisorId: tl2.id,
   });
 
   const tm4 = await createEmployee({
@@ -218,6 +256,7 @@ async function main() {
     position: "Conductor de Autoelevador",
     organizationalUnit: "Despacho",
     role: "tm",
+    supervisorId: gl1.id,
   });
 
   const tm5 = await createEmployee({
@@ -228,6 +267,7 @@ async function main() {
     position: "Operario Inyectora",
     organizationalUnit: "Inyectora",
     role: "tm",
+    supervisorId: tl3.id,
   });
 
   const tm6 = await createEmployee({
@@ -238,6 +278,7 @@ async function main() {
     position: "Inspector de Calidad",
     organizationalUnit: "Calidad",
     role: "tm",
+    supervisorId: manager2.id,
   });
 
   const tm7 = await createEmployee({
@@ -248,6 +289,7 @@ async function main() {
     position: "Operario Headliner",
     organizationalUnit: "Headliner",
     role: "tm",
+    supervisorId: tl1.id,
   });
 
   const tm8 = await createEmployee({
@@ -258,6 +300,7 @@ async function main() {
     position: "Operario Puertas",
     organizationalUnit: "Door",
     role: "tm",
+    supervisorId: gl2.id,
   });
 
   const tm9 = await createEmployee({
@@ -268,6 +311,7 @@ async function main() {
     position: "Operario Asientos",
     organizationalUnit: "Seat",
     role: "tm",
+    supervisorId: gl2.id,
   });
 
   const tm10 = await createEmployee({
@@ -278,6 +322,7 @@ async function main() {
     position: "Operario PC",
     organizationalUnit: "PC",
     role: "tm",
+    supervisorId: tl3.id,
   });
 
   // 3. Personas Externas (6 jugadores de la selección argentina)

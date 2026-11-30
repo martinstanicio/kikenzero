@@ -231,6 +231,7 @@ model Employee {
   image              String?   @map("imagen") @db.NVarChar(255)
   position           String    @map("posicion") @db.NVarChar(255)
   organizationalUnit String    @map("unidad_organizativa") @db.NVarChar(255)
+  supervisorId       Int       @map("supervisor_id")
   active             Boolean   @default(true) @map("activo")
   role               String?   @default("tm") @map("rol") @db.VarChar(50)
   banned             Boolean?  @default(false) @map("banned")
@@ -238,6 +239,9 @@ model Employee {
   banExpires         DateTime? @map("ban_expires")
   createdAt          DateTime  @default(now()) @map("creado_en")
   updatedAt          DateTime  @updatedAt @map("actualizado_en")
+
+  supervisor   Employee   @relation("EmployeeHierarchy", fields: [supervisorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  subordinates Employee[] @relation("EmployeeHierarchy")
 
   sessions Session[]
   accounts Account[]
@@ -272,6 +276,7 @@ model Employee {
 
   @@index([username])
   @@index([email])
+  @@index([supervisorId])
   @@map("EMPLEADO")
 }
 
