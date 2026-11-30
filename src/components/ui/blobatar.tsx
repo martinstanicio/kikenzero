@@ -11,6 +11,7 @@
  * project that imports both wants the aliasing to be deliberate.
  */
 import { Blobatar as Generated } from "@blobatar/react";
+import { cn } from "cn";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -45,9 +46,9 @@ export type BlobatarProps = React.ComponentProps<typeof Avatar> & {
   blobatar?: GeneratedOptions;
 };
 
-export function Blobatar({ name, src, alt, blobatar, ...props }: BlobatarProps) {
+export function Blobatar({ alt, blobatar, className, name, src, ...props }: BlobatarProps) {
   return (
-    <Avatar {...props}>
+    <Avatar className={cn("bg-card", className)} {...props}>
       {src ? <AvatarImage src={src} alt={alt ?? name} /> : null}
       {/*
         `bg-transparent` overrides the fallback's `bg-muted`, and it is the one
