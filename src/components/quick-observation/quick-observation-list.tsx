@@ -194,10 +194,15 @@ export function QuickObservationList({
           </InputGroup>
 
           {canReview && (
-            <ToggleGroup multiple onValueChange={handleStatusChange} value={selectedStatuses}>
+            <ToggleGroup
+              className="max-sm:w-full"
+              multiple
+              onValueChange={handleStatusChange}
+              value={selectedStatuses}
+            >
               <ToggleGroupItem
                 aria-label="Filtrar por pendientes"
-                className="max-sm:w-full"
+                className="max-sm:flex-1"
                 value="pendiente"
                 variant="warning"
               >
@@ -206,7 +211,7 @@ export function QuickObservationList({
               </ToggleGroupItem>
               <ToggleGroupItem
                 aria-label="Filtrar por aprobadas"
-                className="max-sm:w-full"
+                className="max-sm:flex-1"
                 value="aprobado"
                 variant="success"
               >
@@ -215,7 +220,7 @@ export function QuickObservationList({
               </ToggleGroupItem>
               <ToggleGroupItem
                 aria-label="Filtrar por rechazadas"
-                className="max-sm:w-full"
+                className="max-sm:flex-1"
                 value="rechazado"
                 variant="destructive"
               >
@@ -231,6 +236,7 @@ export function QuickObservationList({
                 render={
                   <Button
                     aria-label="Limpiar filtros"
+                    className="max-sm:w-full"
                     onClick={handleClearFilters}
                     size="icon"
                     variant="destructive"
