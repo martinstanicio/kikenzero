@@ -5,7 +5,7 @@ import { forbidden } from "next/navigation";
 import { z } from "zod";
 
 import { getCurrentUser } from "@/auth";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { type Incident, type IncidentForm, incidentFormSchema } from "@/modules/incident/types";

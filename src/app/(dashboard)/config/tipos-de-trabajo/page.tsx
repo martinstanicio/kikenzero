@@ -6,7 +6,7 @@ import { forbidden } from "next/navigation";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { createJobType } from "@/modules/job-type/actions/create";
 import { deactivateJobType } from "@/modules/job-type/actions/deactivate";
 import { deleteJobType } from "@/modules/job-type/actions/delete";

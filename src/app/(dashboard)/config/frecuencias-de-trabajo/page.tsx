@@ -6,7 +6,7 @@ import { forbidden } from "next/navigation";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { createWorkFrequency } from "@/modules/work-frequency/actions/create";
 import { deactivateWorkFrequency } from "@/modules/work-frequency/actions/deactivate";
 import { deleteWorkFrequency } from "@/modules/work-frequency/actions/delete";

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
 import { getCurrentUser } from "@/auth";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import type { QuickObservation } from "@/modules/quick-observation/types";

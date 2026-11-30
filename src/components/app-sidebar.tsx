@@ -2,14 +2,9 @@
 
 import { IconShield } from "@tabler/icons-react";
 import Link from "next/link";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense } from "react";
 
-import {
-  type NavigationItem,
-  mainNavigationItems,
-  secondaryNavigationItems,
-} from "@/app/navigation";
-import { authClient, useSession } from "@/auth/client";
+import { mainNavigationItems, secondaryNavigationItems } from "@/app/navigation";
 import { AppSidebarMenuItem } from "@/components/app-sidebar-menu-item";
 import { AppSidebarUser } from "@/components/app-sidebar-user";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -23,79 +18,28 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSkeleton,
   useSidebar,
 } from "@/components/ui/sidebar";
 
+export type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
+  visibleMainHrefs: string[];
+  visibleSecondaryHrefs: string[];
+};
+
 export function AppSidebar({
   collapsible = "icon",
+  visibleMainHrefs,
+  visibleSecondaryHrefs,
   ...props
-}: React.ComponentProps<typeof Sidebar>) {
+}: AppSidebarProps) {
   const { state } = useSidebar();
-  const { data: session, isPending } = useSession();
-  const [visibleMainNavigationItems, setVisibleMainNavigationItems] = useState<NavigationItem[]>(
-    [],
+
+  const visibleMainNavigationItems = mainNavigationItems.filter((item) =>
+    visibleMainHrefs.includes(item.href),
   );
-  const [visibleSecondaryNavigationItems, setVisibleSecondaryNavigationItems] = useState<
-    NavigationItem[]
-  >([]);
-  const [isCheckingPermissions, setIsCheckingPermissions] = useState(true);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    async function checkPermissions() {
-      if (isPending) return;
-
-      if (!session?.user) {
-        if (isMounted) {
-          setVisibleMainNavigationItems([]);
-          setVisibleSecondaryNavigationItems([]);
-          setIsCheckingPermissions(false);
-        }
-
-        return;
-      }
-
-      const filterItems = async (items: NavigationItem[]) => {
-        const itemChecks = await Promise.all(
-          items.map(async (item) => {
-            if (Object.keys(item.permissions).length === 0) return item;
-
-            try {
-              const res = await authClient.admin.hasPermission({
-                permissions: item.permissions,
-                userId: session.user.id,
-              });
-
-              if (res.data?.success) return item;
-            } catch {}
-
-            return null;
-          }),
-        );
-
-        return itemChecks.filter((item): item is NavigationItem => item !== null);
-      };
-
-      const [filteredMain, filteredSecondary] = await Promise.all([
-        filterItems(mainNavigationItems),
-        filterItems(secondaryNavigationItems),
-      ]);
-
-      if (!isMounted) return;
-
-      setVisibleMainNavigationItems(filteredMain);
-      setVisibleSecondaryNavigationItems(filteredSecondary);
-      setIsCheckingPermissions(false);
-    }
-
-    void checkPermissions();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [session?.user?.id, isPending]);
+  const visibleSecondaryNavigationItems = secondaryNavigationItems.filter((item) =>
+    visibleSecondaryHrefs.includes(item.href),
+  );
 
   return (
     <Sidebar collapsible={collapsible} {...props}>
@@ -115,41 +59,33 @@ export function AppSidebar({
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent className="flex flex-col gap-2">
-            <SidebarMenu>
-              {isCheckingPermissions
-                ? Array.from({ length: 5 }, (_, index) => (
-                    <SidebarMenuItem key={index}>
-                      <SidebarMenuSkeleton showIcon />
-                    </SidebarMenuItem>
-                  ))
-                : visibleMainNavigationItems.map((item) => (
-                    <Suspense key={item.name}>
-                      <AppSidebarMenuItem item={item} />
-                    </Suspense>
-                  ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {visibleMainNavigationItems.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupContent className="flex flex-col gap-2">
+              <SidebarMenu>
+                {visibleMainNavigationItems.map((item) => (
+                  <Suspense key={item.name}>
+                    <AppSidebarMenuItem item={item} />
+                  </Suspense>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
 
-        <SidebarGroup className="mt-auto">
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {isCheckingPermissions
-                ? Array.from({ length: 2 }, (_, index) => (
-                    <SidebarMenuItem key={index}>
-                      <SidebarMenuSkeleton showIcon />
-                    </SidebarMenuItem>
-                  ))
-                : visibleSecondaryNavigationItems.map((item) => (
-                    <Suspense key={item.name}>
-                      <AppSidebarMenuItem item={item} />
-                    </Suspense>
-                  ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {visibleSecondaryNavigationItems.length > 0 && (
+          <SidebarGroup className="mt-auto">
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {visibleSecondaryNavigationItems.map((item) => (
+                  <Suspense key={item.name}>
+                    <AppSidebarMenuItem item={item} />
+                  </Suspense>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
       </SidebarContent>
 
       <SidebarFooter>

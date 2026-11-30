@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { forbidden } from "next/navigation";
 
 import { QuickObservationList } from "@/components/quick-observation/quick-observation-list";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { getQuickObservations } from "@/modules/quick-observation/actions/read";
 
 export const metadata: Metadata = {

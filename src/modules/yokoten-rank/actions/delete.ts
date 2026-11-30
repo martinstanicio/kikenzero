@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
 
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";

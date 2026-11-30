@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { forbidden } from "next/navigation";
 
 import { IncidentList } from "@/components/incident/incident-list";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { getIncidents } from "@/modules/incident/actions/read";
 import { getSeveritiesWithCount } from "@/modules/severity/actions/read";
 

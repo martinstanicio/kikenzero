@@ -9,7 +9,7 @@ import { ExternalPersonActions } from "@/components/external-person/external-per
 import { ExternalPersonHistory } from "@/components/external-person/external-person-history";
 import { ExternalPersonIntroduction } from "@/components/external-person/external-person-introduction";
 import { Button } from "@/components/ui/button";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { getExternalPersonVersions } from "@/modules/external-person/actions/history";
 import {
   getExternalPerson,

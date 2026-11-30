@@ -6,7 +6,7 @@ import { forbidden } from "next/navigation";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { SeverityDataTable } from "@/components/severity/severity-data-table";
 import { Button } from "@/components/ui/button";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { getSeveritiesWithCount } from "@/modules/severity/actions/read";
 
 export const metadata: Metadata = {

@@ -1,10 +1,37 @@
+import {
+  type NavigationItem,
+  mainNavigationItems,
+  secondaryNavigationItems,
+} from "@/app/navigation";
 import { AppHeader } from "@/components/app-header";
 import { AppSidebar } from "@/components/app-sidebar";
 import { BreadcrumbProvider } from "@/components/breadcrumb-provider";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { hasAnyPermissions, hasPermissions } from "@/lib/permissions";
 
-export default function DashboardLayout({ children }: LayoutProps<"/">) {
+async function canAccessItem(item: NavigationItem): Promise<boolean> {
+  if (Array.isArray(item.permissions)) return hasAnyPermissions(item.permissions);
+
+  if (Object.keys(item.permissions).length === 0) return true;
+
+  return hasPermissions(item.permissions);
+}
+
+export default async function DashboardLayout({ children }: LayoutProps<"/">) {
+  const [mainChecks, secondaryChecks] = await Promise.all([
+    Promise.all(mainNavigationItems.map(canAccessItem)),
+    Promise.all(secondaryNavigationItems.map(canAccessItem)),
+  ]);
+
+  const visibleMainHrefs = mainNavigationItems
+    .filter((_, index) => mainChecks[index])
+    .map((item) => item.href);
+
+  const visibleSecondaryHrefs = secondaryNavigationItems
+    .filter((_, index) => secondaryChecks[index])
+    .map((item) => item.href);
+
   return (
     <BreadcrumbProvider>
       <SidebarProvider
@@ -16,7 +43,11 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
           } as React.CSSProperties
         }
       >
-        <AppSidebar variant="sidebar" />
+        <AppSidebar
+          variant="sidebar"
+          visibleMainHrefs={visibleMainHrefs}
+          visibleSecondaryHrefs={visibleSecondaryHrefs}
+        />
         <SidebarInset>
           <AppHeader />
           <ScrollArea className="min-h-0">

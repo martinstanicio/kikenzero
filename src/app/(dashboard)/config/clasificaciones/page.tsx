@@ -6,7 +6,7 @@ import { forbidden } from "next/navigation";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { createClassification } from "@/modules/classification/actions/create";
 import { deactivateClassification } from "@/modules/classification/actions/deactivate";
 import { deleteClassification } from "@/modules/classification/actions/delete";

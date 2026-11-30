@@ -6,7 +6,7 @@ import { forbidden } from "next/navigation";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { createDegreeOfInjury } from "@/modules/degree-of-injury/actions/create";
 import { deactivateDegreeOfInjury } from "@/modules/degree-of-injury/actions/deactivate";
 import { deleteDegreeOfInjury } from "@/modules/degree-of-injury/actions/delete";

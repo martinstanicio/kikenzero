@@ -6,7 +6,7 @@ import { forbidden, redirect } from "next/navigation";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { IncidentForm } from "@/components/incident/incident-form";
 import { Button } from "@/components/ui/button";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { getIncident, getIncidentFormData } from "@/modules/incident/actions/read";
 
 export async function generateMetadata({

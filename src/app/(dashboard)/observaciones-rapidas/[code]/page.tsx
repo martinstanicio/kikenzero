@@ -8,7 +8,7 @@ import { QuickObservationActions } from "@/components/quick-observation/quick-ob
 import { QuickObservationIntroduction } from "@/components/quick-observation/quick-observation-introduction";
 import { QuickObservationPeople } from "@/components/quick-observation/quick-observation-people";
 import { Button } from "@/components/ui/button";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { getQuickObservation } from "@/modules/quick-observation/actions/read";
 import type { QuickObservationStatus } from "@/modules/quick-observation/types";
 

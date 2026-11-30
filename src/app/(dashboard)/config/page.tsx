@@ -13,7 +13,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasAnyPermissions } from "@/lib/permissions";
 
 export const metadata: Metadata = {
   title: "Configuración",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 export default async function ConfigPage() {
   const permissionChecks = await Promise.all(
-    configNavigationItems.map((item) => hasPermissions(item.permissions)),
+    configNavigationItems.map((item) => hasAnyPermissions(item.permissions)),
   );
 
   const visibleItems = configNavigationItems.filter((_, index) => permissionChecks[index]);

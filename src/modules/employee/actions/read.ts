@@ -3,7 +3,7 @@
 import { forbidden, notFound } from "next/navigation";
 import { cache } from "react";
 
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import type { EmployeeWithDetails } from "@/modules/employee/types";

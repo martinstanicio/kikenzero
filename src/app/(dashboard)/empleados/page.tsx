@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { forbidden } from "next/navigation";
 
 import { EmployeeList } from "@/components/employee/employee-list";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { getEmployees } from "@/modules/employee/actions/read";
 
 export const metadata: Metadata = {

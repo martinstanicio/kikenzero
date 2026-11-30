@@ -10,7 +10,7 @@ import { IncidentHistory } from "@/components/incident/incident-history";
 import { IncidentIntroduction } from "@/components/incident/incident-introduction";
 import { IncidentPeople } from "@/components/incident/incident-people";
 import { Button } from "@/components/ui/button";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { getIncidentVersions } from "@/modules/incident/actions/history";
 import { getIncident } from "@/modules/incident/actions/read";
 

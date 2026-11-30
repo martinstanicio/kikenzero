@@ -6,7 +6,7 @@ import { QuickObservationItem } from "@/components/quick-observation/quick-obser
 import { SeverityCardGroup } from "@/components/severity/severity-card-group";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ItemGroup } from "@/components/ui/item";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { getIncidents } from "@/modules/incident/actions/read";
 import { getQuickObservations } from "@/modules/quick-observation/actions/read";
 import { getSeveritiesWithLatestIncident } from "@/modules/severity/actions/read";

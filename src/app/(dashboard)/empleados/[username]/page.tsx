@@ -6,7 +6,7 @@ import { forbidden } from "next/navigation";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { EmployeeIntroduction } from "@/components/employee/employee-introduction";
 import { Button } from "@/components/ui/button";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { getEmployee } from "@/modules/employee/actions/read";
 
 export async function generateMetadata({

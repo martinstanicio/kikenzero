@@ -6,7 +6,7 @@ import { forbidden } from "next/navigation";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { CatalogDataTable } from "@/components/catalog-data-table";
 import { Button } from "@/components/ui/button";
-import { hasPermissions } from "@/lib/has-permissions";
+import { hasPermissions } from "@/lib/permissions";
 import { createShopAxis } from "@/modules/shop-axis/actions/create";
 import { deactivateShopAxis } from "@/modules/shop-axis/actions/deactivate";
 import { deleteShopAxis } from "@/modules/shop-axis/actions/delete";

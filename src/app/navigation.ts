@@ -8,13 +8,14 @@ import {
   IconUsersGroup,
 } from "@tabler/icons-react";
 
+import { configNavigationItems } from "@/app/(dashboard)/config/navigation";
 import type { Permissions } from "@/auth/permissions";
 
 export type NavigationItem = {
   name: string;
   href: string;
   icon: Icon;
-  permissions: Permissions;
+  permissions: Permissions | Permissions[];
   matchFullPath?: boolean;
 };
 
@@ -57,7 +58,7 @@ export const secondaryNavigationItems: NavigationItem[] = [
     name: "Configuración",
     href: "/config",
     icon: IconSettings,
-    permissions: {},
+    permissions: configNavigationItems.flatMap((item) => item.permissions),
   },
 ];
 
