@@ -1,0 +1,320 @@
+"use client";
+
+import { IconFile } from "@tabler/icons-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { EmployeeItem } from "@/components/employee/employee-item";
+import { MultiCombobox } from "@/components/multi-combobox";
+import {
+  Attachment,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+  AttachmentTitle,
+} from "@/components/ui/attachment";
+import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
+import { Textarea } from "@/components/ui/textarea";
+import { createAction } from "@/modules/action/actions/create";
+import { updateAction } from "@/modules/action/actions/update";
+import {
+  type ActionWithDetails,
+  createActionSchema,
+  updateActionSchema,
+} from "@/modules/action/types";
+import type { EmployeeWithDetails } from "@/modules/employee/types";
+import type { File } from "@/modules/file/types";
+import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
+
+type ActionDraft = {
+  description: string;
+  responsibleIds: number[];
+  incidentIds: number[];
+  quickObservationIds: number[];
+  attachmentIds: number[];
+};
+
+type IncidentOption = {
+  id: number;
+  title: string;
+};
+
+type ActionFormProps = {
+  action?: ActionWithDetails;
+  canEditAll?: boolean;
+  employees: EmployeeWithDetails[];
+  files: File[];
+  incidents: IncidentOption[];
+  initialIncidentIds?: number[];
+  initialQuickObservationIds?: number[];
+  quickObservations: QuickObservationWithDetails[];
+};
+
+function uniqueById<T extends { id: number }>(items: T[], selected: T[]) {
+  return [...new Map([...items, ...selected].map((item) => [item.id, item])).values()];
+}
+
+export function ActionForm({
+  action,
+  canEditAll = true,
+  employees,
+  files,
+  incidents,
+  initialIncidentIds = [],
+  initialQuickObservationIds = [],
+  quickObservations,
+}: ActionFormProps) {
+  const router = useRouter();
+  const latestVersion = action?.versions[0];
+  const mayEditAll = !action || canEditAll;
+  const [draft, setDraft] = useState<ActionDraft>(() => ({
+    description: latestVersion?.description ?? "",
+    responsibleIds: latestVersion?.responsibles.map((person) => person.id) ?? [],
+    incidentIds:
+      latestVersion?.incidents.map((incident) => incident.id) ??
+      initialIncidentIds.filter((id) => incidents.some((incident) => incident.id === id)),
+    quickObservationIds:
+      latestVersion?.quickObservations
+        .filter((observation) => observation.status === "aprobado" && !observation.deletedAt)
+        .map((observation) => observation.id) ??
+      initialQuickObservationIds.filter((id) =>
+        quickObservations.some((observation) => observation.id === id),
+      ),
+    attachmentIds: latestVersion?.attachments.map((file) => file.id) ?? [],
+  }));
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const availableFiles = uniqueById(files, latestVersion?.attachments ?? []);
+  const selectedIncidents =
+    latestVersion?.incidents.map((incident) => ({
+      id: incident.id,
+      title: incident.versions[0]?.title ?? `Incidente ${incident.id}`,
+    })) ?? [];
+  const availableIncidents = uniqueById(incidents, selectedIncidents);
+  const selectedQuickObservations =
+    latestVersion?.quickObservations.filter(
+      (observation) => observation.status === "aprobado" && !observation.deletedAt,
+    ) ?? [];
+  const availableQuickObservations = uniqueById(
+    quickObservations.filter(
+      (observation) => observation.status === "aprobado" && !observation.deletedAt,
+    ),
+    selectedQuickObservations,
+  );
+
+  const setField = <K extends keyof ActionDraft>(key: K, value: ActionDraft[K]) => {
+    setDraft((current) => ({ ...current, [key]: value }));
+  };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const payload = action && !mayEditAll ? { attachmentIds: draft.attachmentIds } : draft;
+    const validated = action
+      ? updateActionSchema.safeParse(payload)
+      : createActionSchema.safeParse(draft);
+
+    if (!validated.success) {
+      toast.error(validated.error.issues[0]?.message ?? "Revisá los datos ingresados.");
+
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const response = action
+        ? await updateAction(action.id, validated.data)
+        : await createAction(validated.data);
+
+      if (!response.success) {
+        toast.error(response.data.message || "No se pudo guardar la acción.");
+
+        return;
+      }
+
+      toast.success(action ? "Acción actualizada." : "Acción creada.");
+      router.push(action ? `/acciones/${action.id}` : `/acciones/${response.data.id}`);
+      router.refresh();
+    } catch {
+      toast.error("Ocurrió un error inesperado al guardar la acción.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
+      <Card>
+        <CardHeader>
+          <CardTitle>{action ? "Modificar acción" : "Información general"}</CardTitle>
+          <CardDescription>
+            {action
+              ? `Código ${action.code}`
+              : "Definí la contramedida, sus responsables y los eventos que la originan."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {mayEditAll ? (
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="action-description">
+                  Descripción <span className="text-destructive">*</span>
+                </FieldLabel>
+                <Textarea
+                  disabled={isSubmitting}
+                  id="action-description"
+                  onChange={(event) => setField("description", event.target.value)}
+                  placeholder="Describí la contramedida o tarea que se debe realizar..."
+                  required
+                  rows={4}
+                  value={draft.description}
+                />
+              </Field>
+            </FieldGroup>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <p className="text-sm whitespace-pre-wrap text-muted-foreground">
+                {latestVersion?.description}
+              </p>
+              <FieldDescription>
+                Como responsable, solo podés modificar los archivos adjuntos de esta acción.
+              </FieldDescription>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {mayEditAll && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Responsables y eventos de origen</CardTitle>
+            <CardDescription>
+              Se requiere al menos un responsable activo y un evento elegible.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FieldGroup>
+              <FieldSet>
+                <FieldLegend>Responsables</FieldLegend>
+                <Field>
+                  <FieldLabel htmlFor="action-responsibles">
+                    Empleados activos <span className="text-destructive">*</span>
+                  </FieldLabel>
+                  <MultiCombobox
+                    disabled={isSubmitting}
+                    getLabel={(employee) => `${employee.name} (#${employee.username})`}
+                    items={employees}
+                    onChange={(values) => setField("responsibleIds", values)}
+                    placeholder="Seleccionar responsables..."
+                    renderOption={(employee) => (
+                      <EmployeeItem employee={employee} showAction={false} variant="default" />
+                    )}
+                    values={draft.responsibleIds}
+                  />
+                </Field>
+              </FieldSet>
+              <FieldSet>
+                <FieldLegend>
+                  Eventos de origen <span className="text-destructive">*</span>
+                </FieldLegend>
+                <FieldDescription>
+                  Vinculá al menos un incidente u observación elegible.
+                </FieldDescription>
+                <FieldGroup className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                  <Field>
+                    <FieldLabel htmlFor="action-incidents">Incidentes activos</FieldLabel>
+                    <MultiCombobox
+                      disabled={isSubmitting}
+                      getLabel={(incident) => incident.title}
+                      items={availableIncidents}
+                      onChange={(values) => setField("incidentIds", values)}
+                      placeholder="Vincular incidentes..."
+                      values={draft.incidentIds}
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="action-observations">
+                      Observaciones rápidas aprobadas
+                    </FieldLabel>
+                    <MultiCombobox
+                      disabled={isSubmitting}
+                      getLabel={(observation) => observation.code}
+                      items={availableQuickObservations}
+                      onChange={(values) => setField("quickObservationIds", values)}
+                      placeholder="Vincular observaciones..."
+                      values={draft.quickObservationIds}
+                    />
+                  </Field>
+                </FieldGroup>
+              </FieldSet>
+            </FieldGroup>
+          </CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Archivos adjuntos</CardTitle>
+          <CardDescription>
+            Adjuntá documentación de respaldo disponible en el sistema.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="action-attachments">Archivos adjuntos</FieldLabel>
+              <MultiCombobox
+                disabled={isSubmitting}
+                getLabel={(file) => file.name}
+                items={availableFiles}
+                onChange={(values) => setField("attachmentIds", values)}
+                placeholder="Seleccionar archivos adjuntos..."
+                renderOption={(file) => (
+                  <Attachment className="w-full">
+                    <AttachmentMedia variant="icon">
+                      <IconFile />
+                    </AttachmentMedia>
+                    <AttachmentContent>
+                      <AttachmentTitle>{file.name}</AttachmentTitle>
+                      {file.mimeType && (
+                        <AttachmentDescription>{file.mimeType}</AttachmentDescription>
+                      )}
+                    </AttachmentContent>
+                  </Attachment>
+                )}
+                values={draft.attachmentIds}
+              />
+            </Field>
+          </FieldGroup>
+        </CardContent>
+      </Card>
+
+      <ButtonGroup className="ml-auto">
+        <Button
+          disabled={isSubmitting}
+          nativeButton={false}
+          render={<Link href={action ? `/acciones/${action.id}` : "/acciones"} />}
+          variant="outline"
+        >
+          Cancelar
+        </Button>
+        <Button disabled={isSubmitting} type="submit">
+          {isSubmitting ? "Guardando..." : action ? "Guardar cambios" : "Crear acción"}
+        </Button>
+      </ButtonGroup>
+    </form>
+  );
+}
