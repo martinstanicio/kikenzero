@@ -104,7 +104,6 @@ export function IncidentCard({ incident, ...props }: IncidentCardProps) {
           className="w-full"
           nativeButton={false}
           render={<Link href={`/incidentes/${incident.title}`} />}
-          size="sm"
           variant="secondary"
         >
           <span>Ver detalle</span>
