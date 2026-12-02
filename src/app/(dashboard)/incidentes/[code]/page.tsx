@@ -75,8 +75,7 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[c
           canDeactivate={canDeactivate}
           canReactivate={canReactivate}
           canUpdate={canUpdate}
-          incidentCode={incident.code}
-          incidentId={incident.id}
+          incident={incident}
         />
       </div>
 

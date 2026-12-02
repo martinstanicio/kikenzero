@@ -22,14 +22,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { deactivateIncident } from "@/modules/incident/actions/deactivate";
 import { reactivateIncident } from "@/modules/incident/actions/reactivate";
+import type { Incident } from "@/modules/incident/types";
 
 export type IncidentActionsProps = React.ComponentProps<"div"> & {
   active: boolean;
   canDeactivate: boolean;
   canReactivate: boolean;
   canUpdate: boolean;
-  incidentId: number;
-  incidentCode: string;
+  incident: Pick<Incident, "code" | "id">;
 };
 
 export function IncidentActions({
@@ -37,8 +37,7 @@ export function IncidentActions({
   canDeactivate,
   canReactivate,
   canUpdate,
-  incidentId,
-  incidentCode,
+  incident,
   className,
   ...props
 }: IncidentActionsProps) {
@@ -60,7 +59,7 @@ export function IncidentActions({
     setIsDeactivating(true);
 
     try {
-      const response = await deactivateIncident(incidentId);
+      const response = await deactivateIncident(incident.id);
 
       if (!response.success) {
         toast.error(response.data.message || "Error al desactivar el incidente.");
@@ -82,7 +81,7 @@ export function IncidentActions({
     setIsReactivating(true);
 
     try {
-      const response = await reactivateIncident(incidentId);
+      const response = await reactivateIncident(incident.id);
 
       if (!response.success) {
         toast.error(response.data.message || "Error al reactivar el incidente.");
@@ -105,7 +104,7 @@ export function IncidentActions({
       {showUpdateAction && (
         <Button
           nativeButton={false}
-          render={<Link href={`/incidentes/${incidentCode}/editar`} />}
+          render={<Link href={`/incidentes/${incident.code}/editar`} />}
           size="sm"
           variant="outline"
         >
