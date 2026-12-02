@@ -4,6 +4,7 @@ import { forbidden, notFound } from "next/navigation";
 import { getCurrentUser } from "@/auth";
 import { ActionForm } from "@/components/action/action-form";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
+import type { IncidentItemData } from "@/components/incident/incident-item";
 import { hasPermissions } from "@/lib/permissions";
 import { getAction } from "@/modules/action/actions/read";
 import { isActionStatus } from "@/modules/action/presentation";
@@ -57,7 +58,7 @@ export default async function EditActionPage({ params }: PageProps<"/acciones/[i
   if (!fileResponse.success) throw new Error(fileResponse.data.message);
 
   let employees: EmployeeWithDetails[] = [];
-  let incidents: { id: number; title: string }[] = [];
+  let incidents: IncidentItemData[] = [];
   let quickObservations: QuickObservationWithDetails[] = [];
 
   if (mayEditAll) {
@@ -74,7 +75,7 @@ export default async function EditActionPage({ params }: PageProps<"/acciones/[i
     if (!observationResponse.success) throw new Error(observationResponse.data.message);
 
     employees = employeeResponse.data.filter((employee) => employee.active);
-    incidents = incidentResponse.data.map(({ id, title }) => ({ id, title }));
+    incidents = incidentResponse.data;
     quickObservations = observationResponse.data.filter(
       (observation) => observation.status === "aprobado" && !observation.deletedAt,
     );

@@ -636,7 +636,7 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
                 onChange={(val) => setFieldValue("managerId", val)}
                 placeholder="Buscar gerente responsable por nombre o legajo..."
                 renderOption={(employee) => (
-                  <EmployeeItem employee={employee} showAction={false} variant="default" />
+                  <EmployeeItem employee={employee} showActions={false} variant="default" />
                 )}
                 value={formData.managerId}
               />
@@ -652,7 +652,7 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
                 onChange={(vals) => setFieldValue("involvedEmployeesIds", vals)}
                 placeholder="Buscar empleados por nombre o legajo..."
                 renderOption={(employee) => (
-                  <EmployeeItem employee={employee} showAction={false} variant="default" />
+                  <EmployeeItem employee={employee} showActions={false} variant="default" />
                 )}
                 values={formData.involvedEmployeesIds}
               />
@@ -670,7 +670,7 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
                 onChange={(vals) => setFieldValue("witnessEmployeesIds", vals)}
                 placeholder="Buscar empleados testigos..."
                 renderOption={(employee) => (
-                  <EmployeeItem employee={employee} showAction={false} variant="default" />
+                  <EmployeeItem employee={employee} showActions={false} variant="default" />
                 )}
                 values={formData.witnessEmployeesIds}
               />

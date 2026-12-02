@@ -34,9 +34,15 @@ const ROLE_OPTIONS = Object.keys(roleLabels) as UserRole[];
 
 type EmployeeListProps = {
   employees: EmployeeWithDetails[];
+  showActions?: boolean;
+  showTooltips?: boolean;
 };
 
-export function EmployeeList({ employees }: EmployeeListProps) {
+export function EmployeeList({
+  employees,
+  showActions = true,
+  showTooltips = true,
+}: EmployeeListProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -232,7 +238,14 @@ export function EmployeeList({ employees }: EmployeeListProps) {
         <>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
             {paginatedEmployees.map((employee) => (
-              <EmployeeItem avatarSize="lg" employee={employee} key={employee.id} size="default" />
+              <EmployeeItem
+                avatarSize="lg"
+                employee={employee}
+                key={employee.id}
+                showActions={showActions}
+                showTooltips={showTooltips}
+                size="default"
+              />
             ))}
           </div>
 

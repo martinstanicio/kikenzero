@@ -7,7 +7,9 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { EmployeeItem } from "@/components/employee/employee-item";
+import { IncidentItem, type IncidentItemData } from "@/components/incident/incident-item";
 import { MultiCombobox } from "@/components/multi-combobox";
+import { QuickObservationItem } from "@/components/quick-observation/quick-observation-item";
 import {
   Attachment,
   AttachmentContent,
@@ -46,17 +48,12 @@ type ActionDraft = {
   attachmentIds: number[];
 };
 
-type IncidentOption = {
-  id: number;
-  title: string;
-};
-
 type ActionFormProps = {
   action?: ActionWithDetails;
   canEditAll?: boolean;
   employees: EmployeeWithDetails[];
   files: File[];
-  incidents: IncidentOption[];
+  incidents: IncidentItemData[];
   initialIncidentIds?: number[];
   initialQuickObservationIds?: number[];
   quickObservations: QuickObservationWithDetails[];
@@ -87,7 +84,7 @@ export function ActionForm({
       initialIncidentIds.filter((id) => incidents.some((incident) => incident.id === id)),
     quickObservationIds:
       latestVersion?.quickObservations
-        .filter((observation) => observation.status === "aprobado" && !observation.deletedAt)
+        .filter((observation) => observation.status === "aprobado")
         .map((observation) => observation.id) ??
       initialQuickObservationIds.filter((id) =>
         quickObservations.some((observation) => observation.id === id),
@@ -97,21 +94,9 @@ export function ActionForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const availableFiles = uniqueById(files, latestVersion?.attachments ?? []);
-  const selectedIncidents =
-    latestVersion?.incidents.map((incident) => ({
-      id: incident.id,
-      title: incident.versions[0]?.title ?? `Incidente ${incident.id}`,
-    })) ?? [];
-  const availableIncidents = uniqueById(incidents, selectedIncidents);
-  const selectedQuickObservations =
-    latestVersion?.quickObservations.filter(
-      (observation) => observation.status === "aprobado" && !observation.deletedAt,
-    ) ?? [];
-  const availableQuickObservations = uniqueById(
-    quickObservations.filter(
-      (observation) => observation.status === "aprobado" && !observation.deletedAt,
-    ),
-    selectedQuickObservations,
+  const availableIncidents = incidents;
+  const availableQuickObservations = quickObservations.filter(
+    (observation) => observation.status === "aprobado",
   );
 
   const setField = <K extends keyof ActionDraft>(key: K, value: ActionDraft[K]) => {
@@ -207,25 +192,27 @@ export function ActionForm({
           </CardHeader>
           <CardContent>
             <FieldGroup>
-              <FieldSet>
-                <FieldLegend>Responsables</FieldLegend>
-                <Field>
-                  <FieldLabel htmlFor="action-responsibles">
-                    Empleados activos <span className="text-destructive">*</span>
-                  </FieldLabel>
-                  <MultiCombobox
-                    disabled={isSubmitting}
-                    getLabel={(employee) => `${employee.name} (#${employee.username})`}
-                    items={employees}
-                    onChange={(values) => setField("responsibleIds", values)}
-                    placeholder="Seleccionar responsables..."
-                    renderOption={(employee) => (
-                      <EmployeeItem employee={employee} showAction={false} variant="default" />
-                    )}
-                    values={draft.responsibleIds}
-                  />
-                </Field>
-              </FieldSet>
+              <Field>
+                <FieldLabel htmlFor="action-responsibles">
+                  Responsables <span className="text-destructive">*</span>
+                </FieldLabel>
+                <MultiCombobox
+                  disabled={isSubmitting}
+                  getLabel={(employee) => `${employee.name} (#${employee.username})`}
+                  items={employees}
+                  onChange={(values) => setField("responsibleIds", values)}
+                  placeholder="Seleccionar responsables..."
+                  renderOption={(employee) => (
+                    <EmployeeItem
+                      employee={employee}
+                      showActions={false}
+                      size="xs"
+                      variant="default"
+                    />
+                  )}
+                  values={draft.responsibleIds}
+                />
+              </Field>
               <FieldSet>
                 <FieldLegend>
                   Eventos de origen <span className="text-destructive">*</span>
@@ -239,9 +226,19 @@ export function ActionForm({
                     <MultiCombobox
                       disabled={isSubmitting}
                       getLabel={(incident) => incident.title}
+                      getSearchText={(incident) => incident.description}
                       items={availableIncidents}
                       onChange={(values) => setField("incidentIds", values)}
                       placeholder="Vincular incidentes..."
+                      renderOption={(incident) => (
+                        <IncidentItem
+                          incident={incident}
+                          showActions={false}
+                          showTooltips={false}
+                          size="xs"
+                          variant="default"
+                        />
+                      )}
                       values={draft.incidentIds}
                     />
                   </Field>
@@ -252,9 +249,19 @@ export function ActionForm({
                     <MultiCombobox
                       disabled={isSubmitting}
                       getLabel={(observation) => observation.code}
+                      getSearchText={(observation) => observation.description}
                       items={availableQuickObservations}
                       onChange={(values) => setField("quickObservationIds", values)}
                       placeholder="Vincular observaciones..."
+                      renderOption={(observation) => (
+                        <QuickObservationItem
+                          observation={observation}
+                          showActions={false}
+                          showTooltips={false}
+                          size="xs"
+                          variant="default"
+                        />
+                      )}
                       values={draft.quickObservationIds}
                     />
                   </Field>

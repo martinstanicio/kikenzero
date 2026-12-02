@@ -18,11 +18,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { User as UserData } from "@/lib/types";
 
 export type UserProps = Omit<React.ComponentProps<typeof Item>, "href"> & {
-  showAction?: boolean;
+  showActions?: boolean;
   user: UserData;
 };
 
-export function User({ showAction = true, user, ...props }: UserProps) {
+export function User({ showActions = true, user, ...props }: UserProps) {
   return (
     <Item size="xs" variant="outline" {...props}>
       <ItemMedia>
@@ -34,7 +34,7 @@ export function User({ showAction = true, user, ...props }: UserProps) {
         </ItemTitle>
         <ItemDescription>{getRoleLabel(user.role) || user.role || user.position}</ItemDescription>
       </ItemContent>
-      {showAction && (
+      {showActions && (
         <ItemActions>
           <Tooltip>
             <TooltipTrigger

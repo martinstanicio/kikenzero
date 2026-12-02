@@ -16,21 +16,32 @@ import type { QuickObservationWithDetails } from "@/modules/quick-observation/ty
 
 export type QuickObservationItemProps = React.ComponentProps<typeof Item> & {
   observation: QuickObservationWithDetails;
+  showActions?: boolean;
+  showTooltips?: boolean;
 };
 
-export function QuickObservationItem({ observation, ...props }: QuickObservationItemProps) {
+export function QuickObservationItem({
+  observation,
+  showActions = true,
+  showTooltips = true,
+  ...props
+}: QuickObservationItemProps) {
   return (
     <Item variant="outline" {...props}>
       <ItemMedia>
-        <Tooltip>
-          <TooltipTrigger>
-            <Blobatar
-              name={observation.creator.email}
-              src={observation.creator.image || undefined}
-            />
-          </TooltipTrigger>
-          <TooltipContent>Registrado por {observation.creator.name}</TooltipContent>
-        </Tooltip>
+        {showTooltips ? (
+          <Tooltip>
+            <TooltipTrigger>
+              <Blobatar
+                name={observation.creator.email}
+                src={observation.creator.image || undefined}
+              />
+            </TooltipTrigger>
+            <TooltipContent>Registrado por {observation.creator.name}</TooltipContent>
+          </Tooltip>
+        ) : (
+          <Blobatar name={observation.creator.email} src={observation.creator.image || undefined} />
+        )}
       </ItemMedia>
 
       <ItemContent>
@@ -38,28 +49,30 @@ export function QuickObservationItem({ observation, ...props }: QuickObservation
         <ItemDescription className="line-clamp-2">{observation.description}</ItemDescription>
       </ItemContent>
 
-      <ItemActions>
-        <Button
-          className="max-sm:hidden"
-          nativeButton={false}
-          render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
-          size="sm"
-          variant="outline"
-        >
-          <span>Ver detalle</span>
-          <IconArrowRight />
-        </Button>
-        <Button
-          className="sm:hidden"
-          nativeButton={false}
-          render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
-          size="icon-sm"
-          variant="outline"
-        >
-          <span className="sr-only">Ver detalle</span>
-          <IconArrowRight />
-        </Button>
-      </ItemActions>
+      {showActions && (
+        <ItemActions>
+          <Button
+            className="max-sm:hidden"
+            nativeButton={false}
+            render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
+            size="sm"
+            variant="outline"
+          >
+            <span>Ver detalle</span>
+            <IconArrowRight />
+          </Button>
+          <Button
+            className="sm:hidden"
+            nativeButton={false}
+            render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
+            size="icon-sm"
+            variant="outline"
+          >
+            <span className="sr-only">Ver detalle</span>
+            <IconArrowRight />
+          </Button>
+        </ItemActions>
+      )}
     </Item>
   );
 }

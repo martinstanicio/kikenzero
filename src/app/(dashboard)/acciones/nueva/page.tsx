@@ -34,18 +34,13 @@ export default async function NewActionPage({ searchParams }: PageProps<"/accion
       searchParams,
     ]);
 
-  if (!employeeResponse.success) {
-    throw new Error(employeeResponse.data.message);
-  }
-  if (!incidentResponse.success) {
-    throw new Error(incidentResponse.data.message);
-  }
-  if (!observationResponse.success) {
-    throw new Error(observationResponse.data.message);
-  }
-  if (!fileResponse.success) {
-    throw new Error(fileResponse.data.message);
-  }
+  if (!employeeResponse.success) throw new Error(employeeResponse.data.message);
+
+  if (!incidentResponse.success) throw new Error(incidentResponse.data.message);
+
+  if (!observationResponse.success) throw new Error(observationResponse.data.message);
+
+  if (!fileResponse.success) throw new Error(fileResponse.data.message);
 
   const incidentId = parseId(params.incidentId);
   const quickObservationId = parseId(params.quickObservationId);
@@ -56,7 +51,7 @@ export default async function NewActionPage({ searchParams }: PageProps<"/accion
       <ActionForm
         employees={employeeResponse.data.filter((employee) => employee.active)}
         files={fileResponse.data}
-        incidents={incidentResponse.data.map(({ id, title }) => ({ id, title }))}
+        incidents={incidentResponse.data}
         initialIncidentIds={incidentId ? [incidentId] : []}
         initialQuickObservationIds={quickObservationId ? [quickObservationId] : []}
         quickObservations={observationResponse.data.filter(

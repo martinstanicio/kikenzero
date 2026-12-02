@@ -20,12 +20,14 @@ import { EmployeeWithDetails } from "@/modules/employee/types";
 export type EmployeeItemProps = Omit<React.ComponentProps<typeof Item>, "href"> & {
   avatarSize?: React.ComponentProps<typeof Blobatar>["size"];
   employee: EmployeeWithDetails;
-  showAction?: boolean;
+  showActions?: boolean;
+  showTooltips?: boolean;
 };
 
 export function EmployeeItem({
   avatarSize = "default",
-  showAction = true,
+  showActions = true,
+  showTooltips = true,
   employee,
   ...props
 }: EmployeeItemProps) {
@@ -42,25 +44,38 @@ export function EmployeeItem({
           {getRoleLabel(employee.role) || employee.role || employee.position}
         </ItemDescription>
       </ItemContent>
-      {showAction && (
+      {showActions && (
         <ItemActions>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  nativeButton={false}
-                  render={
-                    <Link href={employee.username ? `/empleados/${employee.username}` : "#"} />
-                  }
-                  size="icon"
-                  variant="outline"
-                >
-                  <IconUser />
-                </Button>
-              }
-            />
-            <TooltipContent>Ver empleado</TooltipContent>
-          </Tooltip>
+          {showTooltips ? (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    aria-label="Ver empleado"
+                    nativeButton={false}
+                    render={
+                      <Link href={employee.username ? `/empleados/${employee.username}` : "#"} />
+                    }
+                    size="icon"
+                    variant="outline"
+                  >
+                    <IconUser />
+                  </Button>
+                }
+              />
+              <TooltipContent>Ver empleado</TooltipContent>
+            </Tooltip>
+          ) : (
+            <Button
+              aria-label="Ver empleado"
+              nativeButton={false}
+              render={<Link href={employee.username ? `/empleados/${employee.username}` : "#"} />}
+              size="icon"
+              variant="outline"
+            >
+              <IconUser />
+            </Button>
+          )}
         </ItemActions>
       )}
     </Item>

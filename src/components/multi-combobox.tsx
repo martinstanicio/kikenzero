@@ -18,6 +18,7 @@ import {
 export type MultiComboboxProps<T extends { id: number }> = {
   disabled?: boolean;
   getLabel: (item: T) => string;
+  getSearchText?: (item: T) => string;
   items: T[];
   onChange: (values: number[]) => void;
   placeholder?: string;
@@ -30,6 +31,7 @@ export function MultiCombobox<T extends { id: number }>({
   values = [],
   onChange,
   getLabel,
+  getSearchText,
   placeholder = "Seleccionar opciones...",
   renderOption,
   disabled = false,
@@ -42,7 +44,9 @@ export function MultiCombobox<T extends { id: number }>({
       disabled={disabled}
       isItemEqualToValue={(a, b) => a?.id === b?.id}
       items={items}
-      itemToStringLabel={getLabel}
+      itemToStringLabel={
+        getSearchText ? (item) => `${getLabel(item)} ${getSearchText(item)}` : getLabel
+      }
       multiple
       onValueChange={(newItems: T[]) => {
         onChange(newItems.map((item) => item.id));
