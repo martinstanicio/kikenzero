@@ -519,6 +519,42 @@ CREATE TABLE [dbo].[ARCHIVO] (
 );
 
 -- CreateTable
+CREATE TABLE [dbo].[ACCION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [codigo] VARCHAR(50) NOT NULL,
+    CONSTRAINT [ACCION_pkey] PRIMARY KEY CLUSTERED ([id]),
+    CONSTRAINT [ACCION_codigo_key] UNIQUE NONCLUSTERED ([codigo])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[ACCION_SECUENCIA] (
+    [anio] INT NOT NULL,
+    [ultimo_numero] INT NOT NULL,
+    CONSTRAINT [ACCION_SECUENCIA_pkey] PRIMARY KEY CLUSTERED ([anio])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[ACCION_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [accion_id] INT NOT NULL,
+    [descripcion] NVARCHAR(max) NOT NULL,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [ACCION_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [ACCION_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[ACCION_ESTADO] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [accion_id] INT NOT NULL,
+    [estado] VARCHAR(50) NOT NULL,
+    [observaciones] NVARCHAR(max),
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [ACCION_ESTADO_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [ACCION_ESTADO_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
 CREATE TABLE [dbo].[_PotentialHarmToQuickObservation] (
     [A] INT NOT NULL,
     [B] INT NOT NULL,
@@ -600,6 +636,41 @@ CREATE TABLE [dbo].[_FileToHazard] (
     [A] INT NOT NULL,
     [B] INT NOT NULL,
     CONSTRAINT [_FileToHazard_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[_ActionVersionResponsibles] (
+    [A] INT NOT NULL,
+    [B] INT NOT NULL,
+    CONSTRAINT [_ActionVersionResponsibles_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[_ActionVersionToIncident] (
+    [A] INT NOT NULL,
+    [B] INT NOT NULL,
+    CONSTRAINT [_ActionVersionToIncident_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[_ActionVersionToQuickObservation] (
+    [A] INT NOT NULL,
+    [B] INT NOT NULL,
+    CONSTRAINT [_ActionVersionToQuickObservation_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[_ActionVersionToFile] (
+    [A] INT NOT NULL,
+    [B] INT NOT NULL,
+    CONSTRAINT [_ActionVersionToFile_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[_ActionStateToFile] (
+    [A] INT NOT NULL,
+    [B] INT NOT NULL,
+    CONSTRAINT [_ActionStateToFile_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
 );
 
 -- CreateIndex
@@ -774,6 +845,21 @@ CREATE NONCLUSTERED INDEX [PERSONA_EXTERNA_VERSION_persona_externa_id_actualizad
 CREATE NONCLUSTERED INDEX [PERSONA_EXTERNA_VERSION_actualizado_por_id_idx] ON [dbo].[PERSONA_EXTERNA_VERSION]([actualizado_por_id]);
 
 -- CreateIndex
+CREATE NONCLUSTERED INDEX [ACCION_VERSION_accion_id_actualizado_en_id_idx] ON [dbo].[ACCION_VERSION]([accion_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [ACCION_VERSION_actualizado_por_id_idx] ON [dbo].[ACCION_VERSION]([actualizado_por_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [ACCION_ESTADO_accion_id_actualizado_en_id_idx] ON [dbo].[ACCION_ESTADO]([accion_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [ACCION_ESTADO_estado_idx] ON [dbo].[ACCION_ESTADO]([estado]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [ACCION_ESTADO_actualizado_por_id_idx] ON [dbo].[ACCION_ESTADO]([actualizado_por_id]);
+
+-- CreateIndex
 CREATE NONCLUSTERED INDEX [_PotentialHarmToQuickObservation_B_index] ON [dbo].[_PotentialHarmToQuickObservation]([B]);
 
 -- CreateIndex
@@ -808,6 +894,21 @@ CREATE NONCLUSTERED INDEX [_FileToIncidentVersion_B_index] ON [dbo].[_FileToInci
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [_FileToHazard_B_index] ON [dbo].[_FileToHazard]([B]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [_ActionVersionResponsibles_B_index] ON [dbo].[_ActionVersionResponsibles]([B]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [_ActionVersionToIncident_B_index] ON [dbo].[_ActionVersionToIncident]([B]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [_ActionVersionToQuickObservation_B_index] ON [dbo].[_ActionVersionToQuickObservation]([B]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [_ActionVersionToFile_B_index] ON [dbo].[_ActionVersionToFile]([B]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [_ActionStateToFile_B_index] ON [dbo].[_ActionStateToFile]([B]);
 
 -- AddForeignKey
 ALTER TABLE [dbo].[REVISION_OFICIAL] ADD CONSTRAINT [REVISION_OFICIAL_proceso_id_fkey] FOREIGN KEY ([proceso_id]) REFERENCES [dbo].[PROCESO]([id]) ON DELETE NO ACTION ON UPDATE CASCADE;
@@ -1002,6 +1103,18 @@ ALTER TABLE [dbo].[ARCHIVO] ADD CONSTRAINT [ARCHIVO_creado_por_id_fkey] FOREIGN 
 ALTER TABLE [dbo].[ARCHIVO] ADD CONSTRAINT [ARCHIVO_eliminado_por_id_fkey] FOREIGN KEY ([eliminado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
+ALTER TABLE [dbo].[ACCION_VERSION] ADD CONSTRAINT [ACCION_VERSION_accion_id_fkey] FOREIGN KEY ([accion_id]) REFERENCES [dbo].[ACCION]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[ACCION_VERSION] ADD CONSTRAINT [ACCION_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[ACCION_ESTADO] ADD CONSTRAINT [ACCION_ESTADO_accion_id_fkey] FOREIGN KEY ([accion_id]) REFERENCES [dbo].[ACCION]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[ACCION_ESTADO] ADD CONSTRAINT [ACCION_ESTADO_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
 ALTER TABLE [dbo].[_PotentialHarmToQuickObservation] ADD CONSTRAINT [_PotentialHarmToQuickObservation_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[DANO_POTENCIAL]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -1072,6 +1185,36 @@ ALTER TABLE [dbo].[_FileToHazard] ADD CONSTRAINT [_FileToHazard_A_fkey] FOREIGN 
 
 -- AddForeignKey
 ALTER TABLE [dbo].[_FileToHazard] ADD CONSTRAINT [_FileToHazard_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[PELIGRO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[_ActionVersionResponsibles] ADD CONSTRAINT [_ActionVersionResponsibles_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[ACCION_VERSION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[_ActionVersionResponsibles] ADD CONSTRAINT [_ActionVersionResponsibles_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[_ActionVersionToIncident] ADD CONSTRAINT [_ActionVersionToIncident_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[ACCION_VERSION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[_ActionVersionToIncident] ADD CONSTRAINT [_ActionVersionToIncident_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[INCIDENTE]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[_ActionVersionToQuickObservation] ADD CONSTRAINT [_ActionVersionToQuickObservation_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[ACCION_VERSION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[_ActionVersionToQuickObservation] ADD CONSTRAINT [_ActionVersionToQuickObservation_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[OBSERVACION_RAPIDA]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[_ActionVersionToFile] ADD CONSTRAINT [_ActionVersionToFile_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[ACCION_VERSION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[_ActionVersionToFile] ADD CONSTRAINT [_ActionVersionToFile_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[ARCHIVO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[_ActionStateToFile] ADD CONSTRAINT [_ActionStateToFile_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[ACCION_ESTADO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[_ActionStateToFile] ADD CONSTRAINT [_ActionStateToFile_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[ARCHIVO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 COMMIT TRAN;
 

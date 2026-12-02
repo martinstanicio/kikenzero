@@ -6,6 +6,10 @@ async function main() {
 
   // 1. Limpieza total de tablas previas en orden de dependencias
   console.log("Limpiando tablas de la base de datos...");
+  await prisma.actionState.deleteMany();
+  await prisma.actionVersion.deleteMany();
+  await prisma.action.deleteMany();
+  await prisma.actionSequence.deleteMany();
   await prisma.quickObservation.deleteMany();
   await prisma.incidentVersion.deleteMany();
   await prisma.incident.deleteMany();
@@ -3179,6 +3183,274 @@ async function main() {
   }
 
   console.log("61 incidentes creados con éxito.");
+
+  const rollerIncidents = await prisma.incident.findMany({
+    where: { versions: { some: { title: "26.07.14_TBAR(FA)T" } } },
+    include: {
+      versions: {
+        orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+        take: 1,
+        select: { title: true, active: true },
+      },
+    },
+  });
+  const rollerIncident = rollerIncidents.find(
+    (incident) =>
+      incident.versions[0]?.title === "26.07.14_TBAR(FA)T" && incident.versions[0].active,
+  );
+  const approvedObservationCodes = [
+    "OBS-2026-006",
+    "OBS-2026-009",
+    "OBS-2026-011",
+    "OBS-2026-013",
+    "OBS-2026-014",
+  ];
+  const approvedObservations = await prisma.quickObservation.findMany({
+    where: {
+      code: { in: approvedObservationCodes },
+      status: "aprobado",
+      deletedAt: null,
+    },
+    orderBy: { code: "asc" },
+    select: { id: true, code: true },
+  });
+  const observationIdByCode = new Map(
+    approvedObservations.map((observation) => [observation.code, observation.id]),
+  );
+  const getObservationId = (code: string) => {
+    const id = observationIdByCode.get(code);
+
+    if (id === undefined) {
+      throw new Error(`No se encontró la observación aprobada ${code} para crear las acciones.`);
+    }
+
+    return id;
+  };
+
+  if (!rollerIncident || approvedObservations.length !== approvedObservationCodes.length) {
+    throw new Error("No se encontraron todos los eventos elegibles para crear las acciones.");
+  }
+
+  const actionsData = [
+    {
+      description:
+        "Fabricar e instalar una protección fija que impida el acceso a los rodillos durante el movimiento de carrocerías.",
+      responsibleIds: [tm4.id, gl1.id],
+      incidentIds: [rollerIncident.id],
+      quickObservationIds: [],
+      attachmentIds: [file8.id],
+      states: [
+        {
+          state: "abierta",
+          notes: null,
+          updatedAt: new Date("2026-07-15T12:00:00.000Z"),
+          updatedBy: hse1.id,
+          attachmentIds: [],
+        },
+      ],
+    },
+    {
+      description:
+        "Asegurar el anclaje de la luminaria auxiliar y verificar que no queden elementos sueltos sobre el pasillo.",
+      responsibleIds: [tm6.id],
+      incidentIds: [],
+      quickObservationIds: [getObservationId("OBS-2026-006")],
+      attachmentIds: [file4.id],
+      states: [
+        {
+          state: "abierta",
+          notes: null,
+          updatedAt: new Date("2026-05-20T12:00:00.000Z"),
+          updatedBy: hse1.id,
+          attachmentIds: [],
+        },
+        {
+          state: "en_revision",
+          notes: null,
+          updatedAt: new Date("2026-05-23T14:00:00.000Z"),
+          updatedBy: tm6.id,
+          attachmentIds: [file2.id],
+        },
+      ],
+    },
+    {
+      description:
+        "Sustituir la manguera fisurada, revisar sus conexiones y documentar una prueba de estanqueidad.",
+      responsibleIds: [tm7.id, tl1.id],
+      incidentIds: [],
+      quickObservationIds: [getObservationId("OBS-2026-011")],
+      attachmentIds: [file5.id],
+      states: [
+        {
+          state: "abierta",
+          notes: null,
+          updatedAt: new Date("2026-09-03T12:00:00.000Z"),
+          updatedBy: hse2.id,
+          attachmentIds: [],
+        },
+        {
+          state: "en_revision",
+          notes: null,
+          updatedAt: new Date("2026-09-06T12:00:00.000Z"),
+          updatedBy: tm7.id,
+          attachmentIds: [file7.id],
+        },
+      ],
+    },
+    {
+      description:
+        "Instalar una canaleta resistente y ordenar los cables de los torquímetros fuera de la zona de paso.",
+      responsibleIds: [tm6.id],
+      incidentIds: [],
+      quickObservationIds: [getObservationId("OBS-2026-014")],
+      attachmentIds: [file1.id],
+      states: [
+        {
+          state: "abierta",
+          notes: null,
+          updatedAt: new Date("2026-11-05T12:00:00.000Z"),
+          updatedBy: hse1.id,
+          attachmentIds: [],
+        },
+        {
+          state: "en_revision",
+          notes: null,
+          updatedAt: new Date("2026-11-08T12:00:00.000Z"),
+          updatedBy: tm6.id,
+          attachmentIds: [file7.id],
+        },
+        {
+          state: "aprobada",
+          notes: "Se verificó la instalación y la liberación del paso.",
+          updatedAt: new Date("2026-11-15T15:00:00.000Z"),
+          updatedBy: hse2.id,
+          attachmentIds: [file9.id],
+        },
+      ],
+    },
+    {
+      description:
+        "Reparar el gatillo de la herramienta neumática y verificar su retorno seguro antes de volver a utilizarla.",
+      responsibleIds: [tm9.id, gl2.id],
+      incidentIds: [],
+      quickObservationIds: [getObservationId("OBS-2026-009")],
+      attachmentIds: [file2.id],
+      states: [
+        {
+          state: "abierta",
+          notes: null,
+          updatedAt: new Date("2026-09-10T12:00:00.000Z"),
+          updatedBy: hse1.id,
+          attachmentIds: [],
+        },
+        {
+          state: "en_revision",
+          notes: null,
+          updatedAt: new Date("2026-09-13T12:00:00.000Z"),
+          updatedBy: tm9.id,
+          attachmentIds: [file7.id],
+        },
+        {
+          state: "rechazada",
+          notes: "La reparación no incluye una verificación del retorno del gatillo.",
+          updatedAt: new Date("2026-09-17T15:00:00.000Z"),
+          updatedBy: hse2.id,
+          attachmentIds: [file9.id],
+        },
+        {
+          state: "en_revision",
+          notes: "Se ajustó el mecanismo y se documentó la prueba de retorno.",
+          updatedAt: new Date("2026-09-24T12:00:00.000Z"),
+          updatedBy: tm9.id,
+          attachmentIds: [file10.id],
+        },
+        {
+          state: "rechazada",
+          notes: "La prueba no demuestra que el gatillo vuelva a su posición inicial.",
+          updatedAt: new Date("2026-09-28T15:00:00.000Z"),
+          updatedBy: hse1.id,
+          attachmentIds: [file3.id],
+        },
+      ],
+    },
+    {
+      description:
+        "Instalar un tope de goma nuevo en la dársena y verificar su fijación con una inspección conjunta de despacho y HSE.",
+      responsibleIds: [tm4.id, gl1.id],
+      incidentIds: [],
+      quickObservationIds: [getObservationId("OBS-2026-013")],
+      attachmentIds: [file4.id, file10.id],
+      states: [
+        {
+          state: "abierta",
+          notes: null,
+          updatedAt: new Date("2026-11-08T12:00:00.000Z"),
+          updatedBy: hse2.id,
+          attachmentIds: [],
+        },
+        {
+          state: "en_revision",
+          notes: null,
+          updatedAt: new Date("2026-11-12T12:00:00.000Z"),
+          updatedBy: tm4.id,
+          attachmentIds: [file7.id],
+        },
+        {
+          state: "aprobada",
+          notes: "Tope instalado y fijación verificada durante la inspección.",
+          updatedAt: new Date("2026-11-19T15:00:00.000Z"),
+          updatedBy: hse1.id,
+          attachmentIds: [file9.id],
+        },
+      ],
+    },
+  ];
+
+  for (const [index, action] of actionsData.entries()) {
+    await prisma.action.create({
+      data: {
+        code: `AC-2026-${String(index + 1).padStart(6, "0")}`,
+        versions: {
+          create: {
+            description: action.description,
+            updatedAt: action.states[0].updatedAt,
+            updatedBy: action.states[0].updatedBy,
+            responsibles: {
+              connect: action.responsibleIds.map((id) => ({ id })),
+            },
+            incidents: {
+              connect: action.incidentIds.map((id) => ({ id })),
+            },
+            quickObservations: {
+              connect: action.quickObservationIds.map((id) => ({ id })),
+            },
+            attachments: {
+              connect: action.attachmentIds.map((id) => ({ id })),
+            },
+          },
+        },
+        states: {
+          create: action.states.map((state) => ({
+            state: state.state,
+            notes: state.notes,
+            updatedAt: state.updatedAt,
+            updatedBy: state.updatedBy,
+            attachments: {
+              connect: state.attachmentIds.map((id) => ({ id })),
+            },
+          })),
+        },
+      },
+    });
+  }
+
+  await prisma.actionSequence.upsert({
+    where: { year: 2026 },
+    create: { year: 2026, lastNumber: actionsData.length },
+    update: { lastNumber: actionsData.length },
+  });
+
+  console.log("6 acciones creadas con éxito.");
   console.log("Seed completado exitosamente!");
 }
 

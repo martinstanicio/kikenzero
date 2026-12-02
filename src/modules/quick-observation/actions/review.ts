@@ -8,6 +8,7 @@ import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { hasCurrentActionOrigin } from "@/modules/action/util";
 import { toDepartment } from "@/modules/department/util";
 import { toPotentialHarm } from "@/modules/potential-harm/util";
 import type {
@@ -24,12 +25,59 @@ export const reviewQuickObservation = async (
   try {
     const user = await getCurrentUser();
 
-    const existing = await prisma.quickObservation.findUnique({
-      where: { id },
-      select: { deletedAt: true },
-    });
+    const result = await prisma.$transaction(
+      async (tx) => {
+        const existing = await tx.quickObservation.findUnique({
+          where: { id },
+          select: { deletedAt: true },
+        });
 
-    if (!existing) {
+        if (!existing) return { status: "not_found" as const };
+        if (existing.deletedAt) return { status: "deleted" as const };
+
+        if (
+          status === "rechazado" &&
+          (await hasCurrentActionOrigin(tx, { quickObservationId: id }))
+        ) {
+          return { status: "protected" as const };
+        }
+
+        const observation = await tx.quickObservation.update({
+          where: { id, deletedAt: null },
+          data: {
+            status,
+            reviewedAt: new Date(),
+            reviewedBy: Number(user.id),
+          },
+          include: {
+            creator: { include: { roles: true } },
+            department: {
+              include: {
+                versions: {
+                  orderBy: LATEST_VERSION_ORDER_BY,
+                  take: 1,
+                },
+              },
+            },
+            potentialHarms: {
+              include: {
+                versions: {
+                  orderBy: LATEST_VERSION_ORDER_BY,
+                  take: 1,
+                },
+              },
+            },
+            reviewer: { include: { roles: true } },
+            deleter: { include: { roles: true } },
+          },
+        });
+
+        return { status: "updated" as const, observation };
+      },
+      { isolationLevel: "Serializable" },
+    );
+
+    if (result.status === "not_found") {
       return {
         success: false,
         data: {
@@ -39,7 +87,7 @@ export const reviewQuickObservation = async (
       };
     }
 
-    if (existing.deletedAt) {
+    if (result.status === "deleted") {
       return {
         success: false,
         data: {
@@ -49,35 +97,17 @@ export const reviewQuickObservation = async (
       };
     }
 
-    const observation = await prisma.quickObservation.update({
-      where: { id, deletedAt: null },
-      data: {
-        status,
-        reviewedAt: new Date(),
-        reviewedBy: Number(user.id),
-      },
-      include: {
-        creator: { include: { roles: true } },
-        department: {
-          include: {
-            versions: {
-              orderBy: LATEST_VERSION_ORDER_BY,
-              take: 1,
-            },
-          },
+    if (result.status === "protected") {
+      return {
+        success: false,
+        data: {
+          message: "No se puede rechazar una observación rápida vinculada a una acción vigente",
+          errors: [],
         },
-        potentialHarms: {
-          include: {
-            versions: {
-              orderBy: LATEST_VERSION_ORDER_BY,
-              take: 1,
-            },
-          },
-        },
-        reviewer: { include: { roles: true } },
-        deleter: { include: { roles: true } },
-      },
-    });
+      };
+    }
+
+    const observation = result.observation;
 
     const latestDepartmentVersion = observation.department.versions[0];
 

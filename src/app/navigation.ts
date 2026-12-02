@@ -2,6 +2,7 @@ import {
   type Icon,
   IconAlertTriangle,
   IconChartBarPopular,
+  IconChecklist,
   IconFall,
   IconSettings,
   IconUserShare,
@@ -38,6 +39,12 @@ export const mainNavigationItems: NavigationItem[] = [
     href: "/observaciones-rapidas",
     icon: IconAlertTriangle,
     permissions: { "quick-observation": ["read"] },
+  },
+  {
+    name: "Acciones",
+    href: "/acciones",
+    icon: IconChecklist,
+    permissions: { action: ["read"] },
   },
 ];
 
