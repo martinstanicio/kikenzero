@@ -23,6 +23,7 @@ import {
   Card,
   CardAction,
   CardContent,
+  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -66,10 +67,7 @@ export function QuickObservationCard({
       </CardHeader>
 
       <CardContent className="flex-1">
-        <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-          {observation.description}
-        </p>
-
+        <CardDescription className="line-clamp-3">{observation.description}</CardDescription>
         <div className="flex w-full flex-wrap gap-2 text-xs text-muted-foreground">
           <div className="flex items-center gap-1">
             <IconBuilding className="size-3.5 shrink-0" />
