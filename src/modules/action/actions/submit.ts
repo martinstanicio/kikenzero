@@ -8,18 +8,18 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import {
   type ActionWithDetails,
-  actionReadInclude,
+  actionDetailInclude,
   actionTransitionSchema,
 } from "@/modules/action/types";
 import {
   ActionAuthorizationError,
   ActionRuleError,
+  toActionWithDetails,
   validateActionAttachments,
 } from "@/modules/action/util";
-
-const latestFirst = [{ updatedAt: "desc" as const }, { id: "desc" as const }];
 
 export const submitAction = async (
   id: number,
@@ -40,12 +40,12 @@ export const submitAction = async (
           where: { id },
           include: {
             versions: {
-              orderBy: latestFirst,
+              orderBy: LATEST_VERSION_ORDER_BY,
               take: 1,
               include: { responsibles: { select: { id: true } } },
             },
             states: {
-              orderBy: latestFirst,
+              orderBy: LATEST_VERSION_ORDER_BY,
               take: 1,
               select: { state: true },
             },
@@ -87,17 +87,21 @@ export const submitAction = async (
 
         return tx.action.findUniqueOrThrow({
           where: { id },
-          include: actionReadInclude,
+          include: actionDetailInclude,
         });
       },
       { isolationLevel: "Serializable" },
     );
 
+    const mappedAction = toActionWithDetails(action);
+
+    if (!mappedAction) throw new ActionRuleError("Acción no encontrada");
+
     revalidatePath("/acciones");
     revalidatePath(`/acciones/${id}`);
     revalidatePath("/");
 
-    return { success: true, data: action };
+    return { success: true, data: mappedAction };
   } catch (error) {
     if (error instanceof ActionAuthorizationError) forbidden();
 

@@ -10,14 +10,17 @@ import type { ActionResponse } from "@/lib/types";
 import {
   type ActionListFilters,
   type ActionListItem,
+  type ActionPayload,
   type ActionWithDetails,
+  actionDetailInclude,
   actionListFiltersSchema,
   actionListInclude,
-  actionReadInclude,
 } from "@/modules/action/types";
 import {
   getActionVisibilityIds,
   getActionVisibilityIdsForResponsibles,
+  toActionListItem,
+  toActionWithDetails,
 } from "@/modules/action/util";
 
 export const getActions = async (
@@ -40,36 +43,35 @@ export const getActions = async (
     const visibilityIdsByResponsible = await getActionVisibilityIds(responsibleIds);
     const search = validatedFilters.search?.toLocaleLowerCase();
 
-    const visibleActions = actions.filter((action) => {
-      const latestVersion = action.versions[0];
-      const latestState = action.states[0];
+    const visibleActions = actions.flatMap((action) => {
+      const mappedAction = toActionListItem(action);
 
-      if (!latestVersion || !latestState) return false;
+      if (!mappedAction) return [];
 
-      const isApproved = latestState.state === "aprobada";
-      const isResponsible = latestVersion.responsibles.some(
+      const isApproved = mappedAction.state === "aprobada";
+      const isResponsible = mappedAction.responsibles.some(
         (responsible) => responsible.id === userId,
       );
       const actionVisibleEmployeeIds = getActionVisibilityIdsForResponsibles(
-        latestVersion.responsibles.map((responsible) => responsible.id),
+        mappedAction.responsibles.map((responsible) => responsible.id),
         visibilityIdsByResponsible,
       );
       const isInHierarchy = actionVisibleEmployeeIds.has(userId);
 
-      if (!isApproved && !canReview && !isResponsible && !isInHierarchy) return false;
-      if (validatedFilters.state && latestState.state !== validatedFilters.state) return false;
-      if (validatedFilters.assignedToMe && !isResponsible) return false;
+      if (!isApproved && !canReview && !isResponsible && !isInHierarchy) return [];
+      if (validatedFilters.state && mappedAction.state !== validatedFilters.state) return [];
+      if (validatedFilters.assignedToMe && !isResponsible) return [];
 
       if (
         search &&
-        ![action.code, latestVersion.description].some((value) =>
+        ![mappedAction.code, mappedAction.description].some((value) =>
           value.toLocaleLowerCase().includes(search),
         )
       ) {
-        return false;
+        return [];
       }
 
-      return true;
+      return [mappedAction];
     });
 
     return { success: true, data: visibleActions };
@@ -90,19 +92,17 @@ export const getActions = async (
 export const getAction = async (id: number): Promise<ActionResponse<ActionWithDetails>> => {
   if (!(await hasPermissions({ action: ["read"] }))) forbidden();
 
-  let action: ActionWithDetails | null;
+  let action: ActionPayload | null;
   let userId: number;
   let canReview: boolean;
-  let canViewModificationHistory: boolean;
 
   try {
     const user = await getCurrentUser();
     userId = Number(user.id);
     canReview = await hasPermissions({ action: ["review"] });
-    canViewModificationHistory = await hasPermissions({ action: ["history"] });
     action = await prisma.action.findUnique({
       where: { id },
-      include: actionReadInclude,
+      include: actionDetailInclude,
     });
   } catch (error) {
     return {
@@ -116,16 +116,15 @@ export const getAction = async (id: number): Promise<ActionResponse<ActionWithDe
 
   if (!action) notFound();
 
-  const latestVersion = action.versions[0];
-  const latestState = action.states[0];
+  const mappedAction = toActionWithDetails(action);
 
-  if (!latestVersion || !latestState) notFound();
+  if (!mappedAction) notFound();
 
   let visibilityIdsByResponsible: Map<number, Set<number>>;
 
   try {
     visibilityIdsByResponsible = await getActionVisibilityIds(
-      latestVersion.responsibles.map((responsible) => responsible.id),
+      mappedAction.responsibles.map((responsible) => responsible.id),
     );
   } catch (error) {
     return {
@@ -137,19 +136,13 @@ export const getAction = async (id: number): Promise<ActionResponse<ActionWithDe
     };
   }
   const actionVisibleEmployeeIds = getActionVisibilityIdsForResponsibles(
-    latestVersion.responsibles.map((responsible) => responsible.id),
+    mappedAction.responsibles.map((responsible) => responsible.id),
     visibilityIdsByResponsible,
   );
   const isVisible =
-    latestState.state === "aprobada" || canReview || actionVisibleEmployeeIds.has(userId);
+    mappedAction.state === "aprobada" || canReview || actionVisibleEmployeeIds.has(userId);
 
   if (!isVisible) notFound();
 
-  const mayViewVersions = canViewModificationHistory || actionVisibleEmployeeIds.has(userId);
-  const visibleAction = {
-    ...action,
-    versions: mayViewVersions ? action.versions : action.versions.slice(0, 1),
-  };
-
-  return { success: true, data: visibleAction };
+  return { success: true, data: mappedAction };
 };

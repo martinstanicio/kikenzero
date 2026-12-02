@@ -1,7 +1,94 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import type {
+  ActionListItem,
+  ActionOriginIncident,
+  ActionPayload,
+  ActionVersion,
+  ActionVersionPayload,
+  ActionWithDetails,
+} from "@/modules/action/types";
 
-const latestFirst = [{ updatedAt: "desc" as const }, { id: "desc" as const }];
+export function toActionOriginIncidents(
+  incidents: ActionVersionPayload["incidents"],
+): ActionOriginIncident[] {
+  return incidents.flatMap((incident) => {
+    const latestVersion = incident.versions[0];
+
+    if (!latestVersion) return [];
+
+    return [
+      {
+        id: incident.id,
+        title: latestVersion.title,
+        description: latestVersion.description,
+        active: latestVersion.active,
+        involvedEmployees: latestVersion.involvedEmployees,
+        involvedExternalPeople: latestVersion.involvedExternalPeople,
+      },
+    ];
+  });
+}
+
+export function toActionVersion(version: ActionVersionPayload): ActionVersion {
+  return {
+    ...version,
+    incidents: toActionOriginIncidents(version.incidents),
+  };
+}
+
+export function toActionListItem(action: ActionPayload): ActionListItem | null {
+  const latestVersion = action.versions[0];
+  const latestState = action.states[0];
+
+  if (!latestVersion || !latestState) return null;
+
+  return {
+    id: action.id,
+    code: action.code,
+    description: latestVersion.description,
+    updatedAt: latestVersion.updatedAt,
+    updatedBy: latestVersion.updatedBy,
+    updater: latestVersion.updater,
+    responsibles: latestVersion.responsibles,
+    incidents: toActionOriginIncidents(latestVersion.incidents),
+    quickObservations: latestVersion.quickObservations,
+    attachments: latestVersion.attachments,
+    state: latestState.state,
+    stateNotes: latestState.notes,
+    stateUpdatedAt: latestState.updatedAt,
+    stateUpdatedBy: latestState.updatedBy,
+    stateUpdater: latestState.updater,
+    stateAttachments: latestState.attachments,
+  };
+}
+
+export function toActionWithDetails(action: ActionPayload): ActionWithDetails | null {
+  const mappedAction = toActionListItem(action);
+
+  if (!mappedAction) return null;
+
+  const initialState = action.states.at(-1);
+
+  return {
+    ...mappedAction,
+    createdAt: initialState?.updatedAt ?? mappedAction.stateUpdatedAt,
+  };
+}
+
+export const isInActionResponsibleHierarchy = async (
+  userId: number,
+  responsibleIds: number[],
+): Promise<boolean> => {
+  const visibilityIdsByResponsible = await getActionVisibilityIds(responsibleIds);
+  const visibleEmployeeIds = getActionVisibilityIdsForResponsibles(
+    responsibleIds,
+    visibilityIdsByResponsible,
+  );
+
+  return visibleEmployeeIds.has(userId);
+};
 
 export class ActionRuleError extends Error {
   constructor(message: string) {
@@ -111,7 +198,7 @@ export const validateActionRelations = async (
       where: { id: { in: incidentIds } },
       include: {
         versions: {
-          orderBy: latestFirst,
+          orderBy: LATEST_VERSION_ORDER_BY,
           take: 1,
           select: { active: true },
         },
@@ -158,7 +245,7 @@ export const hasCurrentActionOrigin = async (
       },
       select: {
         versions: {
-          orderBy: latestFirst,
+          orderBy: LATEST_VERSION_ORDER_BY,
           take: 1,
           select: {
             incidents: {
@@ -181,7 +268,7 @@ export const hasCurrentActionOrigin = async (
     },
     select: {
       versions: {
-        orderBy: latestFirst,
+        orderBy: LATEST_VERSION_ORDER_BY,
         take: 1,
         select: {
           quickObservations: {

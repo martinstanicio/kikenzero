@@ -38,15 +38,13 @@ export default async function EditActionPage({ params }: PageProps<"/acciones/[i
   if (!response.success) throw new Error(response.data.message);
 
   const action = response.data;
-  const version = action.versions[0];
-  const state = action.states[0]?.state;
 
-  if (!version || !state) notFound();
+  if (!isActionStatus(action.state)) {
+    throw new Error(`Estado de acción desconocido: ${action.state}`);
+  }
 
-  if (!isActionStatus(state)) throw new Error(`Estado de acción desconocido: ${state}`);
-
-  const isEditableState = state === "abierta" || state === "rechazada";
-  const isResponsible = version.responsibles.some(
+  const isEditableState = action.state === "abierta" || action.state === "rechazada";
+  const isResponsible = action.responsibles.some(
     (responsible) => responsible.id === Number(user.id),
   );
   const mayEditAll = canEditAll;

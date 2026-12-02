@@ -35,16 +35,9 @@ const STATE_EVENT_META: Record<ActionStatus, { icon: Icon; label: string; classN
 };
 
 export function ActionPeople({ action, ...props }: ActionPeopleProps) {
-  const version = action.versions[0];
-  const latestState = action.states[0];
-
-  if (!version || !latestState) return null;
-
-  const stateMeta: { icon: Icon; label: string; className?: string } = isActionStatus(
-    latestState.state,
-  )
-    ? STATE_EVENT_META[latestState.state]
-    : { icon: IconClock, label: latestState.state };
+  const stateMeta: { icon: Icon; label: string; className?: string } = isActionStatus(action.state)
+    ? STATE_EVENT_META[action.state]
+    : { icon: IconClock, label: action.state };
   const StateIcon = stateMeta.icon;
 
   return (
@@ -58,7 +51,7 @@ export function ActionPeople({ action, ...props }: ActionPeopleProps) {
           <span className="text-xs font-medium text-muted-foreground">Responsables</span>
 
           <div className="flex flex-col gap-2">
-            {version.responsibles.map((employee) => (
+            {action.responsibles.map((employee) => (
               <div className="flex flex-col gap-1" key={employee.id}>
                 <EmployeeItem employee={employee} />
                 {!employee.active && (
@@ -79,9 +72,9 @@ export function ActionPeople({ action, ...props }: ActionPeopleProps) {
             )}
           >
             <StateIcon className="size-4" />
-            {stateMeta.label} el {formatDateTime(latestState.updatedAt)} por:
+            {stateMeta.label} el {formatDateTime(action.stateUpdatedAt)} por:
           </span>
-          <EmployeeItem employee={latestState.updater} />
+          <EmployeeItem employee={action.stateUpdater} />
         </div>
       </CardContent>
     </Card>

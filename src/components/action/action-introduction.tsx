@@ -35,22 +35,16 @@ type ActionIntroductionProps = React.ComponentProps<typeof Card> & {
 };
 
 export function ActionIntroduction({ action, ...props }: ActionIntroductionProps) {
-  const version = action.versions[0];
-  const latestState = action.states[0];
-  const initialState = action.states.at(-1);
-
-  if (!version || !latestState) return null;
-
   const items = [
     {
       title: "Fecha de creación",
       icon: IconCalendar,
-      content: formatDateTime(initialState?.updatedAt ?? latestState.updatedAt),
+      content: formatDateTime(action.createdAt),
     },
     {
       title: "Último cambio de estado",
       icon: IconClock,
-      content: formatDateTime(latestState.updatedAt),
+      content: formatDateTime(action.stateUpdatedAt),
     },
   ];
 
@@ -60,14 +54,14 @@ export function ActionIntroduction({ action, ...props }: ActionIntroductionProps
         <CardTitle className="tracking-tight">{action.code}</CardTitle>
 
         <CardAction className="flex flex-wrap gap-1">
-          <Badge variant={getActionStatusVariant(latestState.state)}>
-            {getActionStatusLabel(latestState.state)}
+          <Badge variant={getActionStatusVariant(action.state)}>
+            {getActionStatusLabel(action.state)}
           </Badge>
         </CardAction>
       </CardHeader>
 
       <CardContent>
-        <CardDescription className="whitespace-pre-wrap">{version.description}</CardDescription>
+        <CardDescription className="whitespace-pre-wrap">{action.description}</CardDescription>
 
         <ItemGroup>
           {items.map((item) => (
@@ -82,25 +76,25 @@ export function ActionIntroduction({ action, ...props }: ActionIntroductionProps
             </Item>
           ))}
 
-          {latestState.notes && (
+          {action.stateNotes && (
             <Item size="sm" variant="outline">
               <ItemMedia variant="icon">
                 <IconNotes />
               </ItemMedia>
               <ItemContent>
                 <ItemTitle>Observaciones del estado actual</ItemTitle>
-                <ItemDescription>{latestState.notes}</ItemDescription>
+                <ItemDescription>{action.stateNotes}</ItemDescription>
               </ItemContent>
             </Item>
           )}
         </ItemGroup>
 
-        {version.attachments.length > 0 && (
+        {action.attachments.length > 0 && (
           <div className="flex flex-col gap-3">
             <span className="text-xs font-medium text-muted-foreground">Archivos adjuntos</span>
 
             <div className="flex flex-wrap gap-2">
-              {version.attachments.map((file) => (
+              {action.attachments.map((file) => (
                 <Attachment key={file.id}>
                   <AttachmentMedia variant="icon">
                     <IconFile />
@@ -122,9 +116,9 @@ export function ActionIntroduction({ action, ...props }: ActionIntroductionProps
         <div className="flex flex-col gap-2">
           <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
             <IconPencil className="size-4" />
-            Actualizado el {formatDateTime(version.updatedAt)} por:
+            Actualizado el {formatDateTime(action.updatedAt)} por:
           </span>
-          <EmployeeItem employee={version.updater} />
+          <EmployeeItem employee={action.updater} />
         </div>
       </CardFooter>
     </Card>

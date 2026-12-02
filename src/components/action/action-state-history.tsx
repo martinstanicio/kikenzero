@@ -39,10 +39,10 @@ import {
 } from "@/components/ui/trace";
 import { formatDateTime } from "@/lib/datetime";
 import { getActionStatusLabel, isActionStatus } from "@/modules/action/presentation";
-import type { ActionStatus, ActionWithDetails } from "@/modules/action/types";
+import type { ActionState, ActionStatus } from "@/modules/action/types";
 
 type ActionStateHistoryProps = React.ComponentProps<typeof Card> & {
-  states: ActionWithDetails["states"];
+  states: ActionState[];
 };
 
 type StateEvent = {

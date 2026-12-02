@@ -23,25 +23,22 @@ export type ActionCardProps = React.ComponentProps<typeof Card> & {
 };
 
 export function ActionCard({ action, ...props }: ActionCardProps) {
-  const version = action.versions[0];
-  const state = action.states[0]?.state;
-
-  if (!version) return null;
-
   return (
     <Card {...props}>
       <CardHeader>
         <CardTitle className="truncate">{action.code}</CardTitle>
         <CardAction>
-          <Badge variant={getActionStatusVariant(state)}>{getActionStatusLabel(state)}</Badge>
+          <Badge variant={getActionStatusVariant(action.state)}>
+            {getActionStatusLabel(action.state)}
+          </Badge>
         </CardAction>
       </CardHeader>
 
       <CardContent className="flex-1">
-        <CardDescription className="line-clamp-3">{version.description}</CardDescription>
+        <CardDescription className="line-clamp-3">{action.description}</CardDescription>
 
         <AvatarGroup>
-          {version.responsibles.map((person) => (
+          {action.responsibles.map((person) => (
             <Tooltip key={person.id}>
               <TooltipTrigger>
                 <Blobatar blobatar={{ title: person.name }} name={person.name} />

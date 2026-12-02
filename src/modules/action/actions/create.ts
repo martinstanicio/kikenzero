@@ -8,8 +8,17 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { type ActionWithDetails, createActionSchema } from "@/modules/action/types";
-import { ActionRuleError, getNextActionCode, validateActionRelations } from "@/modules/action/util";
+import {
+  type ActionWithDetails,
+  actionDetailInclude,
+  createActionSchema,
+} from "@/modules/action/types";
+import {
+  ActionRuleError,
+  getNextActionCode,
+  toActionWithDetails,
+  validateActionRelations,
+} from "@/modules/action/util";
 
 export const createAction = async (data: unknown): Promise<ActionResponse<ActionWithDetails>> => {
   if (!(await hasPermissions({ action: ["create"] }))) forbidden();
@@ -62,44 +71,20 @@ export const createAction = async (data: unknown): Promise<ActionResponse<Action
               },
             },
           },
-          include: {
-            versions: {
-              orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-              include: {
-                updater: { select: { id: true, name: true } },
-                responsibles: { select: { id: true, name: true, active: true } },
-                incidents: {
-                  include: {
-                    versions: {
-                      orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-                      take: 1,
-                      select: { id: true, title: true, active: true },
-                    },
-                  },
-                },
-                quickObservations: {
-                  select: { id: true, code: true, status: true, deletedAt: true },
-                },
-                attachments: true,
-              },
-            },
-            states: {
-              orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-              include: {
-                updater: { select: { id: true, name: true } },
-                attachments: true,
-              },
-            },
-          },
+          include: actionDetailInclude,
         });
       },
       { isolationLevel: "Serializable" },
     );
 
+    const mappedAction = toActionWithDetails(action);
+
+    if (!mappedAction) throw new ActionRuleError("Error al crear la acción");
+
     revalidatePath("/acciones");
     revalidatePath("/");
 
-    return { success: true, data: action };
+    return { success: true, data: mappedAction };
   } catch (error) {
     if (error instanceof z.ZodError) {
       return {

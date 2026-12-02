@@ -23,9 +23,7 @@ import {
   TraceTitle,
 } from "@/components/ui/trace";
 import { formatDateTime } from "@/lib/datetime";
-import type { ActionWithDetails } from "@/modules/action/types";
-
-type ActionVersion = ActionWithDetails["versions"][number];
+import type { ActionVersion } from "@/modules/action/types";
 
 type ActionHistoryProps = React.ComponentProps<typeof Card> & {
   versions: ActionVersion[];
@@ -66,7 +64,7 @@ function formatNames(items: string[]): string {
 }
 
 function getIncidentLabels(version: ActionVersion): string[] {
-  return version.incidents.map((incident) => incident.versions[0]?.title ?? `#${incident.id}`);
+  return version.incidents.map((incident) => incident.title);
 }
 
 function getFieldChanges(previousVersion: ActionVersion, version: ActionVersion): FieldChange[] {

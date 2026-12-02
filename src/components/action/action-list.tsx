@@ -42,24 +42,19 @@ export function ActionList({ actions, canCreate, currentUserId }: ActionListProp
     const assignedToMe = selectedFilters.includes("mis_acciones");
 
     return actions.filter((action) => {
-      const version = action.versions[0];
-      const state = action.states[0]?.state;
-
-      if (!version || !state) return false;
-
-      if (states.length > 0 && !states.includes(state)) return false;
+      if (states.length > 0 && !states.includes(action.state)) return false;
 
       if (
         assignedToMe &&
-        !version.responsibles.some((responsible) => responsible.id === currentUserId)
+        !action.responsibles.some((responsible) => responsible.id === currentUserId)
       ) {
         return false;
       }
 
       if (!query) return true;
 
-      return [action.code, version.description]
-        .concat(version.responsibles.map((responsible) => responsible.name))
+      return [action.code, action.description]
+        .concat(action.responsibles.map((responsible) => responsible.name))
         .some((value) => value.toLocaleLowerCase().includes(query));
     });
   }, [actions, currentUserId, search, selectedFilters]);

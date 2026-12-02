@@ -74,26 +74,25 @@ export function ActionForm({
   quickObservations,
 }: ActionFormProps) {
   const router = useRouter();
-  const latestVersion = action?.versions[0];
   const mayEditAll = !action || canEditAll;
   const [draft, setDraft] = useState<ActionDraft>(() => ({
-    description: latestVersion?.description ?? "",
-    responsibleIds: latestVersion?.responsibles.map((person) => person.id) ?? [],
+    description: action?.description ?? "",
+    responsibleIds: action?.responsibles.map((person) => person.id) ?? [],
     incidentIds:
-      latestVersion?.incidents.map((incident) => incident.id) ??
+      action?.incidents.map((incident) => incident.id) ??
       initialIncidentIds.filter((id) => incidents.some((incident) => incident.id === id)),
     quickObservationIds:
-      latestVersion?.quickObservations
+      action?.quickObservations
         .filter((observation) => observation.status === "aprobado")
         .map((observation) => observation.id) ??
       initialQuickObservationIds.filter((id) =>
         quickObservations.some((observation) => observation.id === id),
       ),
-    attachmentIds: latestVersion?.attachments.map((file) => file.id) ?? [],
+    attachmentIds: action?.attachments.map((file) => file.id) ?? [],
   }));
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const availableFiles = uniqueById(files, latestVersion?.attachments ?? []);
+  const availableFiles = uniqueById(files, action?.attachments ?? []);
   const availableIncidents = incidents;
   const availableQuickObservations = quickObservations.filter(
     (observation) => observation.status === "aprobado",
@@ -172,7 +171,7 @@ export function ActionForm({
           ) : (
             <div className="flex flex-col gap-2">
               <p className="text-sm whitespace-pre-wrap text-muted-foreground">
-                {latestVersion?.description}
+                {action?.description}
               </p>
               <FieldDescription>
                 Como responsable, solo podés modificar los archivos adjuntos de esta acción.

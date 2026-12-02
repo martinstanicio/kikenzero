@@ -1,6 +1,13 @@
 import { z } from "zod";
 
-import type { Prisma } from "@/generated/prisma/client";
+import type {
+  Action as ActionModel,
+  ActionVersion as ActionVersionModel,
+  Prisma,
+} from "@/generated/prisma/client";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import type { EmployeeWithDetails } from "@/modules/employee/types";
+import type { File } from "@/modules/file/types";
 
 const idsSchema = z
   .array(z.number().int().positive())
@@ -10,43 +17,52 @@ export const actionStates = ["abierta", "en_revision", "rechazada", "aprobada"] 
 
 export type ActionStatus = (typeof actionStates)[number];
 
+export const actionVersionInclude = {
+  updater: { include: { roles: true } },
+  responsibles: { include: { roles: true } },
+  incidents: {
+    include: {
+      versions: {
+        orderBy: LATEST_VERSION_ORDER_BY,
+        take: 1,
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          active: true,
+          involvedEmployees: { select: { id: true, email: true, image: true, name: true } },
+          involvedExternalPeople: { select: { id: true } },
+        },
+      },
+    },
+  },
+  quickObservations: {
+    include: {
+      creator: { include: { roles: true } },
+    },
+  },
+  attachments: true,
+} satisfies Prisma.ActionVersionInclude;
+
+export const actionStateInclude = {
+  updater: { include: { roles: true } },
+  attachments: true,
+} satisfies Prisma.ActionStateInclude;
+
 export const actionReadInclude = {
   versions: {
-    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-    include: {
-      updater: { include: { roles: true } },
-      responsibles: { include: { roles: true } },
-      incidents: {
-        include: {
-          versions: {
-            orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-            take: 1,
-            select: {
-              id: true,
-              title: true,
-              description: true,
-              active: true,
-              involvedEmployees: { select: { id: true, email: true, image: true, name: true } },
-              involvedExternalPeople: { select: { id: true } },
-            },
-          },
-        },
-      },
-      quickObservations: {
-        include: {
-          creator: { include: { roles: true } },
-        },
-      },
-      attachments: true,
-    },
+    orderBy: LATEST_VERSION_ORDER_BY,
+    include: actionVersionInclude,
   },
   states: {
-    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-    include: {
-      updater: { include: { roles: true } },
-      attachments: true,
-    },
+    orderBy: LATEST_VERSION_ORDER_BY,
+    include: actionStateInclude,
   },
+} satisfies Prisma.ActionInclude;
+
+export const actionDetailInclude = {
+  versions: { ...actionReadInclude.versions, take: 1 },
+  states: actionReadInclude.states,
 } satisfies Prisma.ActionInclude;
 
 export const actionListInclude = {
@@ -54,13 +70,63 @@ export const actionListInclude = {
   states: { ...actionReadInclude.states, take: 1 },
 } satisfies Prisma.ActionInclude;
 
-export type ActionWithDetails = Prisma.ActionGetPayload<{
-  include: typeof actionReadInclude;
-}>;
-
-export type ActionListItem = Prisma.ActionGetPayload<{
+export type ActionPayload = Prisma.ActionGetPayload<{
   include: typeof actionListInclude;
 }>;
+
+export type ActionVersionPayload = Prisma.ActionVersionGetPayload<{
+  include: typeof actionVersionInclude;
+}>;
+
+export type ActionState = Prisma.ActionStateGetPayload<{
+  include: typeof actionStateInclude;
+}>;
+
+export type ActionOriginIncident = {
+  id: number;
+  title: string;
+  description: string;
+  active: boolean;
+  involvedEmployees: {
+    id: number;
+    email: string;
+    image: string | null;
+    name: string;
+  }[];
+  involvedExternalPeople: {
+    id: number;
+  }[];
+};
+
+export type ActionOriginQuickObservation = Prisma.QuickObservationGetPayload<{
+  include: {
+    creator: { include: { roles: true } };
+  };
+}>;
+
+export type ActionVersion = Omit<ActionVersionPayload, "incidents"> & {
+  incidents: ActionOriginIncident[];
+};
+
+export type Action = ActionModel & Omit<ActionVersionModel, "id" | "actionId">;
+
+export type ActionListItem = Action & {
+  updater: EmployeeWithDetails;
+  responsibles: EmployeeWithDetails[];
+  incidents: ActionOriginIncident[];
+  quickObservations: ActionOriginQuickObservation[];
+  attachments: File[];
+  state: string;
+  stateNotes: string | null;
+  stateUpdatedAt: Date;
+  stateUpdatedBy: number;
+  stateUpdater: EmployeeWithDetails;
+  stateAttachments: File[];
+};
+
+export type ActionWithDetails = ActionListItem & {
+  createdAt: Date;
+};
 
 export const createActionSchema = z
   .object({

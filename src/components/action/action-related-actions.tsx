@@ -45,15 +45,9 @@ export async function ActionRelatedActions(props: RelatedActionsProps) {
   if (!response.success) throw new Error(response.data.message);
 
   const relatedActions = response.data.filter((action) => {
-    const version = action.versions[0];
-
-    if (!version) return false;
-
     return props.incidentId !== undefined
-      ? version.incidents.some((incident) => incident.id === props.incidentId)
-      : version.quickObservations.some(
-          (observation) => observation.id === props.quickObservationId,
-        );
+      ? action.incidents.some((incident) => incident.id === props.incidentId)
+      : action.quickObservations.some((observation) => observation.id === props.quickObservationId);
   });
 
   return (

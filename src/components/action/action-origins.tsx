@@ -4,27 +4,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import type { ActionWithDetails } from "@/modules/action/types";
 
 type ActionOriginsProps = React.ComponentProps<typeof Card> & {
-  version: ActionWithDetails["versions"][number];
+  action: ActionWithDetails;
 };
 
-export function ActionOrigins({ version, ...props }: ActionOriginsProps) {
-  const incidents = version.incidents
-    .map((incident) => {
-      const latestIncidentVersion = incident.versions[0];
-
-      if (!latestIncidentVersion) return null;
-
-      return {
-        id: incident.id,
-        title: latestIncidentVersion.title,
-        description: latestIncidentVersion.description,
-        involvedEmployees: latestIncidentVersion.involvedEmployees,
-        involvedExternalPeople: latestIncidentVersion.involvedExternalPeople,
-      };
-    })
-    .filter((incident) => incident !== null);
-
-  const observations = version.quickObservations;
+export function ActionOrigins({ action, ...props }: ActionOriginsProps) {
+  const incidents = action.incidents;
+  const observations = action.quickObservations;
 
   if (incidents.length === 0 && observations.length === 0) return null;
 

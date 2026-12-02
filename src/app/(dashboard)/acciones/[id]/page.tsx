@@ -13,8 +13,13 @@ import { ActionStateHistory } from "@/components/action/action-state-history";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/permissions";
+import {
+  getActionModificationHistory,
+  getActionStateHistory,
+} from "@/modules/action/actions/history";
 import { getAction } from "@/modules/action/actions/read";
 import { isActionStatus } from "@/modules/action/presentation";
+import { isInActionResponsibleHierarchy } from "@/modules/action/util";
 import { getFiles } from "@/modules/file/actions/read";
 import type { File } from "@/modules/file/types";
 
@@ -63,26 +68,38 @@ export default async function ActionPage({ params }: PageProps<"/acciones/[id]">
   if (!response.success) throw new Error(response.data.message);
 
   const action = response.data;
-  const latestVersion = action.versions[0];
-  const latestState = action.states[0];
 
-  if (!latestVersion || !latestState) notFound();
-
-  if (!isActionStatus(latestState.state)) {
-    throw new Error(`Estado de acción desconocido: ${latestState.state}`);
+  if (!isActionStatus(action.state)) {
+    throw new Error(`Estado de acción desconocido: ${action.state}`);
   }
 
   const currentUserId = Number(user.id);
-  const isResponsible = latestVersion.responsibles.some(
-    (responsible) => responsible.id === currentUserId,
-  );
-  const isEditableState = latestState.state === "abierta" || latestState.state === "rechazada";
+  const responsibleIds = action.responsibles.map((responsible) => responsible.id);
+  const isResponsible = responsibleIds.includes(currentUserId);
+  const isEditableState = action.state === "abierta" || action.state === "rechazada";
 
   const canEdit = isEditableState && (canUpdate || (isResponsible && !canReview));
   const canSubmitAction = canSubmit && isResponsible && isEditableState;
-  const canReviewAction = canReview && latestState.state === "en_revision";
-  const canDeleteAction = canDelete && latestState.state === "abierta";
-  const showModificationHistory = canViewHistory || isResponsible || action.versions.length > 1;
+  const canReviewAction = canReview && action.state === "en_revision";
+  const canDeleteAction = canDelete && action.state === "abierta";
+
+  const [stateHistoryResponse, isInHierarchy] = await Promise.all([
+    getActionStateHistory(actionId),
+    canViewHistory || isResponsible
+      ? Promise.resolve(true)
+      : isInActionResponsibleHierarchy(currentUserId, responsibleIds),
+  ]);
+
+  if (!stateHistoryResponse.success) throw new Error(stateHistoryResponse.data.message);
+
+  const showModificationHistory = canViewHistory || isResponsible || isInHierarchy;
+  const modificationHistoryResponse = showModificationHistory
+    ? await getActionModificationHistory(actionId)
+    : null;
+
+  if (modificationHistoryResponse && !modificationHistoryResponse.success) {
+    throw new Error(modificationHistoryResponse.data.message);
+  }
 
   let files: File[] = [];
 
@@ -116,19 +133,21 @@ export default async function ActionPage({ params }: PageProps<"/acciones/[id]">
           canReview={canReviewAction}
           canSubmit={canSubmitAction}
           files={files}
-          status={latestState.state}
+          status={action.state}
         />
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-6">
           <ActionIntroduction action={action} />
-          <ActionOrigins version={latestVersion} />
+          <ActionOrigins action={action} />
         </div>
         <div className="flex flex-col gap-6">
           <ActionPeople action={action} />
-          <ActionStateHistory states={action.states} />
-          {showModificationHistory && <ActionHistory versions={action.versions} />}
+          <ActionStateHistory states={stateHistoryResponse.data} />
+          {modificationHistoryResponse && (
+            <ActionHistory versions={modificationHistoryResponse.data} />
+          )}
         </div>
       </div>
     </>

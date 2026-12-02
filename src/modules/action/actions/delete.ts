@@ -6,9 +6,8 @@ import { forbidden } from "next/navigation";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import { ActionRuleError } from "@/modules/action/util";
-
-const latestFirst = [{ updatedAt: "desc" as const }, { id: "desc" as const }];
 
 export const deleteAction = async (
   id: number,
@@ -22,7 +21,7 @@ export const deleteAction = async (
           where: { id },
           include: {
             states: {
-              orderBy: latestFirst,
+              orderBy: LATEST_VERSION_ORDER_BY,
               take: 1,
               select: { state: true },
             },
