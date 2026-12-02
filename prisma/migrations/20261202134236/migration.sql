@@ -3,59 +3,6 @@ BEGIN TRY
 BEGIN TRAN;
 
 -- CreateTable
-CREATE TABLE [dbo].[REVISION_OFICIAL] (
-    [id] INT NOT NULL IDENTITY(1,1),
-    [fecha_revision] DATETIME2 NOT NULL,
-    [proceso_id] INT NOT NULL,
-    CONSTRAINT [REVISION_OFICIAL_pkey] PRIMARY KEY CLUSTERED ([id])
-);
-
--- CreateTable
-CREATE TABLE [dbo].[PROCESO] (
-    [id] INT NOT NULL IDENTITY(1,1),
-    [codigo] VARCHAR(50) NOT NULL,
-    [nombre] NVARCHAR(255) NOT NULL,
-    [cantidad_personal] INT NOT NULL,
-    [fecha_revision] DATETIME2 NOT NULL,
-    CONSTRAINT [PROCESO_pkey] PRIMARY KEY CLUSTERED ([id])
-);
-
--- CreateTable
-CREATE TABLE [dbo].[SUBPROCESO] (
-    [id] INT NOT NULL IDENTITY(1,1),
-    [codigo] VARCHAR(50) NOT NULL,
-    [nombre] NVARCHAR(255) NOT NULL,
-    [descripcion] NVARCHAR(max) NOT NULL,
-    CONSTRAINT [SUBPROCESO_pkey] PRIMARY KEY CLUSTERED ([id])
-);
-
--- CreateTable
-CREATE TABLE [dbo].[PELIGRO] (
-    [id] INT NOT NULL IDENTITY(1,1),
-    [codigo] VARCHAR(50) NOT NULL,
-    [nombre] NVARCHAR(255) NOT NULL,
-    [descripcion] NVARCHAR(max) NOT NULL,
-    [tipo_tarea] VARCHAR(255) NOT NULL,
-    [controles_ingenieria] NVARCHAR(max),
-    [comentarios] NVARCHAR(max),
-    CONSTRAINT [PELIGRO_pkey] PRIMARY KEY CLUSTERED ([id])
-);
-
--- CreateTable
-CREATE TABLE [dbo].[RIESGO] (
-    [id] INT NOT NULL IDENTITY(1,1),
-    [codigo] VARCHAR(50) NOT NULL,
-    [fecha_revision] DATETIME2 NOT NULL,
-    [peligro_id] INT NOT NULL,
-    [dano_potencial_id] INT NOT NULL,
-    [consecuencia_id] INT NOT NULL,
-    [frecuencia] TINYINT NOT NULL,
-    [probabilidad] TINYINT NOT NULL,
-    [severidad] TINYINT NOT NULL,
-    CONSTRAINT [RIESGO_pkey] PRIMARY KEY CLUSTERED ([id])
-);
-
--- CreateTable
 CREATE TABLE [dbo].[DANO_POTENCIAL] (
     [id] INT NOT NULL IDENTITY(1,1),
     CONSTRAINT [DANO_POTENCIAL_pkey] PRIMARY KEY CLUSTERED ([id])
@@ -134,16 +81,6 @@ CREATE TABLE [dbo].[MEDIDA] (
     [fecha_implementacion_objetivo] DATETIME2 NOT NULL,
     [fecha_implementacion_real] DATETIME2,
     CONSTRAINT [MEDIDA_pkey] PRIMARY KEY CLUSTERED ([id])
-);
-
--- CreateTable
-CREATE TABLE [dbo].[PROCESO_COMPOSICION] (
-    [id] INT NOT NULL IDENTITY(1,1),
-    [proceso_id] INT NOT NULL,
-    [subproceso_id] INT NOT NULL,
-    [peligro_id] INT,
-    [riesgo_id] INT,
-    CONSTRAINT [PROCESO_COMPOSICION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
@@ -562,27 +499,6 @@ CREATE TABLE [dbo].[_PotentialHarmToQuickObservation] (
 );
 
 -- CreateTable
-CREATE TABLE [dbo].[_PersonalProtectiveEquipmentToRisk] (
-    [A] INT NOT NULL,
-    [B] INT NOT NULL,
-    CONSTRAINT [_PersonalProtectiveEquipmentToRisk_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
-);
-
--- CreateTable
-CREATE TABLE [dbo].[_CorporateSafetyProgramToHazard] (
-    [A] INT NOT NULL,
-    [B] INT NOT NULL,
-    CONSTRAINT [_CorporateSafetyProgramToHazard_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
-);
-
--- CreateTable
-CREATE TABLE [dbo].[_MeasureToRisk] (
-    [A] INT NOT NULL,
-    [B] INT NOT NULL,
-    CONSTRAINT [_MeasureToRisk_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
-);
-
--- CreateTable
 CREATE TABLE [dbo].[_EmployeeToRole] (
     [A] INT NOT NULL,
     [B] INT NOT NULL,
@@ -632,13 +548,6 @@ CREATE TABLE [dbo].[_FileToIncidentVersion] (
 );
 
 -- CreateTable
-CREATE TABLE [dbo].[_FileToHazard] (
-    [A] INT NOT NULL,
-    [B] INT NOT NULL,
-    CONSTRAINT [_FileToHazard_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
-);
-
--- CreateTable
 CREATE TABLE [dbo].[_ActionVersionResponsibles] (
     [A] INT NOT NULL,
     [B] INT NOT NULL,
@@ -674,30 +583,6 @@ CREATE TABLE [dbo].[_ActionStateToFile] (
 );
 
 -- CreateIndex
-CREATE NONCLUSTERED INDEX [REVISION_OFICIAL_proceso_id_idx] ON [dbo].[REVISION_OFICIAL]([proceso_id]);
-
--- CreateIndex
-CREATE NONCLUSTERED INDEX [PROCESO_codigo_fecha_revision_idx] ON [dbo].[PROCESO]([codigo], [fecha_revision]);
-
--- CreateIndex
-CREATE NONCLUSTERED INDEX [SUBPROCESO_codigo_idx] ON [dbo].[SUBPROCESO]([codigo]);
-
--- CreateIndex
-CREATE NONCLUSTERED INDEX [PELIGRO_codigo_idx] ON [dbo].[PELIGRO]([codigo]);
-
--- CreateIndex
-CREATE NONCLUSTERED INDEX [RIESGO_codigo_fecha_revision_idx] ON [dbo].[RIESGO]([codigo], [fecha_revision]);
-
--- CreateIndex
-CREATE NONCLUSTERED INDEX [RIESGO_peligro_id_idx] ON [dbo].[RIESGO]([peligro_id]);
-
--- CreateIndex
-CREATE NONCLUSTERED INDEX [RIESGO_dano_potencial_id_idx] ON [dbo].[RIESGO]([dano_potencial_id]);
-
--- CreateIndex
-CREATE NONCLUSTERED INDEX [RIESGO_consecuencia_id_idx] ON [dbo].[RIESGO]([consecuencia_id]);
-
--- CreateIndex
 CREATE NONCLUSTERED INDEX [DANO_POTENCIAL_VERSION_dano_potencial_id_actualizado_en_id_idx] ON [dbo].[DANO_POTENCIAL_VERSION]([dano_potencial_id], [actualizado_en], [id]);
 
 -- CreateIndex
@@ -720,18 +605,6 @@ CREATE NONCLUSTERED INDEX [PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION_programa_corpo
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION_actualizado_por_id_idx] ON [dbo].[PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION]([actualizado_por_id]);
-
--- CreateIndex
-CREATE NONCLUSTERED INDEX [PROCESO_COMPOSICION_proceso_id_idx] ON [dbo].[PROCESO_COMPOSICION]([proceso_id]);
-
--- CreateIndex
-CREATE NONCLUSTERED INDEX [PROCESO_COMPOSICION_subproceso_id_idx] ON [dbo].[PROCESO_COMPOSICION]([subproceso_id]);
-
--- CreateIndex
-CREATE NONCLUSTERED INDEX [PROCESO_COMPOSICION_peligro_id_idx] ON [dbo].[PROCESO_COMPOSICION]([peligro_id]);
-
--- CreateIndex
-CREATE NONCLUSTERED INDEX [PROCESO_COMPOSICION_riesgo_id_idx] ON [dbo].[PROCESO_COMPOSICION]([riesgo_id]);
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [EMPLEADO_legajo_idx] ON [dbo].[EMPLEADO]([legajo]);
@@ -863,15 +736,6 @@ CREATE NONCLUSTERED INDEX [ACCION_ESTADO_actualizado_por_id_idx] ON [dbo].[ACCIO
 CREATE NONCLUSTERED INDEX [_PotentialHarmToQuickObservation_B_index] ON [dbo].[_PotentialHarmToQuickObservation]([B]);
 
 -- CreateIndex
-CREATE NONCLUSTERED INDEX [_PersonalProtectiveEquipmentToRisk_B_index] ON [dbo].[_PersonalProtectiveEquipmentToRisk]([B]);
-
--- CreateIndex
-CREATE NONCLUSTERED INDEX [_CorporateSafetyProgramToHazard_B_index] ON [dbo].[_CorporateSafetyProgramToHazard]([B]);
-
--- CreateIndex
-CREATE NONCLUSTERED INDEX [_MeasureToRisk_B_index] ON [dbo].[_MeasureToRisk]([B]);
-
--- CreateIndex
 CREATE NONCLUSTERED INDEX [_EmployeeToRole_B_index] ON [dbo].[_EmployeeToRole]([B]);
 
 -- CreateIndex
@@ -893,9 +757,6 @@ CREATE NONCLUSTERED INDEX [_IncidentVersionWitnessExternalPeople_B_index] ON [db
 CREATE NONCLUSTERED INDEX [_FileToIncidentVersion_B_index] ON [dbo].[_FileToIncidentVersion]([B]);
 
 -- CreateIndex
-CREATE NONCLUSTERED INDEX [_FileToHazard_B_index] ON [dbo].[_FileToHazard]([B]);
-
--- CreateIndex
 CREATE NONCLUSTERED INDEX [_ActionVersionResponsibles_B_index] ON [dbo].[_ActionVersionResponsibles]([B]);
 
 -- CreateIndex
@@ -909,18 +770,6 @@ CREATE NONCLUSTERED INDEX [_ActionVersionToFile_B_index] ON [dbo].[_ActionVersio
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [_ActionStateToFile_B_index] ON [dbo].[_ActionStateToFile]([B]);
-
--- AddForeignKey
-ALTER TABLE [dbo].[REVISION_OFICIAL] ADD CONSTRAINT [REVISION_OFICIAL_proceso_id_fkey] FOREIGN KEY ([proceso_id]) REFERENCES [dbo].[PROCESO]([id]) ON DELETE NO ACTION ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE [dbo].[RIESGO] ADD CONSTRAINT [RIESGO_peligro_id_fkey] FOREIGN KEY ([peligro_id]) REFERENCES [dbo].[PELIGRO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
-
--- AddForeignKey
-ALTER TABLE [dbo].[RIESGO] ADD CONSTRAINT [RIESGO_dano_potencial_id_fkey] FOREIGN KEY ([dano_potencial_id]) REFERENCES [dbo].[DANO_POTENCIAL]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
-
--- AddForeignKey
-ALTER TABLE [dbo].[RIESGO] ADD CONSTRAINT [RIESGO_consecuencia_id_fkey] FOREIGN KEY ([consecuencia_id]) REFERENCES [dbo].[CONSECUENCIA_LESION]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
 ALTER TABLE [dbo].[DANO_POTENCIAL_VERSION] ADD CONSTRAINT [DANO_POTENCIAL_VERSION_dano_potencial_id_fkey] FOREIGN KEY ([dano_potencial_id]) REFERENCES [dbo].[DANO_POTENCIAL]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
@@ -945,18 +794,6 @@ ALTER TABLE [dbo].[PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION] ADD CONSTRAINT [PROGR
 
 -- AddForeignKey
 ALTER TABLE [dbo].[PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION] ADD CONSTRAINT [PROGRAMA_CORPORATIVO_SEGURIDAD_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
-
--- AddForeignKey
-ALTER TABLE [dbo].[PROCESO_COMPOSICION] ADD CONSTRAINT [PROCESO_COMPOSICION_proceso_id_fkey] FOREIGN KEY ([proceso_id]) REFERENCES [dbo].[PROCESO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
-
--- AddForeignKey
-ALTER TABLE [dbo].[PROCESO_COMPOSICION] ADD CONSTRAINT [PROCESO_COMPOSICION_subproceso_id_fkey] FOREIGN KEY ([subproceso_id]) REFERENCES [dbo].[SUBPROCESO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
-
--- AddForeignKey
-ALTER TABLE [dbo].[PROCESO_COMPOSICION] ADD CONSTRAINT [PROCESO_COMPOSICION_peligro_id_fkey] FOREIGN KEY ([peligro_id]) REFERENCES [dbo].[PELIGRO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
-
--- AddForeignKey
-ALTER TABLE [dbo].[PROCESO_COMPOSICION] ADD CONSTRAINT [PROCESO_COMPOSICION_riesgo_id_fkey] FOREIGN KEY ([riesgo_id]) REFERENCES [dbo].[RIESGO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
 ALTER TABLE [dbo].[EMPLEADO] ADD CONSTRAINT [EMPLEADO_supervisor_id_fkey] FOREIGN KEY ([supervisor_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
@@ -1121,24 +958,6 @@ ALTER TABLE [dbo].[_PotentialHarmToQuickObservation] ADD CONSTRAINT [_PotentialH
 ALTER TABLE [dbo].[_PotentialHarmToQuickObservation] ADD CONSTRAINT [_PotentialHarmToQuickObservation_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[OBSERVACION_RAPIDA]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE [dbo].[_PersonalProtectiveEquipmentToRisk] ADD CONSTRAINT [_PersonalProtectiveEquipmentToRisk_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[ELEMENTO_PROTECCION_PERSONAL]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE [dbo].[_PersonalProtectiveEquipmentToRisk] ADD CONSTRAINT [_PersonalProtectiveEquipmentToRisk_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[RIESGO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE [dbo].[_CorporateSafetyProgramToHazard] ADD CONSTRAINT [_CorporateSafetyProgramToHazard_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[PROGRAMA_CORPORATIVO_SEGURIDAD]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE [dbo].[_CorporateSafetyProgramToHazard] ADD CONSTRAINT [_CorporateSafetyProgramToHazard_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[PELIGRO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE [dbo].[_MeasureToRisk] ADD CONSTRAINT [_MeasureToRisk_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[MEDIDA]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE [dbo].[_MeasureToRisk] ADD CONSTRAINT [_MeasureToRisk_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[RIESGO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE [dbo].[_EmployeeToRole] ADD CONSTRAINT [_EmployeeToRole_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -1179,12 +998,6 @@ ALTER TABLE [dbo].[_FileToIncidentVersion] ADD CONSTRAINT [_FileToIncidentVersio
 
 -- AddForeignKey
 ALTER TABLE [dbo].[_FileToIncidentVersion] ADD CONSTRAINT [_FileToIncidentVersion_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[INCIDENTE_VERSION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE [dbo].[_FileToHazard] ADD CONSTRAINT [_FileToHazard_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[ARCHIVO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE [dbo].[_FileToHazard] ADD CONSTRAINT [_FileToHazard_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[PELIGRO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE [dbo].[_ActionVersionResponsibles] ADD CONSTRAINT [_ActionVersionResponsibles_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[ACCION_VERSION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
