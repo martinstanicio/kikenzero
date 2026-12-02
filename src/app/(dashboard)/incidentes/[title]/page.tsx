@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { forbidden, redirect } from "next/navigation";
 
+import { ActionRelatedActions } from "@/components/action/action-related-actions";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { IncidentActions } from "@/components/incident/incident-actions";
 import { IncidentDetails } from "@/components/incident/incident-details";
@@ -86,6 +87,11 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
           {canViewHistory && <IncidentHistory versions={versions} />}
         </div>
         <IncidentDetails className="lg:col-span-2" incident={incident} />
+        <ActionRelatedActions
+          canCreateForSource={incident.active}
+          createHref={`/acciones/nueva?incidentId=${incident.id}`}
+          incidentId={incident.id}
+        />
       </div>
     </div>
   );
