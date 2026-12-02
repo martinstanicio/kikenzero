@@ -10,4 +10,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Always leave a blank line before return statements, unless the return statement is the only statement in the block.
 
-Always run `npm run lint` and `npm run format` after making changes to the codebase, until there are no errors or warnings. Also run `npm run prisma:validate` and `npm run prisma:format` if you make changes to the Prisma schema.
+Always run `npm run check` after making changes to the codebase, until there are no errors or warnings. Also run `npm run prisma:validate` and `npm run prisma:format` if you make changes to the Prisma schema.
