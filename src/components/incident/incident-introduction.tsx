@@ -54,7 +54,7 @@ export function IncidentIntroduction({ incident, ...props }: IncidentIntroductio
   return (
     <Card {...props}>
       <CardHeader>
-        <CardTitle className="tracking-tight">{incident.title}</CardTitle>
+        <CardTitle className="tracking-tight">{incident.code}</CardTitle>
 
         <CardAction className="flex flex-wrap gap-1">
           {!incident.active && <Badge variant="destructive">Desactivado</Badge>}

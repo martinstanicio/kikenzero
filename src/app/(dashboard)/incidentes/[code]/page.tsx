@@ -17,29 +17,29 @@ import { getIncident } from "@/modules/incident/actions/read";
 
 export async function generateMetadata({
   params,
-}: PageProps<"/incidentes/[title]">): Promise<Metadata> {
+}: PageProps<"/incidentes/[code]">): Promise<Metadata> {
   if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
 
-  const { title } = await params;
+  const { code } = await params;
 
   return {
-    title: `Incidente ${title}`,
-    description: `Detalle del incidente ${title}`,
+    title: `Incidente ${code}`,
+    description: `Detalle del incidente ${code}`,
   };
 }
 
-export default async function IncidentPage({ params }: PageProps<"/incidentes/[title]">) {
+export default async function IncidentPage({ params }: PageProps<"/incidentes/[code]">) {
   if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
 
-  const { title } = await params;
-  const response = await getIncident(title);
+  const { code } = await params;
+  const response = await getIncident(code);
 
   if (!response.success) throw new Error(response.data.message);
 
   const incident = response.data;
 
-  if (incident.title !== title) {
-    redirect(`/incidentes/${incident.title}`);
+  if (incident.code !== code) {
+    redirect(`/incidentes/${incident.code}`);
   }
 
   const [canUpdate, canDeactivate, canReactivate, canViewHistory] = await Promise.all([
@@ -57,7 +57,7 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
 
   return (
     <>
-      <BreadcrumbTitle title={incident.title} />
+      <BreadcrumbTitle title={incident.code} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Button
           className="w-full sm:w-auto"
@@ -75,8 +75,8 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
           canDeactivate={canDeactivate}
           canReactivate={canReactivate}
           canUpdate={canUpdate}
+          incidentCode={incident.code}
           incidentId={incident.id}
-          incidentTitle={incident.title}
         />
       </div>
 

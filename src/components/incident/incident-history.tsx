@@ -105,7 +105,7 @@ function getFieldChanges(
   version: IncidentVersion,
 ): FieldChange[] {
   const pairs: { label: string; from: string; to: string }[] = [
-    { label: "Título", from: previousVersion.title, to: version.title },
+    { label: "Código", from: previousVersion.code, to: version.code },
     {
       label: "Tipo",
       from: INCIDENT_TYPE_LABELS[previousVersion.type] ?? previousVersion.type,
@@ -327,7 +327,7 @@ export function IncidentHistory({ versions, ...props }: IncidentHistoryProps) {
                       {event.kind === "create" && (
                         <div className="flex flex-col gap-1">
                           <p>
-                            Título: <span className="text-foreground">{version.title}</span>
+                            Código: <span className="text-foreground">{version.code}</span>
                           </p>
                           <p>
                             Tipo:{" "}

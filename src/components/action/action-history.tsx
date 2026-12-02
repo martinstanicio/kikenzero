@@ -64,7 +64,7 @@ function formatNames(items: string[]): string {
 }
 
 function getIncidentLabels(version: ActionVersion): string[] {
-  return version.incidents.map((incident) => incident.title);
+  return version.incidents.map((incident) => incident.code);
 }
 
 function getFieldChanges(previousVersion: ActionVersion, version: ActionVersion): FieldChange[] {

@@ -21,7 +21,7 @@ export function toActionOriginIncidents(
     return [
       {
         id: incident.id,
-        title: latestVersion.title,
+        code: latestVersion.code,
         description: latestVersion.description,
         active: latestVersion.active,
         involvedEmployees: latestVersion.involvedEmployees,

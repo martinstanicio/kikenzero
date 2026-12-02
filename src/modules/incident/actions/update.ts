@@ -10,7 +10,7 @@ import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import { type Incident, type IncidentForm, incidentFormSchema } from "@/modules/incident/types";
-import { generateTitle, hasIncidentChanges, toIncident } from "@/modules/incident/util";
+import { generateCode, hasIncidentChanges, toIncident } from "@/modules/incident/util";
 
 export const updateIncident = async (
   id: number,
@@ -22,8 +22,8 @@ export const updateIncident = async (
     const user = await getCurrentUser();
     const validated = incidentFormSchema.parse(data);
     let hasChanges = false;
-    let previousTitle = "";
-    let nextTitle = "";
+    let previousCode = "";
+    let nextCode = "";
 
     const result = await prisma.$transaction(async (tx): Promise<ActionResponse<Incident>> => {
       const incident = await tx.incident.findUnique({
@@ -73,15 +73,15 @@ export const updateIncident = async (
         };
       }
 
-      previousTitle = latestVersion.title;
+      previousCode = latestVersion.code;
 
-      const titleInputsChanged =
+      const codeInputsChanged =
         latestVersion.incidentDateTime.toISOString().slice(0, 10) !==
           validated.incidentDateTime.toISOString().slice(0, 10) ||
         latestVersion.severityId !== validated.severityId ||
         latestVersion.type !== validated.type;
 
-      nextTitle = titleInputsChanged ? await generateTitle(validated, id) : latestVersion.title;
+      nextCode = codeInputsChanged ? await generateCode(validated, id) : latestVersion.code;
 
       const {
         involvedEmployeesIds,
@@ -99,7 +99,7 @@ export const updateIncident = async (
           incidentId: id,
           ...incidentData,
           area: area?.trim() || null,
-          title: nextTitle,
+          code: nextCode,
           active: true,
           updatedAt: new Date(),
           updatedBy: Number(user.id),
@@ -137,9 +137,9 @@ export const updateIncident = async (
     if (hasChanges) {
       revalidatePath("/incidentes");
       revalidatePath("/");
-      revalidatePath(`/incidentes/${previousTitle}`);
-      if (nextTitle !== previousTitle) {
-        revalidatePath(`/incidentes/${nextTitle}`);
+      revalidatePath(`/incidentes/${previousCode}`);
+      if (nextCode !== previousCode) {
+        revalidatePath(`/incidentes/${nextCode}`);
       }
     }
 

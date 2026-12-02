@@ -29,7 +29,7 @@ export type IncidentActionsProps = React.ComponentProps<"div"> & {
   canReactivate: boolean;
   canUpdate: boolean;
   incidentId: number;
-  incidentTitle: string;
+  incidentCode: string;
 };
 
 export function IncidentActions({
@@ -38,7 +38,7 @@ export function IncidentActions({
   canReactivate,
   canUpdate,
   incidentId,
-  incidentTitle,
+  incidentCode,
   className,
   ...props
 }: IncidentActionsProps) {
@@ -105,7 +105,7 @@ export function IncidentActions({
       {showUpdateAction && (
         <Button
           nativeButton={false}
-          render={<Link href={`/incidentes/${incidentTitle}/editar`} />}
+          render={<Link href={`/incidentes/${incidentCode}/editar`} />}
           size="sm"
           variant="outline"
         >

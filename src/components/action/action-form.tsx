@@ -224,7 +224,7 @@ export function ActionForm({
                     <FieldLabel htmlFor="action-incidents">Incidentes activos</FieldLabel>
                     <MultiCombobox
                       disabled={isSubmitting}
-                      getLabel={(incident) => incident.title}
+                      getLabel={(incident) => incident.code}
                       getSearchText={(incident) => incident.description}
                       items={availableIncidents}
                       onChange={(values) => setField("incidentIds", values)}

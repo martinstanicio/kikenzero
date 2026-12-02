@@ -275,7 +275,7 @@ model Incident {
 model IncidentVersion {
   id                   Int      @id @default(autoincrement())
   incidentId           Int      @map("incidente_id")
-  title                String   @map("titulo") @db.VarChar(50)
+  code                 String   @map("codigo") @db.VarChar(50)
   type                 String   @map("tipo") @db.Char(1)
   description          String   @map("descripcion") @db.NVarChar(Max)
   incidentDateTime     DateTime @map("fecha_hora_incidente")
@@ -323,7 +323,7 @@ model IncidentVersion {
   attachments            File[]
 
   @@index([incidentId, updatedAt, id])
-  @@index([title])
+  @@index([code])
   @@index([updatedBy])
   @@map("INCIDENTE_VERSION")
 }

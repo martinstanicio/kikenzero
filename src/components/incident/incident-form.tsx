@@ -263,7 +263,7 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
       }
 
       toast.success("Incidente registrado exitosamente.");
-      router.push(`/incidentes/${response.data.title}`);
+      router.push(`/incidentes/${response.data.code}`);
       router.refresh();
     } catch {
       toast.error("Error inesperado al crear el incidente.");
@@ -288,7 +288,7 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
 
       toast.success("Incidente actualizado exitosamente.");
       setConfirmDialogOpen(false);
-      router.push(`/incidentes/${response.data.title}`);
+      router.push(`/incidentes/${response.data.code}`);
       router.refresh();
     } catch {
       toast.error("Error inesperado al actualizar el incidente.");
@@ -840,7 +840,7 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
         <Button
           disabled={isSubmitting}
           nativeButton={false}
-          render={<Link href={incident ? `/incidentes/${incident.title}` : "/incidentes"} />}
+          render={<Link href={incident ? `/incidentes/${incident.code}` : "/incidentes"} />}
           variant="outline"
         >
           Cancelar

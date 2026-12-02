@@ -186,7 +186,7 @@ CREATE TABLE [dbo].[INCIDENTE] (
 CREATE TABLE [dbo].[INCIDENTE_VERSION] (
     [id] INT NOT NULL IDENTITY(1,1),
     [incidente_id] INT NOT NULL,
-    [titulo] VARCHAR(50) NOT NULL,
+    [codigo] VARCHAR(50) NOT NULL,
     [tipo] CHAR(1) NOT NULL,
     [descripcion] NVARCHAR(max) NOT NULL,
     [fecha_hora_incidente] DATETIME2 NOT NULL,
@@ -628,7 +628,7 @@ CREATE NONCLUSTERED INDEX [ROL_PERMISO_permiso_modulo_permiso_accion_idx] ON [db
 CREATE NONCLUSTERED INDEX [INCIDENTE_VERSION_incidente_id_actualizado_en_id_idx] ON [dbo].[INCIDENTE_VERSION]([incidente_id], [actualizado_en], [id]);
 
 -- CreateIndex
-CREATE NONCLUSTERED INDEX [INCIDENTE_VERSION_titulo_idx] ON [dbo].[INCIDENTE_VERSION]([titulo]);
+CREATE NONCLUSTERED INDEX [INCIDENTE_VERSION_codigo_idx] ON [dbo].[INCIDENTE_VERSION]([codigo]);
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [INCIDENTE_VERSION_actualizado_por_id_idx] ON [dbo].[INCIDENTE_VERSION]([actualizado_por_id]);

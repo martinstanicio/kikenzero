@@ -64,14 +64,14 @@ export function SeverityCard({ className, severity, ...props }: SeverityCardProp
             <TooltipTrigger>
               <Button
                 nativeButton={false}
-                render={<Link href={`/incidentes/${latestIncident.title}`} />}
+                render={<Link href={`/incidentes/${latestIncident.code}`} />}
                 size="icon-sm"
                 variant={severity.color as React.ComponentProps<typeof Button>["variant"]}
               >
                 <IconFall />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Ver incidente {latestIncident.title}</TooltipContent>
+            <TooltipContent>Ver incidente {latestIncident.code}</TooltipContent>
           </Tooltip>
         </CardFooter>
       )}

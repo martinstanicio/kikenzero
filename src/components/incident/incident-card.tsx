@@ -26,7 +26,7 @@ export function IncidentCard({ incident, ...props }: IncidentCardProps) {
   return (
     <Card {...props}>
       <CardHeader>
-        <CardTitle className="truncate">{incident.title}</CardTitle>
+        <CardTitle className="truncate">{incident.code}</CardTitle>
         {incident.severity && (
           <CardAction>
             <Tooltip>
@@ -103,7 +103,7 @@ export function IncidentCard({ incident, ...props }: IncidentCardProps) {
         <Button
           className="w-full"
           nativeButton={false}
-          render={<Link href={`/incidentes/${incident.title}`} />}
+          render={<Link href={`/incidentes/${incident.code}`} />}
           variant="secondary"
         >
           <span>Ver detalle</span>

@@ -1018,7 +1018,7 @@ async function main() {
     // --- 5 D1 / D2 / LTC ---
     // 1. LTC - Enero
     {
-      title: "26.01.14_TBAR(LTC)T",
+      code: "26.01.14_TBAR(LTC)T",
       type: "T",
       description:
         "Operario resbaló del estribo de ascenso del autoelevador sufriendo fractura en tobillo con tiempo perdido.",
@@ -1053,7 +1053,7 @@ async function main() {
     },
     // 2. D1 - Febrero
     {
-      title: "26.02.18_TBAR(D1)T",
+      code: "26.02.18_TBAR(D1)T",
       type: "T",
       description:
         "Dedo índice atrapado por cortina móvil de protección con fisura ósea y un día de reposo laboral.",
@@ -1088,7 +1088,7 @@ async function main() {
     },
     // 3. D2 - Mayo
     {
-      title: "26.05.12_TBAR(D2)T",
+      code: "26.05.12_TBAR(D2)T",
       type: "T",
       description:
         "Contenedor apilado cedió golpeando la extremidad inferior del técnico durante traslado, causando múltiples días perdidos.",
@@ -1123,7 +1123,7 @@ async function main() {
     },
     // 4. LTC - Agosto
     {
-      title: "26.08.20_TBAR(LTC)T",
+      code: "26.08.20_TBAR(LTC)T",
       type: "T",
       description:
         "Cable trifásico con aislación dañada generó descarga al contacto con la pinza, provocando derivación médica y baja laboral.",
@@ -1158,7 +1158,7 @@ async function main() {
     },
     // 5. D1 - Octubre
     {
-      title: "26.10.14_TBAR(D1)E",
+      code: "26.10.14_TBAR(D1)E",
       type: "E",
       description:
         "Esfuerzo repentino por desbalance de matriz de inyectora requirió reposo médico de 24 horas.",
@@ -1195,7 +1195,7 @@ async function main() {
     // --- 32 PRIMEROS AUXILIOS (FA) ---
     // 6. Enero
     {
-      title: "26.01.08_TBAR(FA)T",
+      code: "26.01.08_TBAR(FA)T",
       type: "T",
       description:
         "Operario sufrió corte menor en dedo pulgar izquierdo al retirar pieza estampada.",
@@ -1230,7 +1230,7 @@ async function main() {
     },
     // 7. Enero
     {
-      title: "26.01.20_TBAR(FA)T",
+      code: "26.01.20_TBAR(FA)T",
       type: "T",
       description:
         "Chispa de soldadora penetró abertura de guante de cuero provocando quemadura de primer grado.",
@@ -1265,7 +1265,7 @@ async function main() {
     },
     // 8. Enero
     {
-      title: "26.01.29_TBAR(FA)T",
+      code: "26.01.29_TBAR(FA)T",
       type: "T",
       description: "Contusión leve al girar el manipulador de piezas sin espacio de guarda.",
       incidentDateTime: new Date("2026-01-29T11:20:00.000Z"),
@@ -1299,7 +1299,7 @@ async function main() {
     },
     // 9. Febrero
     {
-      title: "26.02.04_TBAR(FA)T",
+      code: "26.02.04_TBAR(FA)T",
       type: "T",
       description:
         "Operario aprisionó falange distal con mordaza de pinza neumática durante ajuste.",
@@ -1334,7 +1334,7 @@ async function main() {
     },
     // 10. Febrero
     {
-      title: "26.02.23_TBAR(FA)T",
+      code: "26.02.23_TBAR(FA)T",
       type: "T",
       description: "Torsión de tobillo derecho al descender peldaño en línea de montaje.",
       incidentDateTime: new Date("2026-02-23T08:50:00.000Z"),
@@ -1368,7 +1368,7 @@ async function main() {
     },
     // 11. Marzo
     {
-      title: "26.03.03_TBAR(FA)T",
+      code: "26.03.03_TBAR(FA)T",
       type: "T",
       description:
         "Ingreso de polvo residual a través de la ventilación lateral de los anteojos de seguridad.",
@@ -1403,7 +1403,7 @@ async function main() {
     },
     // 12. Marzo
     {
-      title: "26.03.16_TBAR(FA)T",
+      code: "26.03.16_TBAR(FA)T",
       type: "T",
       description:
         "Carro de abastecimiento rozó la pierna del operario al doblar en esquina ciega.",
@@ -1438,7 +1438,7 @@ async function main() {
     },
     // 13. Marzo
     {
-      title: "26.03.28_TBAR(FA)T",
+      code: "26.03.28_TBAR(FA)T",
       type: "T",
       description:
         "Borde afilado de zuncho plástico cortó la palma de la mano al abrir paquete de insumos.",
@@ -1473,7 +1473,7 @@ async function main() {
     },
     // 14. Abril
     {
-      title: "26.04.08_TBAR(FA)T",
+      code: "26.04.08_TBAR(FA)T",
       type: "T",
       description:
         "Llave fija de 13mm cayó desde banco elevado impactando el empeine cubierto por calzado de seguridad.",
@@ -1508,7 +1508,7 @@ async function main() {
     },
     // 15. Abril
     {
-      title: "26.04.21_TBAR(FA)T",
+      code: "26.04.21_TBAR(FA)T",
       type: "T",
       description:
         "Raspón en codo derecho al girar bruscamente en pasillo estrecho de almacenamiento.",
@@ -1543,7 +1543,7 @@ async function main() {
     },
     // 16. Mayo
     {
-      title: "26.05.04_TBAR(FA)T",
+      code: "26.05.04_TBAR(FA)T",
       type: "T",
       description:
         "Contacto accidental del antebrazo con tramo no aislado de caño de vapor en prensa de conformado.",
@@ -1578,7 +1578,7 @@ async function main() {
     },
     // 17. Mayo
     {
-      title: "26.05.22_TBAR(FA)T",
+      code: "26.05.22_TBAR(FA)T",
       type: "T",
       description:
         "Manguera enrollada deficientemente provocó tropiezo con contusión leve en rodilla.",
@@ -1613,7 +1613,7 @@ async function main() {
     },
     // 18. Junio
     {
-      title: "26.06.03_TBAR(FA)T",
+      code: "26.06.03_TBAR(FA)T",
       type: "T",
       description:
         "Retorno violento de cupla rápida atrapó la punta del guante pellizcando la piel.",
@@ -1648,7 +1648,7 @@ async function main() {
     },
     // 19. Junio
     {
-      title: "26.06.15_TBAR(FA)T",
+      code: "26.06.15_TBAR(FA)T",
       type: "T",
       description: "Cúter de seguridad rozó el dedo pulgar al rasgar cinta de embalaje.",
       incidentDateTime: new Date("2026-06-15T08:20:00.000Z"),
@@ -1682,7 +1682,7 @@ async function main() {
     },
     // 20. Junio
     {
-      title: "26.06.26_TBAR(FA)E",
+      code: "26.06.26_TBAR(FA)E",
       type: "E",
       description:
         "Torquímetro angular neumático generó fuerza de reacción en la muñeca al alcanzar torque máximo.",
@@ -1717,7 +1717,7 @@ async function main() {
     },
     // 21. Julio
     {
-      title: "26.07.02_TBAR(FA)T",
+      code: "26.07.02_TBAR(FA)T",
       type: "T",
       description:
         "Rebote de viruta plástica al utilizar pistola de aire a alta presión sin pantalla de protección.",
@@ -1752,7 +1752,7 @@ async function main() {
     },
     // 22. Julio
     {
-      title: "26.07.14_TBAR(FA)T",
+      code: "26.07.14_TBAR(FA)T",
       type: "T",
       description:
         "Fricción de antebrazo con banda transportadora de rodillos en movimiento al acomodar caja.",
@@ -1787,7 +1787,7 @@ async function main() {
     },
     // 23. Julio
     {
-      title: "26.07.27_TBAR(FA)T",
+      code: "26.07.27_TBAR(FA)T",
       type: "T",
       description:
         "La rueda trasera de la zorra manual impactó el talón protegido por zapato de seguridad.",
@@ -1822,7 +1822,7 @@ async function main() {
     },
     // 24. Agosto
     {
-      title: "26.08.04_TBAR(FA)T",
+      code: "26.08.04_TBAR(FA)T",
       type: "T",
       description: "Roce con arista viva en canal de enfriamiento del molde de inyección.",
       incidentDateTime: new Date("2026-08-04T09:25:00.000Z"),
@@ -1856,7 +1856,7 @@ async function main() {
     },
     // 25. Agosto
     {
-      title: "26.08.17_TBAR(FA)T",
+      code: "26.08.17_TBAR(FA)T",
       type: "T",
       description:
         "Mordaza caliente de selladora plástica rozó el dedo índice del operario al acomodar bolsa.",
@@ -1891,7 +1891,7 @@ async function main() {
     },
     // 26. Agosto
     {
-      title: "26.08.28_TBAR(FA)T",
+      code: "26.08.28_TBAR(FA)T",
       type: "T",
       description:
         "Tabique de madera de pallet de recambio aprisionó el dedo contra el marco de apoyo.",
@@ -1926,7 +1926,7 @@ async function main() {
     },
     // 27. Septiembre
     {
-      title: "26.09.02_TBAR(FA)T",
+      code: "26.09.02_TBAR(FA)T",
       type: "T",
       description:
         "Operario sujetó pieza recién expulsada sin esperar tiempo reglamentario de enfriamiento.",
@@ -1961,7 +1961,7 @@ async function main() {
     },
     // 28. Septiembre
     {
-      title: "26.09.15_TBAR(FA)T",
+      code: "26.09.15_TBAR(FA)T",
       type: "T",
       description:
         "Punta de fleje metálico desgastado rozó la muñeca del operario al desarmar lote.",
@@ -1996,7 +1996,7 @@ async function main() {
     },
     // 29. Septiembre
     {
-      title: "26.09.29_TBAR(FA)T",
+      code: "26.09.29_TBAR(FA)T",
       type: "T",
       description:
         "Tornillo M12 cayó desde pasarela técnica superior rebotando en el casco de seguridad.",
@@ -2031,7 +2031,7 @@ async function main() {
     },
     // 30. Octubre
     {
-      title: "26.10.05_TBAR(FA)E",
+      code: "26.10.05_TBAR(FA)E",
       type: "E",
       description: "Tensión en músculo deltoides al posicionar cableado de techo en carrocería.",
       incidentDateTime: new Date("2026-10-05T11:00:00.000Z"),
@@ -2065,7 +2065,7 @@ async function main() {
     },
     // 31. Octubre
     {
-      title: "26.10.18_TBAR(FA)T",
+      code: "26.10.18_TBAR(FA)T",
       type: "T",
       description: "Deslizamiento accidental de filo de navaja sobre dedo meñique.",
       incidentDateTime: new Date("2026-10-18T15:40:00.000Z"),
@@ -2099,7 +2099,7 @@ async function main() {
     },
     // 32. Octubre
     {
-      title: "26.10.30_TBAR(FA)T",
+      code: "26.10.30_TBAR(FA)T",
       type: "T",
       description: "Operario golpeó la pierna contra soporte sobresaliente de banco de trabajo.",
       incidentDateTime: new Date("2026-10-30T10:15:00.000Z"),
@@ -2133,7 +2133,7 @@ async function main() {
     },
     // 33. Noviembre
     {
-      title: "26.11.04_TBAR(FA)T",
+      code: "26.11.04_TBAR(FA)T",
       type: "T",
       description: "Gotas de fluido de corte salieron despedidas por boquilla desalineada.",
       incidentDateTime: new Date("2026-11-04T09:00:00.000Z"),
@@ -2167,7 +2167,7 @@ async function main() {
     },
     // 34. Noviembre
     {
-      title: "26.11.13_TBAR(FA)T",
+      code: "26.11.13_TBAR(FA)T",
       type: "T",
       description:
         "Brazo soporte de chapa se desprendió del encastre golpeando el calzado de seguridad.",
@@ -2202,7 +2202,7 @@ async function main() {
     },
     // 35. Noviembre
     {
-      title: "26.09.27_TBAR(FA)E",
+      code: "26.09.27_TBAR(FA)E",
       type: "E",
       description: "Molestia en trapecio al girar armazón metálico de asiento sin ayuda.",
       incidentDateTime: new Date("2026-09-27T16:45:00.000Z"),
@@ -2236,7 +2236,7 @@ async function main() {
     },
     // 36. Diciembre
     {
-      title: "26.11.07_TBAR(FA)T",
+      code: "26.11.07_TBAR(FA)T",
       type: "T",
       description:
         "Borde de manga de camisa enganchó brevemente en rodillo guía sin causar lesión en piel.",
@@ -2271,7 +2271,7 @@ async function main() {
     },
     // 37. Diciembre
     {
-      title: "26.11.08_TBAR(FA)T",
+      code: "26.11.08_TBAR(FA)T",
       type: "T",
       description: "Tapa batiente de tolva de alimentación cayó golpeando el hombro del operario.",
       incidentDateTime: new Date("2026-11-08T14:50:00.000Z"),
@@ -2307,7 +2307,7 @@ async function main() {
     // --- 24 CASI ACCIDENTES (NM) ---
     // 38. Enero
     {
-      title: "26.01.25_TBAR(NM)T",
+      code: "26.01.25_TBAR(NM)T",
       type: "T",
       description:
         "Cuchilla de autoelevador rozó protección de columna metálica en maniobra de marcha atrás.",
@@ -2342,7 +2342,7 @@ async function main() {
     },
     // 39. Febrero
     {
-      title: "26.02.11_TBAR(NM)T",
+      code: "26.02.11_TBAR(NM)T",
       type: "T",
       description:
         "Manguera hidráulica se desacopló liberando fluido a presión sin impacto en personal.",
@@ -2377,7 +2377,7 @@ async function main() {
     },
     // 40. Febrero
     {
-      title: "26.02.27_TBAR(NM)T",
+      code: "26.02.27_TBAR(NM)T",
       type: "T",
       description:
         "Pallet de plástico resbaló del rack de altura cayendo sobre pasillo delimitado sin operarios presentes.",
@@ -2412,7 +2412,7 @@ async function main() {
     },
     // 41. Marzo
     {
-      title: "26.03.09_TBAR(NM)T",
+      code: "26.03.09_TBAR(NM)T",
       type: "T",
       description: "Chispas volaron fuera de cabina cayendo en contenedor plástico sin ignición.",
       incidentDateTime: new Date("2026-03-09T08:15:00.000Z"),
@@ -2446,7 +2446,7 @@ async function main() {
     },
     // 42. Marzo
     {
-      title: "26.03.22_TBAR(NM)T",
+      code: "26.03.22_TBAR(NM)T",
       type: "T",
       description:
         "Robot avanzó 20 cm antes de pulsar parada de emergencia sin personas en el radio de giro.",
@@ -2481,7 +2481,7 @@ async function main() {
     },
     // 43. Abril
     {
-      title: "26.04.02_TBAR(NM)T",
+      code: "26.04.02_TBAR(NM)T",
       type: "T",
       description:
         "Carro autónomo no detuvo la marcha en punto marcado chocando suavemente contra paragolpes de goma.",
@@ -2516,7 +2516,7 @@ async function main() {
     },
     // 44. Abril
     {
-      title: "26.04.14_TBAR(NM)T",
+      code: "26.04.14_TBAR(NM)T",
       type: "T",
       description:
         "Fuga en bidón de adhesivo termofusible contenida dentro de la bandeja de retención.",
@@ -2551,7 +2551,7 @@ async function main() {
     },
     // 45. Abril
     {
-      title: "26.04.27_TBAR(NM)T",
+      code: "26.04.27_TBAR(NM)T",
       type: "T",
       description: "Traba de seguridad de gancho de puente grúa cedió sin carga suspendida.",
       incidentDateTime: new Date("2026-04-27T16:00:00.000Z"),
@@ -2585,7 +2585,7 @@ async function main() {
     },
     // 46. Mayo
     {
-      title: "26.05.10_TBAR(NM)T",
+      code: "26.05.10_TBAR(NM)T",
       type: "T",
       description:
         "Caída brusca de presión provocó el bloqueo preventivo automático de las pinzas de amarre.",
@@ -2620,7 +2620,7 @@ async function main() {
     },
     // 47. Mayo
     {
-      title: "26.05.28_TBAR(NM)T",
+      code: "26.05.28_TBAR(NM)T",
       type: "T",
       description:
         "Pérdida momentánea de tracción de rueda directriz por condensación de aire acondicionado en el piso.",
@@ -2655,7 +2655,7 @@ async function main() {
     },
     // 48. Junio
     {
-      title: "26.06.09_TBAR(NM)T",
+      code: "26.06.09_TBAR(NM)T",
       type: "T",
       description:
         "Micro de seguridad con resorte trabado no envió señal de paro inmediato al abrir puerta de servicio.",
@@ -2690,7 +2690,7 @@ async function main() {
     },
     // 49. Junio
     {
-      title: "26.06.21_TBAR(NM)T",
+      code: "26.06.21_TBAR(NM)T",
       type: "T",
       description: "Interrupción de energía generó parada súbita sin caída de piezas suspendidas.",
       incidentDateTime: new Date("2026-06-21T15:20:00.000Z"),
@@ -2724,7 +2724,7 @@ async function main() {
     },
     // 50. Julio
     {
-      title: "26.07.08_TBAR(NM)T",
+      code: "26.07.08_TBAR(NM)T",
       type: "T",
       description:
         "Herramienta atada a equilibrador soltó el mosquetón cayendo sobre red de contención.",
@@ -2759,7 +2759,7 @@ async function main() {
     },
     // 51. Julio
     {
-      title: "26.07.20_TBAR(NM)T",
+      code: "26.07.20_TBAR(NM)T",
       type: "T",
       description: "Sensado falso de pieza provocó ciclo en vacío de manipulador neumático.",
       incidentDateTime: new Date("2026-07-20T12:15:00.000Z"),
@@ -2793,7 +2793,7 @@ async function main() {
     },
     // 52. Agosto
     {
-      title: "26.08.11_TBAR(NM)T",
+      code: "26.08.11_TBAR(NM)T",
       type: "T",
       description:
         "Control previo detectó deshilachado en fibra sintética de faja de izaje, retirándola de servicio.",
@@ -2828,7 +2828,7 @@ async function main() {
     },
     // 53. Agosto
     {
-      title: "26.08.23_TBAR(NM)T",
+      code: "26.08.23_TBAR(NM)T",
       type: "T",
       description:
         "Olor a gas detectado por técnico; la válvula reguladora fue cerrada sin superar límites permitidos.",
@@ -2863,7 +2863,7 @@ async function main() {
     },
     // 54. Septiembre
     {
-      title: "26.09.08_TBAR(NM)T",
+      code: "26.09.08_TBAR(NM)T",
       type: "T",
       description:
         "Sistema de detección láser BlueSpot activó advertencia visual deteniendo el equipo a 3 metros.",
@@ -2898,7 +2898,7 @@ async function main() {
     },
     // 55. Septiembre
     {
-      title: "26.09.22_TBAR(NM)T",
+      code: "26.09.22_TBAR(NM)T",
       type: "T",
       description:
         "Cierre de seguridad no trabó correctamente dejando expuesto el gabinete con tensión de 380V.",
@@ -2933,7 +2933,7 @@ async function main() {
     },
     // 56. Octubre
     {
-      title: "26.10.12_TBAR(NM)T",
+      code: "26.10.12_TBAR(NM)T",
       type: "T",
       description:
         "Bidón de aceite de 200 litros se deslizó del carro de traslado sin vertido al estar sellado.",
@@ -2968,7 +2968,7 @@ async function main() {
     },
     // 57. Octubre
     {
-      title: "26.10.24_TBAR(NM)T",
+      code: "26.10.24_TBAR(NM)T",
       type: "T",
       description:
         "Inversión de fases en motor trifásico provocó retroceso del transportador en parada técnica.",
@@ -3003,7 +3003,7 @@ async function main() {
     },
     // 58. Noviembre
     {
-      title: "26.11.10_TBAR(NM)T",
+      code: "26.11.10_TBAR(NM)T",
       type: "T",
       description: "Sensor de vibración paró extractor de humos antes de deformación del impulsor.",
       incidentDateTime: new Date("2026-11-10T08:50:00.000Z"),
@@ -3037,7 +3037,7 @@ async function main() {
     },
     // 59. Noviembre
     {
-      title: "26.09.22_TBAR(NM)T",
+      code: "26.09.22_TBAR(NM)T",
       type: "T",
       description:
         "Operador de plataforma elevadora rozó conducto de ventilación por no observar gálibo superior.",
@@ -3072,7 +3072,7 @@ async function main() {
     },
     // 60. Diciembre
     {
-      title: "26.11.02_TBAR(NM)T",
+      code: "26.11.02_TBAR(NM)T",
       type: "T",
       description:
         "Técnico rearmó barrera fotoeléctrica sin cerciorarse de despeje total de la zona.",
@@ -3107,7 +3107,7 @@ async function main() {
     },
     // 61. Diciembre
     {
-      title: "26.09.28_TBAR(NM)T",
+      code: "26.09.28_TBAR(NM)T",
       type: "T",
       description:
         "Patinamiento en rampa de acceso provocó desaceleración tardía contra tope de muelle.",
@@ -3185,18 +3185,18 @@ async function main() {
   console.log("61 incidentes creados con éxito.");
 
   const rollerIncidents = await prisma.incident.findMany({
-    where: { versions: { some: { title: "26.07.14_TBAR(FA)T" } } },
+    where: { versions: { some: { code: "26.07.14_TBAR(FA)T" } } },
     include: {
       versions: {
         orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
         take: 1,
-        select: { title: true, active: true },
+        select: { code: true, active: true },
       },
     },
   });
   const rollerIncident = rollerIncidents.find(
     (incident) =>
-      incident.versions[0]?.title === "26.07.14_TBAR(FA)T" && incident.versions[0].active,
+      incident.versions[0]?.code === "26.07.14_TBAR(FA)T" && incident.versions[0].active,
   );
   const approvedObservationCodes = [
     "OBS-2026-006",

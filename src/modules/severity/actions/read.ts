@@ -145,7 +145,7 @@ export const getSeveritiesWithLatestIncident = cache(
               orderBy: LATEST_VERSION_ORDER_BY,
               take: 1,
               select: {
-                title: true,
+                code: true,
                 incidentDateTime: true,
                 severityId: true,
                 active: true,
@@ -157,7 +157,7 @@ export const getSeveritiesWithLatestIncident = cache(
 
       const latestIncidentBySeverity = new Map<
         number,
-        { id: number; title: string; incidentDateTime: Date }
+        { id: number; code: string; incidentDateTime: Date }
       >();
 
       for (const incident of incidents) {
@@ -168,7 +168,7 @@ export const getSeveritiesWithLatestIncident = cache(
         if (!existing || latestVersion.incidentDateTime > existing.incidentDateTime) {
           latestIncidentBySeverity.set(latestVersion.severityId, {
             id: incident.id,
-            title: latestVersion.title,
+            code: latestVersion.code,
             incidentDateTime: latestVersion.incidentDateTime,
           });
         }

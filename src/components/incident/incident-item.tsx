@@ -18,7 +18,7 @@ import type { Incident } from "@/modules/incident/types";
 
 type IncidentItemEmployee = Pick<EmployeeWithDetails, "id" | "email" | "image" | "name">;
 
-export type IncidentItemData = Pick<Incident, "description" | "id" | "title"> & {
+export type IncidentItemData = Pick<Incident, "code" | "description" | "id"> & {
   involvedEmployees: IncidentItemEmployee[];
   involvedExternalPeople: { id: number }[];
 };
@@ -41,7 +41,7 @@ export function IncidentItem({
   return (
     <Item size="xs" variant="outline" {...props}>
       <ItemContent>
-        <ItemTitle className="block">{incident.title}</ItemTitle>
+        <ItemTitle className="block">{incident.code}</ItemTitle>
         <ItemDescription className="line-clamp-2">{incident.description}</ItemDescription>
       </ItemContent>
       <ItemMedia>
@@ -101,7 +101,7 @@ export function IncidentItem({
           <Button
             aria-label="Ver detalle del incidente"
             nativeButton={false}
-            render={<Link href={`/incidentes/${incident.title}`} />}
+            render={<Link href={`/incidentes/${incident.code}`} />}
             size="icon"
             variant="outline"
           >

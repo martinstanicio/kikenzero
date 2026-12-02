@@ -129,14 +129,14 @@ export const getIncidents = cache(
 );
 
 export const getIncident = cache(
-  async (title: string): Promise<ActionResponse<IncidentWithDetails>> => {
+  async (code: string): Promise<ActionResponse<IncidentWithDetails>> => {
     if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
 
     let incident;
 
     try {
       const versionMatch = await prisma.incidentVersion.findFirst({
-        where: { title },
+        where: { code },
         orderBy: LATEST_VERSION_ORDER_BY,
         select: { incidentId: true },
       });

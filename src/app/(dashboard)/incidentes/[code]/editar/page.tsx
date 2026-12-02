@@ -11,25 +11,23 @@ import { getIncident, getIncidentFormData } from "@/modules/incident/actions/rea
 
 export async function generateMetadata({
   params,
-}: PageProps<"/incidentes/[title]/editar">): Promise<Metadata> {
+}: PageProps<"/incidentes/[code]/editar">): Promise<Metadata> {
   if (!(await hasPermissions({ incident: ["update"] }))) forbidden();
 
-  const { title } = await params;
+  const { code } = await params;
 
   return {
-    title: `Modificar incidente ${title}`,
-    description: `Modificar los datos del incidente ${title}`,
+    title: `Modificar incidente ${code}`,
+    description: `Modificar los datos del incidente ${code}`,
   };
 }
 
-export default async function EditIncidentPage({
-  params,
-}: PageProps<"/incidentes/[title]/editar">) {
+export default async function EditIncidentPage({ params }: PageProps<"/incidentes/[code]/editar">) {
   if (!(await hasPermissions({ incident: ["update"] }))) forbidden();
 
-  const { title } = await params;
+  const { code } = await params;
   const [incidentResponse, formDataResponse] = await Promise.all([
-    getIncident(title),
+    getIncident(code),
     getIncidentFormData(),
   ]);
 
@@ -38,9 +36,9 @@ export default async function EditIncidentPage({
 
   const incident = incidentResponse.data;
 
-  if (incident.title !== title) redirect(`/incidentes/${incident.title}/editar`);
+  if (incident.code !== code) redirect(`/incidentes/${incident.code}/editar`);
 
-  if (!incident.active) redirect(`/incidentes/${incident.title}`);
+  if (!incident.active) redirect(`/incidentes/${incident.code}`);
 
   return (
     <>
@@ -48,7 +46,7 @@ export default async function EditIncidentPage({
       <div className="flex items-center justify-between gap-4">
         <Button
           nativeButton={false}
-          render={<Link href={`/incidentes/${incident.title}`} />}
+          render={<Link href={`/incidentes/${incident.code}`} />}
           size="sm"
           variant="outline"
         >
@@ -59,7 +57,7 @@ export default async function EditIncidentPage({
 
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">Modificar incidente</h1>
-        <p className="text-sm text-muted-foreground">{incident.title}</p>
+        <p className="text-sm text-muted-foreground">{incident.code}</p>
       </div>
 
       <IncidentForm data={formDataResponse.data} incident={incident} />

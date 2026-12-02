@@ -17,7 +17,7 @@ export const deactivateIncident = async (id: number): Promise<ActionResponse<Inc
 
   try {
     const user = await getCurrentUser();
-    let title = "";
+    let code = "";
 
     const result = await prisma.$transaction(
       async (tx): Promise<ActionResponse<Incident>> => {
@@ -71,12 +71,12 @@ export const deactivateIncident = async (id: number): Promise<ActionResponse<Inc
           };
         }
 
-        title = latestVersion.title;
+        code = latestVersion.code;
 
         const deactivatedVersion = await tx.incidentVersion.create({
           data: {
             incidentId: id,
-            title: latestVersion.title,
+            code: latestVersion.code,
             type: latestVersion.type,
             description: latestVersion.description,
             incidentDateTime: latestVersion.incidentDateTime,
@@ -134,7 +134,7 @@ export const deactivateIncident = async (id: number): Promise<ActionResponse<Inc
 
     revalidatePath("/incidentes");
     revalidatePath("/");
-    revalidatePath(`/incidentes/${title}`);
+    revalidatePath(`/incidentes/${code}`);
 
     return result;
   } catch (error) {

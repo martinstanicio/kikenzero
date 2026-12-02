@@ -6,7 +6,7 @@ import type { Incident, IncidentForm } from "@/modules/incident/types";
 export function toIncident(id: number, version: IncidentVersionModel): Incident {
   return {
     id,
-    title: version.title,
+    code: version.code,
     type: version.type,
     description: version.description,
     incidentDateTime: version.incidentDateTime,
@@ -102,7 +102,7 @@ export function hasIncidentChanges(
   );
 }
 
-export async function generateTitle(
+export async function generateCode(
   {
     incidentDateTime,
     severityId,
@@ -120,26 +120,26 @@ export async function generateTitle(
 
   if (!latestSeverityVersion) throw new Error("Nivel de severidad no encontrado");
 
-  const baseTitle = `${date}_${PLANT}(${latestSeverityVersion.code})${type}`;
+  const baseCode = `${date}_${PLANT}(${latestSeverityVersion.code})${type}`;
 
   const existingIncidents = await prisma.incidentVersion.findMany({
     where: {
-      title: { startsWith: baseTitle },
+      code: { startsWith: baseCode },
       ...(excludeIncidentId ? { incidentId: { not: excludeIncidentId } } : {}),
     },
-    select: { title: true },
+    select: { code: true },
   });
 
-  if (existingIncidents.length === 0) return baseTitle;
+  if (existingIncidents.length === 0) return baseCode;
 
-  const existingTitles = new Set(existingIncidents.map((incident) => incident.title));
+  const existingCodes = new Set(existingIncidents.map((incident) => incident.code));
 
-  if (!existingTitles.has(baseTitle)) return baseTitle;
+  if (!existingCodes.has(baseCode)) return baseCode;
 
   let counter = 1;
-  while (existingTitles.has(`${baseTitle}_${String(counter).padStart(3, "0")}`)) {
+  while (existingCodes.has(`${baseCode}_${String(counter).padStart(3, "0")}`)) {
     counter++;
   }
 
-  return `${baseTitle}_${String(counter).padStart(3, "0")}`;
+  return `${baseCode}_${String(counter).padStart(3, "0")}`;
 }

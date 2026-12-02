@@ -27,7 +27,7 @@ export const actionVersionInclude = {
         take: 1,
         select: {
           id: true,
-          title: true,
+          code: true,
           description: true,
           active: true,
           involvedEmployees: { select: { id: true, email: true, image: true, name: true } },
@@ -84,7 +84,7 @@ export type ActionState = Prisma.ActionStateGetPayload<{
 
 export type ActionOriginIncident = {
   id: number;
-  title: string;
+  code: string;
   description: string;
   active: boolean;
   involvedEmployees: {

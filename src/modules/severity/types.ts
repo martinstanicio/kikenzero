@@ -43,5 +43,5 @@ export type SeverityWithCount = Severity & {
 };
 
 export type SeverityWithLatestIncident = Severity & {
-  incidents: { id: number; title: string; incidentDateTime: Date }[];
+  incidents: { id: number; code: string; incidentDateTime: Date }[];
 };
