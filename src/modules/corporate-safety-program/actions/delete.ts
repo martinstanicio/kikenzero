@@ -25,9 +25,6 @@ export const deleteCorporateSafetyProgram = async (
               orderBy: LATEST_VERSION_ORDER_BY,
               take: 1,
             },
-            _count: {
-              select: { hazards: true },
-            },
           },
         });
 
@@ -38,19 +35,6 @@ export const deleteCorporateSafetyProgram = async (
             success: false,
             data: {
               message: "Registro no encontrado",
-              errors: [],
-            },
-          };
-        }
-
-        const usageCount = entity._count.hazards;
-
-        if (usageCount > 0) {
-          return {
-            success: false,
-            data: {
-              message:
-                "No se puede eliminar el programa corporativo de seguridad porque está referenciado por otros registros.",
               errors: [],
             },
           };

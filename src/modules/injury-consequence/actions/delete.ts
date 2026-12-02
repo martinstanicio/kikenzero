@@ -25,9 +25,6 @@ export const deleteInjuryConsequence = async (
               orderBy: LATEST_VERSION_ORDER_BY,
               take: 1,
             },
-            _count: {
-              select: { risks: true },
-            },
           },
         });
 
@@ -38,19 +35,6 @@ export const deleteInjuryConsequence = async (
             success: false,
             data: {
               message: "Registro no encontrado",
-              errors: [],
-            },
-          };
-        }
-
-        const usageCount = entity._count.risks;
-
-        if (usageCount > 0) {
-          return {
-            success: false,
-            data: {
-              message:
-                "No se puede eliminar la consecuencia de lesión porque está referenciado por otros registros.",
               errors: [],
             },
           };

@@ -56,7 +56,7 @@ export const getPotentialHarmsWithCount = cache(
             take: 1,
           },
           _count: {
-            select: { quickObservations: true, risks: true },
+            select: { quickObservations: true },
           },
         },
       });

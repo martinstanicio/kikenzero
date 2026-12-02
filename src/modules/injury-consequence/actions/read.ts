@@ -60,9 +60,6 @@ export const getInjuryConsequencesWithCount = cache(
             orderBy: LATEST_VERSION_ORDER_BY,
             take: 1,
           },
-          _count: {
-            select: { risks: true },
-          },
         },
       });
 
@@ -75,7 +72,6 @@ export const getInjuryConsequencesWithCount = cache(
             {
               ...toInjuryConsequence(item.id, latestVersion),
               active: latestVersion.active,
-              _count: item._count,
             },
           ];
         })

@@ -38,7 +38,7 @@ export default async function PotentialHarmConfigPage() {
         id: item.id,
         active: item.active,
         description: item.description,
-        usageCount: item._count.quickObservations + item._count.risks,
+        usageCount: item._count.quickObservations,
       }))
     : [];
 

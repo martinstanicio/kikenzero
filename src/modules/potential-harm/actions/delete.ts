@@ -23,7 +23,7 @@ export const deletePotentialHarm = async (id: number): Promise<ActionResponse<Po
             take: 1,
           },
           _count: {
-            select: { quickObservations: true, risks: true },
+            select: { quickObservations: true },
           },
         },
       });
@@ -40,7 +40,7 @@ export const deletePotentialHarm = async (id: number): Promise<ActionResponse<Po
         };
       }
 
-      const usageCount = entity._count.quickObservations + entity._count.risks;
+      const usageCount = entity._count.quickObservations;
 
       if (usageCount > 0) {
         return {

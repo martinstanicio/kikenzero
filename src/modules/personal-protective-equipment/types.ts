@@ -31,5 +31,4 @@ export type PersonalProtectiveEquipmentForm = z.infer<typeof personalProtectiveE
 
 export type PersonalProtectiveEquipmentWithCount = PersonalProtectiveEquipment & {
   active: boolean;
-  _count: { risks: number };
 };

@@ -38,7 +38,7 @@ export default async function InjuryConsequenceConfigPage() {
         id: item.id,
         active: item.active,
         description: item.description,
-        usageCount: item._count.risks,
+        usageCount: 0,
       }))
     : [];
 

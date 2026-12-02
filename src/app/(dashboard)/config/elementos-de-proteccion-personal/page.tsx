@@ -38,7 +38,7 @@ export default async function PersonalProtectiveEquipmentConfigPage() {
         id: item.id,
         active: item.active,
         name: item.name,
-        usageCount: item._count.risks,
+        usageCount: 0,
       }))
     : [];
 

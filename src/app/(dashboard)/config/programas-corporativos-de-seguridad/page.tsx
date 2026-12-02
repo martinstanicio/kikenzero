@@ -39,7 +39,7 @@ export default async function CorporateSafetyProgramConfigPage() {
         active: item.active,
         code: item.code,
         name: item.name,
-        usageCount: item._count.hazards,
+        usageCount: 0,
       }))
     : [];
 

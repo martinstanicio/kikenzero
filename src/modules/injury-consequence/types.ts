@@ -30,5 +30,4 @@ export type InjuryConsequenceForm = z.infer<typeof injuryConsequenceFormSchema>;
 
 export type InjuryConsequenceWithCount = InjuryConsequence & {
   active: boolean;
-  _count: { risks: number };
 };
