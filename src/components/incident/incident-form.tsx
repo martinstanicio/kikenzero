@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/attachment";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Field,
@@ -835,7 +836,7 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
         </div>
       )}
 
-      <div className="flex items-center justify-end gap-3">
+      <ButtonGroup className="ml-auto">
         <Button
           disabled={isSubmitting}
           nativeButton={false}
@@ -854,7 +855,7 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
             <span>{isEditing ? "Guardar cambios" : "Guardar incidente"}</span>
           )}
         </Button>
-      </div>
+      </ButtonGroup>
 
       {isEditing && (
         <AlertDialog

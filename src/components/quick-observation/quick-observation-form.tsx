@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { MultiCombobox } from "@/components/multi-combobox";
 import { SingleCombobox } from "@/components/single-combobox";
 import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -181,7 +182,7 @@ export function QuickObservationForm({ data }: QuickObservationFormProps) {
         </div>
       )}
 
-      <div className="flex items-center justify-end gap-3">
+      <ButtonGroup className="ml-auto">
         <Button
           disabled={isSubmitting}
           nativeButton={false}
@@ -200,7 +201,7 @@ export function QuickObservationForm({ data }: QuickObservationFormProps) {
             <span>Guardar observación</span>
           )}
         </Button>
-      </div>
+      </ButtonGroup>
     </form>
   );
 }
