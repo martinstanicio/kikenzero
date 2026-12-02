@@ -263,7 +263,7 @@ export function IncidentHistory({ versions, ...props }: IncidentHistoryProps) {
   return (
     <Card {...props}>
       <CardHeader>
-        <CardTitle className="text-lg">Historial de modificaciones</CardTitle>
+        <CardTitle>Historial de modificaciones</CardTitle>
         <CardDescription>
           {versions.length} {versions.length === 1 ? "versión registrada" : "versiones registradas"}
         </CardDescription>

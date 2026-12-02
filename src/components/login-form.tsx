@@ -41,7 +41,7 @@ export function LoginForm(props: React.ComponentProps<typeof Card>) {
   return (
     <Card {...props}>
       <CardHeader className="text-center">
-        <CardTitle className="text-xl">Bienvenido</CardTitle>
+        <CardTitle>Bienvenido</CardTitle>
         <CardDescription>Inicia sesión con tu legajo y contraseña</CardDescription>
       </CardHeader>
       <CardContent>

@@ -18,7 +18,7 @@ export function EmployeeHierarchy({ employee, ...props }: EmployeeHierarchyProps
   return (
     <Card {...props}>
       <CardHeader>
-        <CardTitle className="text-lg">Organización</CardTitle>
+        <CardTitle>Organización</CardTitle>
       </CardHeader>
 
       <CardContent>

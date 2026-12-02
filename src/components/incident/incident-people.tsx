@@ -11,7 +11,7 @@ export function IncidentPeople({ incident, ...props }: IncidentPeopleProps) {
   return (
     <Card {...props}>
       <CardHeader>
-        <CardTitle className="text-lg">Personas involucradas</CardTitle>
+        <CardTitle>Personas involucradas</CardTitle>
       </CardHeader>
 
       <CardContent>

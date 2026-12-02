@@ -35,7 +35,7 @@ export function ExternalPersonIntroduction({
   return (
     <Card {...props}>
       <CardHeader>
-        <CardTitle className="text-2xl tracking-tight">
+        <CardTitle className="tracking-tight">
           {person.name} <span className="text-muted-foreground">(#{person.id})</span>
         </CardTitle>
         <CardDescription>{person.notes || "Sin observaciones"}</CardDescription>

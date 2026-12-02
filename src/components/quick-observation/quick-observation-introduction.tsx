@@ -1,7 +1,14 @@
 import { IconBuilding, IconCalendar, IconMapPin } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   Item,
   ItemContent,
@@ -42,7 +49,7 @@ export function QuickObservationIntroduction({
   return (
     <Card {...props}>
       <CardHeader>
-        <CardTitle className="text-2xl tracking-tight">{observation.code}</CardTitle>
+        <CardTitle className="tracking-tight">{observation.code}</CardTitle>
 
         <CardAction className="flex flex-wrap gap-1">
           {observation.status === "aprobado" && <Badge variant="success">Aprobada</Badge>}
@@ -52,7 +59,7 @@ export function QuickObservationIntroduction({
       </CardHeader>
 
       <CardContent>
-        <p>{observation.description}</p>
+        <CardDescription>{observation.description}</CardDescription>
 
         <ItemGroup>
           {items.map((item) => (

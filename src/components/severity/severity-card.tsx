@@ -34,7 +34,7 @@ export function SeverityCard({ className, severity, ...props }: SeverityCardProp
       {...props}
     >
       <CardHeader>
-        <CardTitle className="text-sm">{severity.name}</CardTitle>
+        <CardTitle>{severity.name}</CardTitle>
         <CardAction>
           <Badge variant={severity.color as React.ComponentProps<typeof Badge>["variant"]}>
             {severity.code}

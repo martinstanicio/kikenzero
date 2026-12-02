@@ -6,6 +6,7 @@ import {
   Card,
   CardAction,
   CardContent,
+  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -53,7 +54,7 @@ export function IncidentIntroduction({ incident, ...props }: IncidentIntroductio
   return (
     <Card {...props}>
       <CardHeader>
-        <CardTitle className="text-2xl tracking-tight">{incident.title}</CardTitle>
+        <CardTitle className="tracking-tight">{incident.title}</CardTitle>
 
         <CardAction className="flex flex-wrap gap-1">
           {!incident.active && <Badge variant="destructive">Desactivado</Badge>}
@@ -76,7 +77,7 @@ export function IncidentIntroduction({ incident, ...props }: IncidentIntroductio
       </CardHeader>
 
       <CardContent>
-        <p>{incident.description}</p>
+        <CardDescription>{incident.description}</CardDescription>
 
         <ItemGroup>
           {items.map((item) => (

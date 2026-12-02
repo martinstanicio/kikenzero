@@ -107,7 +107,7 @@ export function IncidentDetails({ incident, ...props }: IncidentDetailsProps) {
   return (
     <Card {...props}>
       <CardHeader>
-        <CardTitle className="text-lg">Detalles técnicos y operativos</CardTitle>
+        <CardTitle>Detalles técnicos y operativos</CardTitle>
       </CardHeader>
 
       <CardContent>

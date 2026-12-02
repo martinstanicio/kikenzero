@@ -29,7 +29,7 @@ export function EmployeeIntroduction({ employee, ...props }: EmployeeIntroductio
   return (
     <Card {...props}>
       <CardHeader>
-        <CardTitle className="text-2xl tracking-tight">
+        <CardTitle className="tracking-tight">
           {employee.name} <span className="text-muted-foreground">(#{employee.username})</span>
         </CardTitle>
         <CardDescription>{roleLabels[employee.role as UserRole]}</CardDescription>
