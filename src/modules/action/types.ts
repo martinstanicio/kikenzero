@@ -14,19 +14,28 @@ export const actionReadInclude = {
   versions: {
     orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
     include: {
-      updater: { select: { id: true, name: true } },
-      responsibles: { select: { id: true, name: true, active: true } },
+      updater: { include: { roles: true } },
+      responsibles: { include: { roles: true } },
       incidents: {
         include: {
           versions: {
             orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
             take: 1,
-            select: { id: true, title: true, active: true },
+            select: {
+              id: true,
+              title: true,
+              description: true,
+              active: true,
+              involvedEmployees: { select: { id: true, email: true, image: true, name: true } },
+              involvedExternalPeople: { select: { id: true } },
+            },
           },
         },
       },
       quickObservations: {
-        select: { id: true, code: true, status: true, deletedAt: true },
+        include: {
+          creator: { include: { roles: true } },
+        },
       },
       attachments: true,
     },
@@ -34,7 +43,7 @@ export const actionReadInclude = {
   states: {
     orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
     include: {
-      updater: { select: { id: true, name: true } },
+      updater: { include: { roles: true } },
       attachments: true,
     },
   },

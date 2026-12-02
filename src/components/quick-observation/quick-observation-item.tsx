@@ -12,10 +12,17 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
+import type { EmployeeWithDetails } from "@/modules/employee/types";
+import type { QuickObservation } from "@/modules/quick-observation/types";
+
+type QuickObservationItemCreator = Pick<EmployeeWithDetails, "email" | "image" | "name">;
+
+export type QuickObservationItemData = Pick<QuickObservation, "code" | "description" | "id"> & {
+  creator: QuickObservationItemCreator;
+};
 
 export type QuickObservationItemProps = React.ComponentProps<typeof Item> & {
-  observation: QuickObservationWithDetails;
+  observation: QuickObservationItemData;
   showActions?: boolean;
   showTooltips?: boolean;
 };
