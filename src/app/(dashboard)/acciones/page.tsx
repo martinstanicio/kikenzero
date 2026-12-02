@@ -9,7 +9,7 @@ import { getActions } from "@/modules/action/actions/read";
 
 export const metadata: Metadata = {
   title: "Acciones",
-  description: "Seguimiento de acciones correctivas y preventivas",
+  description: "Seguimiento de acciones correctivas y preventivas.",
 };
 
 export default async function ActionsPage() {
@@ -26,6 +26,13 @@ export default async function ActionsPage() {
   return (
     <>
       <BreadcrumbTitle title="Acciones" />
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight">Acciones</h1>
+        <p className="text-sm text-muted-foreground">
+          Seguimiento de acciones correctivas y preventivas.
+        </p>
+      </div>
+
       <ActionList actions={response.data} canCreate={canCreate} currentUserId={Number(user.id)} />
     </>
   );
