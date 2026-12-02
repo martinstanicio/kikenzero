@@ -43,7 +43,7 @@ export default async function PersonalProtectiveEquipmentConfigPage() {
     : [];
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <>
       <BreadcrumbTitle title="Elementos de protección personal" />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Button
@@ -95,6 +95,6 @@ export default async function PersonalProtectiveEquipmentConfigPage() {
         primaryField="name"
         updateAction={updatePersonalProtectiveEquipment}
       />
-    </div>
+    </>
   );
 }

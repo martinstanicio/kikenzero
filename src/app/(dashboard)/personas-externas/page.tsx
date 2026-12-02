@@ -21,7 +21,7 @@ export default async function ExternalPeoplePage() {
   const externalPeople = externalPeopleRes.success ? externalPeopleRes.data : [];
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <>
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">Personas externas</h1>
         <p className="text-sm text-muted-foreground">
@@ -30,6 +30,6 @@ export default async function ExternalPeoplePage() {
       </div>
 
       <ExternalPersonList canCreate={canCreate} externalPeople={externalPeople} />
-    </div>
+    </>
   );
 }

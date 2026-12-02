@@ -51,7 +51,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
         <SidebarInset>
           <AppHeader />
           <ScrollArea className="min-h-0">
-            <div className="flex flex-1 flex-col">{children}</div>
+            <main className="flex flex-1 flex-col gap-6 p-6">{children}</main>
           </ScrollArea>
         </SidebarInset>
       </SidebarProvider>

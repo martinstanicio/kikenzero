@@ -43,7 +43,7 @@ export default async function EditIncidentPage({
   if (!incident.active) redirect(`/incidentes/${incident.title}`);
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <>
       <BreadcrumbTitle title="Modificar" />
       <div className="flex items-center justify-between gap-4">
         <Button
@@ -63,6 +63,6 @@ export default async function EditIncidentPage({
       </div>
 
       <IncidentForm data={formDataResponse.data} incident={incident} />
-    </div>
+    </>
   );
 }

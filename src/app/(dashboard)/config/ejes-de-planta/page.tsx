@@ -43,7 +43,7 @@ export default async function ShopAxisConfigPage() {
     : [];
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <>
       <BreadcrumbTitle title="Ejes de planta" />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Button
@@ -95,6 +95,6 @@ export default async function ShopAxisConfigPage() {
         primaryField="name"
         updateAction={updateShopAxis}
       />
-    </div>
+    </>
   );
 }

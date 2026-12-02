@@ -18,7 +18,7 @@ export default async function NewIncidentPage() {
   if (!response.success) throw new Error(response.data.message);
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <>
       <BreadcrumbTitle title="Nuevo incidente" />
       <div className="flex items-center justify-between gap-4">
         <Button
@@ -40,6 +40,6 @@ export default async function NewIncidentPage() {
       </div>
 
       <IncidentForm data={response.data} />
-    </div>
+    </>
   );
 }

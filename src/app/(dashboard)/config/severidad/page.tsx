@@ -30,7 +30,7 @@ export default async function SeverityConfigPage() {
   const severities = severitiesRes.success ? severitiesRes.data : [];
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <>
       <BreadcrumbTitle title="Severidades" />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Button
@@ -62,6 +62,6 @@ export default async function SeverityConfigPage() {
         canUpdate={canUpdate}
         initialData={severities}
       />
-    </div>
+    </>
   );
 }

@@ -44,7 +44,7 @@ export default async function EmployeePage({ params }: PageProps<"/empleados/[us
   const showHierarchy = hasSupervisor || hasTeam;
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <>
       <BreadcrumbTitle title={employee.name} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Button
@@ -63,6 +63,6 @@ export default async function EmployeePage({ params }: PageProps<"/empleados/[us
         <EmployeeIntroduction employee={employee} />
         {showHierarchy && <EmployeeHierarchy employee={employee} />}
       </div>
-    </div>
+    </>
   );
 }

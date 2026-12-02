@@ -44,7 +44,7 @@ export default async function DepartmentsConfigPage() {
     : [];
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <>
       <BreadcrumbTitle title="Departamentos" />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Button
@@ -105,6 +105,6 @@ export default async function DepartmentsConfigPage() {
         primaryField="name"
         updateAction={updateDepartment}
       />
-    </div>
+    </>
   );
 }

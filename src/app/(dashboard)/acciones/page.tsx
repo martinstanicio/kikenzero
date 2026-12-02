@@ -24,9 +24,9 @@ export default async function ActionsPage() {
   if (!response.success) throw new Error(response.data.message);
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <>
       <BreadcrumbTitle title="Acciones" />
       <ActionList actions={response.data} canCreate={canCreate} currentUserId={Number(user.id)} />
-    </div>
+    </>
   );
 }

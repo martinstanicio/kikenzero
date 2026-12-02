@@ -43,7 +43,7 @@ export default async function DegreeOfInjuryConfigPage() {
     : [];
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <>
       <BreadcrumbTitle title="Grados de lesión" />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Button
@@ -95,6 +95,6 @@ export default async function DegreeOfInjuryConfigPage() {
         primaryField="name"
         updateAction={updateDegreeOfInjury}
       />
-    </div>
+    </>
   );
 }

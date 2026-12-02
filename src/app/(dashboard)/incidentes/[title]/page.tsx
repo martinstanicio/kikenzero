@@ -56,7 +56,7 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
   const versions = versionsResponse?.success ? versionsResponse.data : [];
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <>
       <BreadcrumbTitle title={incident.title} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Button
@@ -93,6 +93,6 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[t
           incidentId={incident.id}
         />
       </div>
-    </div>
+    </>
   );
 }

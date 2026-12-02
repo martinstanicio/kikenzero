@@ -43,7 +43,7 @@ export default async function PotentialHarmConfigPage() {
     : [];
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <>
       <BreadcrumbTitle title="Daños potenciales" />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Button
@@ -96,6 +96,6 @@ export default async function PotentialHarmConfigPage() {
         primaryField="description"
         updateAction={updatePotentialHarm}
       />
-    </div>
+    </>
   );
 }

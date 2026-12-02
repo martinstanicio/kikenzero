@@ -43,7 +43,7 @@ export default async function QuickObservationPage({
   const quickObservation = response.data;
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <>
       <BreadcrumbTitle title={quickObservation.code} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Button
@@ -77,6 +77,6 @@ export default async function QuickObservationPage({
           quickObservationId={quickObservation.id}
         />
       </div>
-    </div>
+    </>
   );
 }

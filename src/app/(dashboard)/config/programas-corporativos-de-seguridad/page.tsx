@@ -44,7 +44,7 @@ export default async function CorporateSafetyProgramConfigPage() {
     : [];
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <>
       <BreadcrumbTitle title="Programas corporativos de seguridad" />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Button
@@ -106,6 +106,6 @@ export default async function CorporateSafetyProgramConfigPage() {
         primaryField="name"
         updateAction={updateCorporateSafetyProgram}
       />
-    </div>
+    </>
   );
 }

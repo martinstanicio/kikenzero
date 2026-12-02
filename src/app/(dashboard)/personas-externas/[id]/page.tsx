@@ -77,7 +77,7 @@ export default async function ExternalPersonPage({ params }: PageProps<"/persona
   const versions = versionsResponse?.success ? versionsResponse.data : [];
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <>
       <BreadcrumbTitle title={person.name} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Button
@@ -106,6 +106,6 @@ export default async function ExternalPersonPage({ params }: PageProps<"/persona
         <ExternalPersonIntroduction active={person.active} className="flex-1" person={person} />
         {canViewHistory && <ExternalPersonHistory className="flex-1" versions={versions} />}
       </div>
-    </div>
+    </>
   );
 }
