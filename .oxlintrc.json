@@ -844,6 +844,80 @@
             "deny": ["font-*"]
           },
           {
+            "pattern": "^Questionnaire$",
+            "allow": ["layout", "spacing"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^QuestionnaireActions$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^QuestionnaireChoice$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^QuestionnaireChoiceDescription$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
+          },
+          {
+            "pattern": "^QuestionnaireChoices$",
+            "allow": ["layout", "spacing"]
+          },
+          {
+            "pattern": "^QuestionnaireDescription$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
+          },
+          {
+            "pattern": "^QuestionnaireError$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
+          },
+          {
+            "pattern": "^QuestionnaireInput$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^QuestionnaireItem$",
+            "allow": ["layout", "spacing"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^QuestionnaireNext$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^QuestionnairePrevious$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^QuestionnaireProgress$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
+          },
+          {
+            "pattern": "^QuestionnaireSkip$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^QuestionnaireSubmit$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^QuestionnaireTitle$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
+          },
+          {
             "pattern": "^ScrollArea$",
             "allow": ["layout"]
           },
