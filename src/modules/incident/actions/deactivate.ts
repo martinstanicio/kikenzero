@@ -61,7 +61,7 @@ export const deactivateIncident = async (id: number): Promise<ActionResponse<Inc
           };
         }
 
-        if (await hasCurrentActionOrigin(tx, { incidentId: id })) {
+        if (await hasCurrentActionOrigin({ incidentId: id })) {
           return {
             success: false,
             data: {

@@ -32,14 +32,13 @@ export const createAction = async (data: unknown): Promise<ActionResponse<Action
     const action = await prisma.$transaction(
       async (tx) => {
         await validateActionRelations(
-          tx,
           validated.responsibleIds,
           validated.incidentIds,
           validated.quickObservationIds,
           validated.attachmentIds,
         );
 
-        const code = await getNextActionCode(tx, now.getFullYear());
+        const code = await getNextActionCode(now.getFullYear());
 
         return tx.action.create({
           data: {

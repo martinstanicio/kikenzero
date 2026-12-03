@@ -1,4 +1,3 @@
-import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type {
@@ -148,12 +147,11 @@ export const getActionVisibilityIdsForResponsibles = (
 };
 
 export const validateActionQuickObservations = async (
-  tx: Prisma.TransactionClient,
   quickObservationIds: number[],
 ): Promise<void> => {
   if (quickObservationIds.length === 0) return;
 
-  const observations = await tx.quickObservation.findMany({
+  const observations = await prisma.quickObservation.findMany({
     where: {
       id: { in: quickObservationIds },
       status: "aprobado",
@@ -170,7 +168,6 @@ export const validateActionQuickObservations = async (
 };
 
 export const validateActionRelations = async (
-  tx: Prisma.TransactionClient,
   responsibleIds: number[],
   incidentIds: number[],
   quickObservationIds: number[],
@@ -184,7 +181,7 @@ export const validateActionRelations = async (
     throw new ActionRuleError("Debe vincular al menos un evento de origen");
   }
 
-  const employees = await tx.employee.findMany({
+  const employees = await prisma.employee.findMany({
     where: { id: { in: responsibleIds }, active: true },
     select: { id: true },
   });
@@ -194,7 +191,7 @@ export const validateActionRelations = async (
   }
 
   if (incidentIds.length > 0) {
-    const incidents = await tx.incident.findMany({
+    const incidents = await prisma.incident.findMany({
       where: { id: { in: incidentIds } },
       include: {
         versions: {
@@ -213,18 +210,15 @@ export const validateActionRelations = async (
     }
   }
 
-  await validateActionQuickObservations(tx, quickObservationIds);
+  await validateActionQuickObservations(quickObservationIds);
 
-  await validateActionAttachments(tx, attachmentIds);
+  await validateActionAttachments(attachmentIds);
 };
 
-export const validateActionAttachments = async (
-  tx: Prisma.TransactionClient,
-  attachmentIds: number[],
-): Promise<void> => {
+export const validateActionAttachments = async (attachmentIds: number[]): Promise<void> => {
   if (attachmentIds.length === 0) return;
 
-  const files = await tx.file.findMany({
+  const files = await prisma.file.findMany({
     where: { id: { in: attachmentIds }, deletedAt: null },
     select: { id: true },
   });
@@ -235,11 +229,10 @@ export const validateActionAttachments = async (
 };
 
 export const hasCurrentActionOrigin = async (
-  tx: Prisma.TransactionClient,
   origin: { incidentId: number } | { quickObservationId: number },
 ): Promise<boolean> => {
   if ("incidentId" in origin) {
-    const actions = await tx.action.findMany({
+    const actions = await prisma.action.findMany({
       where: {
         versions: { some: { incidents: { some: { id: origin.incidentId } } } },
       },
@@ -260,7 +253,7 @@ export const hasCurrentActionOrigin = async (
     return actions.some((action) => (action.versions[0]?.incidents.length ?? 0) > 0);
   }
 
-  const actions = await tx.action.findMany({
+  const actions = await prisma.action.findMany({
     where: {
       versions: {
         some: { quickObservations: { some: { id: origin.quickObservationId } } },
@@ -283,11 +276,8 @@ export const hasCurrentActionOrigin = async (
   return actions.some((action) => (action.versions[0]?.quickObservations.length ?? 0) > 0);
 };
 
-export const getNextActionCode = async (
-  tx: Prisma.TransactionClient,
-  year: number,
-): Promise<string> => {
-  const sequence = await tx.actionSequence.upsert({
+export const getNextActionCode = async (year: number): Promise<string> => {
+  const sequence = await prisma.actionSequence.upsert({
     where: { year },
     create: { year, lastNumber: 1 },
     update: { lastNumber: { increment: 1 } },

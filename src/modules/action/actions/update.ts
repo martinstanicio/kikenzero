@@ -98,15 +98,14 @@ export const updateAction = async (
 
         if (hasScopeChanges) {
           await validateActionRelations(
-            tx,
             responsibleIds,
             incidentIds,
             quickObservationIds,
             attachmentIds,
           );
         } else {
-          await validateActionQuickObservations(tx, quickObservationIds);
-          await validateActionAttachments(tx, attachmentIds);
+          await validateActionQuickObservations(quickObservationIds);
+          await validateActionAttachments(attachmentIds);
         }
 
         await tx.actionVersion.create({

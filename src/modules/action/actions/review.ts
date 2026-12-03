@@ -56,7 +56,7 @@ export const reviewAction = async (
           throw new ActionRuleError("Solo se pueden evaluar acciones en revisión");
         }
 
-        await validateActionAttachments(tx, attachmentIds);
+        await validateActionAttachments(attachmentIds);
         await tx.actionState.create({
           data: {
             actionId: id,

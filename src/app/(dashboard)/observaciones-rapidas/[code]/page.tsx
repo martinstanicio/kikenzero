@@ -10,6 +10,7 @@ import { QuickObservationIntroduction } from "@/components/quick-observation/qui
 import { QuickObservationPeople } from "@/components/quick-observation/quick-observation-people";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/permissions";
+import { hasCurrentActionOrigin } from "@/modules/action/util";
 import { getQuickObservation } from "@/modules/quick-observation/actions/read";
 import type { QuickObservationStatus } from "@/modules/quick-observation/types";
 
@@ -41,6 +42,10 @@ export default async function QuickObservationPage({
   if (!response.success) throw new Error(response.data.message);
 
   const quickObservation = response.data;
+  const hasLinkedActions =
+    canDelete && !quickObservation.deletedAt
+      ? await hasCurrentActionOrigin({ quickObservationId: quickObservation.id })
+      : false;
 
   return (
     <>
@@ -59,7 +64,7 @@ export default async function QuickObservationPage({
 
         {!quickObservation.deletedAt && (
           <QuickObservationActions
-            canDelete={canDelete}
+            canDelete={canDelete && !hasLinkedActions}
             canReview={canReview}
             deletedAt={quickObservation.deletedAt}
             observationId={quickObservation.id}
@@ -71,11 +76,13 @@ export default async function QuickObservationPage({
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <QuickObservationIntroduction className="flex-1" observation={quickObservation} />
         <QuickObservationPeople className="flex-1" observation={quickObservation} />
-        <ActionRelatedActions
-          canCreateForSource={quickObservation.status === "aprobado" && !quickObservation.deletedAt}
-          createHref={`/acciones/nueva?quickObservationId=${quickObservation.id}`}
-          quickObservationId={quickObservation.id}
-        />
+        {quickObservation.status === "aprobado" && (
+          <ActionRelatedActions
+            canCreateForSource={!quickObservation.deletedAt}
+            createHref={`/acciones/nueva?quickObservationId=${quickObservation.id}`}
+            quickObservationId={quickObservation.id}
+          />
+        )}
       </div>
     </>
   );

@@ -35,10 +35,7 @@ export const reviewQuickObservation = async (
         if (!existing) return { status: "not_found" as const };
         if (existing.deletedAt) return { status: "deleted" as const };
 
-        if (
-          status === "rechazado" &&
-          (await hasCurrentActionOrigin(tx, { quickObservationId: id }))
-        ) {
+        if (status === "rechazado" && (await hasCurrentActionOrigin({ quickObservationId: id }))) {
           return { status: "protected" as const };
         }
 

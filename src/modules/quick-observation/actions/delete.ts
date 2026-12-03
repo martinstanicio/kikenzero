@@ -20,7 +20,7 @@ export const deleteQuickObservation = async (
 
     const result = await prisma.$transaction(
       async (tx) => {
-        if (await hasCurrentActionOrigin(tx, { quickObservationId: id })) {
+        if (await hasCurrentActionOrigin({ quickObservationId: id })) {
           return { success: false as const };
         }
 

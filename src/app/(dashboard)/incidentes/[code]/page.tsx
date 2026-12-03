@@ -12,6 +12,7 @@ import { IncidentIntroduction } from "@/components/incident/incident-introductio
 import { IncidentPeople } from "@/components/incident/incident-people";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/permissions";
+import { hasCurrentActionOrigin } from "@/modules/action/util";
 import { getIncidentVersions } from "@/modules/incident/actions/history";
 import { getIncident } from "@/modules/incident/actions/read";
 
@@ -42,12 +43,14 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[c
     redirect(`/incidentes/${incident.code}`);
   }
 
-  const [canUpdate, canDeactivate, canReactivate, canViewHistory] = await Promise.all([
-    hasPermissions({ incident: ["update"] }),
-    hasPermissions({ incident: ["deactivate"] }),
-    hasPermissions({ incident: ["reactivate"] }),
-    hasPermissions({ incident: ["history"] }),
-  ]);
+  const [canUpdate, canDeactivate, canReactivate, canViewHistory, hasLinkedActions] =
+    await Promise.all([
+      hasPermissions({ incident: ["update"] }),
+      hasPermissions({ incident: ["deactivate"] }),
+      hasPermissions({ incident: ["reactivate"] }),
+      hasPermissions({ incident: ["history"] }),
+      incident.active ? hasCurrentActionOrigin({ incidentId: incident.id }) : false,
+    ]);
 
   const versionsResponse = canViewHistory ? await getIncidentVersions(incident.id) : null;
 
@@ -72,7 +75,7 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[c
 
         <IncidentActions
           active={incident.active}
-          canDeactivate={canDeactivate}
+          canDeactivate={canDeactivate && !hasLinkedActions}
           canReactivate={canReactivate}
           canUpdate={canUpdate}
           incident={incident}

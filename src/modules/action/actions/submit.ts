@@ -74,7 +74,7 @@ export const submitAction = async (
           throw new ActionAuthorizationError();
         }
 
-        await validateActionAttachments(tx, attachmentIds);
+        await validateActionAttachments(attachmentIds);
         await tx.actionState.create({
           data: {
             actionId: id,
