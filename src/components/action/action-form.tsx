@@ -233,7 +233,6 @@ export function ActionForm({
                         <IncidentItem
                           incident={incident}
                           showActions={false}
-                          showTooltips={false}
                           size="xs"
                           variant="default"
                         />
