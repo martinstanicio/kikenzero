@@ -639,6 +639,9 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
                 renderOption={(employee) => (
                   <EmployeeItem employee={employee} showActions={false} variant="default" />
                 )}
+                renderValue={(employee) => (
+                  <EmployeeItem employee={employee} showActions={false} variant="default" />
+                )}
                 value={formData.managerId}
               />
               {errors.managerId && <FieldError>{errors.managerId}</FieldError>}
@@ -653,6 +656,9 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
                 onChange={(vals) => setFieldValue("involvedEmployeesIds", vals)}
                 placeholder="Buscar empleados por nombre o legajo..."
                 renderOption={(employee) => (
+                  <EmployeeItem employee={employee} showActions={false} variant="default" />
+                )}
+                renderValue={(employee) => (
                   <EmployeeItem employee={employee} showActions={false} variant="default" />
                 )}
                 values={formData.involvedEmployeesIds}
@@ -671,6 +677,9 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
                 onChange={(vals) => setFieldValue("witnessEmployeesIds", vals)}
                 placeholder="Buscar empleados testigos..."
                 renderOption={(employee) => (
+                  <EmployeeItem employee={employee} showActions={false} variant="default" />
+                )}
+                renderValue={(employee) => (
                   <EmployeeItem employee={employee} showActions={false} variant="default" />
                 )}
                 values={formData.witnessEmployeesIds}
@@ -695,6 +704,13 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
                     variant="default"
                   />
                 )}
+                renderValue={(externalPerson) => (
+                  <ExternalPersonItem
+                    externalPerson={externalPerson}
+                    showActions={false}
+                    variant="default"
+                  />
+                )}
                 values={formData.involvedExternalPeopleIds}
               />
               {errors.involvedExternalPeopleIds && (
@@ -711,6 +727,13 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
                 onChange={(vals) => setFieldValue("witnessExternalPeopleIds", vals)}
                 placeholder="Buscar personas externas testigos..."
                 renderOption={(externalPerson) => (
+                  <ExternalPersonItem
+                    externalPerson={externalPerson}
+                    showActions={false}
+                    variant="default"
+                  />
+                )}
+                renderValue={(externalPerson) => (
                   <ExternalPersonItem
                     externalPerson={externalPerson}
                     showActions={false}

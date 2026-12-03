@@ -209,6 +209,14 @@ export function ActionForm({
                       variant="default"
                     />
                   )}
+                  renderValue={(employee) => (
+                    <EmployeeItem
+                      employee={employee}
+                      showActions={false}
+                      size="xs"
+                      variant="default"
+                    />
+                  )}
                   values={draft.responsibleIds}
                 />
               </Field>
@@ -237,6 +245,14 @@ export function ActionForm({
                           variant="default"
                         />
                       )}
+                      renderValue={(incident) => (
+                        <IncidentItem
+                          incident={incident}
+                          showActions={false}
+                          size="xs"
+                          variant="default"
+                        />
+                      )}
                       values={draft.incidentIds}
                     />
                   </Field>
@@ -252,6 +268,15 @@ export function ActionForm({
                       onChange={(values) => setField("quickObservationIds", values)}
                       placeholder="Vincular observaciones..."
                       renderOption={(observation) => (
+                        <QuickObservationItem
+                          observation={observation}
+                          showActions={false}
+                          showTooltips={false}
+                          size="xs"
+                          variant="default"
+                        />
+                      )}
+                      renderValue={(observation) => (
                         <QuickObservationItem
                           observation={observation}
                           showActions={false}
