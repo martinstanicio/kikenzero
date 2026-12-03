@@ -10,6 +10,7 @@
     "start": "next start",
     "lint": "oxlint --fix",
     "format": "oxfmt --write",
+    "fix": "oxlint --fix && oxfmt --write",
     "typecheck": "tsc --noEmit",
     "check": "oxlint && oxfmt && tsc --noEmit",
     "permissions:generate": "ts-node src/scripts/generate-permissions.ts",
