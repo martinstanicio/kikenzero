@@ -1,4 +1,4 @@
-import { IconArrowRight, IconFall } from "@tabler/icons-react";
+import { IconFall } from "@tabler/icons-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,7 @@ export function IncidentItem({ incident, showActions = true, ...props }: Inciden
             size="icon"
             variant="outline"
           >
-            <IconArrowRight />
+            <IconFall />
           </Button>
         </ItemActions>
       )}

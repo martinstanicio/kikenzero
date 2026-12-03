@@ -1,4 +1,4 @@
-import { IconArrowRight } from "@tabler/icons-react";
+import { IconEyeSearch } from "@tabler/icons-react";
 import Link from "next/link";
 
 import { Blobatar } from "@/components/ui/blobatar";
@@ -59,24 +59,13 @@ export function QuickObservationItem({
       {showActions && (
         <ItemActions>
           <Button
-            className="max-sm:hidden"
+            aria-label="Ver detalle de la observación rápida"
             nativeButton={false}
             render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
-            size="sm"
+            size="icon"
             variant="outline"
           >
-            <span>Ver detalle</span>
-            <IconArrowRight />
-          </Button>
-          <Button
-            className="sm:hidden"
-            nativeButton={false}
-            render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
-            size="icon-sm"
-            variant="outline"
-          >
-            <span className="sr-only">Ver detalle</span>
-            <IconArrowRight />
+            <IconEyeSearch />
           </Button>
         </ItemActions>
       )}
