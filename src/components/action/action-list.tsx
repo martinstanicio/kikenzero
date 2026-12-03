@@ -16,14 +16,15 @@ import {
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { actionStatusVariants } from "@/modules/action/presentation";
 import type { ActionListItem } from "@/modules/action/types";
 
 const filters = [
-  { value: "abierta", label: "Abiertas" },
-  { value: "en_revision", label: "En revisión" },
-  { value: "aprobada", label: "Aprobadas" },
-  { value: "rechazada", label: "Rechazadas" },
-  { value: "mis_acciones", label: "Mis acciones" },
+  { value: "abierta", label: "Abiertas", variant: actionStatusVariants.abierta },
+  { value: "en_revision", label: "En revisión", variant: actionStatusVariants.en_revision },
+  { value: "aprobada", label: "Aprobadas", variant: actionStatusVariants.aprobada },
+  { value: "rechazada", label: "Rechazadas", variant: actionStatusVariants.rechazada },
+  { value: "mis_acciones", label: "Mis acciones", variant: "default" },
 ] as const;
 
 type ActionListProps = {
@@ -94,7 +95,7 @@ export function ActionList({ actions, canCreate, currentUserId }: ActionListProp
                 aria-label={`Filtrar: ${filter.label}`}
                 key={filter.value}
                 value={filter.value}
-                variant="outline"
+                variant={filter.variant}
               >
                 {filter.label}
               </ToggleGroupItem>
