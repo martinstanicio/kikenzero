@@ -12,7 +12,7 @@
     "format": "oxfmt --write",
     "fix": "oxlint --fix && oxfmt --write",
     "typecheck": "tsc --noEmit",
-    "check": "oxlint && oxfmt && tsc --noEmit",
+    "check": "oxlint && oxfmt --check && tsc --noEmit",
     "test": "vitest run",
     "permissions:generate": "ts-node src/scripts/generate-permissions.ts",
     "prisma:format": "prisma format",
