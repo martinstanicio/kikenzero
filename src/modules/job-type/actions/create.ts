@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE } from "@/lib/util";
 import { type JobType, type JobTypeForm, jobTypeFormSchema } from "@/modules/job-type/types";
 import { toJobType } from "@/modules/job-type/util";
 
@@ -20,14 +20,7 @@ export const createJobType = async (data: JobTypeForm): Promise<ActionResponse<J
     const validated = jobTypeFormSchema.parse(data);
 
     const result = await prisma.$transaction(async (tx): Promise<ActionResponse<JobType>> => {
-      const existingItems = await tx.jobType.findMany({
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-          },
-        },
-      });
+      const existingItems = await tx.jobType.findMany({ include: LATEST_VERSION_INCLUDE });
 
       const hasDuplicate = existingItems.some(
         (item) => item.versions[0]?.active && item.versions[0].name === validated.name,

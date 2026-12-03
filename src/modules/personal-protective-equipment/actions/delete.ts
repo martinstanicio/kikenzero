@@ -6,7 +6,7 @@ import { forbidden } from "next/navigation";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE } from "@/lib/util";
 import type { PersonalProtectiveEquipment } from "@/modules/personal-protective-equipment/types";
 import { toPersonalProtectiveEquipment } from "@/modules/personal-protective-equipment/util";
 
@@ -20,12 +20,7 @@ export const deletePersonalProtectiveEquipment = async (
       async (tx): Promise<ActionResponse<PersonalProtectiveEquipment>> => {
         const entity = await tx.personalProtectiveEquipment.findUnique({
           where: { id },
-          include: {
-            versions: {
-              orderBy: LATEST_VERSION_ORDER_BY,
-              take: 1,
-            },
-          },
+          include: LATEST_VERSION_INCLUDE,
         });
 
         const latestVersion = entity?.versions[0];

@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE } from "@/lib/util";
 import { type ShopAxis, type ShopAxisForm, shopAxisFormSchema } from "@/modules/shop-axis/types";
 import { toShopAxis } from "@/modules/shop-axis/util";
 
@@ -20,14 +20,7 @@ export const createShopAxis = async (data: ShopAxisForm): Promise<ActionResponse
     const validated = shopAxisFormSchema.parse(data);
 
     const result = await prisma.$transaction(async (tx): Promise<ActionResponse<ShopAxis>> => {
-      const existingItems = await tx.shopAxis.findMany({
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-          },
-        },
-      });
+      const existingItems = await tx.shopAxis.findMany({ include: LATEST_VERSION_INCLUDE });
 
       const hasDuplicate = existingItems.some(
         (item) => item.versions[0]?.active && item.versions[0].name === validated.name,

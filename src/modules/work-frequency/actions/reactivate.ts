@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE, LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { WorkFrequency } from "@/modules/work-frequency/types";
 import { toWorkFrequency } from "@/modules/work-frequency/util";
 
@@ -47,12 +47,7 @@ export const reactivateWorkFrequency = async (
 
       const otherItems = await tx.workFrequency.findMany({
         where: { id: { not: id } },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-          },
-        },
+        include: LATEST_VERSION_INCLUDE,
       });
 
       const hasDuplicate = otherItems.some(

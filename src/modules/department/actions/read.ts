@@ -6,7 +6,7 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE, LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { Department, DepartmentWithCount } from "@/modules/department/types";
 import { toDepartment } from "@/modules/department/util";
 
@@ -14,14 +14,7 @@ export const getDepartments = cache(async (): Promise<ActionResponse<Department[
   if (!(await hasPermissions({ department: ["read"] }))) forbidden();
 
   try {
-    const items = await prisma.department.findMany({
-      include: {
-        versions: {
-          orderBy: LATEST_VERSION_ORDER_BY,
-          take: 1,
-        },
-      },
-    });
+    const items = await prisma.department.findMany({ include: LATEST_VERSION_INCLUDE });
 
     const activeItems = items
       .flatMap((item) => {
@@ -103,12 +96,7 @@ export const getDepartment = cache(async (id: number): Promise<ActionResponse<De
   try {
     item = await prisma.department.findUnique({
       where: { id },
-      include: {
-        versions: {
-          orderBy: LATEST_VERSION_ORDER_BY,
-          take: 1,
-        },
-      },
+      include: LATEST_VERSION_INCLUDE,
     });
   } catch (error) {
     return {

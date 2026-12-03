@@ -6,7 +6,7 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE, LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import { toClassification } from "@/modules/classification/util";
 import { toDegreeOfInjury } from "@/modules/degree-of-injury/util";
 import { toDepartment } from "@/modules/department/util";
@@ -36,112 +36,21 @@ export const getIncidentVersions = cache(
             include: {
               updater: true,
               manager: true,
-              department: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              severity: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              shopAxis: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              operationProcedure: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              workClassification: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              degreeOfInjury: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              yokotenRank: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              employmentType: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              workFrequency: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              jobType: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
+              department: { include: LATEST_VERSION_INCLUDE },
+              severity: { include: LATEST_VERSION_INCLUDE },
+              shopAxis: { include: LATEST_VERSION_INCLUDE },
+              operationProcedure: { include: LATEST_VERSION_INCLUDE },
+              workClassification: { include: LATEST_VERSION_INCLUDE },
+              degreeOfInjury: { include: LATEST_VERSION_INCLUDE },
+              yokotenRank: { include: LATEST_VERSION_INCLUDE },
+              employmentType: { include: LATEST_VERSION_INCLUDE },
+              workFrequency: { include: LATEST_VERSION_INCLUDE },
+              jobType: { include: LATEST_VERSION_INCLUDE },
               involvedEmployees: true,
               witnessEmployees: true,
-              involvedExternalPeople: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              witnessExternalPeople: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              classifications: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
+              involvedExternalPeople: { include: LATEST_VERSION_INCLUDE },
+              witnessExternalPeople: { include: LATEST_VERSION_INCLUDE },
+              classifications: { include: LATEST_VERSION_INCLUDE },
               attachments: true,
             },
           },

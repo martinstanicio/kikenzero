@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE, LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { Classification } from "@/modules/classification/types";
 import { toClassification } from "@/modules/classification/util";
 
@@ -48,12 +48,7 @@ export const reactivateClassification = async (
 
         const otherItems = await tx.classification.findMany({
           where: { id: { not: id } },
-          include: {
-            versions: {
-              orderBy: LATEST_VERSION_ORDER_BY,
-              take: 1,
-            },
-          },
+          include: LATEST_VERSION_INCLUDE,
         });
 
         const hasDuplicate = otherItems.some(

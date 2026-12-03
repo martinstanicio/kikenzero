@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE } from "@/lib/util";
 import { hasCurrentActionOrigin } from "@/modules/action/util";
 import { toDepartment } from "@/modules/department/util";
 import { toPotentialHarm } from "@/modules/potential-harm/util";
@@ -48,22 +48,8 @@ export const reviewQuickObservation = async (
           },
           include: {
             creator: { include: { roles: true } },
-            department: {
-              include: {
-                versions: {
-                  orderBy: LATEST_VERSION_ORDER_BY,
-                  take: 1,
-                },
-              },
-            },
-            potentialHarms: {
-              include: {
-                versions: {
-                  orderBy: LATEST_VERSION_ORDER_BY,
-                  take: 1,
-                },
-              },
-            },
+            department: { include: LATEST_VERSION_INCLUDE },
+            potentialHarms: { include: LATEST_VERSION_INCLUDE },
             reviewer: { include: { roles: true } },
             deleter: { include: { roles: true } },
           },

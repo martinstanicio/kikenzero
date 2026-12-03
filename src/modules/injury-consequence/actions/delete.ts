@@ -6,7 +6,7 @@ import { forbidden } from "next/navigation";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE } from "@/lib/util";
 import type { InjuryConsequence } from "@/modules/injury-consequence/types";
 import { toInjuryConsequence } from "@/modules/injury-consequence/util";
 
@@ -20,12 +20,7 @@ export const deleteInjuryConsequence = async (
       async (tx): Promise<ActionResponse<InjuryConsequence>> => {
         const entity = await tx.injuryConsequence.findUnique({
           where: { id },
-          include: {
-            versions: {
-              orderBy: LATEST_VERSION_ORDER_BY,
-              take: 1,
-            },
-          },
+          include: LATEST_VERSION_INCLUDE,
         });
 
         const latestVersion = entity?.versions[0];

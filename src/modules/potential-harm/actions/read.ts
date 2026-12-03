@@ -6,7 +6,7 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE, LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { PotentialHarm, PotentialHarmWithCount } from "@/modules/potential-harm/types";
 import { toPotentialHarm } from "@/modules/potential-harm/util";
 
@@ -14,14 +14,7 @@ export const getPotentialHarms = cache(async (): Promise<ActionResponse<Potentia
   if (!(await hasPermissions({ "potential-harm": ["read"] }))) forbidden();
 
   try {
-    const items = await prisma.potentialHarm.findMany({
-      include: {
-        versions: {
-          orderBy: LATEST_VERSION_ORDER_BY,
-          take: 1,
-        },
-      },
-    });
+    const items = await prisma.potentialHarm.findMany({ include: LATEST_VERSION_INCLUDE });
 
     const activeItems = items
       .flatMap((item) => {
@@ -98,12 +91,7 @@ export const getPotentialHarm = cache(
     try {
       item = await prisma.potentialHarm.findUnique({
         where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-          },
-        },
+        include: LATEST_VERSION_INCLUDE,
       });
     } catch (error) {
       return {

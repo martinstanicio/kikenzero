@@ -1,0 +1,76 @@
+import { describe, expect, it } from "vitest";
+
+import { actionReviewSchema, createActionSchema, updateActionSchema } from "@/modules/action/types";
+
+describe("action schemas", () => {
+  it("ACT-TYPE-01: createActionSchema rejects duplicate IDs, empty responsibleIds, missing origin events, or unknown keys", () => {
+    const valid = createActionSchema.parse({
+      description: "Install safety guard",
+      responsibleIds: [1, 2],
+      incidentIds: [10],
+      quickObservationIds: [],
+      attachmentIds: [5],
+    });
+
+    expect(valid.description).toBe("Install safety guard");
+
+    expect(() =>
+      createActionSchema.parse({
+        description: "Install safety guard",
+        responsibleIds: [1, 1],
+        incidentIds: [10],
+        quickObservationIds: [],
+        attachmentIds: [],
+      }),
+    ).toThrow();
+
+    expect(() =>
+      createActionSchema.parse({
+        description: "Install safety guard",
+        responsibleIds: [],
+        incidentIds: [10],
+        quickObservationIds: [],
+        attachmentIds: [],
+      }),
+    ).toThrow();
+
+    expect(() =>
+      createActionSchema.parse({
+        description: "Install safety guard",
+        responsibleIds: [1],
+        incidentIds: [],
+        quickObservationIds: [],
+        attachmentIds: [],
+      }),
+    ).toThrow();
+
+    expect(() =>
+      createActionSchema.parse({
+        description: "Install safety guard",
+        responsibleIds: [1],
+        incidentIds: [10],
+        quickObservationIds: [],
+        attachmentIds: [],
+        unknownKey: "nope",
+      }),
+    ).toThrow();
+  });
+
+  it("ACT-TYPE-02: updateActionSchema rejects empty object ({}) and unknown keys", () => {
+    expect(() => updateActionSchema.parse({})).toThrow();
+    expect(() => updateActionSchema.parse({ unknownKey: 123 })).toThrow();
+
+    const valid = updateActionSchema.parse({ description: "Updated" });
+    expect(valid.description).toBe("Updated");
+  });
+
+  it("ACT-TYPE-03: actionReviewSchema accepts 'aprobada' / 'rechazada' and rejects other states", () => {
+    expect(actionReviewSchema.parse({ state: "aprobada" }).state).toBe("aprobada");
+    expect(actionReviewSchema.parse({ state: "rechazada", notes: "Fix it" }).state).toBe(
+      "rechazada",
+    );
+
+    expect(() => actionReviewSchema.parse({ state: "abierta" })).toThrow();
+    expect(() => actionReviewSchema.parse({ state: "en_revision" })).toThrow();
+  });
+});

@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE } from "@/lib/util";
 import {
   type Department,
   type DepartmentForm,
@@ -26,14 +26,7 @@ export const createDepartment = async (
     const validated = departmentFormSchema.parse(data);
 
     const result = await prisma.$transaction(async (tx): Promise<ActionResponse<Department>> => {
-      const existingItems = await tx.department.findMany({
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-          },
-        },
-      });
+      const existingItems = await tx.department.findMany({ include: LATEST_VERSION_INCLUDE });
 
       const hasDuplicate = existingItems.some(
         (item) => item.versions[0]?.active && item.versions[0].code === validated.code,

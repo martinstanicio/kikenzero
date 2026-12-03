@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE } from "@/lib/util";
 import {
   type PotentialHarm,
   type PotentialHarmForm,
@@ -26,14 +26,7 @@ export const createPotentialHarm = async (
     const validated = potentialHarmFormSchema.parse(data);
 
     const result = await prisma.$transaction(async (tx): Promise<ActionResponse<PotentialHarm>> => {
-      const existingItems = await tx.potentialHarm.findMany({
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-          },
-        },
-      });
+      const existingItems = await tx.potentialHarm.findMany({ include: LATEST_VERSION_INCLUDE });
 
       const hasDuplicate = existingItems.some(
         (item) =>

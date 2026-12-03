@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE, LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { ShopAxis } from "@/modules/shop-axis/types";
 import { toShopAxis } from "@/modules/shop-axis/util";
 
@@ -45,12 +45,7 @@ export const reactivateShopAxis = async (id: number): Promise<ActionResponse<Sho
 
       const otherItems = await tx.shopAxis.findMany({
         where: { id: { not: id } },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-          },
-        },
+        include: LATEST_VERSION_INCLUDE,
       });
 
       const hasDuplicate = otherItems.some(

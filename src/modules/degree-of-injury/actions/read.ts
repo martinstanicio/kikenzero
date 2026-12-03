@@ -6,7 +6,7 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE, LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { DegreeOfInjury, DegreeOfInjuryWithCount } from "@/modules/degree-of-injury/types";
 import { toDegreeOfInjury } from "@/modules/degree-of-injury/util";
 
@@ -14,14 +14,7 @@ export const getDegreeOfInjuries = cache(async (): Promise<ActionResponse<Degree
   if (!(await hasPermissions({ "degree-of-injury": ["read"] }))) forbidden();
 
   try {
-    const items = await prisma.degreeOfInjury.findMany({
-      include: {
-        versions: {
-          orderBy: LATEST_VERSION_ORDER_BY,
-          take: 1,
-        },
-      },
-    });
+    const items = await prisma.degreeOfInjury.findMany({ include: LATEST_VERSION_INCLUDE });
 
     const activeItems = items
       .flatMap((item) => {
@@ -100,12 +93,7 @@ export const getDegreeOfInjury = cache(
     try {
       item = await prisma.degreeOfInjury.findUnique({
         where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-          },
-        },
+        include: LATEST_VERSION_INCLUDE,
       });
     } catch (error) {
       return {

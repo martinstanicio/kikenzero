@@ -6,7 +6,7 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE } from "@/lib/util";
 import type {
   PersonalProtectiveEquipment,
   PersonalProtectiveEquipmentWithCount,
@@ -19,12 +19,7 @@ export const getPersonalProtectiveEquipments = cache(
 
     try {
       const items = await prisma.personalProtectiveEquipment.findMany({
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-          },
-        },
+        include: LATEST_VERSION_INCLUDE,
       });
 
       const activeItems = items
@@ -55,12 +50,7 @@ export const getPersonalProtectiveEquipmentsWithCount = cache(
 
     try {
       const items = await prisma.personalProtectiveEquipment.findMany({
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-          },
-        },
+        include: LATEST_VERSION_INCLUDE,
       });
 
       const activeItems = items
@@ -99,12 +89,7 @@ export const getPersonalProtectiveEquipment = cache(
     try {
       item = await prisma.personalProtectiveEquipment.findUnique({
         where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-          },
-        },
+        include: LATEST_VERSION_INCLUDE,
       });
     } catch (error) {
       return {

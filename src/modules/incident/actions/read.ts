@@ -6,7 +6,7 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE, LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import { getClassifications } from "@/modules/classification/actions/read";
 import { toClassification } from "@/modules/classification/util";
 import { getDegreeOfInjuries } from "@/modules/degree-of-injury/actions/read";
@@ -52,31 +52,10 @@ export const getIncidents = cache(
             take: 1,
             include: {
               updater: { include: { roles: true } },
-              severity: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
+              severity: { include: LATEST_VERSION_INCLUDE },
               involvedEmployees: { include: { roles: true } },
-              involvedExternalPeople: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              department: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
+              involvedExternalPeople: { include: LATEST_VERSION_INCLUDE },
+              department: { include: LATEST_VERSION_INCLUDE },
             },
           },
         },
@@ -132,7 +111,7 @@ export const getIncident = cache(
   async (code: string): Promise<ActionResponse<IncidentWithDetails>> => {
     if (!(await hasPermissions({ incident: ["read"] }))) forbidden();
 
-    let incident;
+    let incident = null;
 
     try {
       const versionMatch = await prisma.incidentVersion.findFirst({
@@ -141,128 +120,37 @@ export const getIncident = cache(
         select: { incidentId: true },
       });
 
-      if (!versionMatch) notFound();
-
-      incident = await prisma.incident.findUnique({
-        where: { id: versionMatch.incidentId },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-            include: {
-              updater: { include: { roles: true } },
-              severity: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              department: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              manager: { include: { roles: true } },
-              involvedEmployees: { include: { roles: true } },
-              involvedExternalPeople: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              attachments: true,
-              classifications: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              witnessEmployees: { include: { roles: true } },
-              witnessExternalPeople: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              shopAxis: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              operationProcedure: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              workClassification: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              degreeOfInjury: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              yokotenRank: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              employmentType: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              workFrequency: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
-              },
-              jobType: {
-                include: {
-                  versions: {
-                    orderBy: LATEST_VERSION_ORDER_BY,
-                    take: 1,
-                  },
-                },
+      if (versionMatch) {
+        incident = await prisma.incident.findUnique({
+          where: { id: versionMatch.incidentId },
+          include: {
+            versions: {
+              orderBy: LATEST_VERSION_ORDER_BY,
+              take: 1,
+              include: {
+                updater: { include: { roles: true } },
+                severity: { include: LATEST_VERSION_INCLUDE },
+                department: { include: LATEST_VERSION_INCLUDE },
+                manager: { include: { roles: true } },
+                involvedEmployees: { include: { roles: true } },
+                involvedExternalPeople: { include: LATEST_VERSION_INCLUDE },
+                attachments: true,
+                classifications: { include: LATEST_VERSION_INCLUDE },
+                witnessEmployees: { include: { roles: true } },
+                witnessExternalPeople: { include: LATEST_VERSION_INCLUDE },
+                shopAxis: { include: LATEST_VERSION_INCLUDE },
+                operationProcedure: { include: LATEST_VERSION_INCLUDE },
+                workClassification: { include: LATEST_VERSION_INCLUDE },
+                degreeOfInjury: { include: LATEST_VERSION_INCLUDE },
+                yokotenRank: { include: LATEST_VERSION_INCLUDE },
+                employmentType: { include: LATEST_VERSION_INCLUDE },
+                workFrequency: { include: LATEST_VERSION_INCLUDE },
+                jobType: { include: LATEST_VERSION_INCLUDE },
               },
             },
           },
-        },
-      });
+        });
+      }
     } catch (error) {
       return {
         success: false,

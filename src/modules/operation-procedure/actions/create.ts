@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE } from "@/lib/util";
 import {
   type OperationProcedure,
   type OperationProcedureForm,
@@ -28,12 +28,7 @@ export const createOperationProcedure = async (
     const result = await prisma.$transaction(
       async (tx): Promise<ActionResponse<OperationProcedure>> => {
         const existingItems = await tx.operationProcedure.findMany({
-          include: {
-            versions: {
-              orderBy: LATEST_VERSION_ORDER_BY,
-              take: 1,
-            },
-          },
+          include: LATEST_VERSION_INCLUDE,
         });
 
         const hasDuplicate = existingItems.some(

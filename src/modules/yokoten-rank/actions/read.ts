@@ -6,7 +6,7 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE, LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { YokotenRank, YokotenRankWithCount } from "@/modules/yokoten-rank/types";
 import { toYokotenRank } from "@/modules/yokoten-rank/util";
 
@@ -14,14 +14,7 @@ export const getYokotenRanks = cache(async (): Promise<ActionResponse<YokotenRan
   if (!(await hasPermissions({ "yokoten-rank": ["read"] }))) forbidden();
 
   try {
-    const items = await prisma.yokotenRank.findMany({
-      include: {
-        versions: {
-          orderBy: LATEST_VERSION_ORDER_BY,
-          take: 1,
-        },
-      },
-    });
+    const items = await prisma.yokotenRank.findMany({ include: LATEST_VERSION_INCLUDE });
 
     const activeItems = items
       .flatMap((item) => {
@@ -99,12 +92,7 @@ export const getYokotenRank = cache(async (id: number): Promise<ActionResponse<Y
   try {
     item = await prisma.yokotenRank.findUnique({
       where: { id },
-      include: {
-        versions: {
-          orderBy: LATEST_VERSION_ORDER_BY,
-          take: 1,
-        },
-      },
+      include: LATEST_VERSION_INCLUDE,
     });
   } catch (error) {
     return {

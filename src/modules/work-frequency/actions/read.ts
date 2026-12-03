@@ -6,7 +6,7 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE, LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { WorkFrequency, WorkFrequencyWithCount } from "@/modules/work-frequency/types";
 import { toWorkFrequency } from "@/modules/work-frequency/util";
 
@@ -14,14 +14,7 @@ export const getWorkFrequencies = cache(async (): Promise<ActionResponse<WorkFre
   if (!(await hasPermissions({ "work-frequency": ["read"] }))) forbidden();
 
   try {
-    const items = await prisma.workFrequency.findMany({
-      include: {
-        versions: {
-          orderBy: LATEST_VERSION_ORDER_BY,
-          take: 1,
-        },
-      },
-    });
+    const items = await prisma.workFrequency.findMany({ include: LATEST_VERSION_INCLUDE });
 
     const activeItems = items
       .flatMap((item) => {
@@ -100,12 +93,7 @@ export const getWorkFrequency = cache(
     try {
       item = await prisma.workFrequency.findUnique({
         where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-          },
-        },
+        include: LATEST_VERSION_INCLUDE,
       });
     } catch (error) {
       return {

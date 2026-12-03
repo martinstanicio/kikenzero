@@ -6,7 +6,7 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE, LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { EmploymentType, EmploymentTypeWithCount } from "@/modules/employment-type/types";
 import { toEmploymentType } from "@/modules/employment-type/util";
 
@@ -14,14 +14,7 @@ export const getEmploymentTypes = cache(async (): Promise<ActionResponse<Employm
   if (!(await hasPermissions({ "employment-type": ["read"] }))) forbidden();
 
   try {
-    const items = await prisma.employmentType.findMany({
-      include: {
-        versions: {
-          orderBy: LATEST_VERSION_ORDER_BY,
-          take: 1,
-        },
-      },
-    });
+    const items = await prisma.employmentType.findMany({ include: LATEST_VERSION_INCLUDE });
 
     const activeItems = items
       .flatMap((item) => {
@@ -100,12 +93,7 @@ export const getEmploymentType = cache(
     try {
       item = await prisma.employmentType.findUnique({
         where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-          },
-        },
+        include: LATEST_VERSION_INCLUDE,
       });
     } catch (error) {
       return {

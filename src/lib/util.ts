@@ -1,7 +1,11 @@
-export const LATEST_VERSION_ORDER_BY: ({ updatedAt: "desc" } | { id: "desc" })[] = [
-  { updatedAt: "desc" },
-  { id: "desc" },
-];
+export const LATEST_VERSION_ORDER_BY = [{ updatedAt: "desc" as const }, { id: "desc" as const }];
+
+export const LATEST_VERSION_INCLUDE = {
+  versions: {
+    orderBy: LATEST_VERSION_ORDER_BY,
+    take: 1,
+  },
+};
 
 export function getInitials(name: string): string {
   if (!name) return "?";

@@ -6,7 +6,7 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE, LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { JobType, JobTypeWithCount } from "@/modules/job-type/types";
 import { toJobType } from "@/modules/job-type/util";
 
@@ -14,14 +14,7 @@ export const getJobTypes = cache(async (): Promise<ActionResponse<JobType[]>> =>
   if (!(await hasPermissions({ "job-type": ["read"] }))) forbidden();
 
   try {
-    const items = await prisma.jobType.findMany({
-      include: {
-        versions: {
-          orderBy: LATEST_VERSION_ORDER_BY,
-          take: 1,
-        },
-      },
-    });
+    const items = await prisma.jobType.findMany({ include: LATEST_VERSION_INCLUDE });
 
     const activeItems = items
       .flatMap((item) => {
@@ -97,12 +90,7 @@ export const getJobType = cache(async (id: number): Promise<ActionResponse<JobTy
   try {
     item = await prisma.jobType.findUnique({
       where: { id },
-      include: {
-        versions: {
-          orderBy: LATEST_VERSION_ORDER_BY,
-          take: 1,
-        },
-      },
+      include: LATEST_VERSION_INCLUDE,
     });
   } catch (error) {
     return {

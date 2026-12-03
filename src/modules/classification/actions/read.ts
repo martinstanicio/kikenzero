@@ -6,7 +6,7 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE, LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type { Classification, ClassificationWithCount } from "@/modules/classification/types";
 import { toClassification } from "@/modules/classification/util";
 
@@ -14,14 +14,7 @@ export const getClassifications = cache(async (): Promise<ActionResponse<Classif
   if (!(await hasPermissions({ classification: ["read"] }))) forbidden();
 
   try {
-    const items = await prisma.classification.findMany({
-      include: {
-        versions: {
-          orderBy: LATEST_VERSION_ORDER_BY,
-          take: 1,
-        },
-      },
-    });
+    const items = await prisma.classification.findMany({ include: LATEST_VERSION_INCLUDE });
 
     const activeItems = items
       .flatMap((item) => {
@@ -100,12 +93,7 @@ export const getClassification = cache(
     try {
       item = await prisma.classification.findUnique({
         where: { id },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-          },
-        },
+        include: LATEST_VERSION_INCLUDE,
       });
     } catch (error) {
       return {

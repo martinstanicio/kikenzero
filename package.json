@@ -13,6 +13,7 @@
     "fix": "oxlint --fix && oxfmt --write",
     "typecheck": "tsc --noEmit",
     "check": "oxlint && oxfmt && tsc --noEmit",
+    "test": "vitest run",
     "permissions:generate": "ts-node src/scripts/generate-permissions.ts",
     "prisma:format": "prisma format",
     "prisma:generate": "prisma generate",
@@ -64,6 +65,7 @@
     "tailwindcss": "^4",
     "ts-node": "^10.9.2",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   }
 }

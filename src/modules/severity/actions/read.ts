@@ -6,7 +6,7 @@ import { cache } from "react";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE, LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import type {
   Severity,
   SeverityWithCount,
@@ -20,12 +20,7 @@ export const getSeverities = cache(async (): Promise<ActionResponse<Severity[]>>
   try {
     const items = await prisma.severity.findMany({
       orderBy: { id: "asc" },
-      include: {
-        versions: {
-          orderBy: LATEST_VERSION_ORDER_BY,
-          take: 1,
-        },
-      },
+      include: LATEST_VERSION_INCLUDE,
     });
 
     const activeItems = items.flatMap((item) => {
@@ -101,12 +96,7 @@ export const getSeverity = cache(async (id: number): Promise<ActionResponse<Seve
   try {
     item = await prisma.severity.findUnique({
       where: { id },
-      include: {
-        versions: {
-          orderBy: LATEST_VERSION_ORDER_BY,
-          take: 1,
-        },
-      },
+      include: LATEST_VERSION_INCLUDE,
     });
   } catch (error) {
     return {
@@ -132,12 +122,7 @@ export const getSeveritiesWithLatestIncident = cache(
       const [items, incidents] = await Promise.all([
         prisma.severity.findMany({
           orderBy: { id: "asc" },
-          include: {
-            versions: {
-              orderBy: LATEST_VERSION_ORDER_BY,
-              take: 1,
-            },
-          },
+          include: LATEST_VERSION_INCLUDE,
         }),
         prisma.incident.findMany({
           include: {

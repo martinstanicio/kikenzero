@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
-import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { LATEST_VERSION_INCLUDE, LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import { type JobType, type JobTypeForm, jobTypeFormSchema } from "@/modules/job-type/types";
 import { hasJobTypeChanges, toJobType } from "@/modules/job-type/util";
 
@@ -58,12 +58,7 @@ export const updateJobType = async (
 
       const otherItems = await tx.jobType.findMany({
         where: { id: { not: id } },
-        include: {
-          versions: {
-            orderBy: LATEST_VERSION_ORDER_BY,
-            take: 1,
-          },
-        },
+        include: LATEST_VERSION_INCLUDE,
       });
 
       const hasDuplicate = otherItems.some(
