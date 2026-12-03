@@ -58,15 +58,34 @@ export function QuickObservationItem({
 
       {showActions && (
         <ItemActions>
-          <Button
-            aria-label="Ver detalle de la observación rápida"
-            nativeButton={false}
-            render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
-            size="icon"
-            variant="outline"
-          >
-            <IconEyeSearch />
-          </Button>
+          {showTooltips ? (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    aria-label="Ver observación rápida"
+                    nativeButton={false}
+                    render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
+                    size="icon"
+                    variant="outline"
+                  >
+                    <IconEyeSearch />
+                  </Button>
+                }
+              />
+              <TooltipContent>Ver observación rápida</TooltipContent>
+            </Tooltip>
+          ) : (
+            <Button
+              aria-label="Ver observación rápida"
+              nativeButton={false}
+              render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
+              size="icon"
+              variant="outline"
+            >
+              <IconEyeSearch />
+            </Button>
+          )}
         </ItemActions>
       )}
     </Item>

@@ -10,6 +10,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Incident } from "@/modules/incident/types";
 
 export type IncidentItemData = Pick<Incident, "code" | "description" | "id">;
@@ -17,9 +18,15 @@ export type IncidentItemData = Pick<Incident, "code" | "description" | "id">;
 export type IncidentItemProps = React.ComponentProps<typeof Item> & {
   incident: IncidentItemData;
   showActions?: boolean;
+  showTooltips?: boolean;
 };
 
-export function IncidentItem({ incident, showActions = true, ...props }: IncidentItemProps) {
+export function IncidentItem({
+  incident,
+  showActions = true,
+  showTooltips = true,
+  ...props
+}: IncidentItemProps) {
   return (
     <Item size="xs" variant="outline" {...props}>
       <ItemMedia variant="icon">
@@ -31,15 +38,34 @@ export function IncidentItem({ incident, showActions = true, ...props }: Inciden
       </ItemContent>
       {showActions && (
         <ItemActions>
-          <Button
-            aria-label="Ver detalle del incidente"
-            nativeButton={false}
-            render={<Link href={`/incidentes/${incident.code}`} />}
-            size="icon"
-            variant="outline"
-          >
-            <IconFall />
-          </Button>
+          {showTooltips ? (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    aria-label="Ver incidente"
+                    nativeButton={false}
+                    render={<Link href={`/incidentes/${incident.code}`} />}
+                    size="icon"
+                    variant="outline"
+                  >
+                    <IconFall />
+                  </Button>
+                }
+              />
+              <TooltipContent>Ver incidente</TooltipContent>
+            </Tooltip>
+          ) : (
+            <Button
+              aria-label="Ver incidente"
+              nativeButton={false}
+              render={<Link href={`/incidentes/${incident.code}`} />}
+              size="icon"
+              variant="outline"
+            >
+              <IconFall />
+            </Button>
+          )}
         </ItemActions>
       )}
     </Item>
