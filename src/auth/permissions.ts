@@ -12,6 +12,8 @@ export const ac = createAccessControl(statement);
 
 export const tm = ac.newRole({
   action: ["read", "submit"],
+  "bos-evaluation": ["create", "read"],
+  "bos-template": ["read"],
   classification: ["read"],
   "corporate-safety-program": ["read"],
   "degree-of-injury": ["read"],
@@ -45,6 +47,8 @@ export const gl = ac.newRole({
 export const hse = ac.newRole({
   ...tm.statements,
   action: ["create", "delete", "history", "read", "review", "submit", "update"],
+  "bos-evaluation": ["create", "delete", "read"],
+  "bos-template": ["create", "deactivate", "history", "reactivate", "read", "update"],
   classification: ["create", "read", "update", "deactivate", "reactivate", "delete", "history"],
   "corporate-safety-program": [
     "create",
@@ -108,6 +112,7 @@ export const hse = ac.newRole({
 export const management = ac.newRole({
   ...tm.statements,
   action: ["history", "read", "submit"],
+  "bos-template": ["history", "read"],
   classification: ["read", "history"],
   "corporate-safety-program": ["read", "history"],
   "degree-of-injury": ["read", "history"],
