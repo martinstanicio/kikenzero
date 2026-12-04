@@ -171,6 +171,9 @@ model Employee {
   responsibleActionVersions                  ActionVersion[]                      @relation("ActionVersionResponsibles")
   updatedActionVersions                      ActionVersion[]                      @relation("ActionVersionUpdatedBy")
   updatedActionStates                        ActionState[]                        @relation("ActionStateUpdatedBy")
+  updatedBosTemplateVersions                 BosTemplateVersion[]                 @relation("BosTemplateVersionUpdatedBy")
+  evaluatedBosEvaluations                    BosEvaluation[]                      @relation("BosEvaluationEvaluator")
+  observedBosEvaluations                     BosEvaluation[]                      @relation("BosEvaluationObserved")
 
   @@index([username])
   @@index([email])
@@ -334,6 +337,7 @@ model Department {
   versions          DepartmentVersion[]
   incidentVersions  IncidentVersion[]
   quickObservations QuickObservation[]
+  bosEvaluations    BosEvaluation[]
 
   @@map("DEPARTAMENTO")
 }
@@ -714,6 +718,7 @@ model ActionVersion {
   responsibles      Employee[]         @relation("ActionVersionResponsibles")
   incidents         Incident[]
   quickObservations QuickObservation[]
+  bosEvaluations    BosEvaluation[]
   attachments       File[]
 
   @@index([actionId, updatedAt, id])
@@ -737,4 +742,90 @@ model ActionState {
   @@index([state])
   @@index([updatedBy])
   @@map("ACCION_ESTADO")
+}
+
+model BosTemplate {
+  id   Int    @id @default(autoincrement())
+  code String @unique @map("codigo") @db.VarChar(50)
+
+  versions    BosTemplateVersion[]
+  evaluations BosEvaluation[]
+
+  @@map("BOS_PLANTILLA")
+}
+
+model BosTemplateVersion {
+  id            Int      @id @default(autoincrement())
+  bosTemplateId Int      @map("bos_plantilla_id")
+  title         String   @map("titulo") @db.NVarChar(255)
+  description   String?  @map("descripcion") @db.NVarChar(Max)
+  active        Boolean  @default(true) @map("activo")
+  updatedAt     DateTime @default(now()) @map("actualizado_en")
+  updatedBy     Int      @map("actualizado_por_id")
+
+  bosTemplate BosTemplate       @relation(fields: [bosTemplateId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  updater     Employee          @relation("BosTemplateVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  items       BosTemplateItem[]
+  evaluations BosEvaluation[]
+
+  @@index([bosTemplateId, updatedAt, id])
+  @@index([updatedBy])
+  @@map("BOS_PLANTILLA_VERSION")
+}
+
+model BosTemplateItem {
+  id                   Int    @id @default(autoincrement())
+  bosTemplateVersionId Int    @map("bos_plantilla_version_id")
+  order                Int    @map("orden")
+  criticalBehavior     String @map("conducta_critica") @db.NVarChar(500)
+
+  bosTemplateVersion BosTemplateVersion  @relation(fields: [bosTemplateVersionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  responses          BosEvaluationItem[]
+
+  @@unique([bosTemplateVersionId, order])
+  @@index([bosTemplateVersionId])
+  @@map("BOS_ITEM")
+}
+
+model BosEvaluation {
+  id                   Int      @id @default(autoincrement())
+  bosTemplateId        Int      @map("bos_plantilla_id")
+  bosTemplateVersionId Int      @map("bos_plantilla_version_id")
+  evaluatorId          Int      @map("evaluador_id")
+  observedId           Int      @map("observado_id")
+  departmentId         Int      @map("departamento_id")
+  evaluationDate       DateTime @map("fecha_evaluacion")
+  comments             String?  @map("comentarios") @db.NVarChar(Max)
+  createdAt            DateTime @default(now()) @map("creado_en")
+
+  bosTemplate        BosTemplate         @relation(fields: [bosTemplateId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  bosTemplateVersion BosTemplateVersion  @relation(fields: [bosTemplateVersionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  evaluator          Employee            @relation("BosEvaluationEvaluator", fields: [evaluatorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  observed           Employee            @relation("BosEvaluationObserved", fields: [observedId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  department         Department          @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  responses          BosEvaluationItem[]
+  actionVersions     ActionVersion[]
+
+  @@index([bosTemplateId])
+  @@index([bosTemplateVersionId])
+  @@index([evaluatorId])
+  @@index([observedId])
+  @@index([departmentId])
+  @@index([evaluationDate])
+  @@map("BOS_EVALUACION")
+}
+
+model BosEvaluationItem {
+  id              Int @id @default(autoincrement())
+  bosEvaluationId Int @map("bos_evaluacion_id")
+  bosItemId       Int @map("bos_item_id")
+  frequency       Int @map("frecuencia") @db.TinyInt
+
+  bosEvaluation BosEvaluation   @relation(fields: [bosEvaluationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  bosItem       BosTemplateItem @relation(fields: [bosItemId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([bosEvaluationId, bosItemId])
+  @@index([bosEvaluationId])
+  @@index([bosItemId])
+  @@map("BOS_RESPUESTA_ITEM")
 }

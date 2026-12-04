@@ -492,6 +492,60 @@ CREATE TABLE [dbo].[ACCION_ESTADO] (
 );
 
 -- CreateTable
+CREATE TABLE [dbo].[BOS_PLANTILLA] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [codigo] VARCHAR(50) NOT NULL,
+    CONSTRAINT [BOS_PLANTILLA_pkey] PRIMARY KEY CLUSTERED ([id]),
+    CONSTRAINT [BOS_PLANTILLA_codigo_key] UNIQUE NONCLUSTERED ([codigo])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[BOS_PLANTILLA_VERSION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [bos_plantilla_id] INT NOT NULL,
+    [titulo] NVARCHAR(255) NOT NULL,
+    [descripcion] NVARCHAR(max),
+    [activo] BIT NOT NULL CONSTRAINT [BOS_PLANTILLA_VERSION_activo_df] DEFAULT 1,
+    [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [BOS_PLANTILLA_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    [actualizado_por_id] INT NOT NULL,
+    CONSTRAINT [BOS_PLANTILLA_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[BOS_ITEM] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [bos_plantilla_version_id] INT NOT NULL,
+    [orden] INT NOT NULL,
+    [conducta_critica] NVARCHAR(500) NOT NULL,
+    CONSTRAINT [BOS_ITEM_pkey] PRIMARY KEY CLUSTERED ([id]),
+    CONSTRAINT [BOS_ITEM_bos_plantilla_version_id_orden_key] UNIQUE NONCLUSTERED ([bos_plantilla_version_id],[orden])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[BOS_EVALUACION] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [bos_plantilla_id] INT NOT NULL,
+    [bos_plantilla_version_id] INT NOT NULL,
+    [evaluador_id] INT NOT NULL,
+    [observado_id] INT NOT NULL,
+    [departamento_id] INT NOT NULL,
+    [fecha_evaluacion] DATETIME2 NOT NULL,
+    [comentarios] NVARCHAR(max),
+    [creado_en] DATETIME2 NOT NULL CONSTRAINT [BOS_EVALUACION_creado_en_df] DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT [BOS_EVALUACION_pkey] PRIMARY KEY CLUSTERED ([id])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[BOS_RESPUESTA_ITEM] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [bos_evaluacion_id] INT NOT NULL,
+    [bos_item_id] INT NOT NULL,
+    [frecuencia] TINYINT NOT NULL,
+    CONSTRAINT [BOS_RESPUESTA_ITEM_pkey] PRIMARY KEY CLUSTERED ([id]),
+    CONSTRAINT [BOS_RESPUESTA_ITEM_bos_evaluacion_id_bos_item_id_key] UNIQUE NONCLUSTERED ([bos_evaluacion_id],[bos_item_id])
+);
+
+-- CreateTable
 CREATE TABLE [dbo].[_PotentialHarmToQuickObservation] (
     [A] INT NOT NULL,
     [B] INT NOT NULL,
@@ -566,6 +620,13 @@ CREATE TABLE [dbo].[_ActionVersionToQuickObservation] (
     [A] INT NOT NULL,
     [B] INT NOT NULL,
     CONSTRAINT [_ActionVersionToQuickObservation_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
+);
+
+-- CreateTable
+CREATE TABLE [dbo].[_ActionVersionToBosEvaluation] (
+    [A] INT NOT NULL,
+    [B] INT NOT NULL,
+    CONSTRAINT [_ActionVersionToBosEvaluation_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
 );
 
 -- CreateTable
@@ -733,6 +794,39 @@ CREATE NONCLUSTERED INDEX [ACCION_ESTADO_estado_idx] ON [dbo].[ACCION_ESTADO]([e
 CREATE NONCLUSTERED INDEX [ACCION_ESTADO_actualizado_por_id_idx] ON [dbo].[ACCION_ESTADO]([actualizado_por_id]);
 
 -- CreateIndex
+CREATE NONCLUSTERED INDEX [BOS_PLANTILLA_VERSION_bos_plantilla_id_actualizado_en_id_idx] ON [dbo].[BOS_PLANTILLA_VERSION]([bos_plantilla_id], [actualizado_en], [id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [BOS_PLANTILLA_VERSION_actualizado_por_id_idx] ON [dbo].[BOS_PLANTILLA_VERSION]([actualizado_por_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [BOS_ITEM_bos_plantilla_version_id_idx] ON [dbo].[BOS_ITEM]([bos_plantilla_version_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [BOS_EVALUACION_bos_plantilla_id_idx] ON [dbo].[BOS_EVALUACION]([bos_plantilla_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [BOS_EVALUACION_bos_plantilla_version_id_idx] ON [dbo].[BOS_EVALUACION]([bos_plantilla_version_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [BOS_EVALUACION_evaluador_id_idx] ON [dbo].[BOS_EVALUACION]([evaluador_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [BOS_EVALUACION_observado_id_idx] ON [dbo].[BOS_EVALUACION]([observado_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [BOS_EVALUACION_departamento_id_idx] ON [dbo].[BOS_EVALUACION]([departamento_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [BOS_EVALUACION_fecha_evaluacion_idx] ON [dbo].[BOS_EVALUACION]([fecha_evaluacion]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [BOS_RESPUESTA_ITEM_bos_evaluacion_id_idx] ON [dbo].[BOS_RESPUESTA_ITEM]([bos_evaluacion_id]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [BOS_RESPUESTA_ITEM_bos_item_id_idx] ON [dbo].[BOS_RESPUESTA_ITEM]([bos_item_id]);
+
+-- CreateIndex
 CREATE NONCLUSTERED INDEX [_PotentialHarmToQuickObservation_B_index] ON [dbo].[_PotentialHarmToQuickObservation]([B]);
 
 -- CreateIndex
@@ -764,6 +858,9 @@ CREATE NONCLUSTERED INDEX [_ActionVersionToIncident_B_index] ON [dbo].[_ActionVe
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [_ActionVersionToQuickObservation_B_index] ON [dbo].[_ActionVersionToQuickObservation]([B]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [_ActionVersionToBosEvaluation_B_index] ON [dbo].[_ActionVersionToBosEvaluation]([B]);
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [_ActionVersionToFile_B_index] ON [dbo].[_ActionVersionToFile]([B]);
@@ -952,6 +1049,36 @@ ALTER TABLE [dbo].[ACCION_ESTADO] ADD CONSTRAINT [ACCION_ESTADO_accion_id_fkey] 
 ALTER TABLE [dbo].[ACCION_ESTADO] ADD CONSTRAINT [ACCION_ESTADO_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- AddForeignKey
+ALTER TABLE [dbo].[BOS_PLANTILLA_VERSION] ADD CONSTRAINT [BOS_PLANTILLA_VERSION_bos_plantilla_id_fkey] FOREIGN KEY ([bos_plantilla_id]) REFERENCES [dbo].[BOS_PLANTILLA]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[BOS_PLANTILLA_VERSION] ADD CONSTRAINT [BOS_PLANTILLA_VERSION_actualizado_por_id_fkey] FOREIGN KEY ([actualizado_por_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[BOS_ITEM] ADD CONSTRAINT [BOS_ITEM_bos_plantilla_version_id_fkey] FOREIGN KEY ([bos_plantilla_version_id]) REFERENCES [dbo].[BOS_PLANTILLA_VERSION]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[BOS_EVALUACION] ADD CONSTRAINT [BOS_EVALUACION_bos_plantilla_id_fkey] FOREIGN KEY ([bos_plantilla_id]) REFERENCES [dbo].[BOS_PLANTILLA]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[BOS_EVALUACION] ADD CONSTRAINT [BOS_EVALUACION_bos_plantilla_version_id_fkey] FOREIGN KEY ([bos_plantilla_version_id]) REFERENCES [dbo].[BOS_PLANTILLA_VERSION]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[BOS_EVALUACION] ADD CONSTRAINT [BOS_EVALUACION_evaluador_id_fkey] FOREIGN KEY ([evaluador_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[BOS_EVALUACION] ADD CONSTRAINT [BOS_EVALUACION_observado_id_fkey] FOREIGN KEY ([observado_id]) REFERENCES [dbo].[EMPLEADO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[BOS_EVALUACION] ADD CONSTRAINT [BOS_EVALUACION_departamento_id_fkey] FOREIGN KEY ([departamento_id]) REFERENCES [dbo].[DEPARTAMENTO]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[BOS_RESPUESTA_ITEM] ADD CONSTRAINT [BOS_RESPUESTA_ITEM_bos_evaluacion_id_fkey] FOREIGN KEY ([bos_evaluacion_id]) REFERENCES [dbo].[BOS_EVALUACION]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[BOS_RESPUESTA_ITEM] ADD CONSTRAINT [BOS_RESPUESTA_ITEM_bos_item_id_fkey] FOREIGN KEY ([bos_item_id]) REFERENCES [dbo].[BOS_ITEM]([id]) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- AddForeignKey
 ALTER TABLE [dbo].[_PotentialHarmToQuickObservation] ADD CONSTRAINT [_PotentialHarmToQuickObservation_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[DANO_POTENCIAL]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -1016,6 +1143,12 @@ ALTER TABLE [dbo].[_ActionVersionToQuickObservation] ADD CONSTRAINT [_ActionVers
 
 -- AddForeignKey
 ALTER TABLE [dbo].[_ActionVersionToQuickObservation] ADD CONSTRAINT [_ActionVersionToQuickObservation_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[OBSERVACION_RAPIDA]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[_ActionVersionToBosEvaluation] ADD CONSTRAINT [_ActionVersionToBosEvaluation_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[ACCION_VERSION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[_ActionVersionToBosEvaluation] ADD CONSTRAINT [_ActionVersionToBosEvaluation_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[BOS_EVALUACION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE [dbo].[_ActionVersionToFile] ADD CONSTRAINT [_ActionVersionToFile_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[ACCION_VERSION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
