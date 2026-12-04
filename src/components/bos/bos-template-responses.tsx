@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Empty,
   EmptyDescription,
@@ -56,11 +56,6 @@ export function BosTemplateResponses({
     <Card {...props}>
       <CardHeader>
         <CardTitle>Respuestas registradas</CardTitle>
-        <CardDescription>
-          {evaluations.length}{" "}
-          {evaluations.length === 1 ? "evaluación visible" : "evaluaciones visibles"} según tu
-          jerarquía.
-        </CardDescription>
       </CardHeader>
 
       <CardContent>
