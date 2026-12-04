@@ -4,6 +4,27 @@ import { Progress as ProgressPrimitive } from "@base-ui/react/progress";
 import { type VariantProps, cva } from "class-variance-authority";
 import { cn } from "cn";
 
+const progressTrackVariants = cva(
+  "relative flex h-1.5 w-full items-center overflow-x-hidden rounded-full",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary/20",
+        destructive: "bg-destructive/20",
+        catastrophic: "bg-catastrophic/20",
+        critical: "bg-critical/20",
+        moderate: "bg-moderate/20",
+        warning: "bg-warning/20",
+        success: "bg-success/20",
+        info: "bg-info/20",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  },
+);
+
 const progressIndicatorVariants = cva("h-full transition-all", {
   variants: {
     variant: {
@@ -37,20 +58,21 @@ function Progress({
       {...props}
     >
       {children}
-      <ProgressTrack>
+      <ProgressTrack variant={variant}>
         <ProgressIndicator variant={variant} />
       </ProgressTrack>
     </ProgressPrimitive.Root>
   );
 }
 
-function ProgressTrack({ className, ...props }: ProgressPrimitive.Track.Props) {
+function ProgressTrack({
+  className,
+  variant = "default",
+  ...props
+}: ProgressPrimitive.Track.Props & VariantProps<typeof progressTrackVariants>) {
   return (
     <ProgressPrimitive.Track
-      className={cn(
-        "relative flex h-1.5 w-full items-center overflow-x-hidden rounded-full bg-muted",
-        className,
-      )}
+      className={cn(progressTrackVariants({ variant }), className)}
       data-slot="progress-track"
       {...props}
     />
@@ -91,11 +113,4 @@ function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
   );
 }
 
-export {
-  Progress,
-  ProgressTrack,
-  ProgressIndicator,
-  ProgressLabel,
-  ProgressValue,
-  progressIndicatorVariants,
-};
+export { Progress, ProgressTrack, ProgressIndicator, ProgressLabel, ProgressValue };
