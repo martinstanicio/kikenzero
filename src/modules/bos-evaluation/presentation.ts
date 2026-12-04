@@ -1,4 +1,4 @@
-export type BosScoreBadgeVariant = "destructive" | "moderate" | "warning" | "info" | "success";
+export type BosScoreBadgeVariant = "catastrophic" | "critical" | "moderate" | "warning" | "success";
 
 export type BosFrequencyOption = {
   value: 1 | 2 | 3 | 4 | 5;
@@ -12,25 +12,25 @@ export const BOS_FREQUENCY_SCALE: readonly BosFrequencyOption[] = [
     value: 1,
     label: "Casi nunca",
     description: "0% a 20% del tiempo",
-    variant: "destructive",
+    variant: "catastrophic",
   },
   {
     value: 2,
     label: "Rara vez",
     description: "21% a 40% del tiempo",
-    variant: "moderate",
+    variant: "critical",
   },
   {
     value: 3,
     label: "A veces",
     description: "41% a 60% del tiempo",
-    variant: "warning",
+    variant: "moderate",
   },
   {
     value: 4,
     label: "Frecuentemente",
     description: "61% a 80% del tiempo",
-    variant: "info",
+    variant: "warning",
   },
   {
     value: 5,
@@ -53,10 +53,10 @@ export function calculateBosAverageScore(responses: readonly { frequency: number
 }
 
 export function getBosScoreBadgeVariant(average: number): BosScoreBadgeVariant {
-  if (average < 2) return "destructive";
-  if (average < 3) return "moderate";
-  if (average < 4) return "warning";
-  if (average < 4.5) return "info";
+  if (average < 2) return "catastrophic";
+  if (average < 3) return "critical";
+  if (average < 4) return "moderate";
+  if (average < 4.5) return "warning";
 
   return "success";
 }
@@ -183,4 +183,32 @@ export function groupBosResponsesByItem<TEval extends GroupableBosEvaluation>(
   }
 
   return allGroups;
+}
+
+export type BosResponseDistributionItem = {
+  value: 1 | 2 | 3 | 4 | 5;
+  key: BosScoreBadgeVariant;
+  label: string;
+  count: number;
+  fill: string;
+};
+
+export function getBosResponseDistribution(
+  evaluations: readonly { responses: readonly { frequency: number }[] }[],
+): BosResponseDistributionItem[] {
+  const counts = new Map<number, number>();
+
+  for (const evaluation of evaluations) {
+    for (const response of evaluation.responses) {
+      counts.set(response.frequency, (counts.get(response.frequency) ?? 0) + 1);
+    }
+  }
+
+  return BOS_FREQUENCY_SCALE.map((option) => ({
+    value: option.value,
+    key: option.variant,
+    label: option.label,
+    count: counts.get(option.value) ?? 0,
+    fill: `var(--color-${option.variant})`,
+  }));
 }

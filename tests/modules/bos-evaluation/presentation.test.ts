@@ -4,6 +4,7 @@ import {
   BOS_FREQUENCY_SCALE,
   calculateBosAverageScore,
   getBosFrequencyMeta,
+  getBosResponseDistribution,
   getBosScoreBadgeVariant,
   groupBosEvaluationsByEmployee,
   groupBosResponsesByItem,
@@ -36,10 +37,10 @@ describe("bos-evaluation presentation", () => {
   });
 
   it("BOS-EVAL-PRES-03: getBosScoreBadgeVariant maps score ranges to semantic variants", () => {
-    expect(getBosScoreBadgeVariant(1.5)).toBe("destructive");
-    expect(getBosScoreBadgeVariant(2.5)).toBe("moderate");
-    expect(getBosScoreBadgeVariant(3.5)).toBe("warning");
-    expect(getBosScoreBadgeVariant(4.2)).toBe("info");
+    expect(getBosScoreBadgeVariant(1.5)).toBe("catastrophic");
+    expect(getBosScoreBadgeVariant(2.5)).toBe("critical");
+    expect(getBosScoreBadgeVariant(3.5)).toBe("moderate");
+    expect(getBosScoreBadgeVariant(4.2)).toBe("warning");
     expect(getBosScoreBadgeVariant(4.5)).toBe("success");
   });
 
@@ -126,5 +127,52 @@ describe("bos-evaluation presentation", () => {
     expect(grouped[0].responses.map((r) => r.observed.name)).toEqual(["Carlos", "Ana"]);
     expect(grouped[1].responses).toHaveLength(0);
     expect(grouped[2].isHistorical).toBe(true);
+  });
+
+  it("BOS-EVAL-PRES-06: getBosResponseDistribution counts responses across all 5 Likert levels", () => {
+    const evaluations = [
+      { responses: [{ frequency: 5 }, { frequency: 3 }] },
+      { responses: [{ frequency: 5 }, { frequency: 1 }] },
+    ];
+
+    const distribution = getBosResponseDistribution(evaluations);
+
+    expect(distribution).toEqual([
+      {
+        value: 1,
+        key: "catastrophic",
+        label: "Casi nunca",
+        count: 1,
+        fill: "var(--color-catastrophic)",
+      },
+      {
+        value: 2,
+        key: "critical",
+        label: "Rara vez",
+        count: 0,
+        fill: "var(--color-critical)",
+      },
+      {
+        value: 3,
+        key: "moderate",
+        label: "A veces",
+        count: 1,
+        fill: "var(--color-moderate)",
+      },
+      {
+        value: 4,
+        key: "warning",
+        label: "Frecuentemente",
+        count: 0,
+        fill: "var(--color-warning)",
+      },
+      {
+        value: 5,
+        key: "success",
+        label: "Casi siempre",
+        count: 2,
+        fill: "var(--color-success)",
+      },
+    ]);
   });
 });
