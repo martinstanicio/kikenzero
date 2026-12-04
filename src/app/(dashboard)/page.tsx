@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { forbidden } from "next/navigation";
 
+import { ActionItem } from "@/components/action/action-item";
 import { BirdPyramid } from "@/components/bird-pyramid";
 import { QuickObservationItem } from "@/components/quick-observation/quick-observation-item";
 import { SeverityCardGroup } from "@/components/severity/severity-card-group";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ItemGroup } from "@/components/ui/item";
 import { hasPermissions } from "@/lib/permissions";
+import { getActions } from "@/modules/action/actions/read";
 import { getIncidents } from "@/modules/incident/actions/read";
 import { getQuickObservations } from "@/modules/quick-observation/actions/read";
 import { getSeveritiesWithLatestIncident } from "@/modules/severity/actions/read";
@@ -19,13 +21,19 @@ export const metadata: Metadata = {
 export default async function DashboardPage() {
   if (!(await hasPermissions({ incident: ["read"], severity: ["read"] }))) forbidden();
 
-  const canReadQuickObservations = await hasPermissions({ "quick-observation": ["read"] });
+  const [canReadQuickObservations, canReviewActions] = await Promise.all([
+    hasPermissions({ "quick-observation": ["read"] }),
+    hasPermissions({ action: ["review"] }),
+  ]);
 
-  const [severitiesRes, incidentsRes, quickObservationsRes] = await Promise.all([
+  const [severitiesRes, incidentsRes, quickObservationsRes, pendingActionsRes] = await Promise.all([
     getSeveritiesWithLatestIncident(),
     getIncidents(),
     canReadQuickObservations
       ? getQuickObservations()
+      : Promise.resolve({ success: true, data: [] }),
+    canReviewActions
+      ? getActions({ state: "en_revision" })
       : Promise.resolve({ success: true, data: [] }),
   ]);
 
@@ -35,6 +43,10 @@ export default async function DashboardPage() {
   const pendingQuickObservations = quickObservations.filter(
     (observation) => !observation.deletedAt && observation.status === "pendiente",
   );
+  const pendingReviewActions = pendingActionsRes.success ? pendingActionsRes.data : [];
+
+  const showQuickObservationsCard = canReadQuickObservations && pendingQuickObservations.length > 0;
+  const showPendingActionsCard = canReviewActions && pendingReviewActions.length > 0;
 
   return (
     <>
@@ -51,29 +63,44 @@ export default async function DashboardPage() {
         <Card className="flex-1">
           <CardHeader>
             <CardTitle>Pirámide de Bird</CardTitle>
-            <CardDescription>
-              Distribución de incidentes y observaciones rápidas reportadas.
-            </CardDescription>
           </CardHeader>
           <CardContent className="items-center">
             <BirdPyramid incidents={incidents} quickObservations={quickObservations} />
           </CardContent>
         </Card>
 
-        {canReadQuickObservations && pendingQuickObservations.length > 0 && (
-          <Card className="flex-1">
-            <CardHeader>
-              <CardTitle>Observaciones rápidas pendientes</CardTitle>
-              <CardDescription>Observaciones rápidas que requieren revisión.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ItemGroup>
-                {pendingQuickObservations.map((observation) => (
-                  <QuickObservationItem key={observation.id} observation={observation} />
-                ))}
-              </ItemGroup>
-            </CardContent>
-          </Card>
+        {(showQuickObservationsCard || showPendingActionsCard) && (
+          <div className="flex flex-1 flex-col gap-6">
+            {showQuickObservationsCard && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Observaciones rápidas pendientes</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ItemGroup>
+                    {pendingQuickObservations.map((observation) => (
+                      <QuickObservationItem key={observation.id} observation={observation} />
+                    ))}
+                  </ItemGroup>
+                </CardContent>
+              </Card>
+            )}
+
+            {showPendingActionsCard && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Acciones pendientes de revisión</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ItemGroup>
+                    {pendingReviewActions.map((action) => (
+                      <ActionItem action={action} key={action.id} />
+                    ))}
+                  </ItemGroup>
+                </CardContent>
+              </Card>
+            )}
+          </div>
         )}
       </div>
     </>
