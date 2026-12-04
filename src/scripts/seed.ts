@@ -10,6 +10,11 @@ async function main() {
   await prisma.actionVersion.deleteMany();
   await prisma.action.deleteMany();
   await prisma.actionSequence.deleteMany();
+  await prisma.bosEvaluationItem.deleteMany();
+  await prisma.bosEvaluation.deleteMany();
+  await prisma.bosTemplateItem.deleteMany();
+  await prisma.bosTemplateVersion.deleteMany();
+  await prisma.bosTemplate.deleteMany();
   await prisma.quickObservation.deleteMany();
   await prisma.incidentVersion.deleteMany();
   await prisma.incident.deleteMany();
@@ -3451,6 +3456,200 @@ async function main() {
   });
 
   console.log("6 acciones creadas con éxito.");
+
+  // 9. Plantillas y Evaluaciones BOS
+  console.log("Creando plantillas y evaluaciones BOS...");
+
+  const bosTpl1 = await prisma.bosTemplate.create({
+    data: {
+      code: "BOS-0001",
+      versions: {
+        create: {
+          title: "Uso de EPP en Línea de Producción",
+          description:
+            "Observación conductual de uso correcto de elementos de protección personal.",
+          active: true,
+          updatedAt: new Date("2026-03-01T10:00:00.000Z"),
+          updatedBy: hse1.id,
+          items: {
+            create: [
+              { order: 1, criticalBehavior: "Utiliza protección ocular durante toda la tarea" },
+              { order: 2, criticalBehavior: "Utiliza protección auditiva en zonas señalizadas" },
+            ],
+          },
+        },
+      },
+    },
+    include: { versions: { include: { items: true } } },
+  });
+
+  const bosTpl1V2 = await prisma.bosTemplateVersion.create({
+    data: {
+      bosTemplateId: bosTpl1.id,
+      title: "Uso de EPP en Línea de Producción",
+      description:
+        "Observación conductual de uso correcto de elementos de protección personal y calzado.",
+      active: true,
+      updatedAt: new Date("2026-03-10T10:00:00.000Z"),
+      updatedBy: hse1.id,
+      items: {
+        create: [
+          { order: 1, criticalBehavior: "Utiliza protección ocular durante toda la tarea" },
+          { order: 2, criticalBehavior: "Utiliza protección auditiva en zonas señalizadas" },
+          { order: 3, criticalBehavior: "Utiliza guantes anticorte al manipular chapa" },
+        ],
+      },
+    },
+    include: { items: true },
+  });
+
+  const bosTpl2 = await prisma.bosTemplate.create({
+    data: {
+      code: "BOS-0002",
+      versions: {
+        create: {
+          title: "Ergonomía y Manipulación Manual de Cargas",
+          description: "Evaluación de posturas seguras y uso de ayudas mecánicas.",
+          active: true,
+          updatedAt: new Date("2026-03-05T10:00:00.000Z"),
+          updatedBy: hse2.id,
+          items: {
+            create: [
+              { order: 1, criticalBehavior: "Flexiona las rodillas al levantar cargas del suelo" },
+              { order: 2, criticalBehavior: "Evita giros de tronco con carga en brazos" },
+            ],
+          },
+        },
+      },
+    },
+    include: { versions: { include: { items: true } } },
+  });
+
+  await prisma.bosTemplate.create({
+    data: {
+      code: "BOS-0003",
+      versions: {
+        create: {
+          title: "Checklist Antiguo de Soldadura",
+          description: "Plantilla discontinuada reemplazada por estándar corporativo.",
+          active: false,
+          updatedAt: new Date("2026-02-01T10:00:00.000Z"),
+          updatedBy: hse1.id,
+          items: {
+            create: [{ order: 1, criticalBehavior: "Verifica extracción de humos encendida" }],
+          },
+        },
+      },
+    },
+  });
+
+  const bosEval1 = await prisma.bosEvaluation.create({
+    data: {
+      bosTemplateId: bosTpl1.id,
+      bosTemplateVersionId: bosTpl1V2.id,
+      evaluatorId: tl1.id,
+      observedId: tm1.id,
+      departmentId: deptHeadliner.id,
+      evaluationDate: new Date("2026-03-12T09:30:00.000Z"),
+      comments: "Buen cumplimiento general; reforzar uso de guantes al inicio del turno.",
+      responses: {
+        create: [
+          { bosItemId: bosTpl1V2.items[0].id, frequency: 5 },
+          { bosItemId: bosTpl1V2.items[1].id, frequency: 4 },
+          { bosItemId: bosTpl1V2.items[2].id, frequency: 3 },
+        ],
+      },
+    },
+  });
+
+  const bosEval2 = await prisma.bosEvaluation.create({
+    data: {
+      bosTemplateId: bosTpl1.id,
+      bosTemplateVersionId: bosTpl1V2.id,
+      evaluatorId: tl2.id,
+      observedId: tm2.id,
+      departmentId: deptDoor.id,
+      evaluationDate: new Date("2026-03-14T11:00:00.000Z"),
+      comments: "Se observa necesidad de capacitación en protección auditiva.",
+      responses: {
+        create: [
+          { bosItemId: bosTpl1V2.items[0].id, frequency: 4 },
+          { bosItemId: bosTpl1V2.items[1].id, frequency: 2 },
+          { bosItemId: bosTpl1V2.items[2].id, frequency: 4 },
+        ],
+      },
+    },
+  });
+
+  await prisma.bosEvaluation.create({
+    data: {
+      bosTemplateId: bosTpl2.id,
+      bosTemplateVersionId: bosTpl2.versions[0].id,
+      evaluatorId: gl1.id,
+      observedId: tm4.id,
+      departmentId: deptPc.id,
+      evaluationDate: new Date("2026-03-16T15:15:00.000Z"),
+      comments: "Excelente postura durante la estiba.",
+      responses: {
+        create: [
+          { bosItemId: bosTpl2.versions[0].items[0].id, frequency: 5 },
+          { bosItemId: bosTpl2.versions[0].items[1].id, frequency: 5 },
+        ],
+      },
+    },
+  });
+
+  await prisma.bosEvaluation.create({
+    data: {
+      bosTemplateId: bosTpl2.id,
+      bosTemplateVersionId: bosTpl2.versions[0].id,
+      evaluatorId: hse1.id,
+      observedId: tm5.id,
+      departmentId: deptSeat.id,
+      evaluationDate: new Date("2026-03-18T10:00:00.000Z"),
+      responses: {
+        create: [
+          { bosItemId: bosTpl2.versions[0].items[0].id, frequency: 4 },
+          { bosItemId: bosTpl2.versions[0].items[1].id, frequency: 4 },
+        ],
+      },
+    },
+  });
+
+  // Acción vinculada a múltiples evaluaciones BOS
+  await prisma.action.create({
+    data: {
+      code: "AC-2026-000007",
+      versions: {
+        create: {
+          description:
+            "Realizar charla de 5 minutos sobre uso obligatorio de protección auditiva y guantes anticorte.",
+          updatedAt: new Date("2026-03-15T08:00:00.000Z"),
+          updatedBy: hse1.id,
+          responsibles: {
+            connect: [{ id: tl1.id }, { id: tl2.id }],
+          },
+          bosEvaluations: {
+            connect: [{ id: bosEval1.id }, { id: bosEval2.id }],
+          },
+        },
+      },
+      states: {
+        create: {
+          state: "abierta",
+          updatedAt: new Date("2026-03-15T08:00:00.000Z"),
+          updatedBy: hse1.id,
+        },
+      },
+    },
+  });
+
+  await prisma.actionSequence.upsert({
+    where: { year: 2026 },
+    create: { year: 2026, lastNumber: actionsData.length + 1 },
+    update: { lastNumber: actionsData.length + 1 },
+  });
+
   console.log("Seed completado exitosamente!");
 }
 
