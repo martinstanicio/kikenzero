@@ -3,7 +3,6 @@
 import { IconInboxOff, IconPlus } from "@tabler/icons-react";
 import Link from "next/link";
 import { Fragment } from "react";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { BosEvaluationActions } from "@/components/bos/bos-evaluation-actions";
 import {
@@ -15,12 +14,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  type ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@/components/ui/chart";
 import {
   Empty,
   EmptyDescription,
@@ -35,7 +28,6 @@ import { formatDateTime } from "@/lib/datetime";
 import {
   calculateBosAverageScore,
   getBosFrequencyMeta,
-  getBosResponseDistribution,
   getBosScoreBadgeVariant,
   groupBosEvaluationsByEmployee,
   groupBosResponsesByItem,
@@ -49,81 +41,6 @@ type BosTemplateResponsesProps = React.ComponentProps<typeof Card> & {
   evaluations: BosEvaluationListItem[];
   templateItems: BosTemplateItem[];
 };
-
-const distributionChartConfig = {
-  count: {
-    label: "Respuestas",
-  },
-  catastrophic: {
-    label: "Casi nunca",
-    color: "var(--catastrophic)",
-  },
-  critical: {
-    label: "Rara vez",
-    color: "var(--critical)",
-  },
-  moderate: {
-    label: "A veces",
-    color: "var(--moderate)",
-  },
-  warning: {
-    label: "Frecuentemente",
-    color: "var(--warning)",
-  },
-  success: {
-    label: "Casi siempre",
-    color: "var(--success)",
-  },
-} satisfies ChartConfig;
-
-export function BosTemplateResponsesDistribution({
-  evaluations,
-  ...props
-}: React.ComponentProps<typeof Card> & {
-  evaluations: BosEvaluationListItem[];
-}) {
-  const distribution = getBosResponseDistribution(evaluations);
-  const totalResponses = distribution.reduce((sum, item) => sum + item.count, 0);
-
-  return (
-    <Card {...props}>
-      <CardHeader>
-        <CardTitle>Distribución de respuestas</CardTitle>
-        <CardDescription>
-          {totalResponses}{" "}
-          {totalResponses === 1 ? "respuesta registrada" : "respuestas registradas"} en la escala de
-          frecuencia.
-        </CardDescription>
-      </CardHeader>
-
-      <CardContent>
-        {totalResponses === 0 ? (
-          <Empty className="border">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <IconInboxOff />
-              </EmptyMedia>
-              <EmptyTitle>Sin datos para graficar</EmptyTitle>
-              <EmptyDescription>
-                La distribución aparecerá cuando se registren evaluaciones para esta plantilla.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        ) : (
-          <ChartContainer config={distributionChartConfig}>
-            <BarChart accessibilityLayer data={distribution}>
-              <CartesianGrid vertical={false} />
-              <XAxis dataKey="label" tickLine={false} tickMargin={8} axisLine={false} />
-              <YAxis allowDecimals={false} axisLine={false} tickLine={false} />
-              <ChartTooltip content={<ChartTooltipContent hideLabel />} cursor={false} />
-              <Bar dataKey="count" radius={6} />
-            </BarChart>
-          </ChartContainer>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
 
 export function BosTemplateResponses({
   canCreateAction,

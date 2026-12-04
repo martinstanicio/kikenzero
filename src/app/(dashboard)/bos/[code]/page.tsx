@@ -6,10 +6,8 @@ import { forbidden } from "next/navigation";
 import { BosTemplateActions } from "@/components/bos/bos-template-actions";
 import { BosTemplateHistory } from "@/components/bos/bos-template-history";
 import { BosTemplateIntroduction } from "@/components/bos/bos-template-introduction";
-import {
-  BosTemplateResponses,
-  BosTemplateResponsesDistribution,
-} from "@/components/bos/bos-template-responses";
+import { BosTemplateResponses } from "@/components/bos/bos-template-responses";
+import { BosTemplateResponsesDistribution } from "@/components/bos/bos-template-responses-distribution";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/permissions";
