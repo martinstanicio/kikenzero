@@ -9,13 +9,6 @@ import { IncidentItem } from "@/components/incident/incident-item";
 import { QuickObservationItem } from "@/components/quick-observation/quick-observation-item";
 import { SeverityCardGroup } from "@/components/severity/severity-card-group";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
 import { ItemGroup } from "@/components/ui/item";
 import { hasPermissions } from "@/lib/permissions";
 import { getActions } from "@/modules/action/actions/read";
@@ -72,6 +65,8 @@ export default async function DashboardPage() {
 
   const showQuickObservationsCard = canReadQuickObservations && pendingQuickObservations.length > 0;
   const showPendingActionsCard = canReviewActions && pendingReviewActions.length > 0;
+  const showRecentIncidentsCard = recentIncidents.length > 0;
+  const showRecentBosCard = canReadBosEvaluations && recentBosEvaluations.length > 0;
 
   return (
     <>
@@ -85,18 +80,56 @@ export default async function DashboardPage() {
       <SeverityCardGroup severities={severities} />
 
       <div className="flex gap-6 max-lg:flex-col lg:items-start">
-        <Card className="flex-1">
-          <CardHeader>
-            <CardTitle>Pirámide de Bird</CardTitle>
-            <CardAction className="flex gap-2">
-              <IconFall />
-              <IconEyeSearch />
-            </CardAction>
-          </CardHeader>
-          <CardContent className="items-center">
-            <BirdPyramid incidents={incidents} quickObservations={quickObservations} />
-          </CardContent>
-        </Card>
+        <div className="flex flex-1 flex-col gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Pirámide de Bird</CardTitle>
+              <CardAction className="flex gap-2">
+                <IconFall />
+                <IconEyeSearch />
+              </CardAction>
+            </CardHeader>
+            <CardContent className="items-center">
+              <BirdPyramid incidents={incidents} quickObservations={quickObservations} />
+            </CardContent>
+          </Card>
+
+          {showRecentIncidentsCard && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Incidentes en los últimos 7 días</CardTitle>
+                <CardAction>
+                  <IconFall />
+                </CardAction>
+              </CardHeader>
+              <CardContent>
+                <ItemGroup>
+                  {recentIncidents.map((incident) => (
+                    <IncidentItem incident={incident} key={incident.id} />
+                  ))}
+                </ItemGroup>
+              </CardContent>
+            </Card>
+          )}
+
+          {showRecentBosCard && (
+            <Card>
+              <CardHeader>
+                <CardTitle>BOS en los últimos 7 días</CardTitle>
+                <CardAction>
+                  <IconClipboardCheck />
+                </CardAction>
+              </CardHeader>
+              <CardContent>
+                <ItemGroup>
+                  {recentBosEvaluations.map((evaluation) => (
+                    <BosEvaluationItem evaluation={evaluation} key={evaluation.id} />
+                  ))}
+                </ItemGroup>
+              </CardContent>
+            </Card>
+          )}
+        </div>
 
         {(showQuickObservationsCard || showPendingActionsCard) && (
           <div className="flex flex-1 flex-col gap-6">
@@ -136,70 +169,6 @@ export default async function DashboardPage() {
               </Card>
             )}
           </div>
-        )}
-      </div>
-
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Incidentes en los últimos 7 días</CardTitle>
-            <CardAction>
-              <IconFall />
-            </CardAction>
-          </CardHeader>
-          <CardContent>
-            {recentIncidents.length === 0 ? (
-              <Empty className="border">
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <IconFall />
-                  </EmptyMedia>
-                  <EmptyTitle>Sin incidentes recientes</EmptyTitle>
-                  <EmptyDescription>
-                    No se registraron incidentes en los últimos 7 días.
-                  </EmptyDescription>
-                </EmptyHeader>
-              </Empty>
-            ) : (
-              <ItemGroup>
-                {recentIncidents.map((incident) => (
-                  <IncidentItem incident={incident} key={incident.id} />
-                ))}
-              </ItemGroup>
-            )}
-          </CardContent>
-        </Card>
-
-        {canReadBosEvaluations && (
-          <Card>
-            <CardHeader>
-              <CardTitle>BOS en los últimos 7 días</CardTitle>
-              <CardAction>
-                <IconClipboardCheck />
-              </CardAction>
-            </CardHeader>
-            <CardContent>
-              {recentBosEvaluations.length === 0 ? (
-                <Empty className="border">
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <IconClipboardCheck />
-                    </EmptyMedia>
-                    <EmptyTitle>Sin respuestas BOS recientes</EmptyTitle>
-                    <EmptyDescription>
-                      No se registraron evaluaciones BOS visibles en los últimos 7 días.
-                    </EmptyDescription>
-                  </EmptyHeader>
-                </Empty>
-              ) : (
-                <ItemGroup>
-                  {recentBosEvaluations.map((evaluation) => (
-                    <BosEvaluationItem evaluation={evaluation} key={evaluation.id} />
-                  ))}
-                </ItemGroup>
-              )}
-            </CardContent>
-          </Card>
         )}
       </div>
     </>
