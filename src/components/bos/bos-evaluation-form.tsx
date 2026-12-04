@@ -8,7 +8,6 @@ import { toast } from "sonner";
 
 import { EmployeeItem } from "@/components/employee/employee-item";
 import { SingleCombobox } from "@/components/single-combobox";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -30,11 +29,7 @@ import {
 } from "@/components/ui/questionnaire";
 import { Textarea } from "@/components/ui/textarea";
 import { createBosEvaluation } from "@/modules/bos-evaluation/actions/create";
-import {
-  BOS_FREQUENCY_SCALE,
-  calculateBosAverageScore,
-  getBosScoreBadgeVariant,
-} from "@/modules/bos-evaluation/presentation";
+import { BOS_FREQUENCY_SCALE } from "@/modules/bos-evaluation/presentation";
 import {
   type BosEvaluationForm as BosEvaluationFormInput,
   bosEvaluationFormSchema,
@@ -86,7 +81,6 @@ export function BosEvaluationForm({ departments, employees, template }: BosEvalu
     });
   }, [answersByItemId, template.items]);
 
-  const partialAverage = calculateBosAverageScore(answeredResponses);
   const totalItems = template.items.length;
   const progressValue = totalItems > 0 ? Math.round((currentItemIndex / totalItems) * 100) : 0;
 
@@ -151,10 +145,8 @@ export function BosEvaluationForm({ departments, employees, template }: BosEvalu
     <div className="flex flex-col gap-6">
       <Card>
         <CardHeader>
-          <CardTitle>Datos de la observación</CardTitle>
-          <CardDescription>
-            {template.code} — {template.title}
-          </CardDescription>
+          <CardTitle>{template.title}</CardTitle>
+          <CardDescription>{template.code}</CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -214,28 +206,7 @@ export function BosEvaluationForm({ departments, employees, template }: BosEvalu
               />
             </Field>
           </FieldGroup>
-        </CardContent>
-      </Card>
 
-      <Card>
-        <CardHeader>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <CardTitle>{template.title}</CardTitle>
-              <CardDescription>
-                Puntuá cada conducta crítica en la escala de 1 a 5 (podés usar las teclas 1–5).
-              </CardDescription>
-            </div>
-
-            {answeredResponses.length > 0 && (
-              <Badge variant={getBosScoreBadgeVariant(partialAverage)}>
-                Promedio parcial: {partialAverage.toFixed(2)} / 5
-              </Badge>
-            )}
-          </div>
-        </CardHeader>
-
-        <CardContent>
           <Questionnaire
             key={template.id}
             onItemChange={(itemName) => {
