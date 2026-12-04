@@ -9,6 +9,7 @@ describe("action schemas", () => {
       responsibleIds: [1, 2],
       incidentIds: [10],
       quickObservationIds: [],
+      bosEvaluationIds: [],
       attachmentIds: [5],
     });
 
@@ -40,6 +41,7 @@ describe("action schemas", () => {
         responsibleIds: [1],
         incidentIds: [],
         quickObservationIds: [],
+        bosEvaluationIds: [],
         attachmentIds: [],
       }),
     ).toThrow();
@@ -52,6 +54,30 @@ describe("action schemas", () => {
         quickObservationIds: [],
         attachmentIds: [],
         unknownKey: "nope",
+      }),
+    ).toThrow();
+  });
+
+  it("ACT-TYPE-04: createActionSchema accepts multiple bosEvaluationIds as sole origin and rejects duplicates", () => {
+    const valid = createActionSchema.parse({
+      description: "Reinforce PPE compliance",
+      responsibleIds: [1],
+      incidentIds: [],
+      quickObservationIds: [],
+      bosEvaluationIds: [1, 2],
+      attachmentIds: [],
+    });
+
+    expect(valid.bosEvaluationIds).toEqual([1, 2]);
+
+    expect(() =>
+      createActionSchema.parse({
+        description: "Reinforce PPE compliance",
+        responsibleIds: [1],
+        incidentIds: [],
+        quickObservationIds: [],
+        bosEvaluationIds: [1, 1],
+        attachmentIds: [],
       }),
     ).toThrow();
   });

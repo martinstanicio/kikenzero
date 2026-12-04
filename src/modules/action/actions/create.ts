@@ -36,6 +36,7 @@ export const createAction = async (data: unknown): Promise<ActionResponse<Action
           validated.incidentIds,
           validated.quickObservationIds,
           validated.attachmentIds,
+          validated.bosEvaluationIds,
         );
 
         const code = await getNextActionCode(now.getFullYear());
@@ -56,6 +57,9 @@ export const createAction = async (data: unknown): Promise<ActionResponse<Action
                 },
                 quickObservations: {
                   connect: validated.quickObservationIds.map((id) => ({ id })),
+                },
+                bosEvaluations: {
+                  connect: validated.bosEvaluationIds.map((id) => ({ id })),
                 },
                 attachments: {
                   connect: validated.attachmentIds.map((id) => ({ id })),

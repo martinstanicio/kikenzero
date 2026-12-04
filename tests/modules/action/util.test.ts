@@ -12,6 +12,9 @@ const { prismaMock } = vi.hoisted(() => ({
       findMany: vi.fn(),
       count: vi.fn(),
     },
+    bosEvaluation: {
+      findMany: vi.fn(),
+    },
     file: {
       findMany: vi.fn(),
       count: vi.fn(),

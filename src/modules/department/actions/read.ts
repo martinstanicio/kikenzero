@@ -52,7 +52,7 @@ export const getDepartmentsWithCount = cache(
             select: { incidentId: true },
           },
           _count: {
-            select: { quickObservations: true },
+            select: { quickObservations: true, bosEvaluations: true },
           },
         },
       });

@@ -34,6 +34,7 @@ export function toActionVersion(version: ActionVersionPayload): ActionVersion {
   return {
     ...version,
     incidents: toActionOriginIncidents(version.incidents),
+    bosEvaluations: version.bosEvaluations ?? [],
   };
 }
 
@@ -53,6 +54,7 @@ export function toActionListItem(action: ActionPayload): ActionListItem | null {
     responsibles: latestVersion.responsibles,
     incidents: toActionOriginIncidents(latestVersion.incidents),
     quickObservations: latestVersion.quickObservations,
+    bosEvaluations: latestVersion.bosEvaluations ?? [],
     attachments: latestVersion.attachments,
     state: latestState.state,
     stateNotes: latestState.notes,
@@ -172,12 +174,17 @@ export const validateActionRelations = async (
   incidentIds: number[],
   quickObservationIds: number[],
   attachmentIds: number[],
+  bosEvaluationIds: number[] = [],
 ): Promise<void> => {
   if (responsibleIds.length === 0) {
     throw new ActionRuleError("Debe asignar al menos un responsable activo");
   }
 
-  if (incidentIds.length === 0 && quickObservationIds.length === 0) {
+  if (
+    incidentIds.length === 0 &&
+    quickObservationIds.length === 0 &&
+    bosEvaluationIds.length === 0
+  ) {
     throw new ActionRuleError("Debe vincular al menos un evento de origen");
   }
 
@@ -212,6 +219,17 @@ export const validateActionRelations = async (
 
   await validateActionQuickObservations(quickObservationIds);
 
+  if (bosEvaluationIds.length > 0) {
+    const bosEvaluations = await prisma.bosEvaluation.findMany({
+      where: { id: { in: bosEvaluationIds } },
+      select: { id: true },
+    });
+
+    if (bosEvaluations.length !== bosEvaluationIds.length) {
+      throw new ActionRuleError("Una o más evaluaciones BOS seleccionadas no existen");
+    }
+  }
+
   await validateActionAttachments(attachmentIds);
 };
 
@@ -229,7 +247,7 @@ export const validateActionAttachments = async (attachmentIds: number[]): Promis
 };
 
 export const hasCurrentActionOrigin = async (
-  origin: { incidentId: number } | { quickObservationId: number },
+  origin: { incidentId: number } | { quickObservationId: number } | { bosEvaluationId: number },
 ): Promise<boolean> => {
   if ("incidentId" in origin) {
     const actions = await prisma.action.findMany({
@@ -251,6 +269,30 @@ export const hasCurrentActionOrigin = async (
     });
 
     return actions.some((action) => (action.versions[0]?.incidents.length ?? 0) > 0);
+  }
+
+  if ("bosEvaluationId" in origin) {
+    const actions = await prisma.action.findMany({
+      where: {
+        versions: {
+          some: { bosEvaluations: { some: { id: origin.bosEvaluationId } } },
+        },
+      },
+      select: {
+        versions: {
+          orderBy: LATEST_VERSION_ORDER_BY,
+          take: 1,
+          select: {
+            bosEvaluations: {
+              where: { id: origin.bosEvaluationId },
+              select: { id: true },
+            },
+          },
+        },
+      },
+    });
+
+    return actions.some((action) => (action.versions[0]?.bosEvaluations.length ?? 0) > 0);
   }
 
   const actions = await prisma.action.findMany({

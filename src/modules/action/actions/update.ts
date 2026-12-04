@@ -41,6 +41,7 @@ export const updateAction = async (
       "responsibleIds",
       "incidentIds",
       "quickObservationIds",
+      "bosEvaluationIds",
     ].some((key) => key in validated);
 
     if (!canEditAllFields && hasScopeChanges) throw new ActionAuthorizationError();
@@ -57,6 +58,7 @@ export const updateAction = async (
                 responsibles: { select: { id: true } },
                 incidents: { select: { id: true } },
                 quickObservations: { select: { id: true } },
+                bosEvaluations: { select: { id: true } },
                 attachments: { select: { id: true } },
               },
             },
@@ -92,6 +94,9 @@ export const updateAction = async (
         const quickObservationIds =
           validated.quickObservationIds ??
           latestVersion.quickObservations.map((observation) => observation.id);
+        const bosEvaluationIds =
+          validated.bosEvaluationIds ??
+          latestVersion.bosEvaluations.map((evaluation) => evaluation.id);
         const attachmentIds =
           validated.attachmentIds ?? latestVersion.attachments.map((attachment) => attachment.id);
         const description = validated.description ?? latestVersion.description;
@@ -102,6 +107,7 @@ export const updateAction = async (
             incidentIds,
             quickObservationIds,
             attachmentIds,
+            bosEvaluationIds,
           );
         } else {
           await validateActionQuickObservations(quickObservationIds);
@@ -119,6 +125,9 @@ export const updateAction = async (
             incidents: { connect: incidentIds.map((incidentId) => ({ id: incidentId })) },
             quickObservations: {
               connect: quickObservationIds.map((observationId) => ({ id: observationId })),
+            },
+            bosEvaluations: {
+              connect: bosEvaluationIds.map((bosEvaluationId) => ({ id: bosEvaluationId })),
             },
             attachments: { connect: attachmentIds.map((attachmentId) => ({ id: attachmentId })) },
           },

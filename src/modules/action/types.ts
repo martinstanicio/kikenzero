@@ -41,6 +41,15 @@ export const actionVersionInclude = {
       creator: { include: { roles: true } },
     },
   },
+  bosEvaluations: {
+    include: {
+      bosTemplate: { select: { code: true } },
+      bosTemplateVersion: { select: { title: true } },
+      evaluator: { include: { roles: true } },
+      observed: { include: { roles: true } },
+      responses: { select: { frequency: true } },
+    },
+  },
   attachments: true,
 } satisfies Prisma.ActionVersionInclude;
 
@@ -104,6 +113,16 @@ export type ActionOriginQuickObservation = Prisma.QuickObservationGetPayload<{
   };
 }>;
 
+export type ActionOriginBosEvaluation = Prisma.BosEvaluationGetPayload<{
+  include: {
+    bosTemplate: { select: { code: true } };
+    bosTemplateVersion: { select: { title: true } };
+    evaluator: { include: { roles: true } };
+    observed: { include: { roles: true } };
+    responses: { select: { frequency: true } };
+  };
+}>;
+
 export type ActionVersion = Omit<ActionVersionPayload, "incidents"> & {
   incidents: ActionOriginIncident[];
 };
@@ -115,6 +134,7 @@ export type ActionListItem = Action & {
   responsibles: EmployeeWithDetails[];
   incidents: ActionOriginIncident[];
   quickObservations: ActionOriginQuickObservation[];
+  bosEvaluations: ActionOriginBosEvaluation[];
   attachments: File[];
   state: string;
   stateNotes: string | null;
@@ -134,12 +154,13 @@ export const createActionSchema = z
     responsibleIds: idsSchema.min(1, "Debe asignar al menos un responsable"),
     incidentIds: idsSchema,
     quickObservationIds: idsSchema,
+    bosEvaluationIds: idsSchema,
     attachmentIds: idsSchema,
   })
   .strict()
   .refine(
-    ({ incidentIds, quickObservationIds }) =>
-      incidentIds.length > 0 || quickObservationIds.length > 0,
+    ({ incidentIds, quickObservationIds, bosEvaluationIds }) =>
+      incidentIds.length > 0 || quickObservationIds.length > 0 || bosEvaluationIds.length > 0,
     "Debe vincular al menos un evento de origen",
   );
 
@@ -151,6 +172,7 @@ export const updateActionSchema = z
     responsibleIds: idsSchema.min(1, "Debe asignar al menos un responsable").optional(),
     incidentIds: idsSchema.optional(),
     quickObservationIds: idsSchema.optional(),
+    bosEvaluationIds: idsSchema.optional(),
     attachmentIds: idsSchema.optional(),
   })
   .strict()

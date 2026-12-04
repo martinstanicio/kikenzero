@@ -31,6 +31,9 @@ const { prismaMock, txMock, getCurrentUserMock, hasPermissionsMock, revalidatePa
       quickObservation: {
         count: vi.fn(),
       },
+      bosEvaluation: {
+        findMany: vi.fn(),
+      },
       file: {
         count: vi.fn(),
       },
@@ -51,6 +54,9 @@ const { prismaMock, txMock, getCurrentUserMock, hasPermissionsMock, revalidatePa
           findMany: vi.fn(),
         },
         quickObservation: {
+          findMany: vi.fn(),
+        },
+        bosEvaluation: {
           findMany: vi.fn(),
         },
         file: {
@@ -140,6 +146,7 @@ function makeActionRow(overrides: Record<string, unknown> = {}) {
           },
         ],
         quickObservations: [],
+        bosEvaluations: [],
         attachments: [],
       },
     ],
@@ -207,6 +214,7 @@ describe("action server actions", () => {
         responsibleIds: [1],
         incidentIds: [10],
         quickObservationIds: [],
+        bosEvaluationIds: [],
         attachmentIds: [],
       });
       expect(zodRes.success).toBe(false);
@@ -217,6 +225,7 @@ describe("action server actions", () => {
         responsibleIds: [1],
         incidentIds: [10],
         quickObservationIds: [],
+        bosEvaluationIds: [],
         attachmentIds: [],
       });
       expect(ruleRes).toEqual({
@@ -236,12 +245,41 @@ describe("action server actions", () => {
         responsibleIds: [1],
         incidentIds: [10],
         quickObservationIds: [],
+        bosEvaluationIds: [],
         attachmentIds: [],
       });
 
       expect(result.success).toBe(true);
       expect(revalidatePathMock).toHaveBeenCalledWith("/acciones");
       expect(revalidatePathMock).toHaveBeenCalledWith("/");
+    });
+
+    it("ACT-CREATE-04: creates action linked to multiple BOS evaluations and rejects missing BOS IDs", async () => {
+      prismaMock.bosEvaluation.findMany.mockResolvedValueOnce([{ id: 1 }, { id: 2 }]);
+      txMock.action.create.mockResolvedValue(makeActionRow());
+
+      const okRes = await createAction({
+        description: "Reinforce PPE",
+        responsibleIds: [1],
+        incidentIds: [],
+        quickObservationIds: [],
+        bosEvaluationIds: [1, 2],
+        attachmentIds: [],
+      });
+
+      expect(okRes.success).toBe(true);
+
+      prismaMock.bosEvaluation.findMany.mockResolvedValueOnce([{ id: 1 }]);
+      const badRes = await createAction({
+        description: "Reinforce PPE",
+        responsibleIds: [1],
+        incidentIds: [],
+        quickObservationIds: [],
+        bosEvaluationIds: [1, 999],
+        attachmentIds: [],
+      });
+
+      expect(badRes.success).toBe(false);
     });
   });
 

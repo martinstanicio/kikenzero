@@ -23,7 +23,7 @@ export const deleteDepartment = async (id: number): Promise<ActionResponse<Depar
             take: 1,
           },
           _count: {
-            select: { incidentVersions: true, quickObservations: true },
+            select: { incidentVersions: true, quickObservations: true, bosEvaluations: true },
           },
         },
       });
@@ -40,7 +40,10 @@ export const deleteDepartment = async (id: number): Promise<ActionResponse<Depar
         };
       }
 
-      const usageCount = entity._count.incidentVersions + entity._count.quickObservations;
+      const usageCount =
+        entity._count.incidentVersions +
+        entity._count.quickObservations +
+        entity._count.bosEvaluations;
 
       if (usageCount > 0) {
         return {
@@ -67,6 +70,7 @@ export const deleteDepartment = async (id: number): Promise<ActionResponse<Depar
     revalidatePath("/config/departamentos");
     revalidatePath("/incidentes/nuevo");
     revalidatePath("/observaciones-rapidas/nueva");
+    revalidatePath("/bos");
 
     return result;
   } catch (error) {
