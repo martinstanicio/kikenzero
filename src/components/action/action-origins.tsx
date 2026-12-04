@@ -1,3 +1,4 @@
+import { BosEvaluationItem } from "@/components/bos/bos-evaluation-item";
 import { IncidentItem } from "@/components/incident/incident-item";
 import { QuickObservationItem } from "@/components/quick-observation/quick-observation-item";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,8 +11,11 @@ type ActionOriginsProps = React.ComponentProps<typeof Card> & {
 export function ActionOrigins({ action, ...props }: ActionOriginsProps) {
   const incidents = action.incidents;
   const observations = action.quickObservations;
+  const bosEvaluations = action.bosEvaluations;
 
-  if (incidents.length === 0 && observations.length === 0) return null;
+  if (incidents.length === 0 && observations.length === 0 && bosEvaluations.length === 0) {
+    return null;
+  }
 
   return (
     <Card {...props}>
@@ -42,6 +46,18 @@ export function ActionOrigins({ action, ...props }: ActionOriginsProps) {
             <div className="flex flex-col gap-2">
               {observations.map((observation) => (
                 <QuickObservationItem key={observation.id} observation={observation} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {bosEvaluations.length > 0 && (
+          <div className="flex flex-col gap-3">
+            <span className="text-xs font-medium text-muted-foreground">Evaluaciones BOS</span>
+
+            <div className="flex flex-col gap-2">
+              {bosEvaluations.map((evaluation) => (
+                <BosEvaluationItem evaluation={evaluation} key={evaluation.id} />
               ))}
             </div>
           </div>

@@ -3,11 +3,13 @@ import { forbidden, notFound } from "next/navigation";
 
 import { getCurrentUser } from "@/auth";
 import { ActionForm } from "@/components/action/action-form";
+import type { BosEvaluationItemData } from "@/components/bos/bos-evaluation-item";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import type { IncidentItemData } from "@/components/incident/incident-item";
 import { hasPermissions } from "@/lib/permissions";
 import { getAction } from "@/modules/action/actions/read";
 import { isActionStatus } from "@/modules/action/presentation";
+import { getBosEvaluations } from "@/modules/bos-evaluation/actions/read";
 import { getEmployees } from "@/modules/employee/actions/read";
 import type { EmployeeWithDetails } from "@/modules/employee/types";
 import { getFiles } from "@/modules/file/actions/read";
@@ -58,13 +60,16 @@ export default async function EditActionPage({ params }: PageProps<"/acciones/[i
   let employees: EmployeeWithDetails[] = [];
   let incidents: IncidentItemData[] = [];
   let quickObservations: QuickObservationWithDetails[] = [];
+  let bosEvaluations: BosEvaluationItemData[] = [];
 
   if (mayEditAll) {
-    const [employeeResponse, incidentResponse, observationResponse] = await Promise.all([
-      getEmployees(),
-      getIncidents(),
-      getQuickObservations(),
-    ]);
+    const [employeeResponse, incidentResponse, observationResponse, bosEvaluationResponse] =
+      await Promise.all([
+        getEmployees(),
+        getIncidents(),
+        getQuickObservations(),
+        getBosEvaluations(),
+      ]);
 
     if (!employeeResponse.success) throw new Error(employeeResponse.data.message);
 
@@ -72,11 +77,14 @@ export default async function EditActionPage({ params }: PageProps<"/acciones/[i
 
     if (!observationResponse.success) throw new Error(observationResponse.data.message);
 
+    if (!bosEvaluationResponse.success) throw new Error(bosEvaluationResponse.data.message);
+
     employees = employeeResponse.data.filter((employee) => employee.active);
     incidents = incidentResponse.data;
     quickObservations = observationResponse.data.filter(
       (observation) => observation.status === "aprobado" && !observation.deletedAt,
     );
+    bosEvaluations = bosEvaluationResponse.data;
   }
 
   return (
@@ -84,6 +92,7 @@ export default async function EditActionPage({ params }: PageProps<"/acciones/[i
       <BreadcrumbTitle title={`Modificar ${action.code}`} />
       <ActionForm
         action={action}
+        bosEvaluations={bosEvaluations}
         canEditAll={mayEditAll}
         employees={employees}
         files={fileResponse.data}

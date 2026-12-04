@@ -6,6 +6,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import {
+  BosEvaluationItem,
+  type BosEvaluationItemData,
+} from "@/components/bos/bos-evaluation-item";
 import { EmployeeItem } from "@/components/employee/employee-item";
 import { IncidentItem, type IncidentItemData } from "@/components/incident/incident-item";
 import { MultiCombobox } from "@/components/multi-combobox";
@@ -45,15 +49,18 @@ type ActionDraft = {
   responsibleIds: number[];
   incidentIds: number[];
   quickObservationIds: number[];
+  bosEvaluationIds: number[];
   attachmentIds: number[];
 };
 
 type ActionFormProps = {
   action?: ActionWithDetails;
+  bosEvaluations: BosEvaluationItemData[];
   canEditAll?: boolean;
   employees: EmployeeWithDetails[];
   files: File[];
   incidents: IncidentItemData[];
+  initialBosEvaluationIds?: number[];
   initialIncidentIds?: number[];
   initialQuickObservationIds?: number[];
   quickObservations: QuickObservationWithDetails[];
@@ -65,10 +72,12 @@ function uniqueById<T extends { id: number }>(items: T[], selected: T[]) {
 
 export function ActionForm({
   action,
+  bosEvaluations,
   canEditAll = true,
   employees,
   files,
   incidents,
+  initialBosEvaluationIds = [],
   initialIncidentIds = [],
   initialQuickObservationIds = [],
   quickObservations,
@@ -87,6 +96,11 @@ export function ActionForm({
         .map((observation) => observation.id) ??
       initialQuickObservationIds.filter((id) =>
         quickObservations.some((observation) => observation.id === id),
+      ),
+    bosEvaluationIds:
+      action?.bosEvaluations.map((evaluation) => evaluation.id) ??
+      initialBosEvaluationIds.filter((id) =>
+        bosEvaluations.some((evaluation) => evaluation.id === id),
       ),
     attachmentIds: action?.attachments.map((file) => file.id) ?? [],
   }));
@@ -286,6 +300,40 @@ export function ActionForm({
                         />
                       )}
                       values={draft.quickObservationIds}
+                    />
+                  </Field>
+                  <Field className="md:col-span-2">
+                    <FieldLabel htmlFor="action-bos-evaluations">Evaluaciones BOS</FieldLabel>
+                    <MultiCombobox
+                      disabled={isSubmitting}
+                      getLabel={(evaluation) =>
+                        `${evaluation.bosTemplateTitle ?? evaluation.bosTemplateVersion?.title ?? ""} — ${evaluation.observed.name}`
+                      }
+                      getSearchText={(evaluation) =>
+                        `${evaluation.bosTemplateTitle ?? evaluation.bosTemplateVersion?.title ?? ""} ${evaluation.observed.name}`
+                      }
+                      items={bosEvaluations}
+                      onChange={(values) => setField("bosEvaluationIds", values)}
+                      placeholder="Vincular evaluaciones BOS..."
+                      renderOption={(evaluation) => (
+                        <BosEvaluationItem
+                          evaluation={evaluation}
+                          showActions={false}
+                          showTooltips={false}
+                          size="xs"
+                          variant="default"
+                        />
+                      )}
+                      renderValue={(evaluation) => (
+                        <BosEvaluationItem
+                          evaluation={evaluation}
+                          showActions={false}
+                          showTooltips={false}
+                          size="xs"
+                          variant="default"
+                        />
+                      )}
+                      values={draft.bosEvaluationIds}
                     />
                   </Field>
                 </FieldGroup>

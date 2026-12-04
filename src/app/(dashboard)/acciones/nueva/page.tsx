@@ -4,6 +4,7 @@ import { forbidden } from "next/navigation";
 import { ActionForm } from "@/components/action/action-form";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { hasPermissions } from "@/lib/permissions";
+import { getBosEvaluations } from "@/modules/bos-evaluation/actions/read";
 import { getEmployees } from "@/modules/employee/actions/read";
 import { getFiles } from "@/modules/file/actions/read";
 import { getIncidents } from "@/modules/incident/actions/read";
@@ -25,14 +26,21 @@ export default async function NewActionPage({ searchParams }: PageProps<"/accion
     forbidden();
   }
 
-  const [employeeResponse, incidentResponse, observationResponse, fileResponse, params] =
-    await Promise.all([
-      getEmployees(),
-      getIncidents(),
-      getQuickObservations(),
-      getFiles(),
-      searchParams,
-    ]);
+  const [
+    employeeResponse,
+    incidentResponse,
+    observationResponse,
+    bosEvaluationResponse,
+    fileResponse,
+    params,
+  ] = await Promise.all([
+    getEmployees(),
+    getIncidents(),
+    getQuickObservations(),
+    getBosEvaluations(),
+    getFiles(),
+    searchParams,
+  ]);
 
   if (!employeeResponse.success) throw new Error(employeeResponse.data.message);
 
@@ -40,18 +48,23 @@ export default async function NewActionPage({ searchParams }: PageProps<"/accion
 
   if (!observationResponse.success) throw new Error(observationResponse.data.message);
 
+  if (!bosEvaluationResponse.success) throw new Error(bosEvaluationResponse.data.message);
+
   if (!fileResponse.success) throw new Error(fileResponse.data.message);
 
   const incidentId = parseId(params.incidentId);
   const quickObservationId = parseId(params.quickObservationId);
+  const bosEvaluationId = parseId(params.bosEvaluationId);
 
   return (
     <>
       <BreadcrumbTitle title="Nueva acción" />
       <ActionForm
+        bosEvaluations={bosEvaluationResponse.data}
         employees={employeeResponse.data.filter((employee) => employee.active)}
         files={fileResponse.data}
         incidents={incidentResponse.data}
+        initialBosEvaluationIds={bosEvaluationId ? [bosEvaluationId] : []}
         initialIncidentIds={incidentId ? [incidentId] : []}
         initialQuickObservationIds={quickObservationId ? [quickObservationId] : []}
         quickObservations={observationResponse.data.filter(

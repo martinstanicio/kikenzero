@@ -2,6 +2,7 @@ import {
   type Icon,
   IconChartBarPopular,
   IconChecklist,
+  IconClipboardCheck,
   IconEyeSearch,
   IconFall,
   IconSettings,
@@ -39,6 +40,12 @@ export const mainNavigationItems: NavigationItem[] = [
     href: "/observaciones-rapidas",
     icon: IconEyeSearch,
     permissions: { "quick-observation": ["read"] },
+  },
+  {
+    name: "BOS",
+    href: "/bos",
+    icon: IconClipboardCheck,
+    permissions: [{ "bos-evaluation": ["read"] }, { "bos-template": ["read"] }],
   },
   {
     name: "Acciones",

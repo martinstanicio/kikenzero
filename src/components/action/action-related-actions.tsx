@@ -28,12 +28,21 @@ type RelatedActionsProps =
       createHref: string;
       incidentId: number;
       quickObservationId?: never;
+      bosEvaluationId?: never;
     }
   | {
       canCreateForSource: boolean;
       createHref: string;
       incidentId?: never;
       quickObservationId: number;
+      bosEvaluationId?: never;
+    }
+  | {
+      canCreateForSource: boolean;
+      createHref: string;
+      incidentId?: never;
+      quickObservationId?: never;
+      bosEvaluationId: number;
     };
 
 export async function ActionRelatedActions(props: RelatedActionsProps) {
@@ -45,9 +54,17 @@ export async function ActionRelatedActions(props: RelatedActionsProps) {
   if (!response.success) throw new Error(response.data.message);
 
   const relatedActions = response.data.filter((action) => {
-    return props.incidentId !== undefined
-      ? action.incidents.some((incident) => incident.id === props.incidentId)
-      : action.quickObservations.some((observation) => observation.id === props.quickObservationId);
+    if (props.incidentId !== undefined) {
+      return action.incidents.some((incident) => incident.id === props.incidentId);
+    }
+
+    if (props.quickObservationId !== undefined) {
+      return action.quickObservations.some(
+        (observation) => observation.id === props.quickObservationId,
+      );
+    }
+
+    return action.bosEvaluations.some((evaluation) => evaluation.id === props.bosEvaluationId);
   });
 
   return (

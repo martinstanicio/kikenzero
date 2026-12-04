@@ -92,6 +92,19 @@ function getFieldChanges(previousVersion: ActionVersion, version: ActionVersion)
       to: formatNames(version.quickObservations.map((obs) => obs.code)),
     },
     {
+      label: "Evaluaciones BOS vinculadas",
+      from: formatNames(
+        previousVersion.bosEvaluations.map(
+          (bos) => `${bos.bosTemplateVersion.title} (${bos.observed.name})`,
+        ),
+      ),
+      to: formatNames(
+        version.bosEvaluations.map(
+          (bos) => `${bos.bosTemplateVersion.title} (${bos.observed.name})`,
+        ),
+      ),
+    },
+    {
       label: "Archivos adjuntos",
       from: formatNames(previousVersion.attachments.map((file) => file.name)),
       to: formatNames(version.attachments.map((file) => file.name)),
@@ -216,6 +229,19 @@ export function ActionHistory({ versions, ...props }: ActionHistoryProps) {
                               Observaciones rápidas:{" "}
                               <span className="text-foreground">
                                 {formatNames(version.quickObservations.map((obs) => obs.code))}
+                              </span>
+                            </p>
+                          )}
+                          {version.bosEvaluations.length > 0 && (
+                            <p>
+                              Evaluaciones BOS:{" "}
+                              <span className="text-foreground">
+                                {formatNames(
+                                  version.bosEvaluations.map(
+                                    (bos) =>
+                                      `${bos.bosTemplateVersion.title} (${bos.observed.name})`,
+                                  ),
+                                )}
                               </span>
                             </p>
                           )}
