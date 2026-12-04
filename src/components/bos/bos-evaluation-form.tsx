@@ -153,8 +153,7 @@ export function BosEvaluationForm({ departments, employees, template }: BosEvalu
         <CardHeader>
           <CardTitle>Datos de la observación</CardTitle>
           <CardDescription>
-            {template.code} — {template.title}. La fecha, hora y observador se registran
-            automáticamente.
+            {template.code} — {template.title}
           </CardDescription>
         </CardHeader>
         <CardContent>
