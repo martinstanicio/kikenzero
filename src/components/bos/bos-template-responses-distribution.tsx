@@ -1,6 +1,6 @@
 "use client";
 
-import { IconFall, IconInboxOff } from "@tabler/icons-react";
+import { IconInboxOff } from "@tabler/icons-react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
