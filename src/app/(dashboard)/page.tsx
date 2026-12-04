@@ -1,3 +1,4 @@
+import { IconChecklist, IconEyeSearch, IconFall } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import { forbidden } from "next/navigation";
 
@@ -5,7 +6,7 @@ import { ActionItem } from "@/components/action/action-item";
 import { BirdPyramid } from "@/components/bird-pyramid";
 import { QuickObservationItem } from "@/components/quick-observation/quick-observation-item";
 import { SeverityCardGroup } from "@/components/severity/severity-card-group";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ItemGroup } from "@/components/ui/item";
 import { hasPermissions } from "@/lib/permissions";
 import { getActions } from "@/modules/action/actions/read";
@@ -63,6 +64,10 @@ export default async function DashboardPage() {
         <Card className="flex-1">
           <CardHeader>
             <CardTitle>Pirámide de Bird</CardTitle>
+            <CardAction className="flex gap-2">
+              <IconFall />
+              <IconEyeSearch />
+            </CardAction>
           </CardHeader>
           <CardContent className="items-center">
             <BirdPyramid incidents={incidents} quickObservations={quickObservations} />
@@ -75,6 +80,9 @@ export default async function DashboardPage() {
               <Card>
                 <CardHeader>
                   <CardTitle>Observaciones rápidas pendientes</CardTitle>
+                  <CardAction>
+                    <IconEyeSearch />
+                  </CardAction>
                 </CardHeader>
                 <CardContent>
                   <ItemGroup>
@@ -90,6 +98,9 @@ export default async function DashboardPage() {
               <Card>
                 <CardHeader>
                   <CardTitle>Acciones pendientes de revisión</CardTitle>
+                  <CardAction>
+                    <IconChecklist />
+                  </CardAction>
                 </CardHeader>
                 <CardContent>
                   <ItemGroup>
