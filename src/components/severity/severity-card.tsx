@@ -1,20 +1,9 @@
-import { IconCalendar, IconFall } from "@tabler/icons-react";
 import { cn } from "cn";
 import { differenceInCalendarDays } from "date-fns";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { formatDate } from "@/lib/datetime";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SeverityWithLatestIncident } from "@/modules/severity/types";
 
 export type SeverityCardProps = React.ComponentProps<typeof Card> & {
@@ -27,14 +16,14 @@ export function SeverityCard({ className, severity, ...props }: SeverityCardProp
     ? Math.max(0, differenceInCalendarDays(new Date(), new Date(latestIncident.incidentDateTime)))
     : null;
 
-  return (
+  const card = (
     <Card
       className={cn(latestIncident ? "justify-between" : "justify-start", className)}
       size="sm"
       {...props}
     >
       <CardHeader>
-        <CardTitle>{severity.name}</CardTitle>
+        <CardTitle className="truncate">{severity.name}</CardTitle>
         <CardAction>
           <Badge variant={severity.color as React.ComponentProps<typeof Badge>["variant"]}>
             {severity.code}
@@ -42,39 +31,21 @@ export function SeverityCard({ className, severity, ...props }: SeverityCardProp
         </CardAction>
       </CardHeader>
 
-      <CardContent>
-        <div className="text-3xl font-bold tracking-tight">
+      {/* oxlint-disable-next-line shadcn/no-restyle */}
+      <CardContent className="gap-0">
+        <span className="text-2xl font-bold tracking-tight">
           {daysSince !== null
             ? `${daysSince} ${daysSince === 1 ? "día" : "días"}`
             : "Sin incidentes"}
-        </div>
-        <p className="text-xs text-muted-foreground">
-          {latestIncident ? "desde el último evento" : "Sin incidentes registrados"}
-        </p>
+        </span>
+        {latestIncident && (
+          <span className="text-xs text-muted-foreground">desde el último evento</span>
+        )}
       </CardContent>
-
-      {latestIncident && (
-        <CardFooter className="border-t">
-          <div className="flex w-full items-center gap-1.5 text-xs text-muted-foreground">
-            <IconCalendar className="size-3.5 shrink-0" />
-            <span>{formatDate(new Date(latestIncident.incidentDateTime))}</span>
-          </div>
-
-          <Tooltip>
-            <TooltipTrigger>
-              <Button
-                nativeButton={false}
-                render={<Link href={`/incidentes/${latestIncident.code}`} />}
-                size="icon-sm"
-                variant={severity.color as React.ComponentProps<typeof Button>["variant"]}
-              >
-                <IconFall />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Ver incidente {latestIncident.code}</TooltipContent>
-          </Tooltip>
-        </CardFooter>
-      )}
     </Card>
   );
+
+  if (!latestIncident) return card;
+
+  return <Link href={`/incidentes/${latestIncident.code}`}>{card}</Link>;
 }
