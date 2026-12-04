@@ -55,23 +55,23 @@ const distributionChartConfig = {
     label: "Respuestas",
   },
   catastrophic: {
-    label: "1 — Casi nunca",
+    label: "Casi nunca",
     color: "var(--catastrophic)",
   },
   critical: {
-    label: "2 — Rara vez",
+    label: "Rara vez",
     color: "var(--critical)",
   },
   moderate: {
-    label: "3 — A veces",
+    label: "A veces",
     color: "var(--moderate)",
   },
   warning: {
-    label: "4 — Frecuentemente",
+    label: "Frecuentemente",
     color: "var(--warning)",
   },
   success: {
-    label: "5 — Casi siempre",
+    label: "Casi siempre",
     color: "var(--success)",
   },
 } satisfies ChartConfig;

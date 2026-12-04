@@ -272,9 +272,7 @@ export function BosEvaluationForm({ departments, employees, template }: BosEvalu
                       onChange={() => handleAnswerChange(item.id, option.value)}
                       value={String(option.value)}
                     >
-                      <span>
-                        {option.value} — {option.label}
-                      </span>
+                      <span>{option.label}</span>
                       <QuestionnaireChoiceDescription>
                         {option.description}
                       </QuestionnaireChoiceDescription>
