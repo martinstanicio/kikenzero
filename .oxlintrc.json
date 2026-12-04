@@ -22,7 +22,7 @@
         "contracts": [
           {
             "pattern": "^Accordion$",
-            "allow": ["layout"],
+            "allow": ["layout", "border", "rounded-*"],
             "deny": ["h", "min-h", "max-h", "size"]
           },
           {
@@ -32,7 +32,7 @@
           },
           {
             "pattern": "^AccordionItem$",
-            "allow": ["layout"],
+            "allow": ["layout", "border", "border-b", "last:border-b-0", "spacing"],
             "deny": ["h", "min-h", "max-h", "size"]
           },
           {
