@@ -67,6 +67,8 @@ export function BosEvaluationForm({ departments, employees, template }: BosEvalu
   };
 
   const handleAnswerChange = (bosItemId: number, frequency: number) => {
+    if (isSubmitting) return;
+
     setAnswersByItemId((prev) => ({ ...prev, [bosItemId]: frequency }));
     clearError("responses");
   };
@@ -86,6 +88,8 @@ export function BosEvaluationForm({ departments, employees, template }: BosEvalu
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (isSubmitting) return;
 
     const payload = {
       bosTemplateId: template.id,
@@ -233,22 +237,23 @@ export function BosEvaluationForm({ departments, employees, template }: BosEvalu
                   Seleccioná la frecuencia observada durante la jornada.
                 </QuestionnaireDescription>
 
-                <QuestionnaireChoices>
-                  {BOS_FREQUENCY_SCALE.map((option) => (
-                    <QuestionnaireChoice
-                      checked={answersByItemId[item.id] === option.value}
-                      disabled={isSubmitting}
-                      key={option.value}
-                      onChange={() => handleAnswerChange(item.id, option.value)}
-                      value={String(option.value)}
-                    >
-                      <span>{option.label}</span>
-                      <QuestionnaireChoiceDescription>
-                        {option.description}
-                      </QuestionnaireChoiceDescription>
-                    </QuestionnaireChoice>
-                  ))}
-                </QuestionnaireChoices>
+                <div className={isSubmitting ? "pointer-events-none opacity-60" : undefined}>
+                  <QuestionnaireChoices>
+                    {BOS_FREQUENCY_SCALE.map((option) => (
+                      <QuestionnaireChoice
+                        checked={answersByItemId[item.id] === option.value}
+                        key={option.value}
+                        onChange={() => handleAnswerChange(item.id, option.value)}
+                        value={String(option.value)}
+                      >
+                        <span>{option.label}</span>
+                        <QuestionnaireChoiceDescription>
+                          {option.description}
+                        </QuestionnaireChoiceDescription>
+                      </QuestionnaireChoice>
+                    ))}
+                  </QuestionnaireChoices>
+                </div>
 
                 <QuestionnaireError>
                   Seleccioná una frecuencia entre 1 y 5 para continuar.
