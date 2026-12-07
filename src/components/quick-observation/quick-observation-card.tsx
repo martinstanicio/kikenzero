@@ -100,7 +100,21 @@ export function QuickObservationCard({
               <IconPencil className="size-4" />
               Registrado el {formatDateTime(observation.createdAt)} por:
             </span>
-            <EmployeeItem employee={observation.creator} />
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <EmployeeItem
+                    employee={observation.creator}
+                    render={
+                      observation.creator.username ? (
+                        <Link href={`/empleados/${observation.creator.username}`} />
+                      ) : undefined
+                    }
+                  />
+                }
+              />
+              <TooltipContent>Ver empleado</TooltipContent>
+            </Tooltip>
           </div>
         )}
 

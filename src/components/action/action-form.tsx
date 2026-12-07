@@ -216,20 +216,10 @@ export function ActionForm({
                   onChange={(values) => setField("responsibleIds", values)}
                   placeholder="Seleccionar responsables..."
                   renderOption={(employee) => (
-                    <EmployeeItem
-                      employee={employee}
-                      showActions={false}
-                      size="xs"
-                      variant="default"
-                    />
+                    <EmployeeItem employee={employee} size="xs" variant="default" />
                   )}
                   renderValue={(employee) => (
-                    <EmployeeItem
-                      employee={employee}
-                      showActions={false}
-                      size="xs"
-                      variant="default"
-                    />
+                    <EmployeeItem employee={employee} size="xs" variant="default" />
                   )}
                   values={draft.responsibleIds}
                 />
@@ -252,20 +242,10 @@ export function ActionForm({
                       onChange={(values) => setField("incidentIds", values)}
                       placeholder="Vincular incidentes..."
                       renderOption={(incident) => (
-                        <IncidentItem
-                          incident={incident}
-                          showActions={false}
-                          size="xs"
-                          variant="default"
-                        />
+                        <IncidentItem incident={incident} size="xs" variant="default" />
                       )}
                       renderValue={(incident) => (
-                        <IncidentItem
-                          incident={incident}
-                          showActions={false}
-                          size="xs"
-                          variant="default"
-                        />
+                        <IncidentItem incident={incident} size="xs" variant="default" />
                       )}
                       values={draft.incidentIds}
                     />
@@ -284,7 +264,6 @@ export function ActionForm({
                       renderOption={(observation) => (
                         <QuickObservationItem
                           observation={observation}
-                          showActions={false}
                           showTooltips={false}
                           size="xs"
                           variant="default"
@@ -293,7 +272,6 @@ export function ActionForm({
                       renderValue={(observation) => (
                         <QuickObservationItem
                           observation={observation}
-                          showActions={false}
                           showTooltips={false}
                           size="xs"
                           variant="default"
@@ -318,7 +296,6 @@ export function ActionForm({
                       renderOption={(evaluation) => (
                         <BosEvaluationItem
                           evaluation={evaluation}
-                          showActions={false}
                           showTooltips={false}
                           size="xs"
                           variant="default"
@@ -327,7 +304,6 @@ export function ActionForm({
                       renderValue={(evaluation) => (
                         <BosEvaluationItem
                           evaluation={evaluation}
-                          showActions={false}
                           showTooltips={false}
                           size="xs"
                           variant="default"

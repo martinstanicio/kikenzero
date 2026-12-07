@@ -1,5 +1,6 @@
 import { IconChecklist, IconClipboardCheck, IconEyeSearch, IconFall } from "@tabler/icons-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { forbidden } from "next/navigation";
 
 import { ActionItem } from "@/components/action/action-item";
@@ -10,6 +11,7 @@ import { QuickObservationItem } from "@/components/quick-observation/quick-obser
 import { SeverityCardGroup } from "@/components/severity/severity-card-group";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ItemGroup } from "@/components/ui/item";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { hasPermissions } from "@/lib/permissions";
 import { getActions } from "@/modules/action/actions/read";
 import { getBosEvaluations } from "@/modules/bos-evaluation/actions/read";
@@ -105,7 +107,17 @@ export default async function DashboardPage() {
               <CardContent>
                 <ItemGroup>
                   {recentIncidents.map((incident) => (
-                    <IncidentItem incident={incident} key={incident.id} />
+                    <Tooltip key={incident.id}>
+                      <TooltipTrigger
+                        render={
+                          <IncidentItem
+                            incident={incident}
+                            render={<Link href={`/incidentes/${incident.code}`} />}
+                          />
+                        }
+                      />
+                      <TooltipContent>Ver incidente</TooltipContent>
+                    </Tooltip>
                   ))}
                 </ItemGroup>
               </CardContent>
@@ -123,7 +135,17 @@ export default async function DashboardPage() {
               <CardContent>
                 <ItemGroup>
                   {recentBosEvaluations.map((evaluation) => (
-                    <BosEvaluationItem evaluation={evaluation} key={evaluation.id} />
+                    <Tooltip key={evaluation.id}>
+                      <TooltipTrigger
+                        render={
+                          <BosEvaluationItem
+                            evaluation={evaluation}
+                            render={<Link href={`/bos/${evaluation.bosTemplateCode}`} />}
+                          />
+                        }
+                      />
+                      <TooltipContent>Ver BOS</TooltipContent>
+                    </Tooltip>
                   ))}
                 </ItemGroup>
               </CardContent>
@@ -144,7 +166,17 @@ export default async function DashboardPage() {
                 <CardContent>
                   <ItemGroup>
                     {pendingQuickObservations.map((observation) => (
-                      <QuickObservationItem key={observation.id} observation={observation} />
+                      <Tooltip key={observation.id}>
+                        <TooltipTrigger
+                          render={
+                            <QuickObservationItem
+                              observation={observation}
+                              render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
+                            />
+                          }
+                        />
+                        <TooltipContent>Ver observación rápida</TooltipContent>
+                      </Tooltip>
                     ))}
                   </ItemGroup>
                 </CardContent>
@@ -162,7 +194,17 @@ export default async function DashboardPage() {
                 <CardContent>
                   <ItemGroup>
                     {pendingReviewActions.map((action) => (
-                      <ActionItem action={action} key={action.id} />
+                      <Tooltip key={action.id}>
+                        <TooltipTrigger
+                          render={
+                            <ActionItem
+                              action={action}
+                              render={<Link href={`/acciones/${action.id}`} />}
+                            />
+                          }
+                        />
+                        <TooltipContent>Ver acción</TooltipContent>
+                      </Tooltip>
                     ))}
                   </ItemGroup>
                 </CardContent>

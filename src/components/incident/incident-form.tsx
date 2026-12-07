@@ -636,12 +636,8 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
                 items={data.employees}
                 onChange={(val) => setFieldValue("managerId", val)}
                 placeholder="Buscar gerente responsable por nombre o legajo..."
-                renderOption={(employee) => (
-                  <EmployeeItem employee={employee} showActions={false} variant="default" />
-                )}
-                renderValue={(employee) => (
-                  <EmployeeItem employee={employee} showActions={false} variant="default" />
-                )}
+                renderOption={(employee) => <EmployeeItem employee={employee} variant="default" />}
+                renderValue={(employee) => <EmployeeItem employee={employee} variant="default" />}
                 value={formData.managerId}
               />
               {errors.managerId && <FieldError>{errors.managerId}</FieldError>}
@@ -655,12 +651,8 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
                 items={data.employees}
                 onChange={(vals) => setFieldValue("involvedEmployeesIds", vals)}
                 placeholder="Buscar empleados por nombre o legajo..."
-                renderOption={(employee) => (
-                  <EmployeeItem employee={employee} showActions={false} variant="default" />
-                )}
-                renderValue={(employee) => (
-                  <EmployeeItem employee={employee} showActions={false} variant="default" />
-                )}
+                renderOption={(employee) => <EmployeeItem employee={employee} variant="default" />}
+                renderValue={(employee) => <EmployeeItem employee={employee} variant="default" />}
                 values={formData.involvedEmployeesIds}
               />
               {errors.involvedEmployeesIds && (
@@ -676,12 +668,8 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
                 items={data.employees}
                 onChange={(vals) => setFieldValue("witnessEmployeesIds", vals)}
                 placeholder="Buscar empleados testigos..."
-                renderOption={(employee) => (
-                  <EmployeeItem employee={employee} showActions={false} variant="default" />
-                )}
-                renderValue={(employee) => (
-                  <EmployeeItem employee={employee} showActions={false} variant="default" />
-                )}
+                renderOption={(employee) => <EmployeeItem employee={employee} variant="default" />}
+                renderValue={(employee) => <EmployeeItem employee={employee} variant="default" />}
                 values={formData.witnessEmployeesIds}
               />
               {errors.witnessEmployeesIds && <FieldError>{errors.witnessEmployeesIds}</FieldError>}

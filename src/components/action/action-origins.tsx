@@ -1,7 +1,10 @@
+import Link from "next/link";
+
 import { BosEvaluationItem } from "@/components/bos/bos-evaluation-item";
 import { IncidentItem } from "@/components/incident/incident-item";
 import { QuickObservationItem } from "@/components/quick-observation/quick-observation-item";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { ActionWithDetails } from "@/modules/action/types";
 
 type ActionOriginsProps = React.ComponentProps<typeof Card> & {
@@ -33,7 +36,17 @@ export function ActionOrigins({ action, ...props }: ActionOriginsProps) {
 
             <div className="flex flex-col gap-2">
               {incidents.map((incident) => (
-                <IncidentItem incident={incident} key={incident.id} />
+                <Tooltip key={incident.id}>
+                  <TooltipTrigger
+                    render={
+                      <IncidentItem
+                        incident={incident}
+                        render={<Link href={`/incidentes/${incident.code}`} />}
+                      />
+                    }
+                  />
+                  <TooltipContent>Ver incidente</TooltipContent>
+                </Tooltip>
               ))}
             </div>
           </div>
@@ -45,7 +58,17 @@ export function ActionOrigins({ action, ...props }: ActionOriginsProps) {
 
             <div className="flex flex-col gap-2">
               {observations.map((observation) => (
-                <QuickObservationItem key={observation.id} observation={observation} />
+                <Tooltip key={observation.id}>
+                  <TooltipTrigger
+                    render={
+                      <QuickObservationItem
+                        observation={observation}
+                        render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
+                      />
+                    }
+                  />
+                  <TooltipContent>Ver observación rápida</TooltipContent>
+                </Tooltip>
               ))}
             </div>
           </div>
@@ -57,7 +80,17 @@ export function ActionOrigins({ action, ...props }: ActionOriginsProps) {
 
             <div className="flex flex-col gap-2">
               {bosEvaluations.map((evaluation) => (
-                <BosEvaluationItem evaluation={evaluation} key={evaluation.id} />
+                <Tooltip key={evaluation.id}>
+                  <TooltipTrigger
+                    render={
+                      <BosEvaluationItem
+                        evaluation={evaluation}
+                        render={<Link href={`/bos/${evaluation.bosTemplate.code}`} />}
+                      />
+                    }
+                  />
+                  <TooltipContent>Ver BOS</TooltipContent>
+                </Tooltip>
               ))}
             </div>
           </div>

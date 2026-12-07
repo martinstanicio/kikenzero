@@ -1,9 +1,11 @@
 import { type Icon, IconCheck, IconClock, IconPlus, IconSend, IconX } from "@tabler/icons-react";
 import { cn } from "cn";
+import Link from "next/link";
 
 import { EmployeeItem } from "@/components/employee/employee-item";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDateTime } from "@/lib/datetime";
 import { isActionStatus } from "@/modules/action/presentation";
 import type { ActionStatus, ActionWithDetails } from "@/modules/action/types";
@@ -53,7 +55,21 @@ export function ActionPeople({ action, ...props }: ActionPeopleProps) {
           <div className="flex flex-col gap-2">
             {action.responsibles.map((employee) => (
               <div className="flex flex-col gap-1" key={employee.id}>
-                <EmployeeItem employee={employee} />
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <EmployeeItem
+                        employee={employee}
+                        render={
+                          employee.username ? (
+                            <Link href={`/empleados/${employee.username}`} />
+                          ) : undefined
+                        }
+                      />
+                    }
+                  />
+                  <TooltipContent>Ver empleado</TooltipContent>
+                </Tooltip>
                 {!employee.active && (
                   <Badge className="w-fit" variant="secondary">
                     Inactivo
@@ -74,7 +90,21 @@ export function ActionPeople({ action, ...props }: ActionPeopleProps) {
             <StateIcon className="size-4" />
             {stateMeta.label} el {formatDateTime(action.stateUpdatedAt)} por:
           </span>
-          <EmployeeItem employee={action.stateUpdater} />
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <EmployeeItem
+                  employee={action.stateUpdater}
+                  render={
+                    action.stateUpdater.username ? (
+                      <Link href={`/empleados/${action.stateUpdater.username}`} />
+                    ) : undefined
+                  }
+                />
+              }
+            />
+            <TooltipContent>Ver empleado</TooltipContent>
+          </Tooltip>
         </div>
       </CardContent>
     </Card>

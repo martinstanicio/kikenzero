@@ -1,16 +1,5 @@
-import { IconEyeSearch } from "@tabler/icons-react";
-import Link from "next/link";
-
 import { Blobatar } from "@/components/ui/blobatar";
-import { Button } from "@/components/ui/button";
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemMedia,
-  ItemTitle,
-} from "@/components/ui/item";
+import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { EmployeeWithDetails } from "@/modules/employee/types";
 import type { QuickObservation } from "@/modules/quick-observation/types";
@@ -23,13 +12,11 @@ export type QuickObservationItemData = Pick<QuickObservation, "code" | "descript
 
 export type QuickObservationItemProps = React.ComponentProps<typeof Item> & {
   observation: QuickObservationItemData;
-  showActions?: boolean;
   showTooltips?: boolean;
 };
 
 export function QuickObservationItem({
   observation,
-  showActions = true,
   showTooltips = true,
   ...props
 }: QuickObservationItemProps) {
@@ -38,7 +25,7 @@ export function QuickObservationItem({
       <ItemMedia>
         {showTooltips ? (
           <Tooltip>
-            <TooltipTrigger>
+            <TooltipTrigger render={<span />}>
               <Blobatar
                 name={observation.creator.email}
                 src={observation.creator.image || undefined}
@@ -55,39 +42,6 @@ export function QuickObservationItem({
         <ItemTitle>{observation.code}</ItemTitle>
         <ItemDescription className="line-clamp-2">{observation.description}</ItemDescription>
       </ItemContent>
-
-      {showActions && (
-        <ItemActions>
-          {showTooltips ? (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    aria-label="Ver observación rápida"
-                    nativeButton={false}
-                    render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
-                    size="icon"
-                    variant="outline"
-                  >
-                    <IconEyeSearch />
-                  </Button>
-                }
-              />
-              <TooltipContent>Ver observación rápida</TooltipContent>
-            </Tooltip>
-          ) : (
-            <Button
-              aria-label="Ver observación rápida"
-              nativeButton={false}
-              render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
-              size="icon"
-              variant="outline"
-            >
-              <IconEyeSearch />
-            </Button>
-          )}
-        </ItemActions>
-      )}
     </Item>
   );
 }

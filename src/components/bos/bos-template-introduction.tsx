@@ -1,4 +1,5 @@
 import { IconPencil } from "@tabler/icons-react";
+import Link from "next/link";
 
 import { EmployeeItem } from "@/components/employee/employee-item";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDateTime } from "@/lib/datetime";
 import type { BosTemplateWithDetails } from "@/modules/bos-template/types";
 
@@ -51,7 +53,21 @@ export function BosTemplateIntroduction({
             <IconPencil className="size-4" />
             Actualizado el {formatDateTime(template.updatedAt)} por:
           </span>
-          <EmployeeItem employee={template.updater} />
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <EmployeeItem
+                  employee={template.updater}
+                  render={
+                    template.updater.username ? (
+                      <Link href={`/empleados/${template.updater.username}`} />
+                    ) : undefined
+                  }
+                />
+              }
+            />
+            <TooltipContent>Ver empleado</TooltipContent>
+          </Tooltip>
         </div>
       </CardFooter>
     </Card>

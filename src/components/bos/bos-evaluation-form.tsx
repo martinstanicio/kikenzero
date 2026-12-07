@@ -168,12 +168,7 @@ export function BosEvaluationForm({ departments, employees, template }: BosEvalu
                 }}
                 placeholder="Seleccionar empleado observado..."
                 renderOption={(employee) => (
-                  <EmployeeItem
-                    employee={employee}
-                    showActions={false}
-                    size="xs"
-                    variant="default"
-                  />
+                  <EmployeeItem employee={employee} size="xs" variant="default" />
                 )}
                 value={observedId}
               />

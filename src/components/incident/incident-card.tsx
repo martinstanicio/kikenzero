@@ -96,7 +96,21 @@ export function IncidentCard({ incident, ...props }: IncidentCardProps) {
               <IconPencil className="size-4" />
               Actualizado el {formatDateTime(incident.updatedAt)} por:
             </span>
-            <EmployeeItem employee={incident.updater} />
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <EmployeeItem
+                    employee={incident.updater}
+                    render={
+                      incident.updater.username ? (
+                        <Link href={`/empleados/${incident.updater.username}`} />
+                      ) : undefined
+                    }
+                  />
+                }
+              />
+              <TooltipContent>Ver empleado</TooltipContent>
+            </Tooltip>
           </div>
         )}
 

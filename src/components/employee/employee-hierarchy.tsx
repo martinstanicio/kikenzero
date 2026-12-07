@@ -1,8 +1,10 @@
 import { IconUserUp, IconUsers } from "@tabler/icons-react";
+import Link from "next/link";
 
 import { EmployeeItem } from "@/components/employee/employee-item";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ItemGroup } from "@/components/ui/item";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { EmployeeWithHierarchy } from "@/modules/employee/types";
 
 type EmployeeHierarchyProps = React.ComponentProps<typeof Card> & {
@@ -29,7 +31,21 @@ export function EmployeeHierarchy({ employee, ...props }: EmployeeHierarchyProps
                 <IconUserUp className="size-4" />
                 Supervisor
               </span>
-              <EmployeeItem employee={employee.supervisor} />
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <EmployeeItem
+                      employee={employee.supervisor}
+                      render={
+                        employee.supervisor.username ? (
+                          <Link href={`/empleados/${employee.supervisor.username}`} />
+                        ) : undefined
+                      }
+                    />
+                  }
+                />
+                <TooltipContent>Ver empleado</TooltipContent>
+              </Tooltip>
             </div>
           )}
 
@@ -41,7 +57,21 @@ export function EmployeeHierarchy({ employee, ...props }: EmployeeHierarchyProps
               </span>
               <ItemGroup>
                 {team.map((member) => (
-                  <EmployeeItem employee={member} key={member.id} />
+                  <Tooltip key={member.id}>
+                    <TooltipTrigger
+                      render={
+                        <EmployeeItem
+                          employee={member}
+                          render={
+                            member.username ? (
+                              <Link href={`/empleados/${member.username}`} />
+                            ) : undefined
+                          }
+                        />
+                      }
+                    />
+                    <TooltipContent>Ver empleado</TooltipContent>
+                  </Tooltip>
                 ))}
               </ItemGroup>
             </div>

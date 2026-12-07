@@ -123,7 +123,7 @@ export function AppSidebarUser(props: React.ComponentProps<typeof SidebarMenu>) 
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel>
-                <EmployeeItem employee={employee} showActions={false} variant="default" />
+                <EmployeeItem employee={employee} variant="default" />
               </DropdownMenuLabel>
             </DropdownMenuGroup>
 

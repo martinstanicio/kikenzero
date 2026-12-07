@@ -1,36 +1,16 @@
 "use client";
 
-import { IconUser } from "@tabler/icons-react";
-import Link from "next/link";
-
 import { getRoleLabel } from "@/auth/permissions";
 import { Blobatar } from "@/components/ui/blobatar";
-import { Button } from "@/components/ui/button";
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemMedia,
-  ItemTitle,
-} from "@/components/ui/item";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { EmployeeWithDetails } from "@/modules/employee/types";
 
-export type EmployeeItemProps = Omit<React.ComponentProps<typeof Item>, "href"> & {
+export type EmployeeItemProps = React.ComponentProps<typeof Item> & {
   avatarSize?: React.ComponentProps<typeof Blobatar>["size"];
   employee: EmployeeWithDetails;
-  showActions?: boolean;
-  showTooltips?: boolean;
 };
 
-export function EmployeeItem({
-  avatarSize = "default",
-  showActions = true,
-  showTooltips = true,
-  employee,
-  ...props
-}: EmployeeItemProps) {
+export function EmployeeItem({ avatarSize = "default", employee, ...props }: EmployeeItemProps) {
   return (
     <Item size="xs" variant="outline" {...props}>
       <ItemMedia>
@@ -44,40 +24,6 @@ export function EmployeeItem({
           {getRoleLabel(employee.role) || employee.role || employee.position}
         </ItemDescription>
       </ItemContent>
-      {showActions && (
-        <ItemActions>
-          {showTooltips ? (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    aria-label="Ver empleado"
-                    nativeButton={false}
-                    render={
-                      <Link href={employee.username ? `/empleados/${employee.username}` : "#"} />
-                    }
-                    size="icon"
-                    variant="outline"
-                  >
-                    <IconUser />
-                  </Button>
-                }
-              />
-              <TooltipContent>Ver empleado</TooltipContent>
-            </Tooltip>
-          ) : (
-            <Button
-              aria-label="Ver empleado"
-              nativeButton={false}
-              render={<Link href={employee.username ? `/empleados/${employee.username}` : "#"} />}
-              size="icon"
-              variant="outline"
-            >
-              <IconUser />
-            </Button>
-          )}
-        </ItemActions>
-      )}
     </Item>
   );
 }

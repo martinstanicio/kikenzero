@@ -1,9 +1,5 @@
-import { IconClipboardCheck } from "@tabler/icons-react";
-import Link from "next/link";
-
 import { Badge } from "@/components/ui/badge";
 import { Blobatar } from "@/components/ui/blobatar";
-import { Button } from "@/components/ui/button";
 import {
   Item,
   ItemActions,
@@ -33,35 +29,30 @@ export type BosEvaluationItemData = {
 
 export type BosEvaluationItemProps = React.ComponentProps<typeof Item> & {
   evaluation: BosEvaluationItemData;
-  showActions?: boolean;
   showTooltips?: boolean;
 };
 
 export function BosEvaluationItem({
   evaluation,
-  showActions = true,
   showTooltips = true,
   ...props
 }: BosEvaluationItemProps) {
   const title = evaluation.bosTemplateTitle ?? evaluation.bosTemplateVersion?.title ?? "";
-  const templateCode = evaluation.bosTemplateCode ?? evaluation.bosTemplate?.code ?? "";
   const average = calculateBosAverageScore(evaluation.responses);
+  const blobatar = (
+    <Blobatar name={evaluation.observed.email} src={evaluation.observed.image || undefined} />
+  );
 
   return (
     <Item size="xs" variant="outline" {...props}>
       <ItemMedia>
         {showTooltips ? (
           <Tooltip>
-            <TooltipTrigger>
-              <Blobatar
-                name={evaluation.observed.email}
-                src={evaluation.observed.image || undefined}
-              />
-            </TooltipTrigger>
+            <TooltipTrigger render={<span />}>{blobatar}</TooltipTrigger>
             <TooltipContent>{evaluation.observed.name}</TooltipContent>
           </Tooltip>
         ) : (
-          <Blobatar name={evaluation.observed.email} src={evaluation.observed.image || undefined} />
+          blobatar
         )}
       </ItemMedia>
       <ItemContent>
@@ -70,36 +61,6 @@ export function BosEvaluationItem({
       </ItemContent>
       <ItemActions>
         <Badge variant={getBosScoreBadgeVariant(average)}>{average.toFixed(2)} / 5</Badge>
-        {showActions &&
-          templateCode &&
-          (showTooltips ? (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    aria-label="Ver plantilla BOS"
-                    nativeButton={false}
-                    render={<Link href={`/bos/${templateCode}`} />}
-                    size="icon"
-                    variant="outline"
-                  >
-                    <IconClipboardCheck />
-                  </Button>
-                }
-              />
-              <TooltipContent>Ver plantilla BOS</TooltipContent>
-            </Tooltip>
-          ) : (
-            <Button
-              aria-label="Ver plantilla BOS"
-              nativeButton={false}
-              render={<Link href={`/bos/${templateCode}`} />}
-              size="icon"
-              variant="outline"
-            >
-              <IconClipboardCheck />
-            </Button>
-          ))}
       </ItemActions>
     </Item>
   );

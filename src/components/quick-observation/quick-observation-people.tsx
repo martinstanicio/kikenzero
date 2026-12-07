@@ -1,8 +1,10 @@
 import { IconCheck, IconPencil, IconTrash, IconX } from "@tabler/icons-react";
 import { cn } from "cn";
+import Link from "next/link";
 
 import { EmployeeItem } from "@/components/employee/employee-item";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDateTime } from "@/lib/datetime";
 import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
 
@@ -25,7 +27,21 @@ export function QuickObservationPeople({ observation, ...props }: QuickObservati
                 <IconPencil className="size-4" />
                 Registrado el {formatDateTime(observation.createdAt)} por:
               </span>
-              <EmployeeItem employee={observation.creator} />
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <EmployeeItem
+                      employee={observation.creator}
+                      render={
+                        observation.creator.username ? (
+                          <Link href={`/empleados/${observation.creator.username}`} />
+                        ) : undefined
+                      }
+                    />
+                  }
+                />
+                <TooltipContent>Ver empleado</TooltipContent>
+              </Tooltip>
             </div>
           )}
 
@@ -45,7 +61,21 @@ export function QuickObservationPeople({ observation, ...props }: QuickObservati
                 {observation.status === "aprobado" ? "Aprobado" : "Rechazado"} el{" "}
                 {formatDateTime(observation.reviewedAt)} por:
               </span>
-              <EmployeeItem employee={observation.reviewer} />
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <EmployeeItem
+                      employee={observation.reviewer}
+                      render={
+                        observation.reviewer.username ? (
+                          <Link href={`/empleados/${observation.reviewer.username}`} />
+                        ) : undefined
+                      }
+                    />
+                  }
+                />
+                <TooltipContent>Ver empleado</TooltipContent>
+              </Tooltip>
             </div>
           )}
 
@@ -55,7 +85,21 @@ export function QuickObservationPeople({ observation, ...props }: QuickObservati
                 <IconTrash className="size-4" />
                 Eliminado el {formatDateTime(observation.deletedAt)} por:
               </span>
-              <EmployeeItem employee={observation.deleter} />
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <EmployeeItem
+                      employee={observation.deleter}
+                      render={
+                        observation.deleter.username ? (
+                          <Link href={`/empleados/${observation.deleter.username}`} />
+                        ) : undefined
+                      }
+                    />
+                  }
+                />
+                <TooltipContent>Ver empleado</TooltipContent>
+              </Tooltip>
             </div>
           )}
         </div>

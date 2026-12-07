@@ -1,4 +1,5 @@
 import { IconCalendar, IconClock, IconFile, IconNotes, IconPencil } from "@tabler/icons-react";
+import Link from "next/link";
 
 import { EmployeeItem } from "@/components/employee/employee-item";
 import {
@@ -26,6 +27,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDateTime } from "@/lib/datetime";
 import { getActionStatusLabel, getActionStatusVariant } from "@/modules/action/presentation";
 import type { ActionWithDetails } from "@/modules/action/types";
@@ -118,7 +120,21 @@ export function ActionIntroduction({ action, ...props }: ActionIntroductionProps
             <IconPencil className="size-4" />
             Actualizado el {formatDateTime(action.updatedAt)} por:
           </span>
-          <EmployeeItem employee={action.updater} />
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <EmployeeItem
+                  employee={action.updater}
+                  render={
+                    action.updater.username ? (
+                      <Link href={`/empleados/${action.updater.username}`} />
+                    ) : undefined
+                  }
+                />
+              }
+            />
+            <TooltipContent>Ver empleado</TooltipContent>
+          </Tooltip>
         </div>
       </CardFooter>
     </Card>

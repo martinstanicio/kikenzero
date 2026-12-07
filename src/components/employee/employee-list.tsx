@@ -1,7 +1,9 @@
 "use client";
 
 import { IconInboxOff, IconSearch, IconTrash } from "@tabler/icons-react";
+import { cn } from "cn";
 import Fuse from "fuse.js";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -32,17 +34,11 @@ import type { EmployeeWithDetails } from "@/modules/employee/types";
 const ITEMS_PER_PAGE = 18;
 const ROLE_OPTIONS = Object.keys(roleLabels) as UserRole[];
 
-type EmployeeListProps = {
+type EmployeeListProps = React.ComponentProps<"div"> & {
   employees: EmployeeWithDetails[];
-  showActions?: boolean;
-  showTooltips?: boolean;
 };
 
-export function EmployeeList({
-  employees,
-  showActions = true,
-  showTooltips = true,
-}: EmployeeListProps) {
+export function EmployeeList({ className, employees, ...props }: EmployeeListProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -161,7 +157,7 @@ export function EmployeeList({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className={cn("flex flex-col gap-6", className)} {...props}>
       <div className="flex w-full flex-wrap items-center gap-4">
         <InputGroup className="sm:max-w-sm">
           <InputGroupInput
@@ -237,16 +233,30 @@ export function EmployeeList({
       ) : (
         <>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
-            {paginatedEmployees.map((employee) => (
-              <EmployeeItem
-                avatarSize="lg"
-                employee={employee}
-                key={employee.id}
-                showActions={showActions}
-                showTooltips={showTooltips}
-                size="default"
-              />
-            ))}
+            {paginatedEmployees.map((employee) =>
+              employee.username ? (
+                <Tooltip key={employee.id}>
+                  <TooltipTrigger
+                    render={
+                      <EmployeeItem
+                        avatarSize="lg"
+                        employee={employee}
+                        render={<Link href={`/empleados/${employee.username}`} />}
+                        size="default"
+                      />
+                    }
+                  />
+                  <TooltipContent>Ver empleado</TooltipContent>
+                </Tooltip>
+              ) : (
+                <EmployeeItem
+                  avatarSize="lg"
+                  employee={employee}
+                  key={employee.id}
+                  size="default"
+                />
+              ),
+            )}
           </div>
 
           {totalPages > 1 && (
