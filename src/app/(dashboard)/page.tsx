@@ -9,6 +9,7 @@ import { BosEvaluationItem } from "@/components/bos/bos-evaluation-item";
 import { IncidentItem } from "@/components/incident/incident-item";
 import { QuickObservationItem } from "@/components/quick-observation/quick-observation-item";
 import { SeverityCardGroup } from "@/components/severity/severity-card-group";
+import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ItemGroup } from "@/components/ui/item";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -30,13 +31,25 @@ const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 export default async function DashboardPage() {
   if (!(await hasPermissions({ incident: ["read"], severity: ["read"] }))) forbidden();
 
-  const [canReadQuickObservations, canReadActions, canReviewActions, canReadBosEvaluations] =
-    await Promise.all([
-      hasPermissions({ "quick-observation": ["read"] }),
-      hasPermissions({ action: ["read"] }),
-      hasPermissions({ action: ["review"] }),
-      hasPermissions({ "bos-evaluation": ["read"] }),
-    ]);
+  const [
+    canReadQuickObservations,
+    canReadActions,
+    canReviewActions,
+    canReadBosEvaluations,
+    canCreateIncident,
+    canCreateQuickObservation,
+    canCreateAction,
+    canCreateBosEvaluation,
+  ] = await Promise.all([
+    hasPermissions({ "quick-observation": ["read"] }),
+    hasPermissions({ action: ["read"] }),
+    hasPermissions({ action: ["review"] }),
+    hasPermissions({ "bos-evaluation": ["read"] }),
+    hasPermissions({ incident: ["create"] }),
+    hasPermissions({ "quick-observation": ["create"] }),
+    hasPermissions({ action: ["create"] }),
+    hasPermissions({ "bos-evaluation": ["create"], "bos-template": ["read"] }),
+  ]);
 
   const [severitiesRes, incidentsRes, quickObservationsRes, actionsRes, bosEvaluationsRes] =
     await Promise.all([
@@ -80,6 +93,8 @@ export default async function DashboardPage() {
   const showActionsCard = canReadActions && dashboardActions.length > 0;
   const showRecentIncidentsCard = recentIncidents.length > 0;
   const showRecentBosCard = canReadBosEvaluations && recentBosEvaluations.length > 0;
+  const showQuickActions =
+    canCreateIncident || canCreateQuickObservation || canCreateAction || canCreateBosEvaluation;
 
   return (
     <>
@@ -89,6 +104,55 @@ export default async function DashboardPage() {
           Panel de control y métricas de seguridad en planta.
         </p>
       </div>
+
+      {showQuickActions && (
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          {canCreateIncident && (
+            <Button
+              className="flex-1"
+              nativeButton={false}
+              render={<Link href="/incidentes/nuevo" />}
+              variant="outline"
+            >
+              <IconFall />
+              <span>Nuevo incidente</span>
+            </Button>
+          )}
+          {canCreateQuickObservation && (
+            <Button
+              className="flex-1"
+              nativeButton={false}
+              render={<Link href="/observaciones-rapidas/nueva" />}
+              variant="outline"
+            >
+              <IconEyeSearch />
+              <span>Nueva observación rápida</span>
+            </Button>
+          )}
+          {canCreateAction && (
+            <Button
+              className="flex-1"
+              nativeButton={false}
+              render={<Link href="/acciones/nueva" />}
+              variant="outline"
+            >
+              <IconChecklist />
+              <span>Nueva acción</span>
+            </Button>
+          )}
+          {canCreateBosEvaluation && (
+            <Button
+              className="flex-1"
+              nativeButton={false}
+              render={<Link href="/bos" />}
+              variant="outline"
+            >
+              <IconClipboardCheck />
+              <span>Nueva evaluación BOS</span>
+            </Button>
+          )}
+        </div>
+      )}
 
       <SeverityCardGroup severities={severities} />
 
