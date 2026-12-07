@@ -1,6 +1,8 @@
 import { IconClipboardCheck } from "@tabler/icons-react";
 import Link from "next/link";
 
+import { Badge } from "@/components/ui/badge";
+import { Blobatar } from "@/components/ui/blobatar";
 import { Button } from "@/components/ui/button";
 import {
   Item,
@@ -12,7 +14,11 @@ import {
 } from "@/components/ui/item";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDateTime } from "@/lib/datetime";
-import { calculateBosAverageScore } from "@/modules/bos-evaluation/presentation";
+import {
+  calculateBosAverageScore,
+  getBosScoreBadgeVariant,
+} from "@/modules/bos-evaluation/presentation";
+import type { EmployeeWithDetails } from "@/modules/employee/types";
 
 export type BosEvaluationItemData = {
   id: number;
@@ -21,7 +27,7 @@ export type BosEvaluationItemData = {
   bosTemplateTitle?: string;
   bosTemplateVersion?: { title: string };
   evaluationDate: Date | string;
-  observed: { name: string };
+  observed: EmployeeWithDetails;
   responses: readonly { frequency: number }[];
 };
 
@@ -43,20 +49,30 @@ export function BosEvaluationItem({
 
   return (
     <Item size="xs" variant="outline" {...props}>
-      <ItemMedia variant="icon">
-        <IconClipboardCheck />
+      <ItemMedia>
+        {showTooltips ? (
+          <Tooltip>
+            <TooltipTrigger>
+              <Blobatar
+                name={evaluation.observed.email}
+                src={evaluation.observed.image || undefined}
+              />
+            </TooltipTrigger>
+            <TooltipContent>{evaluation.observed.name}</TooltipContent>
+          </Tooltip>
+        ) : (
+          <Blobatar name={evaluation.observed.email} src={evaluation.observed.image || undefined} />
+        )}
       </ItemMedia>
       <ItemContent>
-        <ItemTitle className="block">
-          {title} — {evaluation.observed.name}
-        </ItemTitle>
-        <ItemDescription className="line-clamp-2">
-          {formatDateTime(new Date(evaluation.evaluationDate))} · Promedio {average.toFixed(2)} / 5
-        </ItemDescription>
+        <ItemTitle className="line-clamp-1 text-ellipsis">{title}</ItemTitle>
+        <ItemDescription>{formatDateTime(new Date(evaluation.evaluationDate))}</ItemDescription>
       </ItemContent>
-      {showActions && templateCode && (
-        <ItemActions>
-          {showTooltips ? (
+      <ItemActions>
+        <Badge variant={getBosScoreBadgeVariant(average)}>{average.toFixed(2)} / 5</Badge>
+        {showActions &&
+          templateCode &&
+          (showTooltips ? (
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -83,9 +99,8 @@ export function BosEvaluationItem({
             >
               <IconClipboardCheck />
             </Button>
-          )}
-        </ItemActions>
-      )}
+          ))}
+      </ItemActions>
     </Item>
   );
 }
