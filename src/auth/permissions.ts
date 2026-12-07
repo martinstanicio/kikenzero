@@ -12,7 +12,7 @@ export const ac = createAccessControl(statement);
 
 export const tm = ac.newRole({
   action: ["read", "submit"],
-  "bos-evaluation": ["create", "read"],
+  "bos-evaluation": ["read"],
   "bos-template": ["read"],
   classification: ["read"],
   "corporate-safety-program": ["read"],
@@ -38,6 +38,10 @@ export const tm = ac.newRole({
 
 export const tl = ac.newRole({
   ...tm.statements,
+  action: ["create", "read", "submit"],
+  "bos-evaluation": ["create", "read"],
+  "bos-template": ["create", "read", "update"],
+  incident: ["create", "read"],
 });
 
 export const gl = ac.newRole({
