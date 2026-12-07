@@ -3144,6 +3144,76 @@ async function main() {
       classifications: [stop3.id],
       attachments: [file10.id],
     },
+    // 62. Incidente reciente (hace 4 días)
+    {
+      code: "26.12.03_TBAR(NM)T",
+      type: "T",
+      description:
+        "Deslizamiento leve de zorra manual sobre piso húmedo en pasillo de ingreso a pintura.",
+      incidentDateTime: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
+      location: "Planta Principal - Pasillo Pintura",
+      area: "Pintura",
+      departmentId: deptSeat.id,
+      managerId: manager2.id,
+      machineEquipment: "Zorra Manual Hidráulica",
+      severityId: sevNm.id,
+      shopAxisId: shopDespacho.id,
+      operationProcedureId: procStandard.id,
+      workClassificationId: workRoutine.id,
+      degreeOfInjuryId: injuryNone.id,
+      yokotenRankId: yokotenPlant.id,
+      employmentTypeId: empFullTime.id,
+      workFrequencyId: freqDaily.id,
+      jobTypeId: jobForklift.id,
+      workstationName: "WS-PINT-62",
+      isGrabable: false,
+      isPrivacyCase: false,
+      isOffsite: false,
+      active: true,
+      updatedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
+      updatedBy: hse1.id,
+      involvedEmployees: [tm1.id],
+      involvedExternalPeople: [],
+      witnessEmployees: [gl1.id],
+      witnessExternalPeople: [],
+      classifications: [stop1.id],
+      attachments: [],
+    },
+    // 63. Incidente reciente (hace 2 días)
+    {
+      code: "26.12.05_TBAR(FA)T",
+      type: "T",
+      description:
+        "Pequeño corte superficial en dedo índice durante el desembalaje de insumos en recepción.",
+      incidentDateTime: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+      location: "Planta Principal - Recepción",
+      area: "Despacho",
+      departmentId: deptPc.id,
+      managerId: manager2.id,
+      machineEquipment: "Cutter de seguridad retráctil",
+      severityId: sevFa.id,
+      shopAxisId: shopDespacho.id,
+      operationProcedureId: procStandard.id,
+      workClassificationId: workRoutine.id,
+      degreeOfInjuryId: injuryNone.id,
+      yokotenRankId: yokotenPlant.id,
+      employmentTypeId: empFullTime.id,
+      workFrequencyId: freqDaily.id,
+      jobTypeId: jobForklift.id,
+      workstationName: "WS-DESP-63",
+      isGrabable: false,
+      isPrivacyCase: false,
+      isOffsite: false,
+      active: true,
+      updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+      updatedBy: hse2.id,
+      involvedEmployees: [tm5.id],
+      involvedExternalPeople: [],
+      witnessEmployees: [tl1.id],
+      witnessExternalPeople: [],
+      classifications: [stop2.id],
+      attachments: [],
+    },
   ];
 
   for (const inc of incidentsData) {
@@ -3186,7 +3256,7 @@ async function main() {
     });
   }
 
-  console.log("61 incidentes creados con éxito.");
+  console.log("63 incidentes creados con éxito.");
 
   const rollerIncidents = await prisma.incident.findMany({
     where: { versions: { some: { code: "26.07.14_TBAR(FA)T" } } },
@@ -3605,6 +3675,63 @@ async function main() {
         create: [
           { bosItemId: bosTpl2.versions[0].items[0].id, frequency: 4 },
           { bosItemId: bosTpl2.versions[0].items[1].id, frequency: 4 },
+        ],
+      },
+    },
+  });
+
+  // Evaluaciones BOS recientes (últimos 7 días)
+  await prisma.bosEvaluation.create({
+    data: {
+      bosTemplateId: bosTpl1.id,
+      bosTemplateVersionId: bosTpl1V2.id,
+      evaluatorId: hse1.id,
+      observedId: tm1.id,
+      departmentId: deptSeat.id,
+      evaluationDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+      comments: "Uso correcto de protección respiratoria y ocular.",
+      responses: {
+        create: [
+          { bosItemId: bosTpl1V2.items[0].id, frequency: 5 },
+          { bosItemId: bosTpl1V2.items[1].id, frequency: 5 },
+          { bosItemId: bosTpl1V2.items[2].id, frequency: 4 },
+        ],
+      },
+    },
+  });
+
+  await prisma.bosEvaluation.create({
+    data: {
+      bosTemplateId: bosTpl2.id,
+      bosTemplateVersionId: bosTpl2.versions[0].id,
+      evaluatorId: gl1.id,
+      observedId: tm4.id,
+      departmentId: deptPc.id,
+      evaluationDate: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+      comments: "Buena técnica de levantamiento manual.",
+      responses: {
+        create: [
+          { bosItemId: bosTpl2.versions[0].items[0].id, frequency: 5 },
+          { bosItemId: bosTpl2.versions[0].items[1].id, frequency: 4 },
+        ],
+      },
+    },
+  });
+
+  await prisma.bosEvaluation.create({
+    data: {
+      bosTemplateId: bosTpl1.id,
+      bosTemplateVersionId: bosTpl1V2.id,
+      evaluatorId: hse2.id,
+      observedId: tm6.id,
+      departmentId: deptSeat.id,
+      evaluationDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+      comments: "Se reforzó el uso de guantes anticorte en línea.",
+      responses: {
+        create: [
+          { bosItemId: bosTpl1V2.items[0].id, frequency: 4 },
+          { bosItemId: bosTpl1V2.items[1].id, frequency: 3 },
+          { bosItemId: bosTpl1V2.items[2].id, frequency: 5 },
         ],
       },
     },
