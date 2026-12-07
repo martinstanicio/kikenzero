@@ -99,15 +99,20 @@ export function BirdPyramid({
         const bottomRight = 50 + bottomHalfWidth;
 
         let clipPath = "";
+        let polygonPoints = "";
 
         if (isTop) {
           clipPath = `polygon(50% 0%, ${bottomRight.toFixed(2)}% 100%, ${bottomLeft.toFixed(2)}% 100%)`;
+          polygonPoints = `50,0 ${bottomRight.toFixed(2)},100 ${bottomLeft.toFixed(2)},100`;
         } else {
           const topHalfWidth = (topY / totalHeight) * baseHalfWidth;
           const topLeft = 50 - topHalfWidth;
           const topRight = 50 + topHalfWidth;
           clipPath = `polygon(${topLeft.toFixed(2)}% 0%, ${topRight.toFixed(2)}% 0%, ${bottomRight.toFixed(2)}% 100%, ${bottomLeft.toFixed(2)}% 100%)`;
+          polygonPoints = `${topLeft.toFixed(2)},0 ${topRight.toFixed(2)},0 ${bottomRight.toFixed(2)},100 ${bottomLeft.toFixed(2)},100`;
         }
+
+        const hasEvents = level.count > 0;
 
         return (
           <div
@@ -120,9 +125,25 @@ export function BirdPyramid({
               "relative flex items-center justify-center transition-opacity select-none",
               // oxlint-disable-next-line shadcn/no-restyle
               isTop ? "h-24" : "h-14",
-              level.className,
+              hasEvents ? level.className : "bg-background text-foreground",
             )}
           >
+            {!hasEvents && (
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-0 size-full text-border dark:text-input"
+              >
+                <polygon
+                  points={polygonPoints}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+            )}
             <span className="text-base leading-none font-bold">{level.count}</span>
             <span className="absolute bottom-1.5 text-center text-xs leading-none font-medium">
               {level.label}

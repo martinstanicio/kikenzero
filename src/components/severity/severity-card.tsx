@@ -24,7 +24,13 @@ export function SeverityCard({ className, severity, ...props }: SeverityCardProp
       <CardHeader>
         <CardTitle className="truncate">{severity.name}</CardTitle>
         <CardAction>
-          <Badge variant={severity.color as React.ComponentProps<typeof Badge>["variant"]}>
+          <Badge
+            variant={
+              latestIncident
+                ? (severity.color as React.ComponentProps<typeof Badge>["variant"])
+                : "outline"
+            }
+          >
             {severity.code}
           </Badge>
         </CardAction>
