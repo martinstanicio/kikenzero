@@ -28,8 +28,12 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { formatDateTime } from "@/lib/datetime";
-import { getActionStatusLabel, getActionStatusVariant } from "@/modules/action/presentation";
+import { formatDate, formatDateTime } from "@/lib/datetime";
+import {
+  getActionStatusLabel,
+  getActionStatusVariant,
+  isActionOverdue,
+} from "@/modules/action/presentation";
 import type { ActionWithDetails } from "@/modules/action/types";
 
 type ActionIntroductionProps = React.ComponentProps<typeof Card> & {
@@ -37,7 +41,13 @@ type ActionIntroductionProps = React.ComponentProps<typeof Card> & {
 };
 
 export function ActionIntroduction({ action, ...props }: ActionIntroductionProps) {
+  const overdue = isActionOverdue(action.state, action.dueDate);
   const items = [
+    {
+      title: "Fecha de vencimiento",
+      icon: IconCalendar,
+      content: formatDate(action.dueDate),
+    },
     {
       title: "Fecha de creación",
       icon: IconCalendar,
@@ -51,7 +61,7 @@ export function ActionIntroduction({ action, ...props }: ActionIntroductionProps
   ];
 
   return (
-    <Card {...props}>
+    <Card variant={overdue ? "destructive" : "default"} {...props}>
       <CardHeader>
         <CardTitle className="tracking-tight">{action.code}</CardTitle>
 

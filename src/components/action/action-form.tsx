@@ -1,6 +1,6 @@
 "use client";
 
-import { IconFile } from "@tabler/icons-react";
+import { IconCalendar, IconFile } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/attachment";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
+import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Field,
@@ -32,7 +33,9 @@ import {
   FieldLegend,
   FieldSet,
 } from "@/components/ui/field";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
+import { formatDate } from "@/lib/datetime";
 import { createAction } from "@/modules/action/actions/create";
 import { updateAction } from "@/modules/action/actions/update";
 import {
@@ -46,6 +49,7 @@ import type { QuickObservationWithDetails } from "@/modules/quick-observation/ty
 
 type ActionDraft = {
   description: string;
+  dueDate: Date | undefined;
   responsibleIds: number[];
   incidentIds: number[];
   quickObservationIds: number[];
@@ -84,8 +88,10 @@ export function ActionForm({
 }: ActionFormProps) {
   const router = useRouter();
   const mayEditAll = !action || canEditAll;
+  const [dueDateOpen, setDueDateOpen] = useState(false);
   const [draft, setDraft] = useState<ActionDraft>(() => ({
     description: action?.description ?? "",
+    dueDate: action?.dueDate,
     responsibleIds: action?.responsibles.map((person) => person.id) ?? [],
     incidentIds:
       action?.incidents.map((incident) => incident.id) ??
@@ -181,12 +187,66 @@ export function ActionForm({
                   value={draft.description}
                 />
               </Field>
+              <Field>
+                <FieldLabel htmlFor="action-due-date">
+                  Fecha de vencimiento <span className="text-destructive">*</span>
+                </FieldLabel>
+                <Popover onOpenChange={setDueDateOpen} open={dueDateOpen}>
+                  <PopoverTrigger
+                    render={
+                      <Button
+                        className="w-full justify-start text-left"
+                        disabled={isSubmitting}
+                        id="action-due-date"
+                        type="button"
+                        variant="outline"
+                      >
+                        <IconCalendar />
+                        {draft.dueDate ? (
+                          <span>{formatDate(draft.dueDate)}</span>
+                        ) : (
+                          <span className="text-muted-foreground">Seleccionar fecha...</span>
+                        )}
+                      </Button>
+                    }
+                  />
+                  <PopoverContent align="start" className="w-auto">
+                    <Calendar
+                      className="p-0"
+                      disabled={
+                        !action ? { before: new Date(new Date().setHours(0, 0, 0, 0)) } : undefined
+                      }
+                      mode="single"
+                      onSelect={(selectedDate) => {
+                        if (!selectedDate) {
+                          setField("dueDate", undefined);
+
+                          return;
+                        }
+
+                        const year = selectedDate.getFullYear();
+                        const month = String(selectedDate.getMonth() + 1).padStart(2, "0");
+                        const day = String(selectedDate.getDate()).padStart(2, "0");
+
+                        setField("dueDate", new Date(`${year}-${month}-${day}T12:00:00-03:00`));
+                        setDueDateOpen(false);
+                      }}
+                      selected={draft.dueDate}
+                    />
+                  </PopoverContent>
+                </Popover>
+              </Field>
             </FieldGroup>
           ) : (
             <div className="flex flex-col gap-2">
               <p className="text-sm whitespace-pre-wrap text-muted-foreground">
                 {action?.description}
               </p>
+              {action && (
+                <p className="text-sm text-muted-foreground">
+                  Fecha de vencimiento: {formatDate(action.dueDate)}
+                </p>
+              )}
               <FieldDescription>
                 Como responsable, solo podés modificar los archivos adjuntos de esta acción.
               </FieldDescription>

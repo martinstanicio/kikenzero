@@ -23,9 +23,6 @@ const { prismaMock } = vi.hoisted(() => ({
       findFirst: vi.fn(),
       findMany: vi.fn(),
     },
-    actionSequence: {
-      upsert: vi.fn(),
-    },
   },
 }));
 
@@ -182,13 +179,13 @@ describe("action util", () => {
     expect(await hasCurrentActionOrigin({ incidentId: 10 })).toBe(false);
   });
 
-  it("ACT-UTIL-06: getNextActionCode formats AC-${year}-000001 from actionSequence.upsert", async () => {
-    prismaMock.actionSequence.upsert.mockResolvedValue({
-      year: 2026,
-      lastNumber: 1,
-    });
+  it("ACT-UTIL-06: getNextActionCode formats AC-${year}-000001 when no prior action exists and increments otherwise", async () => {
+    prismaMock.action.findFirst.mockResolvedValueOnce(null);
 
-    const code = await getNextActionCode(2026);
-    expect(code).toBe("AC-2026-000001");
+    expect(await getNextActionCode(2026)).toBe("AC-2026-000001");
+
+    prismaMock.action.findFirst.mockResolvedValueOnce({ code: "AC-2026-000009" });
+
+    expect(await getNextActionCode(2026)).toBe("AC-2026-000010");
   });
 });

@@ -1,9 +1,25 @@
+import { Badge } from "@/components/ui/badge";
 import { Blobatar } from "@/components/ui/blobatar";
-import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  getActionStatusLabel,
+  getActionStatusVariant,
+  isActionOverdue,
+} from "@/modules/action/presentation";
 import type { ActionListItem } from "@/modules/action/types";
 
-export type ActionItemData = Pick<ActionListItem, "code" | "description" | "id" | "stateUpdater">;
+export type ActionItemData = Pick<
+  ActionListItem,
+  "code" | "description" | "dueDate" | "id" | "state" | "stateUpdater"
+>;
 
 export type ActionItemProps = React.ComponentProps<typeof Item> & {
   action: ActionItemData;
@@ -11,12 +27,13 @@ export type ActionItemProps = React.ComponentProps<typeof Item> & {
 };
 
 export function ActionItem({ action, showTooltips = true, ...props }: ActionItemProps) {
+  const overdue = isActionOverdue(action.state, action.dueDate);
   const blobatar = (
     <Blobatar name={action.stateUpdater.email} src={action.stateUpdater.image || undefined} />
   );
 
   return (
-    <Item variant="outline" {...props}>
+    <Item variant={overdue ? "destructive" : "outline"} {...props}>
       <ItemMedia>
         {showTooltips ? (
           <Tooltip>
@@ -32,6 +49,12 @@ export function ActionItem({ action, showTooltips = true, ...props }: ActionItem
         <ItemTitle>{action.code}</ItemTitle>
         <ItemDescription className="line-clamp-2">{action.description}</ItemDescription>
       </ItemContent>
+
+      <ItemActions>
+        <Badge variant={getActionStatusVariant(action.state)}>
+          {getActionStatusLabel(action.state)}
+        </Badge>
+      </ItemActions>
     </Item>
   );
 }

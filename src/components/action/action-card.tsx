@@ -1,4 +1,4 @@
-import { IconArrowRight } from "@tabler/icons-react";
+import { IconArrowRight, IconCalendar } from "@tabler/icons-react";
 import Link from "next/link";
 
 import { AvatarGroup } from "@/components/ui/avatar";
@@ -15,7 +15,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { getActionStatusLabel, getActionStatusVariant } from "@/modules/action/presentation";
+import { formatDate } from "@/lib/datetime";
+import {
+  getActionStatusLabel,
+  getActionStatusVariant,
+  isActionOverdue,
+} from "@/modules/action/presentation";
 import type { ActionListItem } from "@/modules/action/types";
 
 export type ActionCardProps = React.ComponentProps<typeof Card> & {
@@ -23,8 +28,10 @@ export type ActionCardProps = React.ComponentProps<typeof Card> & {
 };
 
 export function ActionCard({ action, ...props }: ActionCardProps) {
+  const overdue = isActionOverdue(action.state, action.dueDate);
+
   return (
-    <Card {...props}>
+    <Card variant={overdue ? "destructive" : "default"} {...props}>
       <CardHeader>
         <CardTitle className="truncate">{action.code}</CardTitle>
         <CardAction>
@@ -36,6 +43,19 @@ export function ActionCard({ action, ...props }: ActionCardProps) {
 
       <CardContent className="flex-1">
         <CardDescription className="line-clamp-3">{action.description}</CardDescription>
+
+        <div
+          className={
+            overdue
+              ? "flex items-center gap-1.5 text-xs font-medium text-destructive"
+              : "flex items-center gap-1.5 text-xs text-muted-foreground"
+          }
+        >
+          <IconCalendar className="size-3.5 shrink-0" />
+          <span>
+            {overdue ? "Venció el" : "Vence el"} {formatDate(action.dueDate)}
+          </span>
+        </div>
 
         <AvatarGroup>
           {action.responsibles.map((person) => (

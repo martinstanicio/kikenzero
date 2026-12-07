@@ -16,7 +16,7 @@ import {
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { actionStatusVariants } from "@/modules/action/presentation";
+import { actionStatusVariants, isActionOverdue } from "@/modules/action/presentation";
 import type { ActionListItem } from "@/modules/action/types";
 
 const filters = [
@@ -24,6 +24,7 @@ const filters = [
   { value: "en_revision", label: "En revisión", variant: actionStatusVariants.en_revision },
   { value: "aprobada", label: "Aprobadas", variant: actionStatusVariants.aprobada },
   { value: "rechazada", label: "Rechazadas", variant: actionStatusVariants.rechazada },
+  { value: "vencida", label: "Vencidas", variant: "destructive" },
   { value: "mis_acciones", label: "Mis acciones", variant: "default" },
 ] as const;
 
@@ -39,11 +40,16 @@ export function ActionList({ actions, canCreate, currentUserId }: ActionListProp
 
   const filteredActions = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    const states = selectedFilters.filter((filter) => filter !== "mis_acciones");
+    const states = selectedFilters.filter(
+      (filter) => filter !== "mis_acciones" && filter !== "vencida",
+    );
+    const onlyOverdue = selectedFilters.includes("vencida");
     const assignedToMe = selectedFilters.includes("mis_acciones");
 
     return actions.filter((action) => {
       if (states.length > 0 && !states.includes(action.state)) return false;
+
+      if (onlyOverdue && !isActionOverdue(action.state, action.dueDate)) return false;
 
       if (
         assignedToMe &&

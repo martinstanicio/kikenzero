@@ -6,6 +6,7 @@ import type {
   Prisma,
 } from "@/generated/prisma/client";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { toBusinessDateKey } from "@/modules/action/presentation";
 import type { EmployeeWithDetails } from "@/modules/employee/types";
 import type { File } from "@/modules/file/types";
 
@@ -148,9 +149,24 @@ export type ActionWithDetails = ActionListItem & {
   createdAt: Date;
 };
 
+const dueDateSchema = z.preprocess(
+  (value) => {
+    if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
+      return new Date(`${value.trim()}T12:00:00-03:00`);
+    }
+
+    return value;
+  },
+  z.coerce.date({ message: "La fecha de vencimiento es inválida" }),
+);
+
 export const createActionSchema = z
   .object({
     description: z.string().trim().min(1, "La descripción es obligatoria"),
+    dueDate: dueDateSchema.refine(
+      (date) => toBusinessDateKey(date) >= toBusinessDateKey(new Date()),
+      "La fecha de vencimiento debe ser hoy o posterior",
+    ),
     responsibleIds: idsSchema.min(1, "Debe asignar al menos un responsable"),
     incidentIds: idsSchema,
     quickObservationIds: idsSchema,
@@ -169,6 +185,7 @@ export type CreateActionInput = z.infer<typeof createActionSchema>;
 export const updateActionSchema = z
   .object({
     description: z.string().trim().min(1, "La descripción es obligatoria").optional(),
+    dueDate: dueDateSchema.optional(),
     responsibleIds: idsSchema.min(1, "Debe asignar al menos un responsable").optional(),
     incidentIds: idsSchema.optional(),
     quickObservationIds: idsSchema.optional(),

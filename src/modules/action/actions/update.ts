@@ -9,6 +9,7 @@ import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { toBusinessDateKey } from "@/modules/action/presentation";
 import {
   type ActionWithDetails,
   actionDetailInclude,
@@ -38,6 +39,7 @@ export const updateAction = async (
     const validated = updateActionSchema.parse(data);
     const hasScopeChanges = [
       "description",
+      "dueDate",
       "responsibleIds",
       "incidentIds",
       "quickObservationIds",
@@ -100,6 +102,15 @@ export const updateAction = async (
         const attachmentIds =
           validated.attachmentIds ?? latestVersion.attachments.map((attachment) => attachment.id);
         const description = validated.description ?? latestVersion.description;
+        const dueDate = validated.dueDate ?? latestVersion.dueDate;
+
+        if (
+          validated.dueDate &&
+          toBusinessDateKey(validated.dueDate) !== toBusinessDateKey(latestVersion.dueDate) &&
+          toBusinessDateKey(validated.dueDate) < toBusinessDateKey(new Date())
+        ) {
+          throw new ActionRuleError("La fecha de vencimiento debe ser hoy o posterior");
+        }
 
         if (hasScopeChanges) {
           await validateActionRelations(
@@ -118,6 +129,7 @@ export const updateAction = async (
           data: {
             actionId: id,
             description,
+            dueDate,
             updatedBy: userId,
             responsibles: {
               connect: responsibleIds.map((responsibleId) => ({ id: responsibleId })),

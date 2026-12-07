@@ -48,6 +48,7 @@ export function toActionListItem(action: ActionPayload): ActionListItem | null {
     id: action.id,
     code: action.code,
     description: latestVersion.description,
+    dueDate: latestVersion.dueDate,
     updatedAt: latestVersion.updatedAt,
     updatedBy: latestVersion.updatedBy,
     updater: latestVersion.updater,
@@ -318,12 +319,26 @@ export const hasCurrentActionOrigin = async (
   return actions.some((action) => (action.versions[0]?.quickObservations.length ?? 0) > 0);
 };
 
-export const getNextActionCode = async (year: number): Promise<string> => {
-  const sequence = await prisma.actionSequence.upsert({
-    where: { year },
-    create: { year, lastNumber: 1 },
-    update: { lastNumber: { increment: 1 } },
+export const getNextActionCode = async (
+  year: number,
+  db: Pick<typeof prisma, "action"> = prisma,
+): Promise<string> => {
+  const prefix = `AC-${year}-`;
+  const lastAction = await db.action.findFirst({
+    where: { code: { startsWith: prefix } },
+    orderBy: { code: "desc" },
+    select: { code: true },
   });
 
-  return `AC-${year}-${String(sequence.lastNumber).padStart(6, "0")}`;
+  let nextSequence = 1;
+
+  if (lastAction) {
+    const lastNumber = Number.parseInt(lastAction.code.replace(prefix, ""), 10);
+
+    if (!Number.isNaN(lastNumber)) {
+      nextSequence = lastNumber + 1;
+    }
+  }
+
+  return `${prefix}${String(nextSequence).padStart(6, "0")}`;
 };

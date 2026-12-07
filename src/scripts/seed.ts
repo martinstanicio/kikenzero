@@ -9,7 +9,6 @@ async function main() {
   await prisma.actionState.deleteMany();
   await prisma.actionVersion.deleteMany();
   await prisma.action.deleteMany();
-  await prisma.actionSequence.deleteMany();
   await prisma.bosEvaluationItem.deleteMany();
   await prisma.bosEvaluation.deleteMany();
   await prisma.bosTemplateItem.deleteMany();
@@ -3418,6 +3417,7 @@ async function main() {
         versions: {
           create: {
             description: action.description,
+            dueDate: new Date(action.states[0].updatedAt.getTime() + 14 * 24 * 60 * 60 * 1000),
             updatedAt: action.states[0].updatedAt,
             updatedBy: action.states[0].updatedBy,
             responsibles: {
@@ -3448,12 +3448,6 @@ async function main() {
       },
     });
   }
-
-  await prisma.actionSequence.upsert({
-    where: { year: 2026 },
-    create: { year: 2026, lastNumber: actionsData.length },
-    update: { lastNumber: actionsData.length },
-  });
 
   console.log("6 acciones creadas con éxito.");
 
@@ -3624,6 +3618,7 @@ async function main() {
         create: {
           description:
             "Realizar charla de 5 minutos sobre uso obligatorio de protección auditiva y guantes anticorte.",
+          dueDate: new Date("2026-03-29T12:00:00-03:00"),
           updatedAt: new Date("2026-03-15T08:00:00.000Z"),
           updatedBy: hse1.id,
           responsibles: {
@@ -3644,10 +3639,74 @@ async function main() {
     },
   });
 
-  await prisma.actionSequence.upsert({
-    where: { year: 2026 },
-    create: { year: 2026, lastNumber: actionsData.length + 1 },
-    update: { lastNumber: actionsData.length + 1 },
+  await prisma.action.create({
+    data: {
+      code: "AC-2026-000008",
+      versions: {
+        create: {
+          description:
+            "Verificar señalización de salidas de emergencia y liberar pasillos de circulación en sector de armado.",
+          dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          updatedAt: new Date(),
+          updatedBy: hse1.id,
+          responsibles: {
+            connect: [{ id: tl1.id }],
+          },
+          bosEvaluations: {
+            connect: [{ id: bosEval1.id }],
+          },
+        },
+      },
+      states: {
+        create: {
+          state: "abierta",
+          updatedAt: new Date(),
+          updatedBy: hse1.id,
+        },
+      },
+    },
+  });
+
+  await prisma.action.create({
+    data: {
+      code: "AC-2026-000009",
+      versions: {
+        create: {
+          description:
+            "Reemplazar luminarias defectuosas en rampa de carga e incorporar evidencia fotográfica de la medición lumínica.",
+          dueDate: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000),
+          updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+          updatedBy: hse1.id,
+          responsibles: {
+            connect: [{ id: tl2.id }],
+          },
+          bosEvaluations: {
+            connect: [{ id: bosEval2.id }],
+          },
+        },
+      },
+      states: {
+        create: [
+          {
+            state: "abierta",
+            updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+            updatedBy: hse1.id,
+          },
+          {
+            state: "en_revision",
+            notes: "Luminarias cambiadas, se solicita verificación.",
+            updatedAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
+            updatedBy: tl2.id,
+          },
+          {
+            state: "rechazada",
+            notes: "Falta adjuntar el registro de medición lumínica.",
+            updatedAt: new Date(),
+            updatedBy: hse1.id,
+          },
+        ],
+      },
+    },
   });
 
   console.log("Seed completado exitosamente!");

@@ -22,7 +22,7 @@ import {
   TraceLine,
   TraceTitle,
 } from "@/components/ui/trace";
-import { formatDateTime } from "@/lib/datetime";
+import { formatDate, formatDateTime } from "@/lib/datetime";
 import type { ActionVersion } from "@/modules/action/types";
 
 type ActionHistoryProps = React.ComponentProps<typeof Card> & {
@@ -73,6 +73,11 @@ function getFieldChanges(previousVersion: ActionVersion, version: ActionVersion)
       label: "Descripción",
       from: previousVersion.description,
       to: version.description,
+    },
+    {
+      label: "Fecha de vencimiento",
+      from: formatDate(previousVersion.dueDate),
+      to: formatDate(version.dueDate),
     },
     {
       label: "Responsables",

@@ -7,6 +7,7 @@ const { prismaMock, txMock, getCurrentUserMock, hasPermissionsMock, revalidatePa
     const tx = {
       action: {
         create: vi.fn(),
+        findFirst: vi.fn(),
         findUnique: vi.fn(),
         findUniqueOrThrow: vi.fn(),
         delete: vi.fn(),
@@ -18,9 +19,6 @@ const { prismaMock, txMock, getCurrentUserMock, hasPermissionsMock, revalidatePa
       actionState: {
         create: vi.fn(),
         deleteMany: vi.fn(),
-      },
-      actionSequence: {
-        upsert: vi.fn(),
       },
       employee: {
         findMany: vi.fn(),
@@ -61,9 +59,6 @@ const { prismaMock, txMock, getCurrentUserMock, hasPermissionsMock, revalidatePa
         },
         file: {
           findMany: vi.fn(),
-        },
-        actionSequence: {
-          upsert: vi.fn(),
         },
       },
       getCurrentUserMock: vi.fn(),
@@ -126,6 +121,7 @@ function makeActionRow(overrides: Record<string, unknown> = {}) {
         id: 10,
         actionId: 1,
         description: "Install guard",
+        dueDate: new Date("2026-12-20T12:00:00-03:00"),
         updatedAt: new Date("2026-03-15T10:00:00.000Z"),
         updatedBy: 1,
         updater: { id: 1, name: "User 1", roles: [] },
@@ -179,18 +175,11 @@ describe("action server actions", () => {
     prismaMock.incident.findMany.mockResolvedValue([{ id: 10, versions: [{ active: true }] }]);
     prismaMock.quickObservation.findMany.mockResolvedValue([]);
     prismaMock.file.findMany.mockResolvedValue([]);
-    prismaMock.actionSequence.upsert.mockResolvedValue({
-      year: 2026,
-      lastNumber: 1,
-    });
     txMock.employee.findMany.mockResolvedValue([{ id: 1 }]);
     txMock.incident.findMany.mockResolvedValue([{ id: 10 }]);
     txMock.quickObservation.count.mockResolvedValue(0);
     txMock.file.count.mockResolvedValue(0);
-    txMock.actionSequence.upsert.mockResolvedValue({
-      year: 2026,
-      lastNumber: 1,
-    });
+    txMock.action.findFirst.mockResolvedValue(null);
   });
 
   describe("createAction", () => {
@@ -222,6 +211,7 @@ describe("action server actions", () => {
       prismaMock.employee.findMany.mockResolvedValueOnce([]);
       const ruleRes = await createAction({
         description: "Install guard",
+        dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000),
         responsibleIds: [1],
         incidentIds: [10],
         quickObservationIds: [],
@@ -242,6 +232,7 @@ describe("action server actions", () => {
 
       const result = await createAction({
         description: "Install guard",
+        dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000),
         responsibleIds: [1],
         incidentIds: [10],
         quickObservationIds: [],
@@ -260,6 +251,7 @@ describe("action server actions", () => {
 
       const okRes = await createAction({
         description: "Reinforce PPE",
+        dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000),
         responsibleIds: [1],
         incidentIds: [],
         quickObservationIds: [],
@@ -272,6 +264,7 @@ describe("action server actions", () => {
       prismaMock.bosEvaluation.findMany.mockResolvedValueOnce([{ id: 1 }]);
       const badRes = await createAction({
         description: "Reinforce PPE",
+        dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000),
         responsibleIds: [1],
         incidentIds: [],
         quickObservationIds: [],
@@ -280,6 +273,34 @@ describe("action server actions", () => {
       });
 
       expect(badRes.success).toBe(false);
+    });
+
+    it("ACT-CREATE-05: persists dueDate in ActionVersion when creating an action", async () => {
+      const dueDate = new Date("2026-12-20T12:00:00-03:00");
+      txMock.action.create.mockResolvedValueOnce(makeActionRow());
+
+      const result = await createAction({
+        description: "Install guard",
+        dueDate,
+        responsibleIds: [1],
+        incidentIds: [10],
+        quickObservationIds: [],
+        bosEvaluationIds: [],
+        attachmentIds: [],
+      });
+
+      expect(result.success).toBe(true);
+      expect(txMock.action.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            versions: {
+              create: expect.objectContaining({
+                dueDate,
+              }),
+            },
+          }),
+        }),
+      );
     });
   });
 
@@ -399,6 +420,50 @@ describe("action server actions", () => {
       expect(revalidatePathMock).toHaveBeenCalledWith("/acciones");
       expect(revalidatePathMock).toHaveBeenCalledWith("/acciones/1");
       expect(revalidatePathMock).toHaveBeenCalledWith("/");
+    });
+
+    it("ACT-UPDATE-04: blocks non-update responsible from changing dueDate, rejects past dueDate changes, and preserves past dueDate when unchanged", async () => {
+      const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      const pastDate = new Date("2025-01-01T12:00:00-03:00");
+
+      // 1. Responsible without action:update cannot change dueDate
+      hasPermissionsMock
+        .mockResolvedValueOnce(true) // read
+        .mockResolvedValueOnce(false) // update
+        .mockResolvedValueOnce(false); // review
+
+      await expect(updateAction(1, { dueDate: tomorrow })).rejects.toThrow(NEXT_FORBIDDEN_ERROR);
+
+      // 2. Authorized user cannot change dueDate to a past date
+      hasPermissionsMock.mockResolvedValue(true);
+      txMock.action.findUnique.mockResolvedValueOnce(makeActionRow());
+
+      const pastRes = await updateAction(1, { dueDate: pastDate });
+      expect(pastRes).toEqual({
+        success: false,
+        data: {
+          message: "La fecha de vencimiento debe ser hoy o posterior",
+          errors: [],
+        },
+      });
+
+      // 3. Authorized user can update description without changing existing past dueDate
+      const overdueRow = makeActionRow({
+        versions: [{ ...makeActionRow().versions[0], dueDate: pastDate }],
+      });
+      txMock.action.findUnique.mockResolvedValueOnce(overdueRow);
+      txMock.action.findUniqueOrThrow.mockResolvedValueOnce(overdueRow);
+      txMock.actionVersion.create.mockResolvedValue({ id: 12 });
+
+      const keepPastRes = await updateAction(1, { description: "Updated description" });
+      expect(keepPastRes.success).toBe(true);
+      expect(txMock.actionVersion.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            dueDate: pastDate,
+          }),
+        }),
+      );
     });
   });
 

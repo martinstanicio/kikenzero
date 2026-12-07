@@ -464,17 +464,11 @@ CREATE TABLE [dbo].[ACCION] (
 );
 
 -- CreateTable
-CREATE TABLE [dbo].[ACCION_SECUENCIA] (
-    [anio] INT NOT NULL,
-    [ultimo_numero] INT NOT NULL,
-    CONSTRAINT [ACCION_SECUENCIA_pkey] PRIMARY KEY CLUSTERED ([anio])
-);
-
--- CreateTable
 CREATE TABLE [dbo].[ACCION_VERSION] (
     [id] INT NOT NULL IDENTITY(1,1),
     [accion_id] INT NOT NULL,
     [descripcion] NVARCHAR(max) NOT NULL,
+    [fecha_vencimiento] DATETIME2 NOT NULL,
     [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [ACCION_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
     [actualizado_por_id] INT NOT NULL,
     CONSTRAINT [ACCION_VERSION_pkey] PRIMARY KEY CLUSTERED ([id])

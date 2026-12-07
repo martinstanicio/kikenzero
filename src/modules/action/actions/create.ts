@@ -39,7 +39,7 @@ export const createAction = async (data: unknown): Promise<ActionResponse<Action
           validated.bosEvaluationIds,
         );
 
-        const code = await getNextActionCode(now.getFullYear());
+        const code = await getNextActionCode(now.getFullYear(), tx);
 
         return tx.action.create({
           data: {
@@ -47,6 +47,7 @@ export const createAction = async (data: unknown): Promise<ActionResponse<Action
             versions: {
               create: {
                 description: validated.description,
+                dueDate: validated.dueDate,
                 updatedAt: now,
                 updater: { connect: { id: userId } },
                 responsibles: {

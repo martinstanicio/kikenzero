@@ -699,17 +699,11 @@ model Action {
   @@map("ACCION")
 }
 
-model ActionSequence {
-  year       Int @id @map("anio")
-  lastNumber Int @map("ultimo_numero")
-
-  @@map("ACCION_SECUENCIA")
-}
-
 model ActionVersion {
   id          Int      @id @default(autoincrement())
   actionId    Int      @map("accion_id")
   description String   @map("descripcion") @db.NVarChar(Max)
+  dueDate     DateTime @map("fecha_vencimiento")
   updatedAt   DateTime @default(now()) @map("actualizado_en")
   updatedBy   Int      @map("actualizado_por_id")
 

@@ -4,8 +4,10 @@ import { actionReviewSchema, createActionSchema, updateActionSchema } from "@/mo
 
 describe("action schemas", () => {
   it("ACT-TYPE-01: createActionSchema rejects duplicate IDs, empty responsibleIds, missing origin events, or unknown keys", () => {
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
     const valid = createActionSchema.parse({
       description: "Install safety guard",
+      dueDate: tomorrow,
       responsibleIds: [1, 2],
       incidentIds: [10],
       quickObservationIds: [],
@@ -59,8 +61,10 @@ describe("action schemas", () => {
   });
 
   it("ACT-TYPE-04: createActionSchema accepts multiple bosEvaluationIds as sole origin and rejects duplicates", () => {
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
     const valid = createActionSchema.parse({
       description: "Reinforce PPE compliance",
+      dueDate: tomorrow,
       responsibleIds: [1],
       incidentIds: [],
       quickObservationIds: [],
@@ -88,6 +92,50 @@ describe("action schemas", () => {
 
     const valid = updateActionSchema.parse({ description: "Updated" });
     expect(valid.description).toBe("Updated");
+  });
+
+  it("ACT-TYPE-05: createActionSchema requires dueDate >= today and updateActionSchema accepts valid dueDate", () => {
+    const today = new Date();
+    const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000);
+    const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
+
+    expect(() =>
+      createActionSchema.parse({
+        description: "Install safety guard",
+        responsibleIds: [1],
+        incidentIds: [10],
+        quickObservationIds: [],
+        bosEvaluationIds: [],
+        attachmentIds: [],
+      }),
+    ).toThrow();
+
+    expect(() =>
+      createActionSchema.parse({
+        description: "Install safety guard",
+        dueDate: yesterday,
+        responsibleIds: [1],
+        incidentIds: [10],
+        quickObservationIds: [],
+        bosEvaluationIds: [],
+        attachmentIds: [],
+      }),
+    ).toThrow();
+
+    const validCreate = createActionSchema.parse({
+      description: "Install safety guard",
+      dueDate: tomorrow,
+      responsibleIds: [1],
+      incidentIds: [10],
+      quickObservationIds: [],
+      bosEvaluationIds: [],
+      attachmentIds: [],
+    });
+
+    expect(validCreate.dueDate).toBeInstanceOf(Date);
+
+    const validUpdate = updateActionSchema.parse({ dueDate: "2026-12-20" });
+    expect(validUpdate.dueDate).toBeInstanceOf(Date);
   });
 
   it("ACT-TYPE-03: actionReviewSchema accepts 'aprobada' / 'rechazada' and rejects other states", () => {

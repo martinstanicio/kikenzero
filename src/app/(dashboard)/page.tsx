@@ -14,6 +14,7 @@ import { ItemGroup } from "@/components/ui/item";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { hasPermissions } from "@/lib/permissions";
 import { getActions } from "@/modules/action/actions/read";
+import { isActionDueSoon, isActionOverdue } from "@/modules/action/presentation";
 import { getBosEvaluations } from "@/modules/bos-evaluation/actions/read";
 import { getIncidents } from "@/modules/incident/actions/read";
 import { getQuickObservations } from "@/modules/quick-observation/actions/read";
@@ -29,22 +30,22 @@ const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 export default async function DashboardPage() {
   if (!(await hasPermissions({ incident: ["read"], severity: ["read"] }))) forbidden();
 
-  const [canReadQuickObservations, canReviewActions, canReadBosEvaluations] = await Promise.all([
-    hasPermissions({ "quick-observation": ["read"] }),
-    hasPermissions({ action: ["review"] }),
-    hasPermissions({ "bos-evaluation": ["read"] }),
-  ]);
+  const [canReadQuickObservations, canReadActions, canReviewActions, canReadBosEvaluations] =
+    await Promise.all([
+      hasPermissions({ "quick-observation": ["read"] }),
+      hasPermissions({ action: ["read"] }),
+      hasPermissions({ action: ["review"] }),
+      hasPermissions({ "bos-evaluation": ["read"] }),
+    ]);
 
-  const [severitiesRes, incidentsRes, quickObservationsRes, pendingActionsRes, bosEvaluationsRes] =
+  const [severitiesRes, incidentsRes, quickObservationsRes, actionsRes, bosEvaluationsRes] =
     await Promise.all([
       getSeveritiesWithLatestIncident(),
       getIncidents(),
       canReadQuickObservations
         ? getQuickObservations()
         : Promise.resolve({ success: true, data: [] }),
-      canReviewActions
-        ? getActions({ state: "en_revision" })
-        : Promise.resolve({ success: true, data: [] }),
+      canReadActions ? getActions() : Promise.resolve({ success: true, data: [] }),
       canReadBosEvaluations ? getBosEvaluations() : Promise.resolve({ success: true, data: [] }),
     ]);
 
@@ -54,7 +55,17 @@ export default async function DashboardPage() {
   const pendingQuickObservations = quickObservations.filter(
     (observation) => !observation.deletedAt && observation.status === "pendiente",
   );
-  const pendingReviewActions = pendingActionsRes.success ? pendingActionsRes.data : [];
+  const actions = actionsRes.success ? actionsRes.data : [];
+  const overdueActions = actions
+    .filter((action) => isActionOverdue(action.state, action.dueDate))
+    .toSorted((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
+  const pendingReviewActions = canReviewActions
+    ? actions.filter((action) => action.state === "en_revision")
+    : [];
+  const dueSoonActions = actions
+    .filter((action) => isActionDueSoon(action.state, action.dueDate))
+    .toSorted((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
+  const dashboardActions = [...overdueActions, ...pendingReviewActions, ...dueSoonActions];
   const bosEvaluations = bosEvaluationsRes.success ? bosEvaluationsRes.data : [];
 
   const sevenDaysAgo = Date.now() - SEVEN_DAYS_MS;
@@ -66,7 +77,7 @@ export default async function DashboardPage() {
   );
 
   const showQuickObservationsCard = canReadQuickObservations && pendingQuickObservations.length > 0;
-  const showPendingActionsCard = canReviewActions && pendingReviewActions.length > 0;
+  const showActionsCard = canReadActions && dashboardActions.length > 0;
   const showRecentIncidentsCard = recentIncidents.length > 0;
   const showRecentBosCard = canReadBosEvaluations && recentBosEvaluations.length > 0;
 
@@ -153,7 +164,7 @@ export default async function DashboardPage() {
           )}
         </div>
 
-        {(showQuickObservationsCard || showPendingActionsCard) && (
+        {(showQuickObservationsCard || showActionsCard) && (
           <div className="flex flex-1 flex-col gap-6">
             {showQuickObservationsCard && (
               <Card>
@@ -183,17 +194,17 @@ export default async function DashboardPage() {
               </Card>
             )}
 
-            {showPendingActionsCard && (
+            {showActionsCard && (
               <Card>
                 <CardHeader>
-                  <CardTitle>Acciones pendientes de revisión</CardTitle>
+                  <CardTitle>Acciones</CardTitle>
                   <CardAction>
                     <IconChecklist />
                   </CardAction>
                 </CardHeader>
                 <CardContent>
                   <ItemGroup>
-                    {pendingReviewActions.map((action) => (
+                    {dashboardActions.map((action) => (
                       <Tooltip key={action.id}>
                         <TooltipTrigger
                           render={
