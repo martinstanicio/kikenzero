@@ -36,6 +36,7 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
+import { formatQuickObservationCode } from "@/modules/quick-observation/util";
 
 const ITEMS_PER_PAGE = 9;
 
@@ -81,7 +82,7 @@ export function QuickObservationList({
       new Fuse(statusFilteredObservations, {
         keys: [
           "area",
-          "code",
+          { name: "code", getFn: (observation) => formatQuickObservationCode(observation.id) },
           "creator.name",
           "department.name",
           "description",

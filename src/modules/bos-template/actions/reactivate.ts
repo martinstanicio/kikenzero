@@ -83,7 +83,7 @@ export const reactivateBosTemplate = async (
     if (!result.success) return result;
 
     revalidatePath("/bos");
-    revalidatePath(`/bos/${result.data.code}`);
+    revalidatePath(`/bos/${result.data.id}`);
 
     return result;
   } catch (error) {

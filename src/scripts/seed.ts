@@ -828,7 +828,6 @@ async function main() {
   const quickObsData = [
     // 4 Pendientes
     {
-      code: "OBS-2026-001",
       departmentId: deptHeadliner.id,
       area: "Línea de Ensamble Final - Puesto 3",
       potentialHarms: [harmTrap.id],
@@ -841,7 +840,6 @@ async function main() {
       createdBy: tm1.id,
     },
     {
-      code: "OBS-2026-002",
       departmentId: deptDoor.id,
       area: "Celda de Soldadura Robotizada 2",
       potentialHarms: [harmBurn.id],
@@ -854,7 +852,6 @@ async function main() {
       createdBy: tm3.id,
     },
     {
-      code: "OBS-2026-003",
       departmentId: deptPc.id,
       area: "Pasillo central de Despacho y Logística",
       potentialHarms: [harmFall.id],
@@ -867,7 +864,6 @@ async function main() {
       createdBy: tm4.id,
     },
     {
-      code: "OBS-2026-004",
       departmentId: deptDoor.id,
       area: "Inyectora KraussMaffei N° 4",
       potentialHarms: [harmImpact.id],
@@ -881,7 +877,6 @@ async function main() {
     },
     // 10 Revisadas
     {
-      code: "OBS-2026-005",
       departmentId: deptSeat.id,
       area: "Montaje de asientos traseros",
       potentialHarms: [harmCut.id],
@@ -893,7 +888,6 @@ async function main() {
       createdBy: tm2.id,
     },
     {
-      code: "OBS-2026-006",
       departmentId: deptCalidad.id,
       area: "Túnel de Inspección de Pintura y Calidad",
       potentialHarms: [harmImpact.id],
@@ -905,7 +899,6 @@ async function main() {
       createdBy: tm6.id,
     },
     {
-      code: "OBS-2026-007",
       departmentId: deptHeadliner.id,
       area: "Prensa de Moldeado de Headliner",
       potentialHarms: [harmBurn.id],
@@ -917,7 +910,6 @@ async function main() {
       createdBy: tm7.id,
     },
     {
-      code: "OBS-2026-008",
       departmentId: deptDoor.id,
       area: "Línea de subensamble de Puertas Izquierdas",
       potentialHarms: [harmTrap.id],
@@ -929,7 +921,6 @@ async function main() {
       createdBy: tm8.id,
     },
     {
-      code: "OBS-2026-009",
       departmentId: deptSeat.id,
       area: "Banco de armado de estructuras de asiento",
       potentialHarms: [harmCut.id],
@@ -941,7 +932,6 @@ async function main() {
       createdBy: tm9.id,
     },
     {
-      code: "OBS-2026-010",
       departmentId: deptPc.id,
       area: "Almacén logístico de piezas PC",
       potentialHarms: [harmFall.id],
@@ -953,7 +943,6 @@ async function main() {
       createdBy: tm10.id,
     },
     {
-      code: "OBS-2026-011",
       departmentId: deptHeadliner.id,
       area: "Mesa de encolado térmico Headliner",
       potentialHarms: [harmBurn.id],
@@ -965,7 +954,6 @@ async function main() {
       createdBy: tm1.id,
     },
     {
-      code: "OBS-2026-012",
       departmentId: deptDoor.id,
       area: "Cabina de pulido de soldadura",
       potentialHarms: [harmTrap.id],
@@ -977,7 +965,6 @@ async function main() {
       createdBy: tm3.id,
     },
     {
-      code: "OBS-2026-013",
       departmentId: deptPc.id,
       area: "Dársena de carga y descarga 3",
       potentialHarms: [harmImpact.id],
@@ -989,7 +976,6 @@ async function main() {
       createdBy: tm4.id,
     },
     {
-      code: "OBS-2026-014",
       departmentId: deptCalidad.id,
       area: "Puesto de auditoría final de torque",
       potentialHarms: [harmFall.id],
@@ -1002,10 +988,12 @@ async function main() {
     },
   ];
 
+  const createdQuickObservations: { id: number }[] = [];
+
   for (const obs of quickObsData) {
     const { potentialHarms, ...data } = obs;
 
-    await prisma.quickObservation.create({
+    const created = await prisma.quickObservation.create({
       data: {
         ...data,
         potentialHarms: {
@@ -1013,6 +1001,8 @@ async function main() {
         },
       },
     });
+
+    createdQuickObservations.push(created);
   }
 
   // 7. 61 Incidentes repartidos en todo 2026
@@ -3272,36 +3262,17 @@ async function main() {
     (incident) =>
       incident.versions[0]?.code === "26.07.14_TBAR(FA)T" && incident.versions[0].active,
   );
-  const approvedObservationCodes = [
-    "OBS-2026-006",
-    "OBS-2026-009",
-    "OBS-2026-011",
-    "OBS-2026-013",
-    "OBS-2026-014",
-  ];
-  const approvedObservations = await prisma.quickObservation.findMany({
-    where: {
-      code: { in: approvedObservationCodes },
-      status: "aprobado",
-      deletedAt: null,
-    },
-    orderBy: { code: "asc" },
-    select: { id: true, code: true },
-  });
-  const observationIdByCode = new Map(
-    approvedObservations.map((observation) => [observation.code, observation.id]),
-  );
-  const getObservationId = (code: string) => {
-    const id = observationIdByCode.get(code);
+  const getObservationId = (index: number) => {
+    const observation = createdQuickObservations[index];
 
-    if (id === undefined) {
-      throw new Error(`No se encontró la observación aprobada ${code} para crear las acciones.`);
+    if (!observation) {
+      throw new Error(`No se encontró la observación ${index + 1} para crear las acciones.`);
     }
 
-    return id;
+    return observation.id;
   };
 
-  if (!rollerIncident || approvedObservations.length !== approvedObservationCodes.length) {
+  if (!rollerIncident) {
     throw new Error("No se encontraron todos los eventos elegibles para crear las acciones.");
   }
 
@@ -3328,7 +3299,7 @@ async function main() {
         "Asegurar el anclaje de la luminaria auxiliar y verificar que no queden elementos sueltos sobre el pasillo.",
       responsibleIds: [tm6.id],
       incidentIds: [],
-      quickObservationIds: [getObservationId("OBS-2026-006")],
+      quickObservationIds: [getObservationId(5)],
       attachmentIds: [file4.id],
       states: [
         {
@@ -3352,7 +3323,7 @@ async function main() {
         "Sustituir la manguera fisurada, revisar sus conexiones y documentar una prueba de estanqueidad.",
       responsibleIds: [tm7.id, tl1.id],
       incidentIds: [],
-      quickObservationIds: [getObservationId("OBS-2026-011")],
+      quickObservationIds: [getObservationId(10)],
       attachmentIds: [file5.id],
       states: [
         {
@@ -3376,7 +3347,7 @@ async function main() {
         "Instalar una canaleta resistente y ordenar los cables de los torquímetros fuera de la zona de paso.",
       responsibleIds: [tm6.id],
       incidentIds: [],
-      quickObservationIds: [getObservationId("OBS-2026-014")],
+      quickObservationIds: [getObservationId(13)],
       attachmentIds: [file1.id],
       states: [
         {
@@ -3407,7 +3378,7 @@ async function main() {
         "Reparar el gatillo de la herramienta neumática y verificar su retorno seguro antes de volver a utilizarla.",
       responsibleIds: [tm9.id, gl2.id],
       incidentIds: [],
-      quickObservationIds: [getObservationId("OBS-2026-009")],
+      quickObservationIds: [getObservationId(8)],
       attachmentIds: [file2.id],
       states: [
         {
@@ -3452,7 +3423,7 @@ async function main() {
         "Instalar un tope de goma nuevo en la dársena y verificar su fijación con una inspección conjunta de despacho y HSE.",
       responsibleIds: [tm4.id, gl1.id],
       incidentIds: [],
-      quickObservationIds: [getObservationId("OBS-2026-013")],
+      quickObservationIds: [getObservationId(12)],
       attachmentIds: [file4.id, file10.id],
       states: [
         {
@@ -3480,10 +3451,9 @@ async function main() {
     },
   ];
 
-  for (const [index, action] of actionsData.entries()) {
+  for (const action of actionsData) {
     await prisma.action.create({
       data: {
-        code: `AC-2026-${String(index + 1).padStart(6, "0")}`,
         versions: {
           create: {
             description: action.description,
@@ -3526,7 +3496,6 @@ async function main() {
 
   const bosTpl1 = await prisma.bosTemplate.create({
     data: {
-      code: "BOS-0001",
       versions: {
         create: {
           title: "Uso de EPP en Línea de Producción",
@@ -3569,7 +3538,6 @@ async function main() {
 
   const bosTpl2 = await prisma.bosTemplate.create({
     data: {
-      code: "BOS-0002",
       versions: {
         create: {
           title: "Ergonomía y Manipulación Manual de Cargas",
@@ -3591,7 +3559,6 @@ async function main() {
 
   await prisma.bosTemplate.create({
     data: {
-      code: "BOS-0003",
       versions: {
         create: {
           title: "Checklist Antiguo de Soldadura",
@@ -3740,7 +3707,6 @@ async function main() {
   // Acción vinculada a múltiples evaluaciones BOS
   await prisma.action.create({
     data: {
-      code: "AC-2026-000007",
       versions: {
         create: {
           description:
@@ -3768,7 +3734,6 @@ async function main() {
 
   await prisma.action.create({
     data: {
-      code: "AC-2026-000008",
       versions: {
         create: {
           description:
@@ -3796,7 +3761,6 @@ async function main() {
 
   await prisma.action.create({
     data: {
-      code: "AC-2026-000009",
       versions: {
         create: {
           description:

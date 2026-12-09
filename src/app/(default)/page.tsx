@@ -344,7 +344,7 @@ export default async function MyProfilePage() {
                           render={
                             <QuickObservationItem
                               observation={observation}
-                              render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
+                              render={<Link href={`/observaciones-rapidas/${observation.id}`} />}
                             />
                           }
                         />

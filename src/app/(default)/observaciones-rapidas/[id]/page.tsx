@@ -1,7 +1,7 @@
 import { IconArrowLeft } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { forbidden } from "next/navigation";
+import { forbidden, notFound } from "next/navigation";
 
 import { ActionRelatedActions } from "@/components/action/action-related-actions";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
@@ -13,13 +13,19 @@ import { hasPermissions } from "@/lib/permissions";
 import { hasCurrentActionOrigin } from "@/modules/action/util";
 import { getQuickObservation } from "@/modules/quick-observation/actions/read";
 import type { QuickObservationStatus } from "@/modules/quick-observation/types";
+import { formatQuickObservationCode } from "@/modules/quick-observation/util";
 
 export async function generateMetadata({
   params,
-}: PageProps<"/observaciones-rapidas/[code]">): Promise<Metadata> {
+}: PageProps<"/observaciones-rapidas/[id]">): Promise<Metadata> {
   if (!(await hasPermissions({ "quick-observation": ["read"] }))) forbidden();
 
-  const { code } = await params;
+  const { id } = await params;
+  const observationId = Number(id);
+
+  if (!Number.isSafeInteger(observationId) || observationId <= 0) notFound();
+
+  const code = formatQuickObservationCode(observationId);
 
   return {
     title: code,
@@ -29,12 +35,16 @@ export async function generateMetadata({
 
 export default async function QuickObservationPage({
   params,
-}: PageProps<"/observaciones-rapidas/[code]">) {
+}: PageProps<"/observaciones-rapidas/[id]">) {
   if (!(await hasPermissions({ "quick-observation": ["read"] }))) forbidden();
 
-  const { code } = await params;
+  const { id } = await params;
+  const observationId = Number(id);
+
+  if (!Number.isSafeInteger(observationId) || observationId <= 0) notFound();
+
   const [response, canReview, canDelete] = await Promise.all([
-    getQuickObservation(code),
+    getQuickObservation(observationId),
     hasPermissions({ "quick-observation": ["review"] }),
     hasPermissions({ "quick-observation": ["delete"] }),
   ]);
@@ -49,7 +59,7 @@ export default async function QuickObservationPage({
 
   return (
     <>
-      <BreadcrumbTitle title={quickObservation.code} />
+      <BreadcrumbTitle title={formatQuickObservationCode(quickObservation.id)} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Button
           className="w-full sm:w-auto"

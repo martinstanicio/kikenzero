@@ -16,15 +16,21 @@ import {
 import { hasPermissions } from "@/lib/permissions";
 import { getBosEvaluationFormData } from "@/modules/bos-evaluation/actions/read";
 import { getBosTemplate } from "@/modules/bos-template/actions/read";
+import { formatBosTemplateCode } from "@/modules/bos-template/util";
 
 export async function generateMetadata({
   params,
-}: PageProps<"/bos/[code]/responder">): Promise<Metadata> {
+}: PageProps<"/bos/[id]/responder">): Promise<Metadata> {
   if (!(await hasPermissions({ "bos-evaluation": ["create"], "bos-template": ["read"] }))) {
     forbidden();
   }
 
-  const { code } = await params;
+  const { id } = await params;
+  const templateId = Number(id);
+
+  if (!Number.isSafeInteger(templateId) || templateId <= 0) notFound();
+
+  const code = formatBosTemplateCode(templateId);
 
   return {
     title: `Responder ${code}`,
@@ -32,16 +38,18 @@ export async function generateMetadata({
   };
 }
 
-export default async function RespondBosTemplatePage({
-  params,
-}: PageProps<"/bos/[code]/responder">) {
+export default async function RespondBosTemplatePage({ params }: PageProps<"/bos/[id]/responder">) {
   if (!(await hasPermissions({ "bos-evaluation": ["create"], "bos-template": ["read"] }))) {
     forbidden();
   }
 
-  const { code } = await params;
+  const { id } = await params;
+  const templateId = Number(id);
+
+  if (!Number.isSafeInteger(templateId) || templateId <= 0) notFound();
+
   const [templateRes, formDataRes] = await Promise.all([
-    getBosTemplate(code),
+    getBosTemplate(templateId),
     getBosEvaluationFormData(),
   ]);
 
@@ -61,7 +69,7 @@ export default async function RespondBosTemplatePage({
         <Button
           className="w-full sm:w-auto"
           nativeButton={false}
-          render={<Link href={`/bos/${template.code}`} />}
+          render={<Link href={`/bos/${template.id}`} />}
           size="sm"
           variant="outline"
         >

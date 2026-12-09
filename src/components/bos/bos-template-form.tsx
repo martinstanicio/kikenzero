@@ -22,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { createBosTemplate } from "@/modules/bos-template/actions/create";
 import { updateBosTemplate } from "@/modules/bos-template/actions/update";
 import { type BosTemplateWithDetails, bosTemplateFormSchema } from "@/modules/bos-template/types";
+import { formatBosTemplateCode } from "@/modules/bos-template/util";
 
 type BosTemplateFormProps = {
   template?: BosTemplateWithDetails;
@@ -136,7 +137,7 @@ export function BosTemplateForm({ template }: BosTemplateFormProps) {
       toast.success(
         template ? "Plantilla BOS actualizada exitosamente." : "Plantilla BOS creada exitosamente.",
       );
-      router.push(`/bos/${response.data.code}`);
+      router.push(`/bos/${response.data.id}`);
       router.refresh();
     } catch {
       toast.error("Error inesperado al guardar la plantilla BOS.");
@@ -151,7 +152,7 @@ export function BosTemplateForm({ template }: BosTemplateFormProps) {
           <CardTitle>{template ? "Modificar plantilla BOS" : "Datos de la plantilla"}</CardTitle>
           <CardDescription>
             {template
-              ? `Código ${template.code}`
+              ? `Código ${formatBosTemplateCode(template.id)}`
               : "El código de la plantilla se generará automáticamente al guardar."}
           </CardDescription>
         </CardHeader>
@@ -274,7 +275,7 @@ export function BosTemplateForm({ template }: BosTemplateFormProps) {
         <Button
           disabled={isSubmitting}
           nativeButton={false}
-          render={<Link href={template ? `/bos/${template.code}` : "/bos"} />}
+          render={<Link href={template ? `/bos/${template.id}` : "/bos"} />}
           variant="outline"
         >
           Cancelar

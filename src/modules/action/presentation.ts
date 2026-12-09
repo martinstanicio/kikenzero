@@ -14,6 +14,10 @@ export const actionStatusVariants = {
   aprobada: "success",
 } as const;
 
+export function formatActionCode(id: number): string {
+  return `AC-${id}`;
+}
+
 export function isActionStatus(value: string): value is ActionStatus {
   return actionStates.some((state) => state === value);
 }

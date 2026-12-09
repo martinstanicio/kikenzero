@@ -17,6 +17,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDate } from "@/lib/datetime";
 import {
+  formatActionCode,
   getActionStatusLabel,
   getActionStatusVariant,
   isActionOverdue,
@@ -33,7 +34,7 @@ export function ActionCard({ action, ...props }: ActionCardProps) {
   return (
     <Card variant={overdue ? "destructive" : "default"} {...props}>
       <CardHeader>
-        <CardTitle className="truncate">{action.code}</CardTitle>
+        <CardTitle className="truncate">{formatActionCode(action.id)}</CardTitle>
         <CardAction>
           <Badge variant={getActionStatusVariant(action.state)}>
             {getActionStatusLabel(action.state)}

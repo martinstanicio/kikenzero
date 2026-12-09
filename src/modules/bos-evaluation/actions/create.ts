@@ -127,7 +127,7 @@ export const createBosEvaluation = async (
         });
 
         return {
-          templateCode: template.code,
+          templateId: template.id,
           evaluation: toBosEvaluationWithDetails(created),
         };
       },
@@ -135,7 +135,7 @@ export const createBosEvaluation = async (
     );
 
     revalidatePath("/bos");
-    revalidatePath(`/bos/${result.templateCode}`);
+    revalidatePath(`/bos/${result.templateId}`);
     revalidatePath("/acciones/nueva");
 
     return { success: true, data: result.evaluation };

@@ -16,6 +16,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDateTime } from "@/lib/datetime";
 import type { BosTemplateListItem } from "@/modules/bos-template/types";
+import { formatBosTemplateCode } from "@/modules/bos-template/util";
 
 export type BosTemplateCardProps = React.ComponentProps<typeof Card> & {
   showStatus?: boolean;
@@ -27,7 +28,7 @@ export function BosTemplateCard({ template, showStatus = false, ...props }: BosT
     <Card {...props}>
       <CardHeader>
         <CardTitle className="truncate">{template.title}</CardTitle>
-        <CardDescription>{template.code}</CardDescription>
+        <CardDescription>{formatBosTemplateCode(template.id)}</CardDescription>
 
         {showStatus && (
           <CardAction>
@@ -87,7 +88,7 @@ export function BosTemplateCard({ template, showStatus = false, ...props }: BosT
         <Button
           className="w-full"
           nativeButton={false}
-          render={<Link href={`/bos/${template.code}`} />}
+          render={<Link href={`/bos/${template.id}`} />}
           variant="secondary"
         >
           <span>Ver plantilla</span>

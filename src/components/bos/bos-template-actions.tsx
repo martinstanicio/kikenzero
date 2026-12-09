@@ -36,7 +36,7 @@ export type BosTemplateActionsProps = React.ComponentProps<"div"> & {
   canEvaluate: boolean;
   canReactivate: boolean;
   canUpdate: boolean;
-  template: Pick<BosTemplateWithDetails, "code" | "id">;
+  template: Pick<BosTemplateWithDetails, "id">;
 };
 
 export function BosTemplateActions({
@@ -113,7 +113,7 @@ export function BosTemplateActions({
       {showEvaluateAction && (
         <Button
           nativeButton={false}
-          render={<Link href={`/bos/${template.code}/responder`} />}
+          render={<Link href={`/bos/${template.id}/responder`} />}
           size="sm"
         >
           <IconClipboardCheck data-icon="inline-start" />
@@ -124,7 +124,7 @@ export function BosTemplateActions({
       {showUpdateAction && (
         <Button
           nativeButton={false}
-          render={<Link href={`/bos/${template.code}/editar`} />}
+          render={<Link href={`/bos/${template.id}/editar`} />}
           size="sm"
           variant="outline"
         >

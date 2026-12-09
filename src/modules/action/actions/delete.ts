@@ -9,9 +9,7 @@ import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import { ActionRuleError } from "@/modules/action/util";
 
-export const deleteAction = async (
-  id: number,
-): Promise<ActionResponse<{ id: number; code: string }>> => {
+export const deleteAction = async (id: number): Promise<ActionResponse<{ id: number }>> => {
   if (!(await hasPermissions({ action: ["delete"] }))) forbidden();
 
   try {
@@ -38,7 +36,7 @@ export const deleteAction = async (
         await tx.actionVersion.deleteMany({ where: { actionId: id } });
         await tx.action.delete({ where: { id } });
 
-        return { id: action.id, code: action.code };
+        return { id: action.id };
       },
       { isolationLevel: "Serializable" },
     );

@@ -38,6 +38,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatDate } from "@/lib/datetime";
 import { createAction } from "@/modules/action/actions/create";
 import { updateAction } from "@/modules/action/actions/update";
+import { formatActionCode } from "@/modules/action/presentation";
 import {
   type ActionWithDetails,
   createActionSchema,
@@ -46,6 +47,7 @@ import {
 import type { EmployeeWithDetails } from "@/modules/employee/types";
 import type { File } from "@/modules/file/types";
 import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
+import { formatQuickObservationCode } from "@/modules/quick-observation/util";
 
 type ActionDraft = {
   description: string;
@@ -166,7 +168,7 @@ export function ActionForm({
           <CardTitle>{action ? "Modificar acción" : "Información general"}</CardTitle>
           <CardDescription>
             {action
-              ? `Código ${action.code}`
+              ? `Código ${formatActionCode(action.id)}`
               : "Definí la contramedida, sus responsables y los eventos que la originan."}
           </CardDescription>
         </CardHeader>
@@ -316,7 +318,7 @@ export function ActionForm({
                     </FieldLabel>
                     <MultiCombobox
                       disabled={isSubmitting}
-                      getLabel={(observation) => observation.code}
+                      getLabel={(observation) => formatQuickObservationCode(observation.id)}
                       getSearchText={(observation) => observation.description}
                       items={availableQuickObservations}
                       onChange={(values) => setField("quickObservationIds", values)}

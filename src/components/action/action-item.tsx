@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/item";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
+  formatActionCode,
   getActionStatusLabel,
   getActionStatusVariant,
   isActionOverdue,
@@ -18,7 +19,7 @@ import type { ActionListItem } from "@/modules/action/types";
 
 export type ActionItemData = Pick<
   ActionListItem,
-  "code" | "description" | "dueDate" | "id" | "state" | "stateUpdater"
+  "description" | "dueDate" | "id" | "state" | "stateUpdater"
 >;
 
 export type ActionItemProps = React.ComponentProps<typeof Item> & {
@@ -46,7 +47,7 @@ export function ActionItem({ action, showTooltips = true, ...props }: ActionItem
       </ItemMedia>
 
       <ItemContent>
-        <ItemTitle>{action.code}</ItemTitle>
+        <ItemTitle>{formatActionCode(action.id)}</ItemTitle>
         <ItemDescription className="line-clamp-2">{action.description}</ItemDescription>
       </ItemContent>
 

@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/trace";
 import { formatDate, formatDateTime } from "@/lib/datetime";
 import type { ActionVersion } from "@/modules/action/types";
+import { formatQuickObservationCode } from "@/modules/quick-observation/util";
 
 type ActionHistoryProps = React.ComponentProps<typeof Card> & {
   versions: ActionVersion[];
@@ -93,8 +94,10 @@ function getFieldChanges(previousVersion: ActionVersion, version: ActionVersion)
     },
     {
       label: "Observaciones rápidas vinculadas",
-      from: formatNames(previousVersion.quickObservations.map((obs) => obs.code)),
-      to: formatNames(version.quickObservations.map((obs) => obs.code)),
+      from: formatNames(
+        previousVersion.quickObservations.map((obs) => formatQuickObservationCode(obs.id)),
+      ),
+      to: formatNames(version.quickObservations.map((obs) => formatQuickObservationCode(obs.id))),
     },
     {
       label: "Evaluaciones BOS vinculadas",
@@ -233,7 +236,11 @@ export function ActionHistory({ versions, ...props }: ActionHistoryProps) {
                             <p>
                               Observaciones rápidas:{" "}
                               <span className="text-foreground">
-                                {formatNames(version.quickObservations.map((obs) => obs.code))}
+                                {formatNames(
+                                  version.quickObservations.map((obs) =>
+                                    formatQuickObservationCode(obs.id),
+                                  ),
+                                )}
                               </span>
                             </p>
                           )}

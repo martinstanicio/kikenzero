@@ -44,7 +44,6 @@ export const actionVersionInclude = {
   },
   bosEvaluations: {
     include: {
-      bosTemplate: { select: { code: true } },
       bosTemplateVersion: { select: { title: true } },
       evaluator: { include: { roles: true } },
       observed: { include: { roles: true } },
@@ -116,7 +115,6 @@ export type ActionOriginQuickObservation = Prisma.QuickObservationGetPayload<{
 
 export type ActionOriginBosEvaluation = Prisma.BosEvaluationGetPayload<{
   include: {
-    bosTemplate: { select: { code: true } };
     bosTemplateVersion: { select: { title: true } };
     evaluator: { include: { roles: true } };
     observed: { include: { roles: true } };

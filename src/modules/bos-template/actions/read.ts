@@ -21,7 +21,7 @@ export const getBosTemplates = cache(async (): Promise<ActionResponse<BosTemplat
 
     const templates = await prisma.bosTemplate.findMany({
       include: bosTemplateLatestInclude,
-      orderBy: { code: "desc" },
+      orderBy: { id: "desc" },
     });
 
     const mappedTemplates = templates.flatMap((template) => {
@@ -47,7 +47,7 @@ export const getBosTemplates = cache(async (): Promise<ActionResponse<BosTemplat
 });
 
 export const getBosTemplate = cache(
-  async (code: string): Promise<ActionResponse<BosTemplateWithDetails>> => {
+  async (id: number): Promise<ActionResponse<BosTemplateWithDetails>> => {
     if (!(await hasPermissions({ "bos-template": ["read"] }))) forbidden();
 
     const canManage = await hasPermissions({ "bos-template": ["update"] });
@@ -55,7 +55,7 @@ export const getBosTemplate = cache(
 
     try {
       template = await prisma.bosTemplate.findUnique({
-        where: { code },
+        where: { id },
         include: bosTemplateLatestInclude,
       });
     } catch (error) {

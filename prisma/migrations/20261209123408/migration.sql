@@ -235,7 +235,6 @@ CREATE TABLE [dbo].[DEPARTAMENTO_VERSION] (
 -- CreateTable
 CREATE TABLE [dbo].[OBSERVACION_RAPIDA] (
     [id] INT NOT NULL IDENTITY(1,1),
-    [codigo] VARCHAR(50) NOT NULL,
     [departamento_id] INT NOT NULL,
     [area] NVARCHAR(255) NOT NULL,
     [descripcion] NVARCHAR(max) NOT NULL,
@@ -246,8 +245,7 @@ CREATE TABLE [dbo].[OBSERVACION_RAPIDA] (
     [revisado_por_id] INT,
     [eliminado_en] DATETIME2,
     [eliminado_por_id] INT,
-    CONSTRAINT [OBSERVACION_RAPIDA_pkey] PRIMARY KEY CLUSTERED ([id]),
-    CONSTRAINT [OBSERVACION_RAPIDA_codigo_key] UNIQUE NONCLUSTERED ([codigo])
+    CONSTRAINT [OBSERVACION_RAPIDA_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
@@ -458,9 +456,7 @@ CREATE TABLE [dbo].[ARCHIVO] (
 -- CreateTable
 CREATE TABLE [dbo].[ACCION] (
     [id] INT NOT NULL IDENTITY(1,1),
-    [codigo] VARCHAR(50) NOT NULL,
-    CONSTRAINT [ACCION_pkey] PRIMARY KEY CLUSTERED ([id]),
-    CONSTRAINT [ACCION_codigo_key] UNIQUE NONCLUSTERED ([codigo])
+    CONSTRAINT [ACCION_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable
@@ -488,9 +484,7 @@ CREATE TABLE [dbo].[ACCION_ESTADO] (
 -- CreateTable
 CREATE TABLE [dbo].[BOS_PLANTILLA] (
     [id] INT NOT NULL IDENTITY(1,1),
-    [codigo] VARCHAR(50) NOT NULL,
-    CONSTRAINT [BOS_PLANTILLA_pkey] PRIMARY KEY CLUSTERED ([id]),
-    CONSTRAINT [BOS_PLANTILLA_codigo_key] UNIQUE NONCLUSTERED ([codigo])
+    CONSTRAINT [BOS_PLANTILLA_pkey] PRIMARY KEY CLUSTERED ([id])
 );
 
 -- CreateTable

@@ -16,7 +16,11 @@ import {
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { actionStatusVariants, isActionOverdue } from "@/modules/action/presentation";
+import {
+  actionStatusVariants,
+  formatActionCode,
+  isActionOverdue,
+} from "@/modules/action/presentation";
 import type { ActionListItem } from "@/modules/action/types";
 
 const filters = [
@@ -60,7 +64,7 @@ export function ActionList({ actions, canCreate, currentUserId }: ActionListProp
 
       if (!query) return true;
 
-      return [action.code, action.description]
+      return [formatActionCode(action.id), action.description]
         .concat(action.responsibles.map((responsible) => responsible.name))
         .some((value) => value.toLocaleLowerCase().includes(query));
     });

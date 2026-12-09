@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/item";
 import { formatDateTime } from "@/lib/datetime";
 import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
+import { formatQuickObservationCode } from "@/modules/quick-observation/util";
 
 type QuickObservationIntroductionProps = React.ComponentProps<typeof Card> & {
   observation: QuickObservationWithDetails;
@@ -49,7 +50,9 @@ export function QuickObservationIntroduction({
   return (
     <Card {...props}>
       <CardHeader>
-        <CardTitle className="tracking-tight">{observation.code}</CardTitle>
+        <CardTitle className="tracking-tight">
+          {formatQuickObservationCode(observation.id)}
+        </CardTitle>
 
         <CardAction className="flex flex-wrap gap-1">
           {observation.status === "aprobado" && <Badge variant="success">Aprobada</Badge>}

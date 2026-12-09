@@ -220,7 +220,7 @@ describe("quick-observation actions", () => {
       hasPermissionsMock.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
       prismaMock.quickObservation.findFirst.mockResolvedValueOnce(null);
 
-      await expect(getQuickObservation("OBS-2026-0001")).rejects.toThrow(NEXT_NOT_FOUND_ERROR);
+      await expect(getQuickObservation(1)).rejects.toThrow(NEXT_NOT_FOUND_ERROR);
     });
 
     it("QO-READ-04: getQuickObservationFormData calls forbidden() when permissions are missing and returns catalog data on success", async () => {

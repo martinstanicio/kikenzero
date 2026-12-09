@@ -15,6 +15,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDateTime } from "@/lib/datetime";
 import type { BosTemplateWithDetails } from "@/modules/bos-template/types";
+import { formatBosTemplateCode } from "@/modules/bos-template/util";
 
 type BosTemplateIntroductionProps = React.ComponentProps<typeof Card> & {
   showStatus?: boolean;
@@ -30,7 +31,7 @@ export function BosTemplateIntroduction({
     <Card {...props}>
       <CardHeader>
         <CardTitle className="tracking-tight">{template.title}</CardTitle>
-        <CardDescription>{template.code}</CardDescription>
+        <CardDescription>{formatBosTemplateCode(template.id)}</CardDescription>
 
         {showStatus && (
           <CardAction>

@@ -30,10 +30,10 @@ vi.mock("@/lib/prisma", () => ({
   prisma: prismaMock,
 }));
 
+import { formatActionCode } from "@/modules/action/presentation";
 import {
   ActionRuleError,
   getActionVisibilityIds,
-  getNextActionCode,
   hasCurrentActionOrigin,
   isInActionResponsibleHierarchy,
   toActionListItem,
@@ -46,7 +46,6 @@ import {
 function makeActionRow(overrides: Record<string, unknown> = {}) {
   return {
     id: 1,
-    code: "AC-2026-000001",
     createdAt: new Date("2026-03-15T10:00:00.000Z"),
     createdBy: 1,
     versions: [
@@ -91,7 +90,6 @@ describe("action util", () => {
     const listItem = toActionListItem(makeActionRow() as never);
     expect(listItem).toMatchObject({
       id: 1,
-      code: "AC-2026-000001",
       description: "Install guard",
       state: "abierta",
     });
@@ -99,7 +97,6 @@ describe("action util", () => {
     const details = toActionWithDetails(makeActionRow() as never);
     expect(details).toMatchObject({
       id: 1,
-      code: "AC-2026-000001",
       description: "Install guard",
       state: "abierta",
     });
@@ -179,13 +176,8 @@ describe("action util", () => {
     expect(await hasCurrentActionOrigin({ incidentId: 10 })).toBe(false);
   });
 
-  it("ACT-UTIL-06: getNextActionCode formats AC-${year}-000001 when no prior action exists and increments otherwise", async () => {
-    prismaMock.action.findFirst.mockResolvedValueOnce(null);
-
-    expect(await getNextActionCode(2026)).toBe("AC-2026-000001");
-
-    prismaMock.action.findFirst.mockResolvedValueOnce({ code: "AC-2026-000009" });
-
-    expect(await getNextActionCode(2026)).toBe("AC-2026-000010");
+  it("ACT-UTIL-06: formatActionCode formats AC-${id}", () => {
+    expect(formatActionCode(1)).toBe("AC-1");
+    expect(formatActionCode(10)).toBe("AC-10");
   });
 });

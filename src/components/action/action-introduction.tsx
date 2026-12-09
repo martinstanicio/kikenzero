@@ -30,6 +30,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDate, formatDateTime } from "@/lib/datetime";
 import {
+  formatActionCode,
   getActionStatusLabel,
   getActionStatusVariant,
   isActionOverdue,
@@ -63,7 +64,7 @@ export function ActionIntroduction({ action, ...props }: ActionIntroductionProps
   return (
     <Card variant={overdue ? "destructive" : "default"} {...props}>
       <CardHeader>
-        <CardTitle className="tracking-tight">{action.code}</CardTitle>
+        <CardTitle className="tracking-tight">{formatActionCode(action.id)}</CardTitle>
 
         <CardAction className="flex flex-wrap gap-1">
           <Badge variant={getActionStatusVariant(action.state)}>

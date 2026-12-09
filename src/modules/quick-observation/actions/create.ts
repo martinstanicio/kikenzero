@@ -13,7 +13,6 @@ import {
   type QuickObservationForm,
   quickObservationFormSchema,
 } from "@/modules/quick-observation/types";
-import { generateCode } from "@/modules/quick-observation/util";
 
 export const createQuickObservation = async (
   data: QuickObservationForm,
@@ -23,14 +22,12 @@ export const createQuickObservation = async (
   try {
     const user = await getCurrentUser();
     const validated = quickObservationFormSchema.parse(data);
-    const code = await generateCode();
 
     const { potentialHarmsIds, ...observationData } = validated;
 
     const observation = await prisma.quickObservation.create({
       data: {
         ...observationData,
-        code,
         createdBy: Number(user.id),
         potentialHarms: {
           connect: potentialHarmsIds.map((id) => ({ id })),

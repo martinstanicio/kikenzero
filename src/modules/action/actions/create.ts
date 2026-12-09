@@ -15,7 +15,6 @@ import {
 } from "@/modules/action/types";
 import {
   ActionRuleError,
-  getNextActionCode,
   toActionWithDetails,
   validateActionRelations,
 } from "@/modules/action/util";
@@ -39,11 +38,8 @@ export const createAction = async (data: unknown): Promise<ActionResponse<Action
           validated.bosEvaluationIds,
         );
 
-        const code = await getNextActionCode(now.getFullYear(), tx);
-
         return tx.action.create({
           data: {
-            code,
             versions: {
               create: {
                 description: validated.description,

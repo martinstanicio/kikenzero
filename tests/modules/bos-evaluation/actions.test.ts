@@ -251,7 +251,7 @@ describe("bos-evaluation actions", () => {
         }),
       );
       expect(revalidatePathMock).toHaveBeenCalledWith("/bos");
-      expect(revalidatePathMock).toHaveBeenCalledWith("/bos/BOS-0001");
+      expect(revalidatePathMock).toHaveBeenCalledWith("/bos/1");
       expect(revalidatePathMock).toHaveBeenCalledWith("/acciones/nueva");
     });
   });

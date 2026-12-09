@@ -18,7 +18,7 @@ export const deleteBosEvaluation = async (id: number): Promise<ActionResponse<{ 
           where: { id },
           select: {
             id: true,
-            bosTemplate: { select: { code: true } },
+            bosTemplateId: true,
             _count: { select: { actionVersions: true } },
           },
         });
@@ -38,14 +38,14 @@ export const deleteBosEvaluation = async (id: number): Promise<ActionResponse<{ 
 
         return {
           id: existing.id,
-          templateCode: existing.bosTemplate.code,
+          templateId: existing.bosTemplateId,
         };
       },
       { isolationLevel: "Serializable" },
     );
 
     revalidatePath("/bos");
-    revalidatePath(`/bos/${result.templateCode}`);
+    revalidatePath(`/bos/${result.templateId}`);
     revalidatePath("/acciones/nueva");
 
     return { success: true, data: { id: result.id } };

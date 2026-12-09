@@ -63,7 +63,7 @@ export function ActionOrigins({ action, ...props }: ActionOriginsProps) {
                     render={
                       <QuickObservationItem
                         observation={observation}
-                        render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
+                        render={<Link href={`/observaciones-rapidas/${observation.id}`} />}
                       />
                     }
                   />
@@ -85,7 +85,7 @@ export function ActionOrigins({ action, ...props }: ActionOriginsProps) {
                     render={
                       <BosEvaluationItem
                         evaluation={evaluation}
-                        render={<Link href={`/bos/${evaluation.bosTemplate.code}`} />}
+                        render={<Link href={`/bos/${evaluation.bosTemplateId}`} />}
                       />
                     }
                   />

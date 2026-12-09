@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { formatActionCode } from "@/modules/action/presentation";
 import {
   type ActionListFilters,
   type ActionListItem,
@@ -35,7 +36,7 @@ export const getActions = async (
     const canReview = await hasPermissions({ action: ["review"] });
     const actions = await prisma.action.findMany({
       include: actionListInclude,
-      orderBy: { code: "desc" },
+      orderBy: { id: "desc" },
     });
     const responsibleIds = actions.flatMap(
       (action) => action.versions[0]?.responsibles.map((responsible) => responsible.id) ?? [],
@@ -64,7 +65,7 @@ export const getActions = async (
 
       if (
         search &&
-        ![mappedAction.code, mappedAction.description].some((value) =>
+        ![formatActionCode(mappedAction.id), mappedAction.description].some((value) =>
           value.toLocaleLowerCase().includes(search),
         )
       ) {

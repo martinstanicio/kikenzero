@@ -46,7 +46,6 @@ export function toActionListItem(action: ActionPayload): ActionListItem | null {
 
   return {
     id: action.id,
-    code: action.code,
     description: latestVersion.description,
     dueDate: latestVersion.dueDate,
     updatedAt: latestVersion.updatedAt,
@@ -317,28 +316,4 @@ export const hasCurrentActionOrigin = async (
   });
 
   return actions.some((action) => (action.versions[0]?.quickObservations.length ?? 0) > 0);
-};
-
-export const getNextActionCode = async (
-  year: number,
-  db: Pick<typeof prisma, "action"> = prisma,
-): Promise<string> => {
-  const prefix = `AC-${year}-`;
-  const lastAction = await db.action.findFirst({
-    where: { code: { startsWith: prefix } },
-    orderBy: { code: "desc" },
-    select: { code: true },
-  });
-
-  let nextSequence = 1;
-
-  if (lastAction) {
-    const lastNumber = Number.parseInt(lastAction.code.replace(prefix, ""), 10);
-
-    if (!Number.isNaN(lastNumber)) {
-      nextSequence = lastNumber + 1;
-    }
-  }
-
-  return `${prefix}${String(nextSequence).padStart(6, "0")}`;
 };

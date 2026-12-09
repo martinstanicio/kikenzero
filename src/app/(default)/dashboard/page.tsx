@@ -142,7 +142,7 @@ export default async function DashboardPage() {
                           render={
                             <BosEvaluationItem
                               evaluation={evaluation}
-                              render={<Link href={`/bos/${evaluation.bosTemplateCode}`} />}
+                              render={<Link href={`/bos/${evaluation.bosTemplateId}`} />}
                             />
                           }
                         />

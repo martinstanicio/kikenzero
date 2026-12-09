@@ -1,31 +1,21 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
-  generateBosTemplateCode,
+  formatBosTemplateCode,
   hasBosTemplateChanges,
   toBosTemplateListItem,
   toBosTemplateWithDetails,
 } from "@/modules/bos-template/util";
 
 describe("bos-template util", () => {
-  it("BOS-TPL-UTIL-01: generateBosTemplateCode returns BOS-0001 when empty and increments from latest code", async () => {
-    const txEmpty = {
-      bosTemplate: { findFirst: vi.fn().mockResolvedValue(null) },
-    };
-
-    expect(await generateBosTemplateCode(txEmpty as never)).toBe("BOS-0001");
-
-    const txExisting = {
-      bosTemplate: { findFirst: vi.fn().mockResolvedValue({ code: "BOS-0007" }) },
-    };
-
-    expect(await generateBosTemplateCode(txExisting as never)).toBe("BOS-0008");
+  it("BOS-TPL-UTIL-01: formatBosTemplateCode formats BOS-${id}", () => {
+    expect(formatBosTemplateCode(1)).toBe("BOS-1");
+    expect(formatBosTemplateCode(7)).toBe("BOS-7");
   });
 
   it("BOS-TPL-UTIL-02: toBosTemplateListItem and toBosTemplateWithDetails return null when versions[0] is missing and map ordered items when present", () => {
     const emptyPayload = {
       id: 1,
-      code: "BOS-0001",
       versions: [],
       _count: { evaluations: 2 },
     };
@@ -35,7 +25,6 @@ describe("bos-template util", () => {
 
     const payload = {
       id: 1,
-      code: "BOS-0001",
       versions: [
         {
           id: 10,
@@ -59,7 +48,6 @@ describe("bos-template util", () => {
 
     expect(mapped).toMatchObject({
       id: 1,
-      code: "BOS-0001",
       versionId: 10,
       title: "Uso de EPP",
       description: "Descripción",

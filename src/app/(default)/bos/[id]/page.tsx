@@ -1,7 +1,7 @@
 import { IconArrowLeft } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { forbidden } from "next/navigation";
+import { forbidden, notFound } from "next/navigation";
 
 import { BosTemplateActions } from "@/components/bos/bos-template-actions";
 import { BosTemplateHistory } from "@/components/bos/bos-template-history";
@@ -14,23 +14,33 @@ import { hasPermissions } from "@/lib/permissions";
 import { getBosEvaluationFormData, getBosEvaluations } from "@/modules/bos-evaluation/actions/read";
 import { getBosTemplateVersions } from "@/modules/bos-template/actions/history";
 import { getBosTemplate } from "@/modules/bos-template/actions/read";
+import { formatBosTemplateCode } from "@/modules/bos-template/util";
 
-export async function generateMetadata({ params }: PageProps<"/bos/[code]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/bos/[id]">): Promise<Metadata> {
   if (!(await hasPermissions({ "bos-template": ["read"] }))) forbidden();
 
-  const { code } = await params;
+  const { id } = await params;
+  const templateId = Number(id);
+
+  if (!Number.isSafeInteger(templateId) || templateId <= 0) notFound();
+
+  const code = formatBosTemplateCode(templateId);
 
   return {
-    title: `BOS ${code}`,
-    description: `Detalle y respuestas de la plantilla BOS ${code}`,
+    title: code,
+    description: `Detalle y respuestas de la plantilla ${code}`,
   };
 }
 
-export default async function BosTemplatePage({ params }: PageProps<"/bos/[code]">) {
+export default async function BosTemplatePage({ params }: PageProps<"/bos/[id]">) {
   if (!(await hasPermissions({ "bos-template": ["read"] }))) forbidden();
 
-  const { code } = await params;
-  const response = await getBosTemplate(code);
+  const { id } = await params;
+  const templateId = Number(id);
+
+  if (!Number.isSafeInteger(templateId) || templateId <= 0) notFound();
+
+  const response = await getBosTemplate(templateId);
 
   if (!response.success) throw new Error(response.data.message);
 
@@ -74,7 +84,7 @@ export default async function BosTemplatePage({ params }: PageProps<"/bos/[code]
 
   return (
     <>
-      <BreadcrumbTitle title={template.code} />
+      <BreadcrumbTitle title={formatBosTemplateCode(template.id)} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Button
           className="w-full sm:w-auto"

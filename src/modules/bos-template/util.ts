@@ -1,4 +1,3 @@
-import type { Prisma } from "@/generated/prisma/client";
 import type {
   BosTemplateForm,
   BosTemplateListItem,
@@ -13,26 +12,8 @@ export class BosTemplateRuleError extends Error {
   }
 }
 
-type BosTemplateCodeClient = Pick<Prisma.TransactionClient, "bosTemplate">;
-
-export async function generateBosTemplateCode(tx: BosTemplateCodeClient): Promise<string> {
-  const prefix = "BOS-";
-
-  const lastTemplate = await tx.bosTemplate.findFirst({
-    where: { code: { startsWith: prefix } },
-    orderBy: { code: "desc" },
-    select: { code: true },
-  });
-
-  let nextSequence = 1;
-
-  if (lastTemplate) {
-    const lastNumber = parseInt(lastTemplate.code.replace(prefix, ""), 10);
-
-    if (!isNaN(lastNumber)) nextSequence = lastNumber + 1;
-  }
-
-  return `${prefix}${String(nextSequence).padStart(4, "0")}`;
+export function formatBosTemplateCode(id: number): string {
+  return `BOS-${id}`;
 }
 
 export function toBosTemplateListItem(payload: BosTemplatePayload): BosTemplateListItem | null {
@@ -42,7 +23,6 @@ export function toBosTemplateListItem(payload: BosTemplatePayload): BosTemplateL
 
   return {
     id: payload.id,
-    code: payload.code,
     versionId: latestVersion.id,
     title: latestVersion.title,
     description: latestVersion.description,

@@ -18,7 +18,7 @@ import {
   getActionStateHistory,
 } from "@/modules/action/actions/history";
 import { getAction } from "@/modules/action/actions/read";
-import { isActionStatus } from "@/modules/action/presentation";
+import { formatActionCode, isActionStatus } from "@/modules/action/presentation";
 import { isInActionResponsibleHierarchy } from "@/modules/action/util";
 import { getFiles } from "@/modules/file/actions/read";
 import type { File } from "@/modules/file/types";
@@ -33,16 +33,18 @@ export async function generateMetadata({ params }: PageProps<"/acciones/[id]">):
 
   const response = await getAction(actionId);
 
+  const code = formatActionCode(actionId);
+
   if (!response.success) {
     return {
-      title: `Acción #${actionId}`,
-      description: `Detalle de la acción #${actionId}`,
+      title: `Acción ${code}`,
+      description: `Detalle de la acción ${code}`,
     };
   }
 
   return {
-    title: response.data.code,
-    description: `Detalle de la acción ${response.data.code}`,
+    title: code,
+    description: `Detalle de la acción ${code}`,
   };
 }
 
@@ -113,7 +115,7 @@ export default async function ActionPage({ params }: PageProps<"/acciones/[id]">
 
   return (
     <>
-      <BreadcrumbTitle title={action.code} />
+      <BreadcrumbTitle title={formatActionCode(action.id)} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Button
           className="w-full sm:w-auto"

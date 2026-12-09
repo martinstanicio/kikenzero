@@ -18,8 +18,7 @@ import type { EmployeeWithDetails } from "@/modules/employee/types";
 
 export type BosEvaluationItemData = {
   id: number;
-  bosTemplateCode?: string;
-  bosTemplate?: { code: string };
+  bosTemplateId?: number;
   bosTemplateTitle?: string;
   bosTemplateVersion?: { title: string };
   evaluationDate: Date | string;

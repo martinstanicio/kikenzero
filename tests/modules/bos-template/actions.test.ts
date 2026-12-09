@@ -72,7 +72,6 @@ import { updateBosTemplate } from "@/modules/bos-template/actions/update";
 function makeTemplateRow(overrides: Record<string, unknown> = {}) {
   return {
     id: 1,
-    code: "BOS-0001",
     versions: [
       {
         id: 10,
@@ -117,7 +116,7 @@ describe("bos-template actions", () => {
       expect(result.success).toBe(false);
     });
 
-    it("BOS-TPL-CREATE-03: creates template with auto-generated code, ordered items, and revalidates", async () => {
+    it("BOS-TPL-CREATE-03: creates template with ordered items and revalidates", async () => {
       txMock.bosTemplate.create.mockResolvedValue(makeTemplateRow());
 
       const result = await createBosTemplate({
@@ -127,13 +126,7 @@ describe("bos-template actions", () => {
       });
 
       expect(result.success).toBe(true);
-      expect(txMock.bosTemplate.create).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: expect.objectContaining({
-            code: "BOS-0001",
-          }),
-        }),
-      );
+      expect(txMock.bosTemplate.create).toHaveBeenCalledTimes(1);
       expect(revalidatePathMock).toHaveBeenCalledWith("/bos");
     });
   });
@@ -147,10 +140,9 @@ describe("bos-template actions", () => {
       });
 
       prismaMock.bosTemplate.findMany.mockResolvedValue([
-        makeTemplateRow({ id: 1, code: "BOS-0001" }),
+        makeTemplateRow({ id: 1 }),
         makeTemplateRow({
           id: 2,
-          code: "BOS-0002",
           versions: [{ ...makeTemplateRow().versions[0], active: false }],
         }),
       ]);
@@ -159,14 +151,14 @@ describe("bos-template actions", () => {
 
       expect(result.success).toBe(true);
       if (result.success) {
-        expect(result.data.map((t) => t.code)).toEqual(["BOS-0001"]);
+        expect(result.data.map((t) => t.id)).toEqual([1]);
       }
     });
 
     it("BOS-TPL-READ-02: getBosTemplate calls notFound() when missing or inactive without update permission", async () => {
       prismaMock.bosTemplate.findUnique.mockResolvedValue(null);
 
-      await expect(getBosTemplate("BOS-9999")).rejects.toThrow(NEXT_NOT_FOUND_ERROR);
+      await expect(getBosTemplate(9999)).rejects.toThrow(NEXT_NOT_FOUND_ERROR);
 
       hasPermissionsMock.mockImplementation(async (perms: Record<string, string[]>) => {
         if (perms["bos-template"]?.includes("update")) return false;
@@ -179,7 +171,7 @@ describe("bos-template actions", () => {
         }),
       );
 
-      await expect(getBosTemplate("BOS-0001")).rejects.toThrow(NEXT_NOT_FOUND_ERROR);
+      await expect(getBosTemplate(1)).rejects.toThrow(NEXT_NOT_FOUND_ERROR);
     });
   });
 
@@ -212,7 +204,7 @@ describe("bos-template actions", () => {
       expect(result.success).toBe(true);
       expect(txMock.bosTemplateVersion.create).toHaveBeenCalledTimes(1);
       expect(revalidatePathMock).toHaveBeenCalledWith("/bos");
-      expect(revalidatePathMock).toHaveBeenCalledWith("/bos/BOS-0001");
+      expect(revalidatePathMock).toHaveBeenCalledWith("/bos/1");
     });
   });
 

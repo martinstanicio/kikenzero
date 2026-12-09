@@ -28,6 +28,7 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { BosTemplateListItem } from "@/modules/bos-template/types";
+import { formatBosTemplateCode } from "@/modules/bos-template/util";
 
 const ITEMS_PER_PAGE = 9;
 
@@ -69,7 +70,13 @@ export function BosTemplateList({ canCreate, canManage, templates }: BosTemplate
   const fuse = useMemo(
     () =>
       new Fuse(statusFiltered, {
-        keys: ["code", "title", "description", "items.criticalBehavior", "updater.name"],
+        keys: [
+          { name: "code", getFn: (template) => formatBosTemplateCode(template.id) },
+          "title",
+          "description",
+          "items.criticalBehavior",
+          "updater.name",
+        ],
         ignoreLocation: true,
       }),
     [statusFiltered],

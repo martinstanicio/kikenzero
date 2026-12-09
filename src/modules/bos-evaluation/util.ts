@@ -87,7 +87,6 @@ export function toBosEvaluationListItem(payload: BosEvaluationPayload): BosEvalu
     evaluationDate: payload.evaluationDate,
     comments: payload.comments,
     createdAt: payload.createdAt,
-    bosTemplateCode: payload.bosTemplate.code,
     bosTemplateTitle: payload.bosTemplateVersion.title,
     bosTemplateDescription: payload.bosTemplateVersion.description,
     evaluator: payload.evaluator,

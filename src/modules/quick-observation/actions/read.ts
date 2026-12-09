@@ -76,7 +76,7 @@ export const getQuickObservations = cache(
 );
 
 export const getQuickObservation = cache(
-  async (code: string): Promise<ActionResponse<QuickObservationWithDetails>> => {
+  async (id: number): Promise<ActionResponse<QuickObservationWithDetails>> => {
     if (!(await hasPermissions({ "quick-observation": ["read"] }))) forbidden();
 
     const canReview = await hasPermissions({ "quick-observation": ["review"] });
@@ -86,7 +86,7 @@ export const getQuickObservation = cache(
     try {
       observation = await prisma.quickObservation.findFirst({
         where: {
-          code,
+          id,
           deletedAt: null,
           ...(canReview ? {} : { status: "aprobado" }),
         },

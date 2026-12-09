@@ -14,11 +14,7 @@ import {
   bosTemplateFormSchema,
   bosTemplateLatestInclude,
 } from "@/modules/bos-template/types";
-import {
-  BosTemplateRuleError,
-  generateBosTemplateCode,
-  toBosTemplateWithDetails,
-} from "@/modules/bos-template/util";
+import { BosTemplateRuleError, toBosTemplateWithDetails } from "@/modules/bos-template/util";
 
 export const createBosTemplate = async (
   data: BosTemplateForm,
@@ -32,11 +28,8 @@ export const createBosTemplate = async (
 
     const template = await prisma.$transaction(
       async (tx) => {
-        const code = await generateBosTemplateCode(tx);
-
         return tx.bosTemplate.create({
           data: {
-            code,
             versions: {
               create: {
                 title: validated.title,

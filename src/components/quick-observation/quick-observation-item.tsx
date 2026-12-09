@@ -3,10 +3,11 @@ import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/comp
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { EmployeeWithDetails } from "@/modules/employee/types";
 import type { QuickObservation } from "@/modules/quick-observation/types";
+import { formatQuickObservationCode } from "@/modules/quick-observation/util";
 
 type QuickObservationItemCreator = Pick<EmployeeWithDetails, "email" | "image" | "name">;
 
-export type QuickObservationItemData = Pick<QuickObservation, "code" | "description" | "id"> & {
+export type QuickObservationItemData = Pick<QuickObservation, "description" | "id"> & {
   creator: QuickObservationItemCreator;
 };
 
@@ -39,7 +40,7 @@ export function QuickObservationItem({
       </ItemMedia>
 
       <ItemContent>
-        <ItemTitle>{observation.code}</ItemTitle>
+        <ItemTitle>{formatQuickObservationCode(observation.id)}</ItemTitle>
         <ItemDescription className="line-clamp-2">{observation.description}</ItemDescription>
       </ItemContent>
     </Item>

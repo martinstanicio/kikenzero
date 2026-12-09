@@ -8,7 +8,7 @@ import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import type { IncidentItemData } from "@/components/incident/incident-item";
 import { hasPermissions } from "@/lib/permissions";
 import { getAction } from "@/modules/action/actions/read";
-import { isActionStatus } from "@/modules/action/presentation";
+import { formatActionCode, isActionStatus } from "@/modules/action/presentation";
 import { getBosEvaluations } from "@/modules/bos-evaluation/actions/read";
 import { getEmployees } from "@/modules/employee/actions/read";
 import type { EmployeeWithDetails } from "@/modules/employee/types";
@@ -89,7 +89,7 @@ export default async function EditActionPage({ params }: PageProps<"/acciones/[i
 
   return (
     <>
-      <BreadcrumbTitle title={`Modificar ${action.code}`} />
+      <BreadcrumbTitle title={`Modificar ${formatActionCode(action.id)}`} />
       <ActionForm
         action={action}
         bosEvaluations={bosEvaluations}

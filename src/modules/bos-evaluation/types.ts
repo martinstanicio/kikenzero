@@ -36,7 +36,6 @@ export const bosEvaluationFormSchema = z
 export type BosEvaluationForm = z.infer<typeof bosEvaluationFormSchema>;
 
 export const bosEvaluationInclude = {
-  bosTemplate: { select: { id: true, code: true } },
   bosTemplateVersion: { select: { id: true, title: true, description: true, active: true } },
   evaluator: { include: { roles: true } },
   observed: { include: { roles: true } },
@@ -67,7 +66,6 @@ export type BosEvaluationItemData = {
 };
 
 export type BosEvaluationListItem = BosEvaluationModel & {
-  bosTemplateCode: string;
   bosTemplateTitle: string;
   bosTemplateDescription: string | null;
   evaluator: EmployeeWithDetails;

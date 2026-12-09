@@ -362,7 +362,6 @@ model DepartmentVersion {
 
 model QuickObservation {
   id           Int       @id @default(autoincrement())
-  code         String    @unique @map("codigo") @db.VarChar(50)
   departmentId Int       @map("departamento_id")
   area         String    @map("area") @db.NVarChar(255)
   description  String    @map("descripcion") @db.NVarChar(Max)
@@ -690,8 +689,7 @@ model File {
 }
 
 model Action {
-  id   Int    @id @default(autoincrement())
-  code String @unique @map("codigo") @db.VarChar(50)
+  id Int @id @default(autoincrement())
 
   versions ActionVersion[]
   states   ActionState[]
@@ -739,8 +737,7 @@ model ActionState {
 }
 
 model BosTemplate {
-  id   Int    @id @default(autoincrement())
-  code String @unique @map("codigo") @db.VarChar(50)
+  id Int @id @default(autoincrement())
 
   versions    BosTemplateVersion[]
   evaluations BosEvaluation[]

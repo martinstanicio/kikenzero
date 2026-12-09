@@ -35,6 +35,7 @@ import {
   bosEvaluationFormSchema,
 } from "@/modules/bos-evaluation/types";
 import type { BosTemplateWithDetails } from "@/modules/bos-template/types";
+import { formatBosTemplateCode } from "@/modules/bos-template/util";
 import type { Department } from "@/modules/department/types";
 import type { EmployeeWithDetails } from "@/modules/employee/types";
 
@@ -137,7 +138,7 @@ export function BosEvaluationForm({ departments, employees, template }: BosEvalu
       }
 
       toast.success("Evaluación BOS registrada exitosamente.");
-      router.push(`/bos/${template.code}`);
+      router.push(`/bos/${template.id}`);
       router.refresh();
     } catch {
       toast.error("Error inesperado al registrar la evaluación BOS.");
@@ -150,7 +151,7 @@ export function BosEvaluationForm({ departments, employees, template }: BosEvalu
       <Card>
         <CardHeader>
           <CardTitle>{template.title}</CardTitle>
-          <CardDescription>{template.code}</CardDescription>
+          <CardDescription>{formatBosTemplateCode(template.id)}</CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -276,7 +277,7 @@ export function BosEvaluationForm({ departments, employees, template }: BosEvalu
             <Button
               disabled={isSubmitting}
               nativeButton={false}
-              render={<Link href={`/bos/${template.code}`} />}
+              render={<Link href={`/bos/${template.id}`} />}
               variant="outline"
             >
               Cancelar

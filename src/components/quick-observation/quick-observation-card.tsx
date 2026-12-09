@@ -31,6 +31,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDateTime } from "@/lib/datetime";
 import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
+import { formatQuickObservationCode } from "@/modules/quick-observation/util";
 
 export type QuickObservationCardProps = React.ComponentProps<typeof Card> & {
   canReview?: boolean;
@@ -55,7 +56,7 @@ export function QuickObservationCard({
   return (
     <Card {...props}>
       <CardHeader>
-        <CardTitle className="truncate">{observation.code}</CardTitle>
+        <CardTitle className="truncate">{formatQuickObservationCode(observation.id)}</CardTitle>
 
         {canReview && (
           <CardAction>
@@ -122,7 +123,7 @@ export function QuickObservationCard({
           <Button
             className="flex-1"
             nativeButton={false}
-            render={<Link href={`/observaciones-rapidas/${observation.code}`} />}
+            render={<Link href={`/observaciones-rapidas/${observation.id}`} />}
             variant="secondary"
           >
             <span>Ver detalle</span>
