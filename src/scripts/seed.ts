@@ -340,7 +340,7 @@ async function main() {
       versions: {
         create: {
           name: "Lionel Messi",
-          phone: "+54 9 11 1010-1010",
+          phone: "+5491110101010",
           email: "lionel.messi@proveedor.com",
           notes: "Auditor técnico contratista principal",
           active: true,
@@ -355,7 +355,7 @@ async function main() {
       versions: {
         create: {
           name: "Rodrigo De Paul",
-          phone: "+54 9 11 2020-2020",
+          phone: "+5491120202020",
           email: "rodrigo.depaul@servicios.com",
           notes: "Especialista técnico de motores externos",
           active: true,
@@ -370,7 +370,7 @@ async function main() {
       versions: {
         create: {
           name: "Emiliano Martínez",
-          phone: "+54 9 11 3030-3030",
+          phone: "+5491130303030",
           email: "emiliano.martinez@logistica.com",
           notes: "Chofer transportista de carga pesada",
           active: true,
@@ -385,7 +385,7 @@ async function main() {
       versions: {
         create: {
           name: "Julián Álvarez",
-          phone: "+54 9 11 4040-4040",
+          phone: "+5491140404040",
           email: "julian.alvarez@auditoria.com",
           notes: "Inspector externo de aseguramiento de calidad",
           active: true,
@@ -400,7 +400,7 @@ async function main() {
       versions: {
         create: {
           name: "Lautaro Martínez",
-          phone: "+54 9 11 5050-5050",
+          phone: "+5491150505050",
           email: "lautaro.martinez@mantenimiento.com",
           notes: "Contratista de mantenimiento de prensas e inyectoras",
           active: true,
@@ -415,7 +415,7 @@ async function main() {
       versions: {
         create: {
           name: "Ángel Di María",
-          phone: "+54 9 11 6060-6060",
+          phone: "+5491160606060",
           email: "angel.dimaria@instalaciones.com",
           notes: "Contratista de infraestructura edilicia y montaje",
           active: true,

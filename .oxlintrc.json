@@ -842,6 +842,11 @@
             "deny": ["h", "min-h", "max-h", "size"]
           },
           {
+            "pattern": "^PhoneInput$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
             "pattern": "^PopoverContent$",
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"]

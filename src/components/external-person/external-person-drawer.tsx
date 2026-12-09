@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { PhoneInput } from "@/components/reui/phone-input";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -161,7 +162,7 @@ export function ExternalPersonDrawer({
                     setName(e.target.value);
                     if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                   }}
-                  placeholder="Ej: Juan Pérez"
+                  placeholder="Juan Pérez"
                   value={name}
                 />
                 {errors.name && <FieldError>{errors.name}</FieldError>}
@@ -169,18 +170,17 @@ export function ExternalPersonDrawer({
 
               <Field data-invalid={!!errors.phone}>
                 <FieldLabel htmlFor="external-person-phone">Teléfono</FieldLabel>
-                <Input
+                <PhoneInput
                   aria-invalid={!!errors.phone}
                   autoComplete="off"
+                  defaultCountry="AR"
                   disabled={isSubmitting}
                   id="external-person-phone"
-                  maxLength={50}
-                  onChange={(e) => {
-                    setPhone(e.target.value);
+                  onChange={(nextValue) => {
+                    setPhone(nextValue ?? "");
                     if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
                   }}
-                  placeholder="Ej: +54 11 1234-5678"
-                  type="tel"
+                  placeholder="+54 11 1234-5678"
                   value={phone}
                 />
                 {errors.phone && <FieldError>{errors.phone}</FieldError>}
@@ -198,7 +198,7 @@ export function ExternalPersonDrawer({
                     setEmail(e.target.value);
                     if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
                   }}
-                  placeholder="Ej: juan.perez@empresa.com"
+                  placeholder="juan.perez@empresa.com"
                   type="email"
                   value={email}
                 />
