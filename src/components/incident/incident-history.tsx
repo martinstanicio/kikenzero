@@ -2,16 +2,29 @@
 
 import {
   type Icon,
+  IconChevronDown,
   IconHistory,
   IconPencil,
   IconPlus,
   IconRestore,
   IconX,
 } from "@tabler/icons-react";
+import { cn } from "cn";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import {
+  Timeline,
+  TimelineContent,
+  TimelineDate,
+  TimelineHeader,
+  TimelineIndicator,
+  TimelineItem,
+  TimelineSeparator,
+  TimelineTitle,
+} from "@/components/reui/timeline";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   Empty,
   EmptyDescription,
@@ -19,17 +32,8 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import {
-  Trace,
-  TraceCollapsible,
-  TraceCollapsibleContent,
-  TraceCollapsibleTrigger,
-  TraceDescription,
-  TraceIcon,
-  TraceLine,
-  TraceTitle,
-} from "@/components/ui/trace";
-import { formatDateTime } from "@/lib/datetime";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { formatDate, formatDateTime } from "@/lib/datetime";
 import type { IncidentVersion } from "@/modules/incident/types";
 
 type IncidentHistoryProps = React.ComponentProps<typeof Card> & {
@@ -40,7 +44,7 @@ type VersionEvent = {
   kind: "create" | "update" | "deactivate" | "reactivate";
   label: string;
   icon: Icon;
-  status?: "error";
+  variant: "default" | "success" | "destructive";
 };
 
 type FieldChange = {
@@ -63,6 +67,7 @@ function getVersionEvent(
       kind: "create",
       label: "Creación",
       icon: IconPlus,
+      variant: "default",
     };
   }
 
@@ -71,7 +76,7 @@ function getVersionEvent(
       kind: "deactivate",
       label: "Desactivación",
       icon: IconX,
-      status: "error",
+      variant: "destructive",
     };
   }
 
@@ -80,6 +85,7 @@ function getVersionEvent(
       kind: "reactivate",
       label: "Reactivación",
       icon: IconRestore,
+      variant: "success",
     };
   }
 
@@ -87,6 +93,7 @@ function getVersionEvent(
     kind: "update",
     label: "Modificación",
     icon: IconPencil,
+    variant: "default",
   };
 }
 
@@ -281,114 +288,143 @@ export function IncidentHistory({ versions, ...props }: IncidentHistoryProps) {
             </EmptyHeader>
           </Empty>
         ) : (
-          <Trace>
+          <Timeline defaultValue={versions.length}>
             {versions.map((version, index) => {
               const previousVersion = versions[index + 1];
               const versionNumber = versions.length - index;
               const event = getVersionEvent(version, previousVersion);
               const EventIcon = event.icon;
+              const isOpen = openVersionIds.includes(version.id);
               const changes =
                 event.kind === "update" && previousVersion
                   ? getFieldChanges(previousVersion, version)
                   : [];
 
               return (
-                <TraceCollapsible
+                <TimelineItem
+                  className="sm:group-data-[orientation=vertical]/timeline:ms-32"
                   key={version.id}
-                  onOpenChange={(nextOpen) => handleOpenChange(version.id, nextOpen)}
-                  open={openVersionIds.includes(version.id)}
+                  step={versionNumber}
                 >
-                  <TraceCollapsibleTrigger>
-                    <TraceLine status={event.status}>
-                      <TraceIcon>
-                        <EventIcon />
-                      </TraceIcon>
-                      <TraceTitle>
-                        v{versionNumber} · {event.label}
-                      </TraceTitle>
-                      <TraceDescription>
-                        {formatDateTime(new Date(version.updatedAt))}
-                      </TraceDescription>
-                    </TraceLine>
-                  </TraceCollapsibleTrigger>
+                  <TimelineHeader>
+                    <TimelineSeparator size="lg" variant={event.variant} />
+                    <TimelineDate className="sm:hidden">
+                      {formatDateTime(new Date(version.updatedAt))}
+                    </TimelineDate>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <TimelineDate className="hidden sm:block sm:group-data-[orientation=vertical]/timeline:absolute sm:group-data-[orientation=vertical]/timeline:top-1 sm:group-data-[orientation=vertical]/timeline:-left-32 sm:group-data-[orientation=vertical]/timeline:w-20 sm:group-data-[orientation=vertical]/timeline:text-right">
+                            {formatDate(new Date(version.updatedAt))}
+                          </TimelineDate>
+                        }
+                      />
+                      <TooltipContent>{formatDateTime(new Date(version.updatedAt))}</TooltipContent>
+                    </Tooltip>
+                    <Collapsible
+                      onOpenChange={(nextOpen) => handleOpenChange(version.id, nextOpen)}
+                      open={isOpen}
+                    >
+                      <CollapsibleTrigger>
+                        <span className="flex items-center gap-1.5">
+                          <TimelineTitle className="sm:-mt-0.5">
+                            v{versionNumber} · {event.label}
+                          </TimelineTitle>
+                          <IconChevronDown
+                            className={cn(
+                              "size-3.5 text-muted-foreground transition-transform",
+                              isOpen && "rotate-180",
+                            )}
+                          />
+                        </span>
+                      </CollapsibleTrigger>
 
-                  <TraceCollapsibleContent>
-                    <div className="flex flex-col gap-2 text-xs">
-                      <p>
-                        Responsable:{" "}
-                        <Link
-                          className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
-                          href={`/empleados/${version.updater.username}`}
-                        >
-                          {version.updater.name} (#{version.updater.username})
-                        </Link>
-                      </p>
-
-                      {event.kind === "create" && (
-                        <div className="flex flex-col gap-1">
-                          <p>
-                            Código: <span className="text-foreground">{version.code}</span>
-                          </p>
-                          <p>
-                            Tipo:{" "}
-                            <span className="text-foreground">
-                              {INCIDENT_TYPE_LABELS[version.type] ?? version.type}
-                            </span>
-                          </p>
-                          <p>
-                            Severidad:{" "}
-                            <span className="text-foreground">
-                              {version.severity
-                                ? `${version.severity.code} - ${version.severity.name}`
-                                : "Sin especificar"}
-                            </span>
-                          </p>
-                          <p>
-                            Fecha del incidente:{" "}
-                            <span className="text-foreground">
-                              {formatDateTime(new Date(version.incidentDateTime))}
-                            </span>
-                          </p>
-                          <p>
-                            Departamento:{" "}
-                            <span className="text-foreground">{version.department.name}</span>
-                          </p>
-                          <p>
-                            Ubicación: <span className="text-foreground">{version.location}</span>
-                          </p>
-                          <p>
-                            Gerente responsable:{" "}
-                            <span className="text-foreground">
-                              {version.manager.name} (#{version.manager.username})
-                            </span>
-                          </p>
-                        </div>
-                      )}
-
-                      {event.kind === "update" && changes.length > 0 && (
-                        <div className="flex flex-col gap-1">
-                          {changes.map((change) => (
-                            <p key={change.label}>
-                              {change.label}: <span className="line-through">{change.from}</span>{" "}
-                              &gt; <span className="text-foreground">{change.to}</span>
+                      <CollapsibleContent>
+                        <TimelineContent>
+                          <div className="flex flex-col gap-2 pt-2 text-xs">
+                            <p>
+                              Responsable:{" "}
+                              <Link
+                                className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
+                                href={`/empleados/${version.updater.username}`}
+                              >
+                                {version.updater.name} (#{version.updater.username})
+                              </Link>
                             </p>
-                          ))}
-                        </div>
-                      )}
 
-                      {event.kind === "deactivate" && (
-                        <p className="text-destructive">Se desactivó el incidente.</p>
-                      )}
+                            {event.kind === "create" && (
+                              <div className="flex flex-col gap-1">
+                                <p>
+                                  Código: <span className="text-foreground">{version.code}</span>
+                                </p>
+                                <p>
+                                  Tipo:{" "}
+                                  <span className="text-foreground">
+                                    {INCIDENT_TYPE_LABELS[version.type] ?? version.type}
+                                  </span>
+                                </p>
+                                <p>
+                                  Severidad:{" "}
+                                  <span className="text-foreground">
+                                    {version.severity
+                                      ? `${version.severity.code} - ${version.severity.name}`
+                                      : "Sin especificar"}
+                                  </span>
+                                </p>
+                                <p>
+                                  Fecha del incidente:{" "}
+                                  <span className="text-foreground">
+                                    {formatDateTime(new Date(version.incidentDateTime))}
+                                  </span>
+                                </p>
+                                <p>
+                                  Departamento:{" "}
+                                  <span className="text-foreground">{version.department.name}</span>
+                                </p>
+                                <p>
+                                  Ubicación:{" "}
+                                  <span className="text-foreground">{version.location}</span>
+                                </p>
+                                <p>
+                                  Gerente responsable:{" "}
+                                  <span className="text-foreground">
+                                    {version.manager.name} (#{version.manager.username})
+                                  </span>
+                                </p>
+                              </div>
+                            )}
 
-                      {event.kind === "reactivate" && (
-                        <p className="text-foreground">Se reactivó el incidente.</p>
-                      )}
-                    </div>
-                  </TraceCollapsibleContent>
-                </TraceCollapsible>
+                            {event.kind === "update" && changes.length > 0 && (
+                              <div className="flex flex-col gap-1">
+                                {changes.map((change) => (
+                                  <p key={change.label}>
+                                    {change.label}:{" "}
+                                    <span className="line-through">{change.from}</span> &gt;{" "}
+                                    <span className="text-foreground">{change.to}</span>
+                                  </p>
+                                ))}
+                              </div>
+                            )}
+
+                            {event.kind === "deactivate" && (
+                              <p className="text-destructive">Se desactivó el incidente.</p>
+                            )}
+
+                            {event.kind === "reactivate" && (
+                              <p className="text-foreground">Se reactivó el incidente.</p>
+                            )}
+                          </div>
+                        </TimelineContent>
+                      </CollapsibleContent>
+                    </Collapsible>
+                    <TimelineIndicator size="lg" variant={event.variant}>
+                      <EventIcon className="size-3.5" />
+                    </TimelineIndicator>
+                  </TimelineHeader>
+                </TimelineItem>
               );
             })}
-          </Trace>
+          </Timeline>
         )}
       </CardContent>
     </Card>

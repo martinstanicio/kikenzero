@@ -3,15 +3,27 @@
 import {
   type Icon,
   IconCheck,
+  IconChevronDown,
   IconFile,
   IconHistory,
   IconPlus,
   IconSend,
   IconX,
 } from "@tabler/icons-react";
+import { cn } from "cn";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import {
+  Timeline,
+  TimelineContent,
+  TimelineDate,
+  TimelineHeader,
+  TimelineIndicator,
+  TimelineItem,
+  TimelineSeparator,
+  TimelineTitle,
+} from "@/components/reui/timeline";
 import {
   Attachment,
   AttachmentContent,
@@ -20,6 +32,7 @@ import {
   AttachmentTitle,
 } from "@/components/ui/attachment";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   Empty,
   EmptyDescription,
@@ -27,17 +40,8 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import {
-  Trace,
-  TraceCollapsible,
-  TraceCollapsibleContent,
-  TraceCollapsibleTrigger,
-  TraceDescription,
-  TraceIcon,
-  TraceLine,
-  TraceTitle,
-} from "@/components/ui/trace";
-import { formatDateTime } from "@/lib/datetime";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { formatDate, formatDateTime } from "@/lib/datetime";
 import { getActionStatusLabel, isActionStatus } from "@/modules/action/presentation";
 import type { ActionState, ActionStatus } from "@/modules/action/types";
 
@@ -45,17 +49,19 @@ type ActionStateHistoryProps = React.ComponentProps<typeof Card> & {
   states: ActionState[];
 };
 
+type TimelineVariant = "default" | "success" | "destructive" | "warning" | "info";
+
 type StateEvent = {
   icon: Icon;
   label: string;
-  status?: "error";
+  variant: TimelineVariant;
 };
 
-const STATE_ICONS: Record<ActionStatus, { icon: Icon; status?: "error" }> = {
-  abierta: { icon: IconPlus },
-  en_revision: { icon: IconSend },
-  rechazada: { icon: IconX, status: "error" },
-  aprobada: { icon: IconCheck },
+const STATE_ICONS: Record<ActionStatus, { icon: Icon; variant: TimelineVariant }> = {
+  abierta: { icon: IconPlus, variant: "warning" },
+  en_revision: { icon: IconSend, variant: "info" },
+  rechazada: { icon: IconX, variant: "destructive" },
+  aprobada: { icon: IconCheck, variant: "success" },
 };
 
 function getStateEvent(state: string): StateEvent {
@@ -63,13 +69,14 @@ function getStateEvent(state: string): StateEvent {
     return {
       icon: IconHistory,
       label: state,
+      variant: "default",
     };
   }
 
   return {
     icon: STATE_ICONS[state].icon,
     label: getActionStatusLabel(state),
-    status: STATE_ICONS[state].status,
+    variant: STATE_ICONS[state].variant,
   };
 }
 
@@ -114,73 +121,105 @@ export function ActionStateHistory({ states, ...props }: ActionStateHistoryProps
             </EmptyHeader>
           </Empty>
         ) : (
-          <Trace>
-            {states.map((stateEntry) => {
+          <Timeline defaultValue={states.length}>
+            {states.map((stateEntry, index) => {
               const event = getStateEvent(stateEntry.state);
               const EventIcon = event.icon;
+              const isOpen = openStateIds.includes(stateEntry.id);
 
               return (
-                <TraceCollapsible
+                <TimelineItem
+                  className="sm:group-data-[orientation=vertical]/timeline:ms-32"
                   key={stateEntry.id}
-                  onOpenChange={(nextOpen) => handleOpenChange(stateEntry.id, nextOpen)}
-                  open={openStateIds.includes(stateEntry.id)}
+                  step={states.length - index}
                 >
-                  <TraceCollapsibleTrigger>
-                    <TraceLine status={event.status}>
-                      <TraceIcon>
-                        <EventIcon />
-                      </TraceIcon>
-                      <TraceTitle>{event.label}</TraceTitle>
-                      <TraceDescription>
+                  <TimelineHeader>
+                    <TimelineSeparator size="lg" variant={event.variant} />
+                    <TimelineDate className="sm:hidden">
+                      {formatDateTime(new Date(stateEntry.updatedAt))}
+                    </TimelineDate>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <TimelineDate className="hidden sm:block sm:group-data-[orientation=vertical]/timeline:absolute sm:group-data-[orientation=vertical]/timeline:top-1 sm:group-data-[orientation=vertical]/timeline:-left-32 sm:group-data-[orientation=vertical]/timeline:w-20 sm:group-data-[orientation=vertical]/timeline:text-right">
+                            {formatDate(new Date(stateEntry.updatedAt))}
+                          </TimelineDate>
+                        }
+                      />
+                      <TooltipContent>
                         {formatDateTime(new Date(stateEntry.updatedAt))}
-                      </TraceDescription>
-                    </TraceLine>
-                  </TraceCollapsibleTrigger>
+                      </TooltipContent>
+                    </Tooltip>
+                    <Collapsible
+                      onOpenChange={(nextOpen) => handleOpenChange(stateEntry.id, nextOpen)}
+                      open={isOpen}
+                    >
+                      <CollapsibleTrigger>
+                        <span className="flex items-center gap-1.5">
+                          <TimelineTitle className="sm:-mt-0.5">{event.label}</TimelineTitle>
+                          <IconChevronDown
+                            className={cn(
+                              "size-3.5 text-muted-foreground transition-transform",
+                              isOpen && "rotate-180",
+                            )}
+                          />
+                        </span>
+                      </CollapsibleTrigger>
 
-                  <TraceCollapsibleContent>
-                    <div className="flex flex-col gap-2 text-xs">
-                      <p>
-                        Responsable:{" "}
-                        <Link
-                          className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
-                          href={`/empleados/${stateEntry.updater.username}`}
-                        >
-                          {stateEntry.updater.name} (#{stateEntry.updater.username})
-                        </Link>
-                      </p>
+                      <CollapsibleContent>
+                        <TimelineContent>
+                          <div className="flex flex-col gap-2 pt-2 text-xs">
+                            <p>
+                              Responsable:{" "}
+                              <Link
+                                className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
+                                href={`/empleados/${stateEntry.updater.username}`}
+                              >
+                                {stateEntry.updater.name} (#{stateEntry.updater.username})
+                              </Link>
+                            </p>
 
-                      {stateEntry.notes && (
-                        <p className="whitespace-pre-wrap">
-                          Observaciones: <span className="text-foreground">{stateEntry.notes}</span>
-                        </p>
-                      )}
+                            {stateEntry.notes && (
+                              <p className="whitespace-pre-wrap">
+                                Observaciones:{" "}
+                                <span className="text-foreground">{stateEntry.notes}</span>
+                              </p>
+                            )}
 
-                      {stateEntry.attachments.length > 0 && (
-                        <div className="flex flex-col gap-1.5 pt-1">
-                          <span>Archivos adjuntos:</span>
-                          <div className="flex flex-wrap gap-2">
-                            {stateEntry.attachments.map((file) => (
-                              <Attachment key={file.id} size="sm">
-                                <AttachmentMedia variant="icon">
-                                  <IconFile />
-                                </AttachmentMedia>
-                                <AttachmentContent>
-                                  <AttachmentTitle>{file.name}</AttachmentTitle>
-                                  {file.mimeType && (
-                                    <AttachmentDescription>{file.mimeType}</AttachmentDescription>
-                                  )}
-                                </AttachmentContent>
-                              </Attachment>
-                            ))}
+                            {stateEntry.attachments.length > 0 && (
+                              <div className="flex flex-col gap-1.5 pt-1">
+                                <span>Archivos adjuntos:</span>
+                                <div className="flex flex-wrap gap-2">
+                                  {stateEntry.attachments.map((file) => (
+                                    <Attachment key={file.id} size="sm">
+                                      <AttachmentMedia variant="icon">
+                                        <IconFile />
+                                      </AttachmentMedia>
+                                      <AttachmentContent>
+                                        <AttachmentTitle>{file.name}</AttachmentTitle>
+                                        {file.mimeType && (
+                                          <AttachmentDescription>
+                                            {file.mimeType}
+                                          </AttachmentDescription>
+                                        )}
+                                      </AttachmentContent>
+                                    </Attachment>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
                           </div>
-                        </div>
-                      )}
-                    </div>
-                  </TraceCollapsibleContent>
-                </TraceCollapsible>
+                        </TimelineContent>
+                      </CollapsibleContent>
+                    </Collapsible>
+                    <TimelineIndicator size="lg" variant={event.variant}>
+                      <EventIcon className="size-3.5" />
+                    </TimelineIndicator>
+                  </TimelineHeader>
+                </TimelineItem>
               );
             })}
-          </Trace>
+          </Timeline>
         )}
       </CardContent>
     </Card>
