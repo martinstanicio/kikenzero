@@ -8,6 +8,18 @@
         "shadcn/no-arbitrary-values": "off",
         "shadcn/no-restyle": "off"
       }
+    },
+    {
+      "files": ["src/components/reui/**"],
+      "rules": {
+        "no-unused-vars": "off",
+        "oxc/const-comparisons": "off",
+        "shadcn/no-arbitrary-values": "off",
+        "shadcn/no-inline-styles": "off",
+        "shadcn/no-raw-colors": "off",
+        "shadcn/no-restyle": "off",
+        "shadcn/require-static-classes": "off"
+      }
     }
   ],
   "rules": {

@@ -8,6 +8,9 @@
       "command": "npx",
       "args": ["-y", "auth@latest", "mcp"]
     },
+    "reui": {
+      "url": "https://mcp.reui.io?style=base-vega"
+    },
     "shadcn": {
       "command": "npx",
       "args": ["-y", "shadcn@latest", "mcp"]
