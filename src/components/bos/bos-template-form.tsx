@@ -2,8 +2,7 @@
 
 import {
   IconAlertCircle,
-  IconArrowDown,
-  IconArrowUp,
+  IconGripVertical,
   IconLoader,
   IconPlus,
   IconTrash,
@@ -13,11 +12,18 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Sortable, SortableItem, SortableItemHandle } from "@/components/reui/sortable";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group";
 import { Textarea } from "@/components/ui/textarea";
 import { createBosTemplate } from "@/modules/bos-template/actions/create";
 import { updateBosTemplate } from "@/modules/bos-template/actions/update";
@@ -70,21 +76,6 @@ export function BosTemplateForm({ template }: BosTemplateFormProps) {
 
     setItems((prev) => prev.filter((_, i) => i !== index));
     clearError("items");
-  };
-
-  const handleMoveItem = (index: number, direction: -1 | 1) => {
-    const target = index + direction;
-
-    if (target < 0 || target >= items.length) return;
-
-    setItems((prev) => {
-      const next = [...prev];
-      const current = next[index];
-      next[index] = next[target];
-      next[target] = current;
-
-      return next;
-    });
   };
 
   const handleItemChange = (index: number, value: string) => {
@@ -202,65 +193,67 @@ export function BosTemplateForm({ template }: BosTemplateFormProps) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {items.map((item, index) => (
-            <div className="flex items-start gap-2" key={item.key}>
-              <span className="pt-2 text-xs font-medium text-muted-foreground tabular-nums">
-                {index + 1}.
-              </span>
-              <Input
-                aria-label={`Conducta crítica ${index + 1}`}
-                disabled={isSubmitting}
-                onChange={(e) => handleItemChange(index, e.target.value)}
-                placeholder="Ej. Verifica parada de máquina antes de destrabar material"
-                value={item.value}
-              />
-              <ButtonGroup>
-                <Button
-                  aria-label="Subir conducta"
-                  disabled={isSubmitting || index === 0}
-                  onClick={() => handleMoveItem(index, -1)}
-                  size="icon"
-                  type="button"
-                  variant="outline"
+          <div className="flex flex-col gap-3">
+            <Sortable
+              className="flex flex-col gap-2"
+              getItemValue={(item) => item.key}
+              onValueChange={setItems}
+              value={items}
+            >
+              {items.map((item, index) => (
+                <SortableItem
+                  className="flex items-center gap-2"
+                  disabled={isSubmitting}
+                  key={item.key}
+                  value={item.key}
                 >
-                  <IconArrowUp />
-                </Button>
-                <Button
-                  aria-label="Bajar conducta"
-                  disabled={isSubmitting || index === items.length - 1}
-                  onClick={() => handleMoveItem(index, 1)}
-                  size="icon"
-                  type="button"
-                  variant="outline"
-                >
-                  <IconArrowDown />
-                </Button>
-                <Button
-                  aria-label="Eliminar conducta"
-                  disabled={isSubmitting || items.length <= 1}
-                  onClick={() => handleRemoveItem(index)}
-                  size="icon"
-                  type="button"
-                  variant="destructive"
-                >
-                  <IconTrash />
-                </Button>
-              </ButtonGroup>
-            </div>
-          ))}
+                  <SortableItemHandle
+                    aria-label={`Reordenar conducta ${index + 1}`}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    <IconGripVertical className="size-4" />
+                  </SortableItemHandle>
+                  <ButtonGroup className="w-full">
+                    <InputGroup>
+                      <InputGroupAddon>
+                        <InputGroupText className="tabular-nums">{index + 1}.</InputGroupText>
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        aria-label={`Conducta crítica ${index + 1}`}
+                        disabled={isSubmitting}
+                        onChange={(e) => handleItemChange(index, e.target.value)}
+                        placeholder="Ej. Verifica parada de máquina antes de destrabar material"
+                        value={item.value}
+                      />
+                    </InputGroup>
+                    <Button
+                      aria-label="Eliminar conducta"
+                      disabled={isSubmitting || items.length <= 1}
+                      onClick={() => handleRemoveItem(index)}
+                      size="icon"
+                      type="button"
+                      variant="destructive"
+                    >
+                      <IconTrash />
+                    </Button>
+                  </ButtonGroup>
+                </SortableItem>
+              ))}
+            </Sortable>
 
-          {errors.items && <FieldError>{errors.items}</FieldError>}
+            {errors.items && <FieldError>{errors.items}</FieldError>}
 
-          <Button
-            className="w-fit"
-            disabled={isSubmitting}
-            onClick={handleAddItem}
-            type="button"
-            variant="outline"
-          >
-            <IconPlus />
-            <span>Agregar conducta</span>
-          </Button>
+            <Button
+              className="w-fit"
+              disabled={isSubmitting}
+              onClick={handleAddItem}
+              type="button"
+              variant="outline"
+            >
+              <IconPlus />
+              <span>Agregar conducta</span>
+            </Button>
+          </div>
         </CardContent>
       </Card>
 

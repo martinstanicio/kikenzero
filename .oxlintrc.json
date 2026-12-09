@@ -1174,6 +1174,22 @@
             "allow": ["layout"]
           },
           {
+            "pattern": "^Sortable$",
+            "allow": ["layout", "spacing"]
+          },
+          {
+            "pattern": "^SortableItem$",
+            "allow": ["layout", "spacing"]
+          },
+          {
+            "pattern": "^SortableItemHandle$",
+            "allow": ["layout", "color"]
+          },
+          {
+            "pattern": "^SortableOverlay$",
+            "allow": ["layout"]
+          },
+          {
             "pattern": "^Switch$",
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size", "w", "min-w", "max-w"]
