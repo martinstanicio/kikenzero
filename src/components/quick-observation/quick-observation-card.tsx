@@ -16,7 +16,7 @@ import {
   type QuickObservationReviewAction,
   QuickObservationReviewDialog,
 } from "@/components/quick-observation/quick-observation-review-dialog";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import {

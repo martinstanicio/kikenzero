@@ -2,8 +2,8 @@ import { IconArrowRight, IconBuilding, IconMapPin, IconPencil } from "@tabler/ic
 import Link from "next/link";
 
 import { EmployeeItem } from "@/components/employee/employee-item";
+import { Badge } from "@/components/reui/badge";
 import { AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Blobatar } from "@/components/ui/blobatar";
 import { Button } from "@/components/ui/button";
 import {

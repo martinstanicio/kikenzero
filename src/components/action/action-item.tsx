@@ -1,4 +1,4 @@
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import { Blobatar } from "@/components/ui/blobatar";
 import {
   Item,

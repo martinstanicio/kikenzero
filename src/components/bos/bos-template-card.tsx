@@ -2,7 +2,7 @@ import { IconArrowRight, IconClipboardCheck, IconListCheck, IconPencil } from "@
 import Link from "next/link";
 
 import { EmployeeItem } from "@/components/employee/employee-item";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,

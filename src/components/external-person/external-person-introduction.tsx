@@ -1,7 +1,7 @@
 import { IconBrandWhatsapp, IconMail, IconPhone } from "@tabler/icons-react";
 import Link from "next/link";
 
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,

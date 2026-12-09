@@ -1,6 +1,6 @@
 import { IconBuilding, IconCalendar, IconMapPin } from "@tabler/icons-react";
 
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import {
   Card,
   CardAction,

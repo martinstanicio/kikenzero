@@ -16,6 +16,7 @@ import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { DataGridActionButton } from "@/components/data-grid-action-button";
+import { Badge } from "@/components/reui/badge";
 import {
   DataGrid,
   type DataGridFeatures,
@@ -33,7 +34,6 @@ import {
   AlertDialogMedia,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,

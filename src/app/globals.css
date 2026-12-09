@@ -93,6 +93,10 @@
   --success-foreground: oklch(0.985 0 0);
   --info: oklch(0.546 0.245 262.881);
   --info-foreground: oklch(0.985 0 0);
+  --invert: var(--color-zinc-900);
+  --invert-foreground: var(--color-zinc-50);
+  --focus: var(--color-blue-500);
+  --focus-foreground: var(--color-blue-900);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
@@ -111,10 +115,6 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
   color-scheme: light;
-  --invert: var(--color-zinc-900);
-  --invert-foreground: var(--color-zinc-50);
-  --focus: var(--color-blue-500);
-  --focus-foreground: var(--color-blue-900);
 }
 
 .dark {
@@ -146,6 +146,10 @@
   --success-foreground: oklch(0.145 0 0);
   --info: oklch(0.707 0.165 254.624);
   --info-foreground: oklch(0.145 0 0);
+  --invert: var(--color-zinc-700);
+  --invert-foreground: var(--color-zinc-50);
+  --focus: var(--color-blue-500);
+  --focus-foreground: var(--color-blue-900);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
@@ -163,10 +167,6 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
   color-scheme: dark;
-  --invert: var(--color-zinc-700);
-  --invert-foreground: var(--color-zinc-50);
-  --focus: var(--color-blue-500);
-  --focus-foreground: var(--color-blue-600);
 }
 
 @layer base {

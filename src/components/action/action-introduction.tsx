@@ -2,6 +2,7 @@ import { IconCalendar, IconClock, IconFile, IconNotes, IconPencil } from "@table
 import Link from "next/link";
 
 import { EmployeeItem } from "@/components/employee/employee-item";
+import { Badge } from "@/components/reui/badge";
 import {
   Attachment,
   AttachmentContent,
@@ -9,7 +10,6 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from "@/components/ui/attachment";
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardAction,

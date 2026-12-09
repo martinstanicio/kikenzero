@@ -8,9 +8,9 @@ import type { Column } from "@tanstack/react-table";
 import { cn } from "cn";
 import { useMemo, useState } from "react";
 
+import { Badge } from "@/components/reui/badge";
 import { useDataGrid } from "@/components/reui/data-grid/data-grid";
 import type { DataGridFeatures } from "@/components/reui/data-grid/data-grid";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";

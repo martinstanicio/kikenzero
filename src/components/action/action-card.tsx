@@ -1,8 +1,8 @@
 import { IconArrowRight, IconCalendar } from "@tabler/icons-react";
 import Link from "next/link";
 
+import { Badge } from "@/components/reui/badge";
 import { AvatarGroup } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Blobatar } from "@/components/ui/blobatar";
 import { Button } from "@/components/ui/button";
 import {

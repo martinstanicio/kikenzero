@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 
 import { CatalogDataGrid, type CatalogFieldConfig } from "@/components/catalog-data-grid";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import {
   Select,
   SelectContent,

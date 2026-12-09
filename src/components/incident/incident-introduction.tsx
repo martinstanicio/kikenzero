@@ -2,7 +2,7 @@ import { IconBuilding, IconCalendar, IconMapPin, IconPencil } from "@tabler/icon
 import Link from "next/link";
 
 import { EmployeeItem } from "@/components/employee/employee-item";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import {
   Card,
   CardAction,

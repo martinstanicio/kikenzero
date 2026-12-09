@@ -3,7 +3,7 @@ import { cn } from "cn";
 import Link from "next/link";
 
 import { EmployeeItem } from "@/components/employee/employee-item";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/reui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDateTime } from "@/lib/datetime";
