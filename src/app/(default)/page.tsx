@@ -233,11 +233,7 @@ export default async function MyProfilePage() {
         </Card>
 
         {canCreateBosEvaluation && (
-          <Card
-            className="sm:min-w-52 sm:flex-1"
-            size="sm"
-            variant={recentBosEvaluations.length > 0 ? "destructive" : "default"}
-          >
+          <Card className="sm:min-w-52 sm:flex-1" size="sm">
             <CardHeader>
               <CardTitle className="truncate">Evaluaciones BOS</CardTitle>
               <CardAction>
