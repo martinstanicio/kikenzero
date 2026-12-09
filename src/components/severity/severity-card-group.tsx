@@ -26,16 +26,19 @@ export async function SeverityCardGroup({
     : null;
 
   return (
-    <div
-      className={cn("grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4", className)}
-      {...props}
-    >
+    <div className={cn("flex gap-6 max-sm:flex-col sm:flex-wrap", className)} {...props}>
       {severities.map((severity) => (
-        <SeverityCard key={severity.id} severity={severity} />
+        <SeverityCard className="sm:min-w-52 sm:flex-1" key={severity.id} severity={severity} />
       ))}
 
       {showObservationCard && (
-        <Card className={latestObservationDate ? "justify-between" : "justify-start"} size="sm">
+        <Card
+          className={cn(
+            "sm:min-w-52 sm:flex-1",
+            latestObservationDate ? "justify-between" : "justify-start",
+          )}
+          size="sm"
+        >
           <CardHeader>
             <CardTitle className="truncate">Observaciones rápidas</CardTitle>
             <CardAction>

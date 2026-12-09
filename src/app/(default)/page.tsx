@@ -166,8 +166,12 @@ export default async function MyProfilePage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        <Card size="sm" variant={myPendingCompletionActions.length > 0 ? "destructive" : "default"}>
+      <div className="flex gap-6 max-sm:flex-col sm:flex-wrap">
+        <Card
+          className="sm:min-w-52 sm:flex-1"
+          size="sm"
+          variant={myPendingCompletionActions.length > 0 ? "destructive" : "default"}
+        >
           <CardHeader>
             <CardTitle className="truncate">Acciones por aplicar</CardTitle>
             <CardAction>
@@ -185,7 +189,11 @@ export default async function MyProfilePage() {
         </Card>
 
         {canReviewActions && (
-          <Card size="sm" variant={pendingApprovalActions.length > 0 ? "destructive" : "default"}>
+          <Card
+            className="sm:min-w-52 sm:flex-1"
+            size="sm"
+            variant={pendingApprovalActions.length > 0 ? "destructive" : "default"}
+          >
             <CardHeader>
               <CardTitle className="truncate">Acciones por aprobar</CardTitle>
               <CardAction>
@@ -203,7 +211,11 @@ export default async function MyProfilePage() {
           </Card>
         )}
 
-        <Card size="sm" variant={myOverdueActions.length > 0 ? "destructive" : "default"}>
+        <Card
+          className="sm:min-w-52 sm:flex-1"
+          size="sm"
+          variant={myOverdueActions.length > 0 ? "destructive" : "default"}
+        >
           <CardHeader>
             <CardTitle className="truncate">Acciones vencidas</CardTitle>
             <CardAction>
@@ -221,7 +233,11 @@ export default async function MyProfilePage() {
         </Card>
 
         {canCreateBosEvaluation && (
-          <Card size="sm" variant={recentBosEvaluations.length > 0 ? "destructive" : "default"}>
+          <Card
+            className="sm:min-w-52 sm:flex-1"
+            size="sm"
+            variant={recentBosEvaluations.length > 0 ? "destructive" : "default"}
+          >
             <CardHeader>
               <CardTitle className="truncate">Evaluaciones BOS</CardTitle>
               <CardAction>
@@ -240,7 +256,11 @@ export default async function MyProfilePage() {
         )}
 
         {canReviewQuickObservations && (
-          <Card size="sm" variant={pendingQuickObservations.length > 0 ? "destructive" : "default"}>
+          <Card
+            className="sm:min-w-52 sm:flex-1"
+            size="sm"
+            variant={pendingQuickObservations.length > 0 ? "destructive" : "default"}
+          >
             <CardHeader>
               <CardTitle className="truncate">Observaciones pendientes</CardTitle>
               <CardAction>
