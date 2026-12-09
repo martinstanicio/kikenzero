@@ -15,7 +15,13 @@ import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { DataTableActionButton } from "@/components/data-table-action-button";
+import { DataGridActionButton } from "@/components/data-grid-action-button";
+import {
+  DataGrid,
+  type DataGridFeatures,
+  dataGridFeatures,
+} from "@/components/reui/data-grid/data-grid";
+import { DataGridTable } from "@/components/reui/data-grid/data-grid-table";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -40,17 +46,8 @@ import {
 } from "@/components/ui/drawer";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { type DataTableFeatures, dataTableFeatures } from "@/lib/data-table";
 import type { ActionResponse } from "@/lib/types";
 
 export type CatalogValue = string | number | boolean | null | undefined;
@@ -95,7 +92,7 @@ export type CatalogEntityLabel = {
   usagePlural: string;
 };
 
-export type CatalogDataTableProps<TForm extends Record<string, CatalogValue>> = {
+export type CatalogDataGridProps<TForm extends Record<string, CatalogValue>> = {
   initialData: CatalogItem[];
   fields: CatalogFieldConfig<keyof TForm & string>[];
   primaryField: keyof TForm & string;
@@ -121,9 +118,9 @@ export type CatalogDataTableProps<TForm extends Record<string, CatalogValue>> = 
   canReactivate?: boolean;
 };
 
-const columnHelper = createColumnHelper<DataTableFeatures, CatalogItem>();
+const columnHelper = createColumnHelper<DataGridFeatures, CatalogItem>();
 
-export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
+export function CatalogDataGrid<TForm extends Record<string, CatalogValue>>({
   initialData,
   fields,
   primaryField,
@@ -138,7 +135,7 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
   canDelete = true,
   canDeactivate = true,
   canReactivate = true,
-}: CatalogDataTableProps<TForm>) {
+}: CatalogDataGridProps<TForm>) {
   const router = useRouter();
   const isMobile = useIsMobile();
   const isVersioned = Boolean(deactivateAction && reactivateAction);
@@ -272,43 +269,43 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
             return (
               <div className="flex items-center justify-end gap-2">
                 {showDelete && (
-                  <DataTableActionButton
+                  <DataGridActionButton
                     icon={IconTrash}
                     onClick={() => handleOpenDelete(item)}
                     variant="destructive"
                   >
                     Eliminar
-                  </DataTableActionButton>
+                  </DataGridActionButton>
                 )}
 
                 {showDeactivate && (
-                  <DataTableActionButton
+                  <DataGridActionButton
                     icon={IconX}
                     onClick={() => handleOpenDeactivate(item)}
                     variant="warning"
                   >
                     Desactivar
-                  </DataTableActionButton>
+                  </DataGridActionButton>
                 )}
 
                 {showReactivate && (
-                  <DataTableActionButton
+                  <DataGridActionButton
                     icon={IconRestore}
                     onClick={() => handleOpenReactivate(item)}
                     variant="success"
                   >
                     Reactivar
-                  </DataTableActionButton>
+                  </DataGridActionButton>
                 )}
 
                 {showUpdate && (
-                  <DataTableActionButton
+                  <DataGridActionButton
                     icon={IconPencil}
                     onClick={() => handleOpenEdit(item)}
                     variant="outline"
                   >
                     Modificar
-                  </DataTableActionButton>
+                  </DataGridActionButton>
                 )}
               </div>
             );
@@ -332,7 +329,7 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
   );
 
   const table = useTable({
-    features: dataTableFeatures,
+    features: dataGridFeatures,
     data,
     columns,
   });
@@ -523,38 +520,13 @@ export function CatalogDataTable<TForm extends Record<string, CatalogValue>>({
       </div>
 
       <div className="overflow-hidden rounded-md border">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder ? null : <table.FlexRender header={header} />}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow data-state={row.getIsSelected() && "selected"} key={row.id}>
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      <table.FlexRender cell={cell} />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell className="h-24 text-center" colSpan={columns.length}>
-                  <span className="text-muted-foreground">No se encontraron resultados.</span>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+        <DataGrid
+          emptyMessage="No se encontraron resultados."
+          recordCount={data.length}
+          table={table}
+        >
+          <DataGridTable />
+        </DataGrid>
       </div>
 
       <Drawer

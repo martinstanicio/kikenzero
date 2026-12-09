@@ -4,7 +4,7 @@ import Link from "next/link";
 import { forbidden } from "next/navigation";
 
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
-import { CatalogDataTable } from "@/components/catalog-data-table";
+import { CatalogDataGrid } from "@/components/catalog-data-grid";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/permissions";
 import { createWorkClassification } from "@/modules/work-classification/actions/create";
@@ -65,7 +65,7 @@ export default async function WorkClassificationConfigPage() {
         </p>
       </div>
 
-      <CatalogDataTable<WorkClassificationForm>
+      <CatalogDataGrid<WorkClassificationForm>
         canCreate={canCreate}
         canDelete={canDelete}
         canUpdate={canUpdate}

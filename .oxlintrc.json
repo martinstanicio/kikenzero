@@ -442,6 +442,41 @@
             "deny": ["h", "min-h", "max-h", "size"]
           },
           {
+            "pattern": "^DataGrid$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^DataGridColumnFilter$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^DataGridColumnHeader$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^DataGridColumnVisibility$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^DataGridPagination$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^DataGridScrollArea$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^DataGridTable$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"],
             "pattern": "^Dialog$"
@@ -1142,42 +1177,6 @@
             "pattern": "^Switch$",
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size", "w", "min-w", "max-w"]
-          },
-          {
-            "pattern": "^Table$",
-            "allow": ["layout"],
-            "deny": ["h", "min-h", "max-h", "size"]
-          },
-          {
-            "pattern": "^TableBody$",
-            "allow": ["layout"]
-          },
-          {
-            "pattern": "^TableCaption$",
-            "allow": ["layout", "typography"],
-            "deny": ["font-*"]
-          },
-          {
-            "pattern": "^TableCell$",
-            "allow": ["layout", "typography"],
-            "deny": ["font-*"]
-          },
-          {
-            "pattern": "^TableFooter$",
-            "allow": ["layout"]
-          },
-          {
-            "pattern": "^TableHead$",
-            "allow": ["layout", "typography"],
-            "deny": ["font-*"]
-          },
-          {
-            "pattern": "^TableHeader$",
-            "allow": ["layout"]
-          },
-          {
-            "pattern": "^TableRow$",
-            "allow": ["layout"]
           },
           {
             "pattern": "^Tabs$",

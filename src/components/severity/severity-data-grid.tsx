@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 
-import { CatalogDataTable, type CatalogFieldConfig } from "@/components/catalog-data-table";
+import { CatalogDataGrid, type CatalogFieldConfig } from "@/components/catalog-data-grid";
 import { Badge } from "@/components/ui/badge";
 import {
   Select,
@@ -27,7 +27,7 @@ const COLOR_OPTIONS = [
 
 type BadgeVariant = React.ComponentProps<typeof Badge>["variant"];
 
-export type SeverityDataTableProps = {
+export type SeverityDataGridProps = {
   initialData: SeverityWithCount[];
   canCreate?: boolean;
   canUpdate?: boolean;
@@ -107,14 +107,14 @@ const SEVERITY_FIELDS: CatalogFieldConfig<keyof SeverityForm & string>[] = [
   },
 ];
 
-export function SeverityDataTable({
+export function SeverityDataGrid({
   initialData,
   canCreate = true,
   canUpdate = true,
   canDeactivate = true,
   canReactivate = true,
   canDelete = true,
-}: SeverityDataTableProps) {
+}: SeverityDataGridProps) {
   const mappedData = useMemo(
     () =>
       initialData.map((item) => ({
@@ -129,7 +129,7 @@ export function SeverityDataTable({
   );
 
   return (
-    <CatalogDataTable<SeverityForm>
+    <CatalogDataGrid<SeverityForm>
       canCreate={canCreate}
       canDeactivate={canDeactivate}
       canDelete={canDelete}

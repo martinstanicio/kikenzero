@@ -4,7 +4,7 @@ import Link from "next/link";
 import { forbidden } from "next/navigation";
 
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
-import { CatalogDataTable } from "@/components/catalog-data-table";
+import { CatalogDataGrid } from "@/components/catalog-data-grid";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/permissions";
 import { createShopAxis } from "@/modules/shop-axis/actions/create";
@@ -65,7 +65,7 @@ export default async function ShopAxisConfigPage() {
         </p>
       </div>
 
-      <CatalogDataTable<ShopAxisForm>
+      <CatalogDataGrid<ShopAxisForm>
         canCreate={canCreate}
         canDelete={canDelete}
         canUpdate={canUpdate}

@@ -4,16 +4,16 @@ import type * as React from "react";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-type DataTableActionButtonProps = React.ComponentProps<typeof Button> & {
+type DataGridActionButtonProps = React.ComponentProps<typeof Button> & {
   icon: TablerIcon;
 };
 
-export function DataTableActionButton({
+export function DataGridActionButton({
   children,
   icon: Icon,
   size = "sm",
   ...props
-}: DataTableActionButtonProps) {
+}: DataGridActionButtonProps) {
   const isMobile = useIsMobile();
 
   return (

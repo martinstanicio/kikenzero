@@ -17,9 +17,9 @@ import {
   tableFeatures,
 } from "@tanstack/react-table";
 
-import { DataTableActionButton } from "@/components/data-table-action-button";
+import { DataGridActionButton } from "@/components/data-grid-action-button";
 
-export const dataTableFeatures = tableFeatures({
+export const dataGridFeatures = tableFeatures({
   columnFilteringFeature,
   globalFilteringFeature,
   columnVisibilityFeature,
@@ -33,9 +33,9 @@ export const dataTableFeatures = tableFeatures({
   sortFns: { alphanumeric: sortFn_alphanumeric, text: sortFn_text },
 });
 
-export type DataTableFeatures = typeof dataTableFeatures;
+export type DataGridFeatures = typeof dataGridFeatures;
 
-export type DataTableProps<T extends RowData> = {
+export type DataGridProps<T extends RowData> = {
   initialData: T[];
 };
 
@@ -48,28 +48,28 @@ export function createActionsColumn<TData extends RowData>({
   onEdit,
   onDelete,
 }: ActionsColumnProps<TData>) {
-  const columnHelper = createColumnHelper<DataTableFeatures, TData>();
+  const columnHelper = createColumnHelper<DataGridFeatures, TData>();
 
   return columnHelper.display({
     id: "actions",
     header: () => <div className="text-right">Acciones</div>,
     cell: ({ row }) => (
       <div className="flex items-center justify-end gap-2">
-        <DataTableActionButton
+        <DataGridActionButton
           icon={IconPencil}
           onClick={() => onEdit(row.original)}
           variant="outline"
         >
           Modificar
-        </DataTableActionButton>
+        </DataGridActionButton>
 
-        <DataTableActionButton
+        <DataGridActionButton
           icon={IconTrash}
           onClick={() => onDelete(row.original)}
           variant="destructive"
         >
           Eliminar
-        </DataTableActionButton>
+        </DataGridActionButton>
       </div>
     ),
   });

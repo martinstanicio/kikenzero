@@ -4,7 +4,7 @@ import Link from "next/link";
 import { forbidden } from "next/navigation";
 
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
-import { SeverityDataTable } from "@/components/severity/severity-data-table";
+import { SeverityDataGrid } from "@/components/severity/severity-data-grid";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/permissions";
 import { getSeveritiesWithCount } from "@/modules/severity/actions/read";
@@ -54,7 +54,7 @@ export default async function SeverityConfigPage() {
         </div>
       </div>
 
-      <SeverityDataTable
+      <SeverityDataGrid
         canCreate={canCreate}
         canDeactivate={canDeactivate}
         canDelete={canDelete}
