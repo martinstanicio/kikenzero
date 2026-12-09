@@ -25,7 +25,7 @@ function getCrumbs(pathname: string, overrides?: Record<string, string>): Crumb[
   const normalizedPath =
     pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
 
-  if (normalizedPath === "/") return [{ name: "Dashboard", href: "/" }];
+  if (normalizedPath === "/") return [{ name: "Mi perfil", href: "/" }];
 
   const matchedItem = allNavigationItems
     .filter((item) =>
@@ -57,7 +57,7 @@ function getCrumbs(pathname: string, overrides?: Record<string, string>): Crumb[
 
   const segments = normalizedPath.split("/").filter(Boolean);
 
-  if (segments.length === 0) return [{ name: "Dashboard", href: "/" }];
+  if (segments.length === 0) return [{ name: "Mi perfil", href: "/" }];
 
   let accumulatedHref = "";
 

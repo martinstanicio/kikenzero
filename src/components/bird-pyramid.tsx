@@ -125,7 +125,7 @@ export function BirdPyramid({
               "relative flex items-center justify-center transition-opacity select-none",
               // oxlint-disable-next-line shadcn/no-restyle
               isTop ? "h-24" : "h-14",
-              hasEvents ? level.className : "bg-background text-foreground",
+              hasEvents ? level.className : "bg-card text-foreground",
             )}
           >
             {!hasEvents && (

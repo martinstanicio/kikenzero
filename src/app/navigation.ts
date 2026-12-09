@@ -6,11 +6,12 @@ import {
   IconEyeSearch,
   IconFall,
   IconSettings,
+  IconUser,
   IconUserShare,
   IconUsersGroup,
 } from "@tabler/icons-react";
 
-import { configNavigationItems } from "@/app/(dashboard)/config/navigation";
+import { configNavigationItems } from "@/app/(default)/config/navigation";
 import type { Permissions } from "@/auth/permissions";
 
 export type NavigationItem = {
@@ -23,11 +24,17 @@ export type NavigationItem = {
 
 export const mainNavigationItems: NavigationItem[] = [
   {
-    name: "Dashboard",
+    name: "Mi perfil",
     href: "/",
-    icon: IconChartBarPopular,
+    icon: IconUser,
     permissions: {},
     matchFullPath: true,
+  },
+  {
+    name: "Dashboard",
+    href: "/dashboard",
+    icon: IconChartBarPopular,
+    permissions: { incident: ["read"], severity: ["read"] },
   },
   {
     name: "Incidentes",

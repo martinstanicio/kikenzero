@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 
-import { configNavigationItems } from "@/app/(dashboard)/config/navigation";
+import { configNavigationItems } from "@/app/(default)/config/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Item,
