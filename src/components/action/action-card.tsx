@@ -61,7 +61,11 @@ export function ActionCard({ action, ...props }: ActionCardProps) {
         <AvatarGroup>
           {action.responsibles.map((person) => (
             <Tooltip key={person.id}>
-              <TooltipTrigger>
+              <TooltipTrigger
+                render={
+                  person.username ? <Link href={`/empleados/${person.username}`} /> : undefined
+                }
+              >
                 <Blobatar blobatar={{ title: person.name }} name={person.name} />
               </TooltipTrigger>
               <TooltipContent>{person.name}</TooltipContent>

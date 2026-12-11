@@ -66,7 +66,13 @@ export function IncidentCard({ incident, ...props }: IncidentCardProps) {
           <AvatarGroup>
             {incident.involvedEmployees.map((employee) => (
               <Tooltip key={employee.id}>
-                <TooltipTrigger>
+                <TooltipTrigger
+                  render={
+                    employee.username ? (
+                      <Link href={`/empleados/${employee.username}`} />
+                    ) : undefined
+                  }
+                >
                   <Blobatar name={employee.email} src={employee.image || undefined} />
                 </TooltipTrigger>
                 <TooltipContent>{employee.name}</TooltipContent>
