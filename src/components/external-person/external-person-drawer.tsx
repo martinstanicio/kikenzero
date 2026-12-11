@@ -180,7 +180,7 @@ export function ExternalPersonDrawer({
                     setPhone(nextValue ?? "");
                     if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
                   }}
-                  placeholder="+54 11 1234-5678"
+                  placeholder="+54 9 11 1234 5678"
                   value={phone}
                 />
                 {errors.phone && <FieldError>{errors.phone}</FieldError>}
