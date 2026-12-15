@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { IconStack } from "@/components/reui/icon-stack";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,7 +14,6 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogMedia,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { reviewQuickObservation } from "@/modules/quick-observation/actions/review";
@@ -82,9 +82,9 @@ export function QuickObservationReviewDialog({
     <AlertDialog onOpenChange={handleOpenChange} open={open}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogMedia variant={action === "aprobado" ? "success" : "destructive"}>
+          <IconStack variant={action === "aprobado" ? "success" : "destructive"}>
             {action === "aprobado" ? <IconCheck /> : <IconX />}
-          </AlertDialogMedia>
+          </IconStack>
           <AlertDialogTitle>
             {action === "aprobado" ? "Aprobar observación rápida" : "Rechazar observación rápida"}
           </AlertDialogTitle>

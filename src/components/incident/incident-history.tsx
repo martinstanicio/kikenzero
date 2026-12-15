@@ -13,6 +13,7 @@ import { cn } from "cn";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { IconStack } from "@/components/reui/icon-stack";
 import {
   Timeline,
   TimelineContent,
@@ -25,13 +26,7 @@ import {
 } from "@/components/reui/timeline";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDate, formatDateTime } from "@/lib/datetime";
 import type { IncidentVersion } from "@/modules/incident/types";
@@ -280,9 +275,9 @@ export function IncidentHistory({ versions, ...props }: IncidentHistoryProps) {
         {versions.length === 0 ? (
           <Empty className="border">
             <EmptyHeader>
-              <EmptyMedia variant="icon">
+              <IconStack>
                 <IconHistory />
-              </EmptyMedia>
+              </IconStack>
               <EmptyTitle>Sin historial</EmptyTitle>
               <EmptyDescription>No hay versiones registradas para este incidente.</EmptyDescription>
             </EmptyHeader>

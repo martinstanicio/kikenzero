@@ -1,8 +1,9 @@
 "use client";
 
-import { IconInboxOff } from "@tabler/icons-react";
+import { IconClipboardCheck } from "@tabler/icons-react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
+import { IconStack } from "@/components/reui/icon-stack";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   type ChartConfig,
@@ -10,13 +11,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { getBosResponseDistribution } from "@/modules/bos-evaluation/presentation";
 import type { BosEvaluationListItem } from "@/modules/bos-evaluation/types";
 
@@ -65,9 +60,9 @@ export function BosTemplateResponsesDistribution({
         {totalResponses === 0 ? (
           <Empty className="border">
             <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <IconInboxOff />
-              </EmptyMedia>
+              <IconStack>
+                <IconClipboardCheck />
+              </IconStack>
               <EmptyTitle>Sin datos para graficar</EmptyTitle>
               <EmptyDescription>
                 La distribución aparecerá cuando se registren evaluaciones para esta plantilla.

@@ -1,6 +1,6 @@
 "use client";
 
-import { IconInboxOff, IconSearch, IconTrash } from "@tabler/icons-react";
+import { IconSearch, IconTrash, IconUsersGroup } from "@tabler/icons-react";
 import { cn } from "cn";
 import Fuse from "fuse.js";
 import Link from "next/link";
@@ -9,14 +9,9 @@ import { useEffect, useMemo, useState } from "react";
 
 import { type UserRole, roleLabels } from "@/auth/permissions";
 import { EmployeeItem } from "@/components/employee/employee-item";
+import { IconStack } from "@/components/reui/icon-stack";
 import { Button } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import {
   Pagination,
@@ -217,9 +212,9 @@ export function EmployeeList({ className, employees, ...props }: EmployeeListPro
       {filteredEmployees.length === 0 ? (
         <Empty className="border">
           <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <IconInboxOff />
-            </EmptyMedia>
+            <IconStack>
+              <IconUsersGroup />
+            </IconStack>
             <EmptyTitle>
               {hasActiveFilters ? "No se encontraron empleados" : "No hay empleados registrados"}
             </EmptyTitle>

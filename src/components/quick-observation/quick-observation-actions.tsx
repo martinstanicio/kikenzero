@@ -10,6 +10,7 @@ import {
   type QuickObservationReviewAction,
   QuickObservationReviewDialog,
 } from "@/components/quick-observation/quick-observation-review-dialog";
+import { IconStack } from "@/components/reui/icon-stack";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,7 +19,6 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
@@ -128,9 +128,9 @@ export function QuickObservationActions({
           />
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogMedia variant="destructive">
+              <IconStack variant="destructive">
                 <IconAlertTriangle />
-              </AlertDialogMedia>
+              </IconStack>
               <AlertDialogTitle>
                 ¿Está seguro de que desea eliminar esta observación rápida?
               </AlertDialogTitle>

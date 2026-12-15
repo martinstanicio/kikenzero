@@ -5,14 +5,9 @@ import { forbidden, notFound } from "next/navigation";
 
 import { BosEvaluationForm } from "@/components/bos/bos-evaluation-form";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
+import { IconStack } from "@/components/reui/icon-stack";
 import { Button } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { hasPermissions } from "@/lib/permissions";
 import { getBosEvaluationFormData } from "@/modules/bos-evaluation/actions/read";
 import { getBosTemplate } from "@/modules/bos-template/actions/read";
@@ -81,9 +76,9 @@ export default async function RespondBosTemplatePage({ params }: PageProps<"/bos
       {employees.length === 0 ? (
         <Empty className="border">
           <EmptyHeader>
-            <EmptyMedia variant="icon">
+            <IconStack>
               <IconUsersGroup />
-            </EmptyMedia>
+            </IconStack>
             <EmptyTitle>No tenés empleados asignados para evaluar</EmptyTitle>
             <EmptyDescription>
               Solo podés completar formularios BOS para empleados activos dentro de tu equipo de

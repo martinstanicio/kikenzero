@@ -17,6 +17,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { MultiCombobox } from "@/components/multi-combobox";
+import { IconStack } from "@/components/reui/icon-stack";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,7 +26,6 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
@@ -446,9 +446,9 @@ export function ActionActions({
           />
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogMedia variant="destructive">
+              <IconStack variant="destructive">
                 <IconAlertTriangle />
-              </AlertDialogMedia>
+              </IconStack>
               <AlertDialogTitle>¿Está seguro de que desea eliminar esta acción?</AlertDialogTitle>
               <AlertDialogDescription>
                 Esta operación eliminará permanentemente la acción junto con su historial de

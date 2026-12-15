@@ -1,20 +1,15 @@
 "use client";
 
-import { IconInboxOff, IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
+import { IconPlus, IconSearch, IconTrash, IconUserShare } from "@tabler/icons-react";
 import Fuse from "fuse.js";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 import { ExternalPersonDrawer } from "@/components/external-person/external-person-drawer";
 import { ExternalPersonItem } from "@/components/external-person/external-person-item";
+import { IconStack } from "@/components/reui/icon-stack";
 import { Button } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import {
   Pagination,
@@ -180,9 +175,9 @@ export function ExternalPersonList({ canCreate, externalPeople }: ExternalPerson
       {filteredExternalPeople.length === 0 ? (
         <Empty className="border">
           <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <IconInboxOff />
-            </EmptyMedia>
+            <IconStack>
+              <IconUserShare />
+            </IconStack>
             <EmptyTitle>
               {hasActiveFilters
                 ? "No se encontraron personas externas"

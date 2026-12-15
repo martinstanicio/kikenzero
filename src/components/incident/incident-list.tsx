@@ -1,20 +1,15 @@
 "use client";
 
-import { IconInboxOff, IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
+import { IconFall, IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
 import Fuse from "fuse.js";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 import { IncidentCard } from "@/components/incident/incident-card";
+import { IconStack } from "@/components/reui/icon-stack";
 import { Button } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import {
   Pagination,
@@ -245,9 +240,9 @@ export function IncidentList({ canCreate, incidents, severities }: IncidentListP
       {filteredIncidents.length === 0 ? (
         <Empty className="border">
           <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <IconInboxOff />
-            </EmptyMedia>
+            <IconStack>
+              <IconFall />
+            </IconStack>
             <EmptyTitle>
               {search || selectedSeverities.length > 0
                 ? "No se encontraron incidentes"

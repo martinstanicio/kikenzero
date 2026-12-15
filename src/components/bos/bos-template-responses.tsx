@@ -1,11 +1,12 @@
 "use client";
 
-import { IconInboxOff, IconPlus } from "@tabler/icons-react";
+import { IconClipboardCheck, IconPlus } from "@tabler/icons-react";
 import Link from "next/link";
 import { Fragment } from "react";
 
 import { BosEvaluationActions } from "@/components/bos/bos-evaluation-actions";
 import { Badge } from "@/components/reui/badge";
+import { IconStack } from "@/components/reui/icon-stack";
 import {
   Accordion,
   AccordionContent,
@@ -14,13 +15,7 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -62,9 +57,9 @@ export function BosTemplateResponses({
         {evaluations.length === 0 ? (
           <Empty className="border">
             <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <IconInboxOff />
-              </EmptyMedia>
+              <IconStack>
+                <IconClipboardCheck />
+              </IconStack>
               <EmptyTitle>No hay respuestas registradas</EmptyTitle>
               <EmptyDescription>
                 Las evaluaciones BOS completadas para esta plantilla aparecerán aquí.
@@ -225,9 +220,9 @@ export function BosTemplateResponses({
                         {group.responses.length === 0 ? (
                           <Empty className="border">
                             <EmptyHeader>
-                              <EmptyMedia variant="icon">
-                                <IconInboxOff />
-                              </EmptyMedia>
+                              <IconStack>
+                                <IconClipboardCheck />
+                              </IconStack>
                               <EmptyTitle>Sin respuestas</EmptyTitle>
                               <EmptyDescription>
                                 Aún no se registraron respuestas para este ítem.

@@ -1,7 +1,8 @@
-import { IconPlus } from "@tabler/icons-react";
+import { IconChecklist, IconPlus } from "@tabler/icons-react";
 import Link from "next/link";
 
 import { ActionCard } from "@/components/action/action-card";
+import { IconStack } from "@/components/reui/icon-stack";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -12,13 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { hasPermissions } from "@/lib/permissions";
 import { getActions } from "@/modules/action/actions/read";
 
@@ -85,9 +80,9 @@ export async function ActionRelatedActions(props: RelatedActionsProps) {
         {relatedActions.length === 0 ? (
           <Empty className="border">
             <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <IconPlus />
-              </EmptyMedia>
+              <IconStack>
+                <IconChecklist />
+              </IconStack>
               <EmptyTitle>No hay acciones visibles vinculadas</EmptyTitle>
               <EmptyDescription>
                 Las acciones relacionadas aparecerán aquí según tus permisos de acceso.

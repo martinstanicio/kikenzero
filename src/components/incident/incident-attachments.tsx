@@ -1,14 +1,9 @@
 import { IconFile } from "@tabler/icons-react";
 
 import { IncidentAttachmentsTable } from "@/components/incident/incident-attachments-table";
+import { IconStack } from "@/components/reui/icon-stack";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import type { File as FileRecord } from "@/modules/file/types";
 
 type IncidentAttachmentsProps = React.ComponentProps<typeof Card> & {
@@ -26,9 +21,9 @@ export function IncidentAttachments({ attachments, ...props }: IncidentAttachmen
         {attachments.length === 0 ? (
           <Empty className="border">
             <EmptyHeader>
-              <EmptyMedia variant="icon">
+              <IconStack>
                 <IconFile />
-              </EmptyMedia>
+              </IconStack>
               <EmptyTitle>Sin archivos adjuntos</EmptyTitle>
               <EmptyDescription>
                 Este incidente no tiene archivos adjuntos registrados.

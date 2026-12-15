@@ -1,18 +1,13 @@
 "use client";
 
-import { IconInboxOff, IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
+import { IconChecklist, IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { ActionCard } from "@/components/action/action-card";
+import { IconStack } from "@/components/reui/icon-stack";
 import { Button } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -146,9 +141,9 @@ export function ActionList({ actions, canCreate, currentUserId }: ActionListProp
       {filteredActions.length === 0 ? (
         <Empty className="border">
           <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <IconInboxOff />
-            </EmptyMedia>
+            <IconStack>
+              <IconChecklist />
+            </IconStack>
             <EmptyTitle>
               {hasActiveFilters ? "No se encontraron acciones" : "No hay acciones registradas"}
             </EmptyTitle>

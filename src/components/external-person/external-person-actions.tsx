@@ -14,6 +14,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { ExternalPersonDrawer } from "@/components/external-person/external-person-drawer";
+import { IconStack } from "@/components/reui/icon-stack";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,7 +23,6 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
@@ -177,9 +177,9 @@ export function ExternalPersonActions({
           />
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogMedia variant="default">
+              <IconStack variant="warning">
                 <IconX />
-              </AlertDialogMedia>
+              </IconStack>
               <AlertDialogTitle>
                 ¿Está seguro de que desea desactivar esta persona externa?
               </AlertDialogTitle>
@@ -226,9 +226,9 @@ export function ExternalPersonActions({
           />
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogMedia variant="success">
+              <IconStack variant="success">
                 <IconRestore />
-              </AlertDialogMedia>
+              </IconStack>
               <AlertDialogTitle>
                 ¿Está seguro de que desea reactivar esta persona externa?
               </AlertDialogTitle>
@@ -275,9 +275,9 @@ export function ExternalPersonActions({
           />
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogMedia variant="destructive">
+              <IconStack variant="destructive">
                 <IconAlertTriangle />
-              </AlertDialogMedia>
+              </IconStack>
               <AlertDialogTitle>
                 ¿Está seguro de que desea eliminar esta persona externa?
               </AlertDialogTitle>

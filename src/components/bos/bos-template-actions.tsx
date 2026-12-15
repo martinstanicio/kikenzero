@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { IconStack } from "@/components/reui/icon-stack";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,7 +22,6 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
@@ -150,9 +150,9 @@ export function BosTemplateActions({
           />
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogMedia variant="default">
+              <IconStack variant="warning">
                 <IconX />
-              </AlertDialogMedia>
+              </IconStack>
               <AlertDialogTitle>
                 ¿Está seguro de que desea desactivar esta plantilla BOS?
               </AlertDialogTitle>
@@ -199,9 +199,9 @@ export function BosTemplateActions({
           />
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogMedia variant="success">
+              <IconStack variant="success">
                 <IconRestore />
-              </AlertDialogMedia>
+              </IconStack>
               <AlertDialogTitle>
                 ¿Está seguro de que desea reactivar esta plantilla BOS?
               </AlertDialogTitle>

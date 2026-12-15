@@ -23,6 +23,7 @@ import {
   dataGridFeatures,
 } from "@/components/reui/data-grid/data-grid";
 import { DataGridTable } from "@/components/reui/data-grid/data-grid-table";
+import { IconStack } from "@/components/reui/icon-stack";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -31,7 +32,6 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogMedia,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -658,9 +658,9 @@ export function CatalogDataGrid<TForm extends Record<string, CatalogValue>>({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogMedia variant="destructive">
+            <IconStack variant="destructive">
               <IconAlertTriangle />
-            </AlertDialogMedia>
+            </IconStack>
             <AlertDialogTitle>
               ¿Está seguro de eliminar {demonstrative} {entityLabel.singular}?
             </AlertDialogTitle>
@@ -701,9 +701,9 @@ export function CatalogDataGrid<TForm extends Record<string, CatalogValue>>({
           >
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogMedia variant="default">
+                <IconStack variant="warning">
                   <IconX />
-                </AlertDialogMedia>
+                </IconStack>
                 <AlertDialogTitle>
                   ¿Está seguro de desactivar {demonstrative} {entityLabel.singular}?
                 </AlertDialogTitle>
@@ -742,9 +742,9 @@ export function CatalogDataGrid<TForm extends Record<string, CatalogValue>>({
           >
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogMedia variant="success">
+                <IconStack variant="success">
                   <IconRestore />
-                </AlertDialogMedia>
+                </IconStack>
                 <AlertDialogTitle>
                   ¿Está seguro de reactivar {demonstrative} {entityLabel.singular}?
                 </AlertDialogTitle>

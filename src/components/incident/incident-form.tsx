@@ -12,6 +12,7 @@ import { ExternalPersonItem } from "@/components/external-person/external-person
 import { IncidentFileUpload } from "@/components/incident/incident-file-upload";
 import { MultiCombobox } from "@/components/multi-combobox";
 import { Badge } from "@/components/reui/badge";
+import { IconStack } from "@/components/reui/icon-stack";
 import { SingleCombobox } from "@/components/single-combobox";
 import {
   AlertDialog,
@@ -21,7 +22,6 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogMedia,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -936,9 +936,9 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
         >
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogMedia variant="default">
+              <IconStack variant="default">
                 <IconPencil />
-              </AlertDialogMedia>
+              </IconStack>
               <AlertDialogTitle>
                 ¿Está seguro de que desea modificar este incidente?
               </AlertDialogTitle>

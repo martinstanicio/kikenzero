@@ -2,7 +2,7 @@
 
 import {
   IconCheck,
-  IconInboxOff,
+  IconEyeSearch,
   IconLoader,
   IconPlus,
   IconSearch,
@@ -15,14 +15,9 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 import { QuickObservationCard } from "@/components/quick-observation/quick-observation-card";
+import { IconStack } from "@/components/reui/icon-stack";
 import { Button } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import {
   Pagination,
@@ -266,9 +261,9 @@ export function QuickObservationList({
       {filteredQuickObservations.length === 0 ? (
         <Empty className="border">
           <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <IconInboxOff />
-            </EmptyMedia>
+            <IconStack>
+              <IconEyeSearch />
+            </IconStack>
             <EmptyTitle>
               {hasActiveFilters
                 ? "No se encontraron observaciones"

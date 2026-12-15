@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { IconStack } from "@/components/reui/icon-stack";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,7 +15,6 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
@@ -78,9 +78,9 @@ export function BosEvaluationActions({
         />
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogMedia variant="destructive">
+            <IconStack variant="destructive">
               <IconAlertTriangle />
-            </AlertDialogMedia>
+            </IconStack>
             <AlertDialogTitle>
               ¿Está seguro de que desea eliminar esta evaluación BOS?
             </AlertDialogTitle>
