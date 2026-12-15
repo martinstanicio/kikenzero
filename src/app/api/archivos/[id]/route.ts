@@ -113,7 +113,14 @@ export async function DELETE(_request: Request, context: RouteContext) {
   const allowed = await hasAnyPermission(
     session.user.id,
     session.user.role as UserRole | null | undefined,
-    [{ incident: ["create"] }, { incident: ["update"] }],
+    [
+      { incident: ["create"] },
+      { incident: ["update"] },
+      { action: ["create"] },
+      { action: ["update"] },
+      { action: ["submit"] },
+      { action: ["review"] },
+    ],
   );
   if (!allowed) {
     return NextResponse.json({ success: false, error: "No autorizado." }, { status: 403 });

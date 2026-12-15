@@ -4,13 +4,13 @@ import { IconAlertCircle, IconUpload } from "@tabler/icons-react";
 import { cn } from "cn";
 import { useEffect, useState } from "react";
 
-import { IncidentAttachmentsTable } from "@/components/incident/incident-attachments-table";
+import { AttachmentsTable } from "@/components/attachments-table";
 import { Alert, AlertDescription, AlertTitle } from "@/components/reui/alert";
 import { formatBytes, useFileUpload } from "@/hooks/use-file-upload";
 import { MAX_FILE_SIZE_BYTES } from "@/modules/file/constants";
 import type { File as FileRecord } from "@/modules/file/types";
 
-export type IncidentFileUploadProps = {
+export type FileUploadProps = {
   existingFiles: FileRecord[];
   pendingFiles: globalThis.File[];
   onAddFiles: (files: globalThis.File[]) => void;
@@ -20,17 +20,17 @@ export type IncidentFileUploadProps = {
 };
 
 /**
- * Drag-and-drop and file-picker attachment manager for incidents.
+ * Drag-and-drop and file-picker attachment manager.
  * Queues new files in parent state for deferred upload on form submission.
  */
-export function IncidentFileUpload({
+export function FileUpload({
   existingFiles,
   pendingFiles,
   onAddFiles,
   onRemoveExistingFile,
   onRemovePendingFile,
   disabled = false,
-}: IncidentFileUploadProps) {
+}: FileUploadProps) {
   const [emptyFileErrors, setEmptyFileErrors] = useState<string[]>([]);
 
   const [
@@ -137,7 +137,7 @@ export function IncidentFileUpload({
       )}
 
       {totalCount > 0 && (
-        <IncidentAttachmentsTable
+        <AttachmentsTable
           disabled={disabled}
           existingFiles={existingFiles}
           onRemoveExistingFile={onRemoveExistingFile}

@@ -3,7 +3,6 @@
 import {
   IconAlertTriangle,
   IconCheck,
-  IconFile,
   IconLoader,
   IconPencil,
   IconSend,
@@ -16,7 +15,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { MultiCombobox } from "@/components/multi-combobox";
+import { FileUpload } from "@/components/file-upload";
 import { IconStack } from "@/components/reui/icon-stack";
 import {
   AlertDialog,
@@ -29,13 +28,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import {
-  Attachment,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
-  AttachmentTitle,
-} from "@/components/ui/attachment";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -51,7 +43,11 @@ import { deleteAction } from "@/modules/action/actions/delete";
 import { reviewAction } from "@/modules/action/actions/review";
 import { submitAction } from "@/modules/action/actions/submit";
 import type { ActionStatus } from "@/modules/action/types";
-import type { File } from "@/modules/file/types";
+import {
+  appendUniquePendingFiles,
+  cleanupUploadedFiles,
+  uploadPendingFiles,
+} from "@/modules/file/client";
 
 type ActionReviewDecision = "aprobada" | "rechazada";
 
@@ -61,7 +57,6 @@ export type ActionActionsProps = React.ComponentProps<"div"> & {
   canEdit: boolean;
   canReview: boolean;
   canSubmit: boolean;
-  files: File[];
   status: ActionStatus;
 };
 
@@ -71,7 +66,6 @@ export function ActionActions({
   canEdit,
   canReview,
   canSubmit,
-  files,
   status,
   className,
   ...props
@@ -79,13 +73,13 @@ export function ActionActions({
   const router = useRouter();
   const [submitDialogOpen, setSubmitDialogOpen] = useState(false);
   const [submitNotes, setSubmitNotes] = useState("");
-  const [submitAttachmentIds, setSubmitAttachmentIds] = useState<number[]>([]);
+  const [submitPendingFiles, setSubmitPendingFiles] = useState<globalThis.File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [reviewDialogOpen, setReviewDialogOpen] = useState(false);
   const [reviewDecision, setReviewDecision] = useState<ActionReviewDecision>("aprobada");
   const [reviewNotes, setReviewNotes] = useState("");
-  const [reviewAttachmentIds, setReviewAttachmentIds] = useState<number[]>([]);
+  const [reviewPendingFiles, setReviewPendingFiles] = useState<globalThis.File[]>([]);
   const [isReviewing, setIsReviewing] = useState(false);
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -99,14 +93,14 @@ export function ActionActions({
 
   const openSubmitDialog = () => {
     setSubmitNotes("");
-    setSubmitAttachmentIds([]);
+    setSubmitPendingFiles([]);
     setSubmitDialogOpen(true);
   };
 
   const openReviewDialog = (decision: ActionReviewDecision) => {
     setReviewDecision(decision);
     setReviewNotes("");
-    setReviewAttachmentIds([]);
+    setReviewPendingFiles([]);
     setReviewDialogOpen(true);
   };
 
@@ -123,13 +117,18 @@ export function ActionActions({
 
     setIsSubmitting(true);
 
+    let uploadedIds: number[] = [];
+
     try {
+      uploadedIds = await uploadPendingFiles(submitPendingFiles);
+
       const response = await submitAction(actionId, {
         notes: trimmedNotes || null,
-        attachmentIds: submitAttachmentIds,
+        attachmentIds: uploadedIds,
       });
 
       if (!response.success) {
+        await cleanupUploadedFiles(uploadedIds);
         toast.error(response.data.message || "Error al enviar la acción a revisión.");
 
         return;
@@ -138,8 +137,11 @@ export function ActionActions({
       toast.success("Acción enviada a revisión exitosamente.");
       setSubmitDialogOpen(false);
       router.refresh();
-    } catch {
-      toast.error("Error inesperado al enviar la acción a revisión.");
+    } catch (error) {
+      await cleanupUploadedFiles(uploadedIds);
+      toast.error(
+        error instanceof Error ? error.message : "Error inesperado al enviar la acción a revisión.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -158,14 +160,19 @@ export function ActionActions({
 
     setIsReviewing(true);
 
+    let uploadedIds: number[] = [];
+
     try {
+      uploadedIds = await uploadPendingFiles(reviewPendingFiles);
+
       const response = await reviewAction(actionId, {
         state: reviewDecision,
         notes: trimmedNotes || null,
-        attachmentIds: reviewAttachmentIds,
+        attachmentIds: uploadedIds,
       });
 
       if (!response.success) {
+        await cleanupUploadedFiles(uploadedIds);
         toast.error(
           response.data.message ||
             (reviewDecision === "aprobada"
@@ -183,11 +190,14 @@ export function ActionActions({
       );
       setReviewDialogOpen(false);
       router.refresh();
-    } catch {
+    } catch (error) {
+      await cleanupUploadedFiles(uploadedIds);
       toast.error(
-        reviewDecision === "aprobada"
-          ? "Error inesperado al aprobar la acción."
-          : "Error inesperado al rechazar la acción.",
+        error instanceof Error
+          ? error.message
+          : reviewDecision === "aprobada"
+            ? "Error inesperado al aprobar la acción."
+            : "Error inesperado al rechazar la acción.",
       );
     } finally {
       setIsReviewing(false);
@@ -216,18 +226,6 @@ export function ActionActions({
       setIsDeleting(false);
     }
   };
-
-  const renderFileOption = (file: File) => (
-    <Attachment className="w-full">
-      <AttachmentMedia variant="icon">
-        <IconFile />
-      </AttachmentMedia>
-      <AttachmentContent>
-        <AttachmentTitle>{file.name}</AttachmentTitle>
-        {file.mimeType && <AttachmentDescription>{file.mimeType}</AttachmentDescription>}
-      </AttachmentContent>
-    </Attachment>
-  );
 
   return (
     <div className={cn("flex flex-wrap items-center gap-2", className)} {...props}>
@@ -291,14 +289,17 @@ export function ActionActions({
 
                   <Field>
                     <FieldLabel htmlFor="submit-action-attachments">Archivos adjuntos</FieldLabel>
-                    <MultiCombobox
+                    <FileUpload
                       disabled={isSubmitting}
-                      getLabel={(file) => file.name}
-                      items={files}
-                      onChange={setSubmitAttachmentIds}
-                      placeholder="Seleccionar archivos adjuntos..."
-                      renderOption={renderFileOption}
-                      values={submitAttachmentIds}
+                      existingFiles={[]}
+                      onAddFiles={(incoming) =>
+                        setSubmitPendingFiles((prev) => appendUniquePendingFiles(prev, incoming))
+                      }
+                      onRemoveExistingFile={() => {}}
+                      onRemovePendingFile={(index) =>
+                        setSubmitPendingFiles((prev) => prev.filter((_, i) => i !== index))
+                      }
+                      pendingFiles={submitPendingFiles}
                     />
                   </Field>
                 </FieldGroup>
@@ -385,14 +386,17 @@ export function ActionActions({
 
                   <Field>
                     <FieldLabel htmlFor="review-action-attachments">Archivos adjuntos</FieldLabel>
-                    <MultiCombobox
+                    <FileUpload
                       disabled={isReviewing}
-                      getLabel={(file) => file.name}
-                      items={files}
-                      onChange={setReviewAttachmentIds}
-                      placeholder="Seleccionar archivos adjuntos..."
-                      renderOption={renderFileOption}
-                      values={reviewAttachmentIds}
+                      existingFiles={[]}
+                      onAddFiles={(incoming) =>
+                        setReviewPendingFiles((prev) => appendUniquePendingFiles(prev, incoming))
+                      }
+                      onRemoveExistingFile={() => {}}
+                      onRemovePendingFile={(index) =>
+                        setReviewPendingFiles((prev) => prev.filter((_, i) => i !== index))
+                      }
+                      pendingFiles={reviewPendingFiles}
                     />
                   </Field>
                 </FieldGroup>

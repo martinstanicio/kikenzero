@@ -25,7 +25,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { File as FileRecord } from "@/modules/file/types";
 
-export type IncidentAttachmentsTableProps = {
+export type AttachmentsTableProps = {
   existingFiles: FileRecord[];
   pendingFiles?: globalThis.File[];
   onRemoveExistingFile?: (fileId: number) => void;
@@ -74,13 +74,13 @@ function downloadPendingFile(file: globalThis.File) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function IncidentAttachmentsTable({
+export function AttachmentsTable({
   existingFiles,
   pendingFiles = [],
   onRemoveExistingFile,
   onRemovePendingFile,
   disabled = false,
-}: IncidentAttachmentsTableProps) {
+}: AttachmentsTableProps) {
   return (
     <div className="rounded-lg border">
       <Table>

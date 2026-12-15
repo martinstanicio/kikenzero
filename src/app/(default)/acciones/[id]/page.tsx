@@ -5,6 +5,7 @@ import { forbidden, notFound } from "next/navigation";
 
 import { getCurrentUser } from "@/auth";
 import { ActionActions } from "@/components/action/action-actions";
+import { ActionAttachments } from "@/components/action/action-attachments";
 import { ActionHistory } from "@/components/action/action-history";
 import { ActionIntroduction } from "@/components/action/action-introduction";
 import { ActionOrigins } from "@/components/action/action-origins";
@@ -20,8 +21,6 @@ import {
 import { getAction } from "@/modules/action/actions/read";
 import { formatActionCode, isActionStatus } from "@/modules/action/presentation";
 import { isInActionResponsibleHierarchy } from "@/modules/action/util";
-import { getFiles } from "@/modules/file/actions/read";
-import type { File } from "@/modules/file/types";
 
 export async function generateMetadata({ params }: PageProps<"/acciones/[id]">): Promise<Metadata> {
   if (!(await hasPermissions({ action: ["read"] }))) forbidden();
@@ -103,16 +102,6 @@ export default async function ActionPage({ params }: PageProps<"/acciones/[id]">
     throw new Error(modificationHistoryResponse.data.message);
   }
 
-  let files: File[] = [];
-
-  if (canSubmitAction || canReviewAction) {
-    const fileResponse = await getFiles();
-
-    if (!fileResponse.success) throw new Error(fileResponse.data.message);
-
-    files = fileResponse.data;
-  }
-
   return (
     <>
       <BreadcrumbTitle title={formatActionCode(action.id)} />
@@ -134,7 +123,6 @@ export default async function ActionPage({ params }: PageProps<"/acciones/[id]">
           canEdit={canEdit}
           canReview={canReviewAction}
           canSubmit={canSubmitAction}
-          files={files}
           status={action.state}
         />
       </div>
@@ -151,6 +139,7 @@ export default async function ActionPage({ params }: PageProps<"/acciones/[id]">
             <ActionHistory versions={modificationHistoryResponse.data} />
           )}
         </div>
+        <ActionAttachments className="lg:col-span-2" attachments={action.attachments} />
       </div>
     </>
   );

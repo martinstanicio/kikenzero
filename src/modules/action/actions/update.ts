@@ -23,6 +23,7 @@ import {
   validateActionQuickObservations,
   validateActionRelations,
 } from "@/modules/action/util";
+import { deleteFileIfUnreferenced } from "@/modules/file/storage";
 
 export const updateAction = async (
   id: number,
@@ -47,6 +48,8 @@ export const updateAction = async (
     ].some((key) => key in validated);
 
     if (!canEditAllFields && hasScopeChanges) throw new ActionAuthorizationError();
+
+    let removedAttachmentIds: number[] = [];
 
     const action = await prisma.$transaction(
       async (tx) => {
@@ -145,6 +148,10 @@ export const updateAction = async (
           },
         });
 
+        removedAttachmentIds = latestVersion.attachments
+          .map((attachment) => attachment.id)
+          .filter((fileId) => !attachmentIds.includes(fileId));
+
         return tx.action.findUniqueOrThrow({
           where: { id },
           include: actionDetailInclude,
@@ -160,6 +167,12 @@ export const updateAction = async (
     revalidatePath("/acciones");
     revalidatePath(`/acciones/${id}`);
     revalidatePath("/");
+
+    if (removedAttachmentIds.length > 0) {
+      await Promise.allSettled(
+        removedAttachmentIds.map((fileId) => deleteFileIfUnreferenced(fileId)),
+      );
+    }
 
     return { success: true, data: mappedAction };
   } catch (error) {

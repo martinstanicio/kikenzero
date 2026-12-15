@@ -1,6 +1,6 @@
 import { IconFile } from "@tabler/icons-react";
 
-import { IncidentAttachmentsTable } from "@/components/incident/incident-attachments-table";
+import { AttachmentsTable } from "@/components/attachments-table";
 import { IconStack } from "@/components/reui/icon-stack";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -31,7 +31,7 @@ export function IncidentAttachments({ attachments, ...props }: IncidentAttachmen
             </EmptyHeader>
           </Empty>
         ) : (
-          <IncidentAttachmentsTable existingFiles={attachments} />
+          <AttachmentsTable existingFiles={attachments} />
         )}
       </CardContent>
     </Card>

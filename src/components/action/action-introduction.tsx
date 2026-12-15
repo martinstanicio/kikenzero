@@ -1,15 +1,8 @@
-import { IconCalendar, IconClock, IconFile, IconNotes, IconPencil } from "@tabler/icons-react";
+import { IconCalendar, IconClock, IconNotes, IconPencil } from "@tabler/icons-react";
 import Link from "next/link";
 
 import { EmployeeItem } from "@/components/employee/employee-item";
 import { Badge } from "@/components/reui/badge";
-import {
-  Attachment,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
-  AttachmentTitle,
-} from "@/components/ui/attachment";
 import {
   Card,
   CardAction,
@@ -101,28 +94,6 @@ export function ActionIntroduction({ action, ...props }: ActionIntroductionProps
             </Item>
           )}
         </ItemGroup>
-
-        {action.attachments.length > 0 && (
-          <div className="flex flex-col gap-3">
-            <span className="text-xs font-medium text-muted-foreground">Archivos adjuntos</span>
-
-            <div className="flex flex-wrap gap-2">
-              {action.attachments.map((file) => (
-                <Attachment key={file.id}>
-                  <AttachmentMedia variant="icon">
-                    <IconFile />
-                  </AttachmentMedia>
-                  <AttachmentContent>
-                    <AttachmentTitle>{file.name}</AttachmentTitle>
-                    {file.mimeType && (
-                      <AttachmentDescription>{file.mimeType}</AttachmentDescription>
-                    )}
-                  </AttachmentContent>
-                </Attachment>
-              ))}
-            </div>
-          </div>
-        )}
       </CardContent>
 
       <CardFooter className="flex-col items-stretch gap-4 border-t">

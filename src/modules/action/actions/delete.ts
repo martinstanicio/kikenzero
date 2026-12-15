@@ -8,20 +8,30 @@ import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import { ActionRuleError } from "@/modules/action/util";
+import { deleteFileIfUnreferenced } from "@/modules/file/storage";
 
 export const deleteAction = async (id: number): Promise<ActionResponse<{ id: number }>> => {
   if (!(await hasPermissions({ action: ["delete"] }))) forbidden();
 
   try {
+    let attachedFileIds: number[] = [];
+
     const deletedAction = await prisma.$transaction(
       async (tx) => {
         const action = await tx.action.findUnique({
           where: { id },
           include: {
+            versions: {
+              select: {
+                attachments: { select: { id: true } },
+              },
+            },
             states: {
               orderBy: LATEST_VERSION_ORDER_BY,
-              take: 1,
-              select: { state: true },
+              select: {
+                state: true,
+                attachments: { select: { id: true } },
+              },
             },
           },
         });
@@ -31,6 +41,13 @@ export const deleteAction = async (id: number): Promise<ActionResponse<{ id: num
         if (currentState !== "abierta") {
           throw new ActionRuleError("Solo se pueden eliminar acciones que estén abiertas");
         }
+
+        attachedFileIds = Array.from(
+          new Set([
+            ...action.versions.flatMap((version) => version.attachments.map((file) => file.id)),
+            ...action.states.flatMap((state) => state.attachments.map((file) => file.id)),
+          ]),
+        );
 
         await tx.actionState.deleteMany({ where: { actionId: id } });
         await tx.actionVersion.deleteMany({ where: { actionId: id } });
@@ -43,6 +60,10 @@ export const deleteAction = async (id: number): Promise<ActionResponse<{ id: num
 
     revalidatePath("/acciones");
     revalidatePath("/");
+
+    if (attachedFileIds.length > 0) {
+      await Promise.allSettled(attachedFileIds.map((fileId) => deleteFileIfUnreferenced(fileId)));
+    }
 
     return { success: true, data: deletedAction };
   } catch (error) {

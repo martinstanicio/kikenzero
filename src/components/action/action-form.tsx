@@ -1,9 +1,9 @@
 "use client";
 
-import { IconCalendar, IconFile } from "@tabler/icons-react";
+import { IconCalendar } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -11,16 +11,10 @@ import {
   type BosEvaluationItemData,
 } from "@/components/bos/bos-evaluation-item";
 import { EmployeeItem } from "@/components/employee/employee-item";
+import { FileUpload } from "@/components/file-upload";
 import { IncidentItem, type IncidentItemData } from "@/components/incident/incident-item";
 import { MultiCombobox } from "@/components/multi-combobox";
 import { QuickObservationItem } from "@/components/quick-observation/quick-observation-item";
-import {
-  Attachment,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
-  AttachmentTitle,
-} from "@/components/ui/attachment";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Calendar } from "@/components/ui/calendar";
@@ -45,6 +39,11 @@ import {
   updateActionSchema,
 } from "@/modules/action/types";
 import type { EmployeeWithDetails } from "@/modules/employee/types";
+import {
+  appendUniquePendingFiles,
+  cleanupUploadedFiles,
+  uploadPendingFiles,
+} from "@/modules/file/client";
 import type { File } from "@/modules/file/types";
 import type { QuickObservationWithDetails } from "@/modules/quick-observation/types";
 import { formatQuickObservationCode } from "@/modules/quick-observation/util";
@@ -113,8 +112,16 @@ export function ActionForm({
     attachmentIds: action?.attachments.map((file) => file.id) ?? [],
   }));
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [pendingFiles, setPendingFiles] = useState<globalThis.File[]>([]);
 
-  const availableFiles = uniqueById(files, action?.attachments ?? []);
+  const availableFiles = useMemo(
+    () => uniqueById(files, action?.attachments ?? []),
+    [files, action?.attachments],
+  );
+  const existingFiles = useMemo(
+    () => availableFiles.filter((file) => draft.attachmentIds.includes(file.id)),
+    [availableFiles, draft.attachmentIds],
+  );
   const availableIncidents = incidents;
   const availableQuickObservations = quickObservations.filter(
     (observation) => observation.status === "aprobado",
@@ -122,6 +129,21 @@ export function ActionForm({
 
   const setField = <K extends keyof ActionDraft>(key: K, value: ActionDraft[K]) => {
     setDraft((current) => ({ ...current, [key]: value }));
+  };
+
+  const handleAddFiles = (incomingFiles: globalThis.File[]) => {
+    setPendingFiles((prev) => appendUniquePendingFiles(prev, incomingFiles));
+  };
+
+  const handleRemoveExistingFile = (fileId: number) => {
+    setField(
+      "attachmentIds",
+      draft.attachmentIds.filter((id) => id !== fileId),
+    );
+  };
+
+  const handleRemovePendingFile = (index: number) => {
+    setPendingFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -140,12 +162,23 @@ export function ActionForm({
 
     setIsSubmitting(true);
 
+    let uploadedIds: number[] = [];
+
     try {
+      uploadedIds = await uploadPendingFiles(pendingFiles);
+
+      const mergedAttachmentIds = [...draft.attachmentIds, ...uploadedIds];
+      const submitPayload = {
+        ...validated.data,
+        attachmentIds: mergedAttachmentIds,
+      };
+
       const response = action
-        ? await updateAction(action.id, validated.data)
-        : await createAction(validated.data);
+        ? await updateAction(action.id, submitPayload)
+        : await createAction(submitPayload);
 
       if (!response.success) {
+        await cleanupUploadedFiles(uploadedIds);
         toast.error(response.data.message || "No se pudo guardar la acción.");
 
         return;
@@ -154,8 +187,13 @@ export function ActionForm({
       toast.success(action ? "Acción actualizada." : "Acción creada.");
       router.push(action ? `/acciones/${action.id}` : `/acciones/${response.data.id}`);
       router.refresh();
-    } catch {
-      toast.error("Ocurrió un error inesperado al guardar la acción.");
+    } catch (error) {
+      await cleanupUploadedFiles(uploadedIds);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Ocurrió un error inesperado al guardar la acción.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -385,36 +423,18 @@ export function ActionForm({
         <CardHeader>
           <CardTitle>Archivos adjuntos</CardTitle>
           <CardDescription>
-            Adjuntá documentación de respaldo disponible en el sistema.
+            Subí documentación de respaldo para asociar a la acción.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="action-attachments">Archivos adjuntos</FieldLabel>
-              <MultiCombobox
-                disabled={isSubmitting}
-                getLabel={(file) => file.name}
-                items={availableFiles}
-                onChange={(values) => setField("attachmentIds", values)}
-                placeholder="Seleccionar archivos adjuntos..."
-                renderOption={(file) => (
-                  <Attachment className="w-full">
-                    <AttachmentMedia variant="icon">
-                      <IconFile />
-                    </AttachmentMedia>
-                    <AttachmentContent>
-                      <AttachmentTitle>{file.name}</AttachmentTitle>
-                      {file.mimeType && (
-                        <AttachmentDescription>{file.mimeType}</AttachmentDescription>
-                      )}
-                    </AttachmentContent>
-                  </Attachment>
-                )}
-                values={draft.attachmentIds}
-              />
-            </Field>
-          </FieldGroup>
+          <FileUpload
+            disabled={isSubmitting}
+            existingFiles={existingFiles}
+            onAddFiles={handleAddFiles}
+            onRemoveExistingFile={handleRemoveExistingFile}
+            onRemovePendingFile={handleRemovePendingFile}
+            pendingFiles={pendingFiles}
+          />
         </CardContent>
       </Card>
 

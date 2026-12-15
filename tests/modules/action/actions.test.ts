@@ -2,23 +2,54 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NEXT_FORBIDDEN_ERROR, NEXT_NOT_FOUND_ERROR, createMockUser } from "../../helpers/fixtures";
 
-const { prismaMock, txMock, getCurrentUserMock, hasPermissionsMock, revalidatePathMock } =
-  vi.hoisted(() => {
-    const tx = {
+const {
+  prismaMock,
+  txMock,
+  getCurrentUserMock,
+  hasPermissionsMock,
+  revalidatePathMock,
+  deleteFileIfUnreferencedMock,
+} = vi.hoisted(() => {
+  const tx = {
+    action: {
+      create: vi.fn(),
+      findFirst: vi.fn(),
+      findUnique: vi.fn(),
+      findUniqueOrThrow: vi.fn(),
+      delete: vi.fn(),
+    },
+    actionVersion: {
+      create: vi.fn(),
+      deleteMany: vi.fn(),
+    },
+    actionState: {
+      create: vi.fn(),
+      deleteMany: vi.fn(),
+    },
+    employee: {
+      findMany: vi.fn(),
+    },
+    incident: {
+      findMany: vi.fn(),
+    },
+    quickObservation: {
+      count: vi.fn(),
+    },
+    bosEvaluation: {
+      findMany: vi.fn(),
+    },
+    file: {
+      count: vi.fn(),
+    },
+  };
+
+  return {
+    txMock: tx,
+    prismaMock: {
+      $transaction: vi.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx)),
       action: {
-        create: vi.fn(),
-        findFirst: vi.fn(),
+        findMany: vi.fn(),
         findUnique: vi.fn(),
-        findUniqueOrThrow: vi.fn(),
-        delete: vi.fn(),
-      },
-      actionVersion: {
-        create: vi.fn(),
-        deleteMany: vi.fn(),
-      },
-      actionState: {
-        create: vi.fn(),
-        deleteMany: vi.fn(),
       },
       employee: {
         findMany: vi.fn(),
@@ -27,45 +58,21 @@ const { prismaMock, txMock, getCurrentUserMock, hasPermissionsMock, revalidatePa
         findMany: vi.fn(),
       },
       quickObservation: {
-        count: vi.fn(),
+        findMany: vi.fn(),
       },
       bosEvaluation: {
         findMany: vi.fn(),
       },
       file: {
-        count: vi.fn(),
+        findMany: vi.fn(),
       },
-    };
-
-    return {
-      txMock: tx,
-      prismaMock: {
-        $transaction: vi.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx)),
-        action: {
-          findMany: vi.fn(),
-          findUnique: vi.fn(),
-        },
-        employee: {
-          findMany: vi.fn(),
-        },
-        incident: {
-          findMany: vi.fn(),
-        },
-        quickObservation: {
-          findMany: vi.fn(),
-        },
-        bosEvaluation: {
-          findMany: vi.fn(),
-        },
-        file: {
-          findMany: vi.fn(),
-        },
-      },
-      getCurrentUserMock: vi.fn(),
-      hasPermissionsMock: vi.fn(),
-      revalidatePathMock: vi.fn(),
-    };
-  });
+    },
+    getCurrentUserMock: vi.fn(),
+    hasPermissionsMock: vi.fn(),
+    revalidatePathMock: vi.fn(),
+    deleteFileIfUnreferencedMock: vi.fn(),
+  };
+});
 
 vi.mock("@/lib/prisma", () => ({
   prisma: prismaMock,
@@ -97,6 +104,10 @@ vi.mock("next/cache", () => ({
 
 vi.mock("react", () => ({
   cache: <T extends (...args: unknown[]) => unknown>(fn: T) => fn,
+}));
+
+vi.mock("@/modules/file/storage", () => ({
+  deleteFileIfUnreferenced: deleteFileIfUnreferencedMock,
 }));
 
 import { createAction } from "@/modules/action/actions/create";
@@ -180,6 +191,8 @@ describe("action server actions", () => {
     txMock.quickObservation.count.mockResolvedValue(0);
     txMock.file.count.mockResolvedValue(0);
     txMock.action.findFirst.mockResolvedValue(null);
+    deleteFileIfUnreferencedMock.mockReset();
+    deleteFileIfUnreferencedMock.mockResolvedValue(false);
   });
 
   describe("createAction", () => {
@@ -465,6 +478,20 @@ describe("action server actions", () => {
         }),
       );
     });
+
+    it("ACT-UPD-06: cleans up unreferenced removed attachments after update", async () => {
+      const existing = makeActionRow();
+      existing.versions[0].attachments = [{ id: 101 }, { id: 102 }] as never;
+      txMock.action.findUnique.mockResolvedValueOnce(existing);
+      txMock.action.findUniqueOrThrow.mockResolvedValueOnce(makeActionRow());
+      prismaMock.file.findMany.mockResolvedValueOnce([{ id: 102 }]);
+
+      const result = await updateAction(1, { attachmentIds: [102] });
+
+      expect(result.success).toBe(true);
+      expect(deleteFileIfUnreferencedMock).toHaveBeenCalledTimes(1);
+      expect(deleteFileIfUnreferencedMock).toHaveBeenCalledWith(101);
+    });
   });
 
   describe("submitAction", () => {
@@ -619,6 +646,20 @@ describe("action server actions", () => {
       expect(txMock.action.delete).toHaveBeenCalledTimes(1);
       expect(revalidatePathMock).toHaveBeenCalledWith("/acciones");
       expect(revalidatePathMock).toHaveBeenCalledWith("/");
+    });
+
+    it("ACT-DEL-04: cleans up unreferenced attachments from deleted action versions and states", async () => {
+      const existing = makeActionRow();
+      existing.versions[0].attachments = [{ id: 201 }] as never;
+      existing.states[0].attachments = [{ id: 202 }] as never;
+      txMock.action.findUnique.mockResolvedValueOnce(existing);
+
+      const result = await deleteAction(1);
+
+      expect(result.success).toBe(true);
+      expect(deleteFileIfUnreferencedMock).toHaveBeenCalledTimes(2);
+      expect(deleteFileIfUnreferencedMock).toHaveBeenCalledWith(201);
+      expect(deleteFileIfUnreferencedMock).toHaveBeenCalledWith(202);
     });
   });
 

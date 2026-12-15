@@ -6,8 +6,15 @@ import { prisma } from "@/lib/prisma";
 import { MAX_FILE_SIZE_BYTES } from "@/modules/file/constants";
 import { deleteStoredFile, saveUploadedFile } from "@/modules/file/storage";
 
-async function hasAnyIncidentWritePermission(userId: string, role?: UserRole | null) {
-  const checks: Permissions[] = [{ incident: ["create"] }, { incident: ["update"] }];
+async function hasAnyWritePermission(userId: string, role?: UserRole | null) {
+  const checks: Permissions[] = [
+    { incident: ["create"] },
+    { incident: ["update"] },
+    { action: ["create"] },
+    { action: ["update"] },
+    { action: ["submit"] },
+    { action: ["review"] },
+  ];
   const results = await Promise.all(
     checks.map((permissions) =>
       auth.api.userHasPermission({
@@ -29,7 +36,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: false, error: "No autenticado." }, { status: 401 });
   }
 
-  const allowed = await hasAnyIncidentWritePermission(
+  const allowed = await hasAnyWritePermission(
     session.user.id,
     session.user.role as UserRole | null | undefined,
   );

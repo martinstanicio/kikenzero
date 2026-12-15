@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { DateTimePicker } from "@/components/datetime-picker";
 import { EmployeeItem } from "@/components/employee/employee-item";
 import { ExternalPersonItem } from "@/components/external-person/external-person-item";
-import { IncidentFileUpload } from "@/components/incident/incident-file-upload";
+import { FileUpload } from "@/components/file-upload";
 import { MultiCombobox } from "@/components/multi-combobox";
 import { Badge } from "@/components/reui/badge";
 import { IconStack } from "@/components/reui/icon-stack";
@@ -47,6 +47,11 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import type { Classification } from "@/modules/classification/types";
 import type { Department } from "@/modules/department/types";
+import {
+  appendUniquePendingFiles,
+  cleanupUploadedFiles,
+  uploadPendingFiles,
+} from "@/modules/file/client";
 import { createIncident } from "@/modules/incident/actions/create";
 import { updateIncident } from "@/modules/incident/actions/update";
 import {
@@ -104,42 +109,6 @@ function mergeWithSelected<T extends { id: number }>(
   const extras = selected.filter((item): item is T => item != null && !existingIds.has(item.id));
 
   return extras.length > 0 ? [...items, ...extras] : items;
-}
-
-async function uploadPendingFiles(files: globalThis.File[]): Promise<number[]> {
-  if (files.length === 0) {
-    return [];
-  }
-
-  const formDataPayload = new FormData();
-  for (const file of files) {
-    formDataPayload.append("files", file);
-  }
-
-  const res = await fetch("/api/archivos", {
-    method: "POST",
-    body: formDataPayload,
-  });
-
-  const json = (await res.json().catch(() => null)) as {
-    success?: boolean;
-    error?: string;
-    data?: Array<{ id: number }>;
-  } | null;
-
-  if (!res.ok || !json?.success || !Array.isArray(json.data)) {
-    throw new Error(json?.error || "Error al subir los archivos adjuntos.");
-  }
-
-  return json.data.map((file) => file.id);
-}
-
-async function cleanupUploadedFiles(fileIds: number[]): Promise<void> {
-  if (fileIds.length === 0) {
-    return;
-  }
-
-  await Promise.allSettled(fileIds.map((id) => fetch(`/api/archivos/${id}`, { method: "DELETE" })));
 }
 
 export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
@@ -268,12 +237,7 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
   );
 
   const handleAddFiles = (files: globalThis.File[]) => {
-    setPendingFiles((prev) => {
-      const existingKeys = new Set(prev.map((file) => `${file.name}:${file.size}`));
-      const newFiles = files.filter((file) => !existingKeys.has(`${file.name}:${file.size}`));
-
-      return newFiles.length > 0 ? [...prev, ...newFiles] : prev;
-    });
+    setPendingFiles((prev) => appendUniquePendingFiles(prev, files));
   };
 
   const handleRemoveExistingFile = (fileId: number) => {
@@ -905,7 +869,7 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
         </CardHeader>
         <CardContent>
           <Field data-invalid={!!errors.attachmentsIds}>
-            <IncidentFileUpload
+            <FileUpload
               disabled={isSubmitting}
               existingFiles={existingFiles}
               onAddFiles={handleAddFiles}
