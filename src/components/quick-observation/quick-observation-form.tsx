@@ -3,7 +3,7 @@
 import { IconAlertCircle, IconLoader } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { MultiCombobox } from "@/components/multi-combobox";
@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import type { Department } from "@/modules/department/types";
 import { createQuickObservation } from "@/modules/quick-observation/actions/create";
 import {
   type QuickObservationFormData,
@@ -35,7 +36,14 @@ type FormState = {
 export function QuickObservationForm({ data }: QuickObservationFormProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [createdDepartments, setCreatedDepartments] = useState<Department[]>([]);
+  const nextTempIdRef = useRef(-1);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const departments = useMemo(
+    () => [...data.departments, ...createdDepartments],
+    [data.departments, createdDepartments],
+  );
 
   const [formData, setFormData] = useState<FormState>({
     departmentId: undefined,
@@ -56,10 +64,44 @@ export function QuickObservationForm({ data }: QuickObservationFormProps) {
     }
   };
 
+  const handleCreateDepartment = (query: string): Department | undefined => {
+    const trimmed = query.trim();
+
+    if (!trimmed) return undefined;
+
+    const existing = departments.find(
+      (item) => item.name.trim().toLocaleLowerCase() === trimmed.toLocaleLowerCase(),
+    );
+
+    if (existing) return existing;
+
+    const created: Department = {
+      id: nextTempIdRef.current--,
+      name: trimmed,
+    };
+
+    setCreatedDepartments((prev) => [...prev, created]);
+
+    return created;
+  };
+
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const result = quickObservationFormSchema.safeParse(formData);
+    const selectedDepartmentId = formData.departmentId;
+    const newDepartment =
+      selectedDepartmentId !== undefined && selectedDepartmentId < 0
+        ? createdDepartments.find((item) => item.id === selectedDepartmentId)?.name
+        : undefined;
+
+    const result = quickObservationFormSchema.safeParse({
+      ...formData,
+      departmentId:
+        selectedDepartmentId !== undefined && selectedDepartmentId > 0
+          ? selectedDepartmentId
+          : undefined,
+      newDepartment,
+    });
 
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
@@ -111,8 +153,9 @@ export function QuickObservationForm({ data }: QuickObservationFormProps) {
               <SingleCombobox
                 disabled={isSubmitting}
                 getLabel={(item) => item.name}
-                items={data.departments}
+                items={departments}
                 onChange={(val) => setFieldValue("departmentId", val)}
+                onCreate={data.canCreateDepartment ? handleCreateDepartment : undefined}
                 placeholder="Seleccionar departamento..."
                 value={formData.departmentId}
               />

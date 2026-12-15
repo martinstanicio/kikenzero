@@ -224,7 +224,6 @@ CREATE TABLE [dbo].[DEPARTAMENTO] (
 CREATE TABLE [dbo].[DEPARTAMENTO_VERSION] (
     [id] INT NOT NULL IDENTITY(1,1),
     [departamento_id] INT NOT NULL,
-    [codigo] VARCHAR(50) NOT NULL,
     [nombre] NVARCHAR(255) NOT NULL,
     [activo] BIT NOT NULL CONSTRAINT [DEPARTAMENTO_VERSION_activo_df] DEFAULT 1,
     [actualizado_en] DATETIME2 NOT NULL CONSTRAINT [DEPARTAMENTO_VERSION_actualizado_en_df] DEFAULT CURRENT_TIMESTAMP,
@@ -682,9 +681,6 @@ CREATE NONCLUSTERED INDEX [INCIDENTE_VERSION_actualizado_por_id_idx] ON [dbo].[I
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [DEPARTAMENTO_VERSION_departamento_id_actualizado_en_id_idx] ON [dbo].[DEPARTAMENTO_VERSION]([departamento_id], [actualizado_en], [id]);
-
--- CreateIndex
-CREATE NONCLUSTERED INDEX [DEPARTAMENTO_VERSION_codigo_idx] ON [dbo].[DEPARTAMENTO_VERSION]([codigo]);
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [DEPARTAMENTO_VERSION_actualizado_por_id_idx] ON [dbo].[DEPARTAMENTO_VERSION]([actualizado_por_id]);

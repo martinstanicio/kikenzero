@@ -178,7 +178,7 @@ export const getIncident = cache(
       attachments: latestVersion.attachments,
       department: latestDepartmentVersion
         ? toDepartment(latestVersion.department.id, latestDepartmentVersion)
-        : { id: latestVersion.department.id, code: "", name: "" },
+        : { id: latestVersion.department.id, name: "" },
       severity: latestVersion.severity?.versions[0]
         ? toSeverity(latestVersion.severity.id, latestVersion.severity.versions[0])
         : null,
@@ -243,9 +243,11 @@ export const getIncident = cache(
 );
 
 export const getIncidentFormData = cache(async (): Promise<ActionResponse<IncidentFormData>> => {
-  const [canCreate, canUpdate] = await Promise.all([
+  const [canCreate, canUpdate, canCreateClassification, canCreateDepartment] = await Promise.all([
     hasPermissions({ incident: ["create"] }),
     hasPermissions({ incident: ["update"] }),
+    hasPermissions({ classification: ["create"] }),
+    hasPermissions({ department: ["create"] }),
   ]);
 
   if (
@@ -320,6 +322,8 @@ export const getIncidentFormData = cache(async (): Promise<ActionResponse<Incide
   return {
     success: true,
     data: {
+      canCreateClassification,
+      canCreateDepartment,
       classifications: classificationsResponse.data,
       degreeOfInjuries: degreeOfInjuriesResponse.data,
       departments: departmentsResponse.data,

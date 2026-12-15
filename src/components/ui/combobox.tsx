@@ -1,7 +1,7 @@
 "use client";
 
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
-import { IconCheck, IconChevronDown, IconX } from "@tabler/icons-react";
+import { IconCheck, IconChevronDown, IconPlus, IconX } from "@tabler/icons-react";
 import { cn } from "cn";
 import * as React from "react";
 
@@ -182,6 +182,42 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
   );
 }
 
+function ComboboxCreate({
+  className,
+  query,
+  onCreate,
+  disabled = false,
+  children,
+  ...props
+}: Omit<React.ComponentProps<"button">, "onClick"> & {
+  onCreate: () => void;
+  query: string;
+}) {
+  return (
+    <div className="border-t border-border p-1" data-slot="combobox-create-wrapper">
+      <button
+        className={cn(
+          "relative flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm text-foreground outline-hidden select-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+          className,
+        )}
+        data-slot="combobox-create"
+        disabled={disabled}
+        onClick={onCreate}
+        onMouseDown={(e) => e.preventDefault()}
+        type="button"
+        {...props}
+      >
+        <IconPlus className="text-muted-foreground" />
+        {children ?? (
+          <span className="truncate">
+            Crear <span className="font-medium">&ldquo;{query}&rdquo;</span>
+          </span>
+        )}
+      </button>
+    </div>
+  );
+}
+
 function ComboboxSeparator({ className, ...props }: ComboboxPrimitive.Separator.Props) {
   return (
     <ComboboxPrimitive.Separator
@@ -262,6 +298,7 @@ export {
   ComboboxGroup,
   ComboboxLabel,
   ComboboxCollection,
+  ComboboxCreate,
   ComboboxEmpty,
   ComboboxSeparator,
   ComboboxChips,

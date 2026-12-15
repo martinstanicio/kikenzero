@@ -3,7 +3,7 @@
 import { IconAlertCircle, IconLoader, IconPencil } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { DateTimePicker } from "@/components/datetime-picker";
@@ -45,6 +45,8 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import type { Classification } from "@/modules/classification/types";
+import type { Department } from "@/modules/department/types";
 import { createIncident } from "@/modules/incident/actions/create";
 import { updateIncident } from "@/modules/incident/actions/update";
 import {
@@ -147,12 +149,17 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
   const [pendingData, setPendingData] = useState<IncidentFormType | null>(null);
   const [pendingFiles, setPendingFiles] = useState<globalThis.File[]>([]);
+  const [createdClassifications, setCreatedClassifications] = useState<Classification[]>([]);
+  const [createdDepartments, setCreatedDepartments] = useState<Department[]>([]);
+  const nextTempIdRef = useRef(-1);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const data = useMemo<IncidentFormData>(() => {
     if (!incident) return rawData;
 
     return {
+      canCreateClassification: rawData.canCreateClassification,
+      canCreateDepartment: rawData.canCreateDepartment,
       classifications: mergeWithSelected(rawData.classifications, incident.classifications),
       degreeOfInjuries: mergeWithSelected(rawData.degreeOfInjuries, [incident.degreeOfInjury]),
       departments: mergeWithSelected(rawData.departments, [incident.department]),
@@ -280,10 +287,74 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
     setPendingFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const classifications = useMemo(
+    () => [...data.classifications, ...createdClassifications],
+    [data.classifications, createdClassifications],
+  );
+  const departments = useMemo(
+    () => [...data.departments, ...createdDepartments],
+    [data.departments, createdDepartments],
+  );
+
+  const createTempNamedItem = <T extends { id: number; name: string }>(
+    query: string,
+    existingItems: T[],
+    setCreated: React.Dispatch<React.SetStateAction<T[]>>,
+  ): T | undefined => {
+    const trimmed = query.trim();
+
+    if (!trimmed) return undefined;
+
+    const existing = existingItems.find(
+      (item) => item.name.trim().toLocaleLowerCase() === trimmed.toLocaleLowerCase(),
+    );
+
+    if (existing) return existing;
+
+    const created = {
+      id: nextTempIdRef.current--,
+      name: trimmed,
+    } as T;
+
+    setCreated((prev) => [...prev, created]);
+
+    return created;
+  };
+
+  const handleCreateClassification = (query: string): Classification | undefined =>
+    createTempNamedItem(query, classifications, setCreatedClassifications);
+
+  const handleCreateDepartment = (query: string): Department | undefined =>
+    createTempNamedItem(query, departments, setCreatedDepartments);
+
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const result = incidentFormSchema.safeParse(formData);
+    const tempClassificationsById = new Map(
+      createdClassifications.map((item) => [item.id, item.name]),
+    );
+    const existingClassificationIds = formData.classificationsIds.filter((id) => id > 0);
+    const newClassifications = formData.classificationsIds
+      .filter((id) => id < 0)
+      .map((id) => tempClassificationsById.get(id))
+      .filter((name): name is string => Boolean(name));
+
+    const selectedDepartmentId = formData.departmentId;
+    const newDepartment =
+      selectedDepartmentId !== undefined && selectedDepartmentId < 0
+        ? createdDepartments.find((item) => item.id === selectedDepartmentId)?.name
+        : undefined;
+
+    const result = incidentFormSchema.safeParse({
+      ...formData,
+      departmentId:
+        selectedDepartmentId !== undefined && selectedDepartmentId > 0
+          ? selectedDepartmentId
+          : undefined,
+      newDepartment,
+      classificationsIds: existingClassificationIds,
+      newClassifications,
+    });
 
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
@@ -497,8 +568,9 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
               <SingleCombobox
                 disabled={isSubmitting}
                 getLabel={(item) => item.name}
-                items={data.departments}
+                items={departments}
                 onChange={(val) => setFieldValue("departmentId", val)}
+                onCreate={data.canCreateDepartment ? handleCreateDepartment : undefined}
                 placeholder="Seleccionar departamento..."
                 value={formData.departmentId}
               />
@@ -573,8 +645,9 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
               <MultiCombobox
                 disabled={isSubmitting}
                 getLabel={(item) => item.name}
-                items={data.classifications}
+                items={classifications}
                 onChange={(vals) => setFieldValue("classificationsIds", vals)}
+                onCreate={data.canCreateClassification ? handleCreateClassification : undefined}
                 placeholder="Seleccionar clasificaciones..."
                 values={formData.classificationsIds}
               />

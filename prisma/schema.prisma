@@ -344,7 +344,6 @@ model Department {
 model DepartmentVersion {
   id           Int      @id @default(autoincrement())
   departmentId Int      @map("departamento_id")
-  code         String   @map("codigo") @db.VarChar(50)
   name         String   @map("nombre") @db.NVarChar(255)
   active       Boolean  @default(true) @map("activo")
   updatedAt    DateTime @default(now()) @map("actualizado_en")
@@ -354,7 +353,6 @@ model DepartmentVersion {
   updater    Employee   @relation("DepartmentVersionUpdatedBy", fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([departmentId, updatedAt, id])
-  @@index([code])
   @@index([updatedBy])
   @@map("DEPARTAMENTO_VERSION")
 }

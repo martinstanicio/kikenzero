@@ -116,7 +116,7 @@ export const getQuickObservation = cache(
       ...observation,
       department: latestDepartmentVersion
         ? toDepartment(observation.department.id, latestDepartmentVersion)
-        : { id: observation.department.id, code: "", name: "" },
+        : { id: observation.department.id, name: "" },
       potentialHarms: observation.potentialHarms.flatMap((harm) => {
         const latestVersion = harm.versions[0];
         if (!latestVersion) return [];
@@ -131,13 +131,16 @@ export const getQuickObservation = cache(
 
 export const getQuickObservationFormData = cache(
   async (): Promise<ActionResponse<QuickObservationFormData>> => {
-    if (
-      !(await hasPermissions({
+    const [hasFormPermissions, canCreateDepartment] = await Promise.all([
+      hasPermissions({
         department: ["read"],
         "potential-harm": ["read"],
         "quick-observation": ["create"],
-      }))
-    ) {
+      }),
+      hasPermissions({ department: ["create"] }),
+    ]);
+
+    if (!hasFormPermissions) {
       forbidden();
     }
 
@@ -152,6 +155,7 @@ export const getQuickObservationFormData = cache(
     return {
       success: true,
       data: {
+        canCreateDepartment,
         departments: departmentsResponse.data,
         potentialHarms: potentialHarmsResponse.data,
       },

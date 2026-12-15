@@ -66,14 +66,14 @@ export const updateDepartment = async (
       });
 
       const hasDuplicate = otherItems.some(
-        (item) => item.versions[0]?.active && item.versions[0].code === validated.code,
+        (item) => item.versions[0]?.active && item.versions[0].name === validated.name,
       );
 
       if (hasDuplicate) {
         return {
           success: false,
           data: {
-            message: `Ya existe otro registro con el código "${validated.code}".`,
+            message: `Ya existe otro registro con el nombre "${validated.name}".`,
             errors: [],
           },
         };

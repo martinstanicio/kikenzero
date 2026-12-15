@@ -49,14 +49,14 @@ export const reactivateDepartment = async (id: number): Promise<ActionResponse<D
       });
 
       const hasDuplicate = otherItems.some(
-        (item) => item.versions[0]?.active && item.versions[0].code === latestVersion.code,
+        (item) => item.versions[0]?.active && item.versions[0].name === latestVersion.name,
       );
 
       if (hasDuplicate) {
         return {
           success: false,
           data: {
-            message: `Ya existe otro registro activo con el código "${latestVersion.code}".`,
+            message: `Ya existe otro registro activo con el nombre "${latestVersion.name}".`,
             errors: [],
           },
         };
@@ -65,7 +65,6 @@ export const reactivateDepartment = async (id: number): Promise<ActionResponse<D
       const reactivatedVersion = await tx.departmentVersion.create({
         data: {
           departmentId: id,
-          code: latestVersion.code,
           name: latestVersion.name,
           active: true,
           updatedAt: new Date(),

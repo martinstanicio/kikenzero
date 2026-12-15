@@ -8,6 +8,7 @@ import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
+import { resolveIncidentDepartmentId } from "@/modules/incident/util";
 import {
   type QuickObservation,
   type QuickObservationForm,
@@ -23,19 +24,55 @@ export const createQuickObservation = async (
     const user = await getCurrentUser();
     const validated = quickObservationFormSchema.parse(data);
 
-    const { potentialHarmsIds, ...observationData } = validated;
+    if (validated.newDepartment && !(await hasPermissions({ department: ["create"] }))) {
+      forbidden();
+    }
 
-    const observation = await prisma.quickObservation.create({
-      data: {
-        ...observationData,
-        createdBy: Number(user.id),
-        potentialHarms: {
-          connect: potentialHarmsIds.map((id) => ({ id })),
-        },
-      },
-    });
+    const { potentialHarmsIds, departmentId, newDepartment, ...observationData } = validated;
+
+    let createdDepartment = false;
+
+    const observation = newDepartment
+      ? await prisma.$transaction(async (tx) => {
+          const departmentResult = await resolveIncidentDepartmentId(
+            tx,
+            departmentId,
+            newDepartment,
+            Number(user.id),
+            new Date(),
+          );
+
+          createdDepartment = departmentResult.created;
+
+          return tx.quickObservation.create({
+            data: {
+              ...observationData,
+              departmentId: departmentResult.departmentId,
+              createdBy: Number(user.id),
+              potentialHarms: {
+                connect: potentialHarmsIds.map((id) => ({ id })),
+              },
+            },
+          });
+        })
+      : await prisma.quickObservation.create({
+          data: {
+            ...observationData,
+            departmentId: departmentId!,
+            createdBy: Number(user.id),
+            potentialHarms: {
+              connect: potentialHarmsIds.map((id) => ({ id })),
+            },
+          },
+        });
 
     revalidatePath("/observaciones-rapidas");
+
+    if (createdDepartment) {
+      revalidatePath("/config/departamentos");
+      revalidatePath("/incidentes/nuevo");
+      revalidatePath("/observaciones-rapidas/nueva");
+    }
 
     return { success: true, data: observation };
   } catch (error) {

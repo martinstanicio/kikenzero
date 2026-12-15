@@ -45,4 +45,24 @@ describe("quickObservationFormSchema", () => {
       }),
     ).toThrow();
   });
+
+  it("QO-TYPE-02: allows omitting departmentId when newDepartment is provided, and rejects when both are missing", () => {
+    const valid = quickObservationFormSchema.parse({
+      newDepartment: "  Logística  ",
+      area: "Line 2",
+      potentialHarmsIds: [1],
+      description: "Exposed electrical cable",
+    });
+
+    expect(valid.departmentId).toBeUndefined();
+    expect(valid.newDepartment).toBe("Logística");
+
+    expect(() =>
+      quickObservationFormSchema.parse({
+        area: "Line 2",
+        potentialHarmsIds: [1],
+        description: "Exposed electrical cable",
+      }),
+    ).toThrow();
+  });
 });

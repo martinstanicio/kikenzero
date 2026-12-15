@@ -600,28 +600,28 @@ async function main() {
   const deptHeadliner = await prisma.department.create({
     data: {
       versions: {
-        create: { code: "HEADLINER", name: "Headliner", active: true, updatedBy: hse1.id },
+        create: { name: "Headliner", active: true, updatedBy: hse1.id },
       },
     },
   });
   const deptDoor = await prisma.department.create({
     data: {
-      versions: { create: { code: "DOOR", name: "Door", active: true, updatedBy: hse1.id } },
+      versions: { create: { name: "Door", active: true, updatedBy: hse1.id } },
     },
   });
   const deptSeat = await prisma.department.create({
     data: {
-      versions: { create: { code: "SEAT", name: "Seat", active: true, updatedBy: hse1.id } },
+      versions: { create: { name: "Seat", active: true, updatedBy: hse1.id } },
     },
   });
   const deptCalidad = await prisma.department.create({
     data: {
-      versions: { create: { code: "CALIDAD", name: "Calidad", active: true, updatedBy: hse1.id } },
+      versions: { create: { name: "Calidad", active: true, updatedBy: hse1.id } },
     },
   });
   const deptPc = await prisma.department.create({
     data: {
-      versions: { create: { code: "PC", name: "PC", active: true, updatedBy: hse1.id } },
+      versions: { create: { name: "PC", active: true, updatedBy: hse1.id } },
     },
   });
 

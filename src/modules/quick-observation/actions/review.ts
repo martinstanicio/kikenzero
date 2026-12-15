@@ -98,7 +98,7 @@ export const reviewQuickObservation = async (
       ...observation,
       department: latestDepartmentVersion
         ? toDepartment(observation.department.id, latestDepartmentVersion)
-        : { id: observation.department.id, code: "", name: "" },
+        : { id: observation.department.id, name: "" },
       potentialHarms: observation.potentialHarms.flatMap((harm) => {
         const latestVersion = harm.versions[0];
         if (!latestVersion) return [];

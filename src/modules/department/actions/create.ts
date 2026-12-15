@@ -29,14 +29,14 @@ export const createDepartment = async (
       const existingItems = await tx.department.findMany({ include: LATEST_VERSION_INCLUDE });
 
       const hasDuplicate = existingItems.some(
-        (item) => item.versions[0]?.active && item.versions[0].code === validated.code,
+        (item) => item.versions[0]?.active && item.versions[0].name === validated.name,
       );
 
       if (hasDuplicate) {
         return {
           success: false,
           data: {
-            message: `Ya existe el departamento con el código "${validated.code}".`,
+            message: `Ya existe el departamento con el nombre "${validated.name}".`,
             errors: [],
           },
         };

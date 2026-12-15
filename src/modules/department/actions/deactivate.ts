@@ -46,7 +46,6 @@ export const deactivateDepartment = async (id: number): Promise<ActionResponse<D
       const deactivatedVersion = await tx.departmentVersion.create({
         data: {
           departmentId: id,
-          code: latestVersion.code,
           name: latestVersion.name,
           active: false,
           updatedAt: new Date(),

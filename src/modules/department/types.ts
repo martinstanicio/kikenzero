@@ -16,11 +16,6 @@ export type DepartmentVersion = Prisma.DepartmentVersionGetPayload<{
 }>;
 
 export const departmentFormSchema = z.object({
-  code: z
-    .string()
-    .trim()
-    .min(1, "El código es requerido")
-    .max(50, "El código no puede superar los 50 caracteres"),
   name: z
     .string()
     .trim()

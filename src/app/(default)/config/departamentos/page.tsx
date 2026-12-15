@@ -37,7 +37,6 @@ export default async function DepartmentsConfigPage() {
     ? response.data.map((item) => ({
         id: item.id,
         active: item.active,
-        code: item.code,
         name: item.name,
         usageCount: item._count.incidents + item._count.quickObservations,
       }))
@@ -84,15 +83,6 @@ export default async function DepartmentsConfigPage() {
           usagePlural: "registros",
         }}
         fields={[
-          {
-            name: "code",
-            label: "Código",
-            placeholder: "Ej: PROD, MANT, HSE",
-            required: true,
-            maxLength: 50,
-            monospace: true,
-            uppercase: true,
-          },
           {
             name: "name",
             label: "Nombre",

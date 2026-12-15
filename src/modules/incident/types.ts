@@ -26,38 +26,45 @@ export type SeverityColor = (typeof SEVERITY_COLORS)[number];
 
 export const severityColorSchema = z.enum(SEVERITY_COLORS);
 
-export const incidentFormSchema = z.object({
-  type: z.enum(["T", "E"]),
-  description: z.string().trim().min(1, "La descripción es obligatoria"),
-  incidentDateTime: z.coerce.date(),
-  location: z.string().trim().min(1, "La ubicación es obligatoria"),
-  area: z.string().trim().optional(),
-  departmentId: z.coerce.number().int().positive("El departamento es obligatorio"),
-  managerId: z.coerce.number().int().positive("El gerente es obligatorio"),
-  machineEquipment: z.string().trim().min(1, "Máquina/Equipo es obligatorio"),
-  workstationName: z.string().trim().min(1, "Workstation es obligatorio"),
-  severityId: z.coerce.number().int().positive("Severidad es obligatoria"),
+export const incidentFormSchema = z
+  .object({
+    type: z.enum(["T", "E"]),
+    description: z.string().trim().min(1, "La descripción es obligatoria"),
+    incidentDateTime: z.coerce.date(),
+    location: z.string().trim().min(1, "La ubicación es obligatoria"),
+    area: z.string().trim().optional(),
+    departmentId: z.coerce.number().int().positive("El departamento es obligatorio").optional(),
+    newDepartment: z.string().trim().min(1).max(255).optional(),
+    managerId: z.coerce.number().int().positive("El gerente es obligatorio"),
+    machineEquipment: z.string().trim().min(1, "Máquina/Equipo es obligatorio"),
+    workstationName: z.string().trim().min(1, "Workstation es obligatorio"),
+    severityId: z.coerce.number().int().positive("Severidad es obligatoria"),
 
-  shopAxisId: z.coerce.number().int().positive(),
-  operationProcedureId: z.coerce.number().int().positive(),
-  workClassificationId: z.coerce.number().int().positive(),
-  degreeOfInjuryId: z.coerce.number().int().positive(),
-  yokotenRankId: z.coerce.number().int().positive(),
-  employmentTypeId: z.coerce.number().int().positive(),
-  workFrequencyId: z.coerce.number().int().positive(),
-  jobTypeId: z.coerce.number().int().positive(),
+    shopAxisId: z.coerce.number().int().positive(),
+    operationProcedureId: z.coerce.number().int().positive(),
+    workClassificationId: z.coerce.number().int().positive(),
+    degreeOfInjuryId: z.coerce.number().int().positive(),
+    yokotenRankId: z.coerce.number().int().positive(),
+    employmentTypeId: z.coerce.number().int().positive(),
+    workFrequencyId: z.coerce.number().int().positive(),
+    jobTypeId: z.coerce.number().int().positive(),
 
-  isGrabable: z.boolean(),
-  isPrivacyCase: z.boolean(),
-  isOffsite: z.boolean(),
+    isGrabable: z.boolean(),
+    isPrivacyCase: z.boolean(),
+    isOffsite: z.boolean(),
 
-  involvedEmployeesIds: z.array(z.coerce.number().int().positive()).default([]),
-  witnessEmployeesIds: z.array(z.coerce.number().int().positive()).default([]),
-  involvedExternalPeopleIds: z.array(z.coerce.number().int().positive()).default([]),
-  witnessExternalPeopleIds: z.array(z.coerce.number().int().positive()).default([]),
-  classificationsIds: z.array(z.coerce.number().int().positive()).default([]),
-  attachmentsIds: z.array(z.coerce.number().int().positive()).default([]),
-});
+    involvedEmployeesIds: z.array(z.coerce.number().int().positive()).default([]),
+    witnessEmployeesIds: z.array(z.coerce.number().int().positive()).default([]),
+    involvedExternalPeopleIds: z.array(z.coerce.number().int().positive()).default([]),
+    witnessExternalPeopleIds: z.array(z.coerce.number().int().positive()).default([]),
+    classificationsIds: z.array(z.coerce.number().int().positive()).default([]),
+    newClassifications: z.array(z.string().trim().min(1).max(255)).optional(),
+    attachmentsIds: z.array(z.coerce.number().int().positive()).default([]),
+  })
+  .refine((data) => data.departmentId !== undefined || Boolean(data.newDepartment), {
+    message: "El departamento es obligatorio",
+    path: ["departmentId"],
+  });
 
 export type IncidentForm = z.infer<typeof incidentFormSchema>;
 
@@ -127,6 +134,8 @@ export type IncidentVersion = IncidentVersionModel & {
 };
 
 export type IncidentFormData = {
+  canCreateClassification: boolean;
+  canCreateDepartment: boolean;
   classifications: Classification[];
   degreeOfInjuries: DegreeOfInjury[];
   departments: Department[];

@@ -123,7 +123,7 @@ function makeEvaluationRow(overrides: Record<string, unknown> = {}) {
     observed: { id: 11, name: "Franco", roles: [] },
     department: {
       id: 2,
-      versions: [{ id: 20, departmentId: 2, code: "DOOR", name: "Door", active: true }],
+      versions: [{ id: 20, departmentId: 2, name: "Door", active: true }],
     },
     responses: [
       {

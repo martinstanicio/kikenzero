@@ -93,7 +93,7 @@ export function toBosEvaluationListItem(payload: BosEvaluationPayload): BosEvalu
     observed: payload.observed,
     department: latestDepartmentVersion
       ? toDepartment(payload.department.id, latestDepartmentVersion)
-      : { id: payload.department.id, code: "", name: "" },
+      : { id: payload.department.id, name: "" },
     responses: [...payload.responses]
       .sort((a, b) => a.bosItem.order - b.bosItem.order)
       .map((response) => ({

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   Combobox,
   ComboboxContent,
+  ComboboxCreate,
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
@@ -22,6 +23,7 @@ export type SingleComboboxProps<T extends { id: number }> = {
   getLabel: (item: T) => string;
   items: T[];
   onChange: (value: number | undefined) => void;
+  onCreate?: (query: string) => T | undefined | Promise<T | undefined>;
   placeholder?: string;
   renderOption?: (item: T) => React.ReactNode;
   renderValue?: (item: T) => React.ReactNode;
@@ -32,6 +34,7 @@ export function SingleCombobox<T extends { id: number }>({
   items,
   value,
   onChange,
+  onCreate,
   getLabel,
   placeholder = "Seleccionar...",
   renderOption,
@@ -39,15 +42,52 @@ export function SingleCombobox<T extends { id: number }>({
   disabled = false,
 }: SingleComboboxProps<T>) {
   const anchorRef = useComboboxAnchor();
+  const [open, setOpen] = React.useState(false);
+  const [inputValue, setInputValue] = React.useState("");
+  const [isCreating, setIsCreating] = React.useState(false);
   const selectedItem = items.find((item) => item.id === value) ?? null;
+  const trimmedQuery = inputValue.trim();
+  const hasExactMatch =
+    trimmedQuery.length > 0 &&
+    items.some(
+      (item) => getLabel(item).trim().toLocaleLowerCase() === trimmedQuery.toLocaleLowerCase(),
+    );
+  const showCreate = Boolean(onCreate) && trimmedQuery.length > 0 && !hasExactMatch;
+
+  const handleCreate = async () => {
+    if (!onCreate || !trimmedQuery || isCreating) return;
+
+    setIsCreating(true);
+
+    try {
+      const created = await onCreate(trimmedQuery);
+
+      if (created) {
+        onChange(created.id);
+        setInputValue("");
+        setOpen(false);
+      }
+    } finally {
+      setIsCreating(false);
+    }
+  };
 
   return (
     <Combobox
-      disabled={disabled}
+      disabled={disabled || isCreating}
       isItemEqualToValue={(a, b) => a?.id === b?.id}
       items={items}
       itemToStringLabel={getLabel}
+      onInputValueChange={(nextValue) => setInputValue(nextValue)}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+
+        if (!nextOpen && renderValue) {
+          setInputValue("");
+        }
+      }}
       onValueChange={(item: T | null) => onChange(item ? item.id : undefined)}
+      open={open}
       value={selectedItem}
     >
       {renderValue ? (
@@ -97,6 +137,9 @@ export function SingleCombobox<T extends { id: number }>({
           )}
         </ComboboxList>
         <ComboboxEmpty>No se encontraron resultados</ComboboxEmpty>
+        {showCreate && (
+          <ComboboxCreate disabled={isCreating} onCreate={handleCreate} query={trimmedQuery} />
+        )}
       </ComboboxContent>
     </Combobox>
   );

@@ -11,7 +11,13 @@ import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
 import { deleteFileIfUnreferenced } from "@/modules/file/storage";
 import { type Incident, type IncidentForm, incidentFormSchema } from "@/modules/incident/types";
-import { generateCode, hasIncidentChanges, toIncident } from "@/modules/incident/util";
+import {
+  generateCode,
+  hasIncidentChanges,
+  resolveIncidentClassificationIds,
+  resolveIncidentDepartmentId,
+  toIncident,
+} from "@/modules/incident/util";
 
 export const updateIncident = async (
   id: number,
@@ -22,10 +28,21 @@ export const updateIncident = async (
   try {
     const user = await getCurrentUser();
     const validated = incidentFormSchema.parse(data);
+
+    if (
+      ((validated.newClassifications?.length ?? 0) > 0 &&
+        !(await hasPermissions({ classification: ["create"] }))) ||
+      (validated.newDepartment && !(await hasPermissions({ department: ["create"] })))
+    ) {
+      forbidden();
+    }
+
     let hasChanges = false;
     let previousCode = "";
     let nextCode = "";
     let removedAttachmentIds: number[] = [];
+    let createdClassificationsCount = 0;
+    let createdDepartment = false;
 
     const result = await prisma.$transaction(async (tx): Promise<ActionResponse<Incident>> => {
       const incident = await tx.incident.findUnique({
@@ -91,19 +108,39 @@ export const updateIncident = async (
         involvedExternalPeopleIds,
         witnessExternalPeopleIds,
         classificationsIds,
+        newClassifications = [],
+        departmentId,
+        newDepartment,
         attachmentsIds,
         area,
         ...incidentData
       } = validated;
 
+      const now = new Date();
+      const [{ classificationIds: resolvedClassificationIds, createdCount }, departmentResult] =
+        await Promise.all([
+          resolveIncidentClassificationIds(
+            tx,
+            classificationsIds,
+            newClassifications,
+            Number(user.id),
+            now,
+          ),
+          resolveIncidentDepartmentId(tx, departmentId, newDepartment, Number(user.id), now),
+        ]);
+
+      createdClassificationsCount = createdCount;
+      createdDepartment = departmentResult.created;
+
       const nextVersion = await tx.incidentVersion.create({
         data: {
           incidentId: id,
           ...incidentData,
+          departmentId: departmentResult.departmentId,
           area: area?.trim() || null,
           code: nextCode,
           active: true,
-          updatedAt: new Date(),
+          updatedAt: now,
           updatedBy: Number(user.id),
           involvedEmployees: {
             connect: involvedEmployeesIds.map((empId) => ({ id: empId })),
@@ -118,7 +155,7 @@ export const updateIncident = async (
             connect: witnessExternalPeopleIds.map((extId) => ({ id: extId })),
           },
           classifications: {
-            connect: classificationsIds.map((clsId) => ({ id: clsId })),
+            connect: resolvedClassificationIds.map((clsId) => ({ id: clsId })),
           },
           attachments: {
             connect: attachmentsIds.map((fileId) => ({ id: fileId })),
@@ -145,6 +182,15 @@ export const updateIncident = async (
       revalidatePath(`/incidentes/${previousCode}`);
       if (nextCode !== previousCode) {
         revalidatePath(`/incidentes/${nextCode}`);
+      }
+      if (createdClassificationsCount > 0) {
+        revalidatePath("/config/clasificaciones");
+        revalidatePath("/incidentes/nuevo");
+      }
+      if (createdDepartment) {
+        revalidatePath("/config/departamentos");
+        revalidatePath("/incidentes/nuevo");
+        revalidatePath("/observaciones-rapidas/nueva");
       }
       await Promise.allSettled(
         removedAttachmentIds.map((fileId) => deleteFileIfUnreferenced(fileId)),

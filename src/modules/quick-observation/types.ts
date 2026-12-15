@@ -8,14 +8,20 @@ export const QUICK_OBSERVATION_STATUSES = ["pendiente", "aprobado", "rechazado"]
 
 export type QuickObservationStatus = (typeof QUICK_OBSERVATION_STATUSES)[number];
 
-export const quickObservationFormSchema = z.object({
-  departmentId: z.coerce.number().int().positive("El departamento es obligatorio"),
-  area: z.string().trim().min(1, "El área es obligatoria"),
-  potentialHarmsIds: z
-    .array(z.coerce.number().int().positive())
-    .min(1, "Debe seleccionar al menos un daño potencial"),
-  description: z.string().trim().min(1, "La descripción es obligatoria"),
-});
+export const quickObservationFormSchema = z
+  .object({
+    departmentId: z.coerce.number().int().positive("El departamento es obligatorio").optional(),
+    newDepartment: z.string().trim().min(1).max(255).optional(),
+    area: z.string().trim().min(1, "El área es obligatoria"),
+    potentialHarmsIds: z
+      .array(z.coerce.number().int().positive())
+      .min(1, "Debe seleccionar al menos un daño potencial"),
+    description: z.string().trim().min(1, "La descripción es obligatoria"),
+  })
+  .refine((data) => data.departmentId !== undefined || Boolean(data.newDepartment), {
+    message: "El departamento es obligatorio",
+    path: ["departmentId"],
+  });
 
 export type QuickObservationForm = z.infer<typeof quickObservationFormSchema>;
 
@@ -34,6 +40,7 @@ export type QuickObservationWithDetails = Prisma.QuickObservationGetPayload<{
 };
 
 export type QuickObservationFormData = {
+  canCreateDepartment: boolean;
   departments: Department[];
   potentialHarms: PotentialHarm[];
 };
