@@ -53,6 +53,20 @@
             "deny": ["h", "min-h", "max-h", "size"]
           },
           {
+            "pattern": "^Alert$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^AlertAction$",
+            "allow": ["layout", "gap"]
+          },
+          {
+            "pattern": "^AlertDescription$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
+          },
+          {
             "pattern": "^AlertDialog$",
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"]
@@ -104,6 +118,11 @@
             "pattern": "^AlertDialogTrigger$",
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^AlertTitle$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
           },
           {
             "pattern": "^Attachment$",
@@ -1198,6 +1217,42 @@
             "pattern": "^Switch$",
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size", "w", "min-w", "max-w"]
+          },
+          {
+            "pattern": "^Table$",
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"]
+          },
+          {
+            "pattern": "^TableBody$",
+            "allow": ["layout"]
+          },
+          {
+            "pattern": "^TableCaption$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
+          },
+          {
+            "pattern": "^TableCell$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
+          },
+          {
+            "pattern": "^TableFooter$",
+            "allow": ["layout"]
+          },
+          {
+            "pattern": "^TableHead$",
+            "allow": ["layout", "typography"],
+            "deny": ["font-*"]
+          },
+          {
+            "pattern": "^TableHeader$",
+            "allow": ["layout"]
+          },
+          {
+            "pattern": "^TableRow$",
+            "allow": ["layout"]
           },
           {
             "pattern": "^Tabs$",

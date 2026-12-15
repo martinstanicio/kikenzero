@@ -6,6 +6,7 @@ import { forbidden, redirect } from "next/navigation";
 import { ActionRelatedActions } from "@/components/action/action-related-actions";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { IncidentActions } from "@/components/incident/incident-actions";
+import { IncidentAttachments } from "@/components/incident/incident-attachments";
 import { IncidentDetails } from "@/components/incident/incident-details";
 import { IncidentHistory } from "@/components/incident/incident-history";
 import { IncidentIntroduction } from "@/components/incident/incident-introduction";
@@ -89,6 +90,7 @@ export default async function IncidentPage({ params }: PageProps<"/incidentes/[c
           {canViewHistory && <IncidentHistory versions={versions} />}
         </div>
         <IncidentDetails className="lg:col-span-2" incident={incident} />
+        <IncidentAttachments className="lg:col-span-2" attachments={incident.attachments} />
         <ActionRelatedActions
           canCreateForSource={incident.active}
           createHref={`/acciones/nueva?incidentId=${incident.id}`}

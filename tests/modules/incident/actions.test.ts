@@ -9,6 +9,7 @@ const {
   hasPermissionsMock,
   revalidatePathMock,
   hasCurrentActionOriginMock,
+  deleteFileIfUnreferencedMock,
   catalogMocks,
 } = vi.hoisted(() => {
   const tx = {
@@ -41,6 +42,7 @@ const {
     hasPermissionsMock: vi.fn(),
     revalidatePathMock: vi.fn(),
     hasCurrentActionOriginMock: vi.fn(),
+    deleteFileIfUnreferencedMock: vi.fn().mockResolvedValue(false),
     catalogMocks: {
       getClassifications: vi.fn(),
       getDegreeOfInjuries: vi.fn(),
@@ -116,6 +118,9 @@ vi.mock("@/modules/external-person/actions/read", () => ({
 }));
 vi.mock("@/modules/file/actions/read", () => ({
   getFiles: catalogMocks.getFiles,
+}));
+vi.mock("@/modules/file/storage", () => ({
+  deleteFileIfUnreferenced: deleteFileIfUnreferencedMock,
 }));
 vi.mock("@/modules/job-type/actions/read", () => ({
   getJobTypes: catalogMocks.getJobTypes,
@@ -237,6 +242,7 @@ describe("incident actions", () => {
     getCurrentUserMock.mockResolvedValue(createMockUser({ id: 1 }));
     hasPermissionsMock.mockResolvedValue(true);
     hasCurrentActionOriginMock.mockResolvedValue(false);
+    deleteFileIfUnreferencedMock.mockResolvedValue(false);
     prismaMock.severityVersion.findFirst.mockResolvedValue({ code: "A" });
     prismaMock.incidentVersion.findMany.mockResolvedValue([]);
     Object.values(catalogMocks).forEach((mockFn) => {
@@ -489,6 +495,53 @@ describe("incident actions", () => {
       expect(revalidatePathMock).toHaveBeenCalledWith("/");
       expect(revalidatePathMock).toHaveBeenCalledWith("/incidentes/26.03.15_TBAR(A)T");
       expect(revalidatePathMock).toHaveBeenCalledWith("/incidentes/26.03.15_TBAR(B)T");
+    });
+
+    it("INC-UPDATE-07: calls deleteFileIfUnreferenced for removed attachment IDs, not retained IDs, and not when there are no changes", async () => {
+      txMock.incident.findUnique.mockResolvedValueOnce({
+        id: 1,
+        versions: [
+          makeVersionRow({
+            attachments: [{ id: 101 }, { id: 102 }, { id: 103 }],
+          }),
+        ],
+      });
+      txMock.incidentVersion.create.mockResolvedValueOnce(
+        makeVersionRow({
+          attachments: [{ id: 103 }, { id: 104 }],
+        }),
+      );
+
+      const updateResult = await updateIncident(
+        1,
+        makeValidIncidentForm({ attachmentsIds: [103, 104] }),
+      );
+
+      expect(updateResult.success).toBe(true);
+      expect(deleteFileIfUnreferencedMock).toHaveBeenCalledTimes(2);
+      expect(deleteFileIfUnreferencedMock).toHaveBeenCalledWith(101);
+      expect(deleteFileIfUnreferencedMock).toHaveBeenCalledWith(102);
+      expect(deleteFileIfUnreferencedMock).not.toHaveBeenCalledWith(103);
+      expect(deleteFileIfUnreferencedMock).not.toHaveBeenCalledWith(104);
+
+      vi.clearAllMocks();
+
+      txMock.incident.findUnique.mockResolvedValueOnce({
+        id: 1,
+        versions: [
+          makeVersionRow({
+            attachments: [{ id: 103 }],
+          }),
+        ],
+      });
+
+      const noChangeResult = await updateIncident(
+        1,
+        makeValidIncidentForm({ attachmentsIds: [103] }),
+      );
+
+      expect(noChangeResult.success).toBe(true);
+      expect(deleteFileIfUnreferencedMock).not.toHaveBeenCalled();
     });
   });
 

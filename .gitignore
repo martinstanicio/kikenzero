@@ -43,3 +43,6 @@ next-env.d.ts
 
 # generated files
 /src/generated
+
+# uploaded files
+/uploads/

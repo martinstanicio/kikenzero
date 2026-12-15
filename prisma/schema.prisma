@@ -146,7 +146,6 @@ model Employee {
   involvedIncidentVersions  IncidentVersion[] @relation("IncidentVersionInvolvedEmployees")
   witnessedIncidentVersions IncidentVersion[] @relation("IncidentVersionWitnessEmployees")
   createdFiles              File[]            @relation("FileCreatedBy")
-  deletedFiles              File[]            @relation("FileDeletedBy")
 
   createdQuickObservations                   QuickObservation[]                   @relation("QuickObservationCreator")
   reviewedQuickObservations                  QuickObservation[]                   @relation("QuickObservationReviewer")
@@ -673,13 +672,10 @@ model File {
   name     String  @map("nombre") @db.NVarChar(255)
   mimeType String? @map("mime_type") @db.NVarChar(255)
 
-  createdAt DateTime  @default(now()) @map("creado_en")
-  createdBy Int       @map("creado_por_id")
-  deletedAt DateTime? @map("eliminado_en")
-  deletedBy Int?      @map("eliminado_por_id")
+  createdAt DateTime @default(now()) @map("creado_en")
+  createdBy Int      @map("creado_por_id")
 
-  creator Employee  @relation("FileCreatedBy", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  deleter Employee? @relation("FileDeletedBy", fields: [deletedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  creator Employee @relation("FileCreatedBy", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   incidentVersions IncidentVersion[]
   actionVersions   ActionVersion[]

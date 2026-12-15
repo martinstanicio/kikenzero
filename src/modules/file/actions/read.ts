@@ -13,7 +13,6 @@ export const getFiles = cache(async (): Promise<ActionResponse<File[]>> => {
 
   try {
     const files = await prisma.file.findMany({
-      where: { deletedAt: null },
       orderBy: { name: "asc" },
     });
 
@@ -36,7 +35,7 @@ export const getFile = cache(async (id: number): Promise<ActionResponse<File>> =
 
   try {
     file = await prisma.file.findFirst({
-      where: { id, deletedAt: null },
+      where: { id },
     });
   } catch (error) {
     return {

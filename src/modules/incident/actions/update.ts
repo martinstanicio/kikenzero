@@ -9,6 +9,7 @@ import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_ORDER_BY } from "@/lib/util";
+import { deleteFileIfUnreferenced } from "@/modules/file/storage";
 import { type Incident, type IncidentForm, incidentFormSchema } from "@/modules/incident/types";
 import { generateCode, hasIncidentChanges, toIncident } from "@/modules/incident/util";
 
@@ -24,6 +25,7 @@ export const updateIncident = async (
     let hasChanges = false;
     let previousCode = "";
     let nextCode = "";
+    let removedAttachmentIds: number[] = [];
 
     const result = await prisma.$transaction(async (tx): Promise<ActionResponse<Incident>> => {
       const incident = await tx.incident.findUnique({
@@ -124,6 +126,9 @@ export const updateIncident = async (
         },
       });
 
+      removedAttachmentIds = latestVersion.attachments
+        .map((a) => a.id)
+        .filter((fileId) => !attachmentsIds.includes(fileId));
       hasChanges = true;
 
       return {
@@ -141,6 +146,9 @@ export const updateIncident = async (
       if (nextCode !== previousCode) {
         revalidatePath(`/incidentes/${nextCode}`);
       }
+      await Promise.allSettled(
+        removedAttachmentIds.map((fileId) => deleteFileIfUnreferenced(fileId)),
+      );
     }
 
     return result;

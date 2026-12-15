@@ -1,6 +1,6 @@
 "use client";
 
-import { IconAlertCircle, IconFile, IconLoader, IconPencil } from "@tabler/icons-react";
+import { IconAlertCircle, IconLoader, IconPencil } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { DateTimePicker } from "@/components/datetime-picker";
 import { EmployeeItem } from "@/components/employee/employee-item";
 import { ExternalPersonItem } from "@/components/external-person/external-person-item";
+import { IncidentFileUpload } from "@/components/incident/incident-file-upload";
 import { MultiCombobox } from "@/components/multi-combobox";
 import { Badge } from "@/components/reui/badge";
 import { SingleCombobox } from "@/components/single-combobox";
@@ -23,13 +24,6 @@ import {
   AlertDialogMedia,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  Attachment,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
-  AttachmentTitle,
-} from "@/components/ui/attachment";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -110,12 +104,49 @@ function mergeWithSelected<T extends { id: number }>(
   return extras.length > 0 ? [...items, ...extras] : items;
 }
 
+async function uploadPendingFiles(files: globalThis.File[]): Promise<number[]> {
+  if (files.length === 0) {
+    return [];
+  }
+
+  const formDataPayload = new FormData();
+  for (const file of files) {
+    formDataPayload.append("files", file);
+  }
+
+  const res = await fetch("/api/archivos", {
+    method: "POST",
+    body: formDataPayload,
+  });
+
+  const json = (await res.json().catch(() => null)) as {
+    success?: boolean;
+    error?: string;
+    data?: Array<{ id: number }>;
+  } | null;
+
+  if (!res.ok || !json?.success || !Array.isArray(json.data)) {
+    throw new Error(json?.error || "Error al subir los archivos adjuntos.");
+  }
+
+  return json.data.map((file) => file.id);
+}
+
+async function cleanupUploadedFiles(fileIds: number[]): Promise<void> {
+  if (fileIds.length === 0) {
+    return;
+  }
+
+  await Promise.allSettled(fileIds.map((id) => fetch(`/api/archivos/${id}`, { method: "DELETE" })));
+}
+
 export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
   const router = useRouter();
   const isEditing = Boolean(incident);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
   const [pendingData, setPendingData] = useState<IncidentFormType | null>(null);
+  const [pendingFiles, setPendingFiles] = useState<globalThis.File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const data = useMemo<IncidentFormData>(() => {
@@ -224,6 +255,31 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
     }
   };
 
+  const existingFiles = useMemo(
+    () => data.files.filter((file) => formData.attachmentsIds.includes(file.id)),
+    [data.files, formData.attachmentsIds],
+  );
+
+  const handleAddFiles = (files: globalThis.File[]) => {
+    setPendingFiles((prev) => {
+      const existingKeys = new Set(prev.map((file) => `${file.name}:${file.size}`));
+      const newFiles = files.filter((file) => !existingKeys.has(`${file.name}:${file.size}`));
+
+      return newFiles.length > 0 ? [...prev, ...newFiles] : prev;
+    });
+  };
+
+  const handleRemoveExistingFile = (fileId: number) => {
+    setFieldValue(
+      "attachmentsIds",
+      formData.attachmentsIds.filter((id) => id !== fileId),
+    );
+  };
+
+  const handleRemovePendingFile = (index: number) => {
+    setPendingFiles((prev) => prev.filter((_, i) => i !== index));
+  };
+
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -251,11 +307,18 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
     }
 
     setIsSubmitting(true);
+    let uploadedIds: number[] = [];
 
     try {
-      const response = await createIncident(result.data as IncidentFormType);
+      uploadedIds = await uploadPendingFiles(pendingFiles);
+      const parsedData = result.data as IncidentFormType;
+      const response = await createIncident({
+        ...parsedData,
+        attachmentsIds: [...parsedData.attachmentsIds, ...uploadedIds],
+      });
 
       if (!response.success) {
+        await cleanupUploadedFiles(uploadedIds);
         toast.error(response.data.message || "Error al crear el incidente.");
         setIsSubmitting(false);
 
@@ -265,8 +328,11 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
       toast.success("Incidente registrado exitosamente.");
       router.push(`/incidentes/${response.data.code}`);
       router.refresh();
-    } catch {
-      toast.error("Error inesperado al crear el incidente.");
+    } catch (error) {
+      await cleanupUploadedFiles(uploadedIds);
+      toast.error(
+        error instanceof Error ? error.message : "Error inesperado al crear el incidente.",
+      );
       setIsSubmitting(false);
     }
   };
@@ -275,11 +341,17 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
     if (!incident || !pendingData) return;
 
     setIsSubmitting(true);
+    let uploadedIds: number[] = [];
 
     try {
-      const response = await updateIncident(incident.id, pendingData);
+      uploadedIds = await uploadPendingFiles(pendingFiles);
+      const response = await updateIncident(incident.id, {
+        ...pendingData,
+        attachmentsIds: [...pendingData.attachmentsIds, ...uploadedIds],
+      });
 
       if (!response.success) {
+        await cleanupUploadedFiles(uploadedIds);
         toast.error(response.data.message || "Error al actualizar el incidente.");
         setIsSubmitting(false);
 
@@ -290,8 +362,11 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
       setConfirmDialogOpen(false);
       router.push(`/incidentes/${response.data.code}`);
       router.refresh();
-    } catch {
-      toast.error("Error inesperado al actualizar el incidente.");
+    } catch (error) {
+      await cleanupUploadedFiles(uploadedIds);
+      toast.error(
+        error instanceof Error ? error.message : "Error inesperado al actualizar el incidente.",
+      );
       setIsSubmitting(false);
     }
   };
@@ -493,6 +568,19 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
         </CardHeader>
         <CardContent>
           <FieldGroup className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <Field className="md:col-span-2" data-invalid={!!errors.classificationsIds}>
+              <FieldLabel htmlFor="classificationsIds">Clasificaciones</FieldLabel>
+              <MultiCombobox
+                disabled={isSubmitting}
+                getLabel={(item) => item.name}
+                items={data.classifications}
+                onChange={(vals) => setFieldValue("classificationsIds", vals)}
+                placeholder="Seleccionar clasificaciones..."
+                values={formData.classificationsIds}
+              />
+              {errors.classificationsIds && <FieldError>{errors.classificationsIds}</FieldError>}
+            </Field>
+
             <Field data-invalid={!!errors.shopAxisId}>
               <FieldLabel htmlFor="shopAxisId">
                 Shop Axis <span className="text-destructive">*</span>
@@ -740,49 +828,20 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Clasificaciones y archivos adjuntos</CardTitle>
+          <CardTitle>Archivos adjuntos</CardTitle>
         </CardHeader>
         <CardContent>
-          <FieldGroup className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <Field data-invalid={!!errors.classificationsIds}>
-              <FieldLabel htmlFor="classificationsIds">Clasificaciones</FieldLabel>
-              <MultiCombobox
-                disabled={isSubmitting}
-                getLabel={(item) => item.name}
-                items={data.classifications}
-                onChange={(vals) => setFieldValue("classificationsIds", vals)}
-                placeholder="Seleccionar clasificaciones..."
-                values={formData.classificationsIds}
-              />
-              {errors.classificationsIds && <FieldError>{errors.classificationsIds}</FieldError>}
-            </Field>
-
-            <Field data-invalid={!!errors.attachmentsIds}>
-              <FieldLabel htmlFor="attachmentsIds">Archivos adjuntos</FieldLabel>
-              <MultiCombobox
-                disabled={isSubmitting}
-                getLabel={(item) => item.name}
-                items={data.files}
-                onChange={(vals) => setFieldValue("attachmentsIds", vals)}
-                placeholder="Seleccionar archivos adjuntos..."
-                renderOption={(file) => (
-                  <Attachment className="w-full">
-                    <AttachmentMedia variant="icon">
-                      <IconFile />
-                    </AttachmentMedia>
-                    <AttachmentContent>
-                      <AttachmentTitle>{file.name}</AttachmentTitle>
-                      {file.mimeType && (
-                        <AttachmentDescription>{file.mimeType}</AttachmentDescription>
-                      )}
-                    </AttachmentContent>
-                  </Attachment>
-                )}
-                values={formData.attachmentsIds}
-              />
-              {errors.attachmentsIds && <FieldError>{errors.attachmentsIds}</FieldError>}
-            </Field>
-          </FieldGroup>
+          <Field data-invalid={!!errors.attachmentsIds}>
+            <IncidentFileUpload
+              disabled={isSubmitting}
+              existingFiles={existingFiles}
+              onAddFiles={handleAddFiles}
+              onRemoveExistingFile={handleRemoveExistingFile}
+              onRemovePendingFile={handleRemovePendingFile}
+              pendingFiles={pendingFiles}
+            />
+            {errors.attachmentsIds && <FieldError>{errors.attachmentsIds}</FieldError>}
+          </Field>
         </CardContent>
       </Card>
 

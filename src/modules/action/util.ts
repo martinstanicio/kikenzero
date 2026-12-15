@@ -237,7 +237,7 @@ export const validateActionAttachments = async (attachmentIds: number[]): Promis
   if (attachmentIds.length === 0) return;
 
   const files = await prisma.file.findMany({
-    where: { id: { in: attachmentIds }, deletedAt: null },
+    where: { id: { in: attachmentIds } },
     select: { id: true },
   });
 
