@@ -1,5 +1,4 @@
 import { IconArrowLeft } from "@tabler/icons-react";
-import { cn } from "cn";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
@@ -7,9 +6,10 @@ import { forbidden } from "next/navigation";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { EmployeeHierarchy } from "@/components/employee/employee-hierarchy";
 import { EmployeeIntroduction } from "@/components/employee/employee-introduction";
+import { EmployeeParticipation } from "@/components/employee/employee-participation";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/permissions";
-import { getEmployee } from "@/modules/employee/actions/read";
+import { getEmployee, getEmployeeParticipation } from "@/modules/employee/actions/read";
 
 export async function generateMetadata({
   params,
@@ -39,6 +39,10 @@ export default async function EmployeePage({ params }: PageProps<"/empleados/[us
   if (!response.success) throw new Error(response.data.message);
 
   const employee = response.data;
+  const participationResponse = await getEmployeeParticipation(employee.id);
+
+  if (!participationResponse.success) throw new Error(participationResponse.data.message);
+
   const hasSupervisor = employee.supervisorId !== employee.id;
   const hasTeam = employee.subordinates.length > 0;
   const showHierarchy = hasSupervisor || hasTeam;
@@ -59,10 +63,11 @@ export default async function EmployeePage({ params }: PageProps<"/empleados/[us
         </Button>
       </div>
 
-      <div className={cn(showHierarchy && "grid grid-cols-1 items-start gap-6 lg:grid-cols-2")}>
-        <EmployeeIntroduction employee={employee} />
-        {showHierarchy && <EmployeeHierarchy employee={employee} />}
-      </div>
+      <EmployeeParticipation
+        hierarchy={showHierarchy ? <EmployeeHierarchy employee={employee} /> : undefined}
+        introduction={<EmployeeIntroduction employee={employee} />}
+        participation={participationResponse.data}
+      />
     </>
   );
 }
