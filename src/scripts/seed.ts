@@ -838,6 +838,7 @@ async function main() {
       reviewedBy: null,
       createdAt: new Date("2026-01-15T08:30:00.000Z"),
       createdBy: tm1.id,
+      attachments: [file2.id],
     },
     {
       departmentId: deptDoor.id,
@@ -850,6 +851,7 @@ async function main() {
       reviewedBy: null,
       createdAt: new Date("2026-02-10T11:15:00.000Z"),
       createdBy: tm3.id,
+      attachments: [file7.id],
     },
     {
       departmentId: deptPc.id,
@@ -862,6 +864,7 @@ async function main() {
       reviewedBy: null,
       createdAt: new Date("2026-03-05T14:20:00.000Z"),
       createdBy: tm4.id,
+      attachments: [],
     },
     {
       departmentId: deptDoor.id,
@@ -874,6 +877,7 @@ async function main() {
       reviewedBy: null,
       createdAt: new Date("2026-04-18T09:45:00.000Z"),
       createdBy: tm5.id,
+      attachments: [file2.id, file7.id],
     },
     // 10 Revisadas
     {
@@ -886,6 +890,7 @@ async function main() {
       reviewedBy: hse1.id,
       createdAt: new Date("2026-04-29T10:00:00.000Z"),
       createdBy: tm2.id,
+      attachments: [file4.id],
     },
     {
       departmentId: deptCalidad.id,
@@ -897,6 +902,7 @@ async function main() {
       reviewedBy: hse2.id,
       createdAt: new Date("2026-05-15T09:00:00.000Z"),
       createdBy: tm6.id,
+      attachments: [],
     },
     {
       departmentId: deptHeadliner.id,
@@ -908,6 +914,7 @@ async function main() {
       reviewedBy: hse1.id,
       createdAt: new Date("2026-06-01T08:00:00.000Z"),
       createdBy: tm7.id,
+      attachments: [file7.id],
     },
     {
       departmentId: deptDoor.id,
@@ -919,6 +926,7 @@ async function main() {
       reviewedBy: hse2.id,
       createdAt: new Date("2026-06-22T13:30:00.000Z"),
       createdBy: tm8.id,
+      attachments: [],
     },
     {
       departmentId: deptSeat.id,
@@ -930,6 +938,7 @@ async function main() {
       reviewedBy: hse1.id,
       createdAt: new Date("2026-07-10T07:45:00.000Z"),
       createdBy: tm9.id,
+      attachments: [file2.id],
     },
     {
       departmentId: deptPc.id,
@@ -941,6 +950,7 @@ async function main() {
       reviewedBy: hse2.id,
       createdAt: new Date("2026-08-03T11:20:00.000Z"),
       createdBy: tm10.id,
+      attachments: [],
     },
     {
       departmentId: deptHeadliner.id,
@@ -952,6 +962,7 @@ async function main() {
       reviewedBy: hse1.id,
       createdAt: new Date("2026-08-30T10:15:00.000Z"),
       createdBy: tm1.id,
+      attachments: [file9.id],
     },
     {
       departmentId: deptDoor.id,
@@ -963,6 +974,7 @@ async function main() {
       reviewedBy: hse2.id,
       createdAt: new Date("2026-09-20T12:00:00.000Z"),
       createdBy: tm3.id,
+      attachments: [],
     },
     {
       departmentId: deptPc.id,
@@ -974,6 +986,7 @@ async function main() {
       reviewedBy: hse1.id,
       createdAt: new Date("2026-10-13T08:00:00.000Z"),
       createdBy: tm4.id,
+      attachments: [file2.id],
     },
     {
       departmentId: deptCalidad.id,
@@ -985,19 +998,23 @@ async function main() {
       reviewedBy: hse2.id,
       createdAt: new Date("2026-11-02T14:10:00.000Z"),
       createdBy: tm6.id,
+      attachments: [],
     },
   ];
 
   const createdQuickObservations: { id: number }[] = [];
 
   for (const obs of quickObsData) {
-    const { potentialHarms, ...data } = obs;
+    const { potentialHarms, attachments, ...data } = obs;
 
     const created = await prisma.quickObservation.create({
       data: {
         ...data,
         potentialHarms: {
           connect: potentialHarms.map((id) => ({ id })),
+        },
+        attachments: {
+          connect: attachments.map((id) => ({ id })),
         },
       },
     });

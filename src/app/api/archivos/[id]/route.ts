@@ -116,6 +116,7 @@ export async function DELETE(_request: Request, context: RouteContext) {
     [
       { incident: ["create"] },
       { incident: ["update"] },
+      { "quick-observation": ["create"] },
       { action: ["create"] },
       { action: ["update"] },
       { action: ["submit"] },

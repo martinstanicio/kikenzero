@@ -376,6 +376,7 @@ model QuickObservation {
   department     Department      @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   potentialHarms PotentialHarm[]
   actionVersions ActionVersion[]
+  attachments    File[]
 
   @@index([reviewedBy])
   @@index([departmentId])
@@ -675,9 +676,10 @@ model File {
 
   creator Employee @relation("FileCreatedBy", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  incidentVersions IncidentVersion[]
-  actionVersions   ActionVersion[]
-  actionStates     ActionState[]
+  incidentVersions  IncidentVersion[]
+  quickObservations QuickObservation[]
+  actionVersions    ActionVersion[]
+  actionStates      ActionState[]
 
   @@map("ARCHIVO")
 }

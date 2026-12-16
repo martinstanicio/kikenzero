@@ -119,6 +119,7 @@ export async function deleteFileIfUnreferenced(
       _count: {
         select: {
           incidentVersions: true,
+          quickObservations: true,
           actionVersions: true,
           actionStates: true,
         },
@@ -132,6 +133,7 @@ export async function deleteFileIfUnreferenced(
 
   const hasReferences =
     file._count.incidentVersions > 0 ||
+    file._count.quickObservations > 0 ||
     file._count.actionVersions > 0 ||
     file._count.actionStates > 0;
 

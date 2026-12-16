@@ -34,6 +34,7 @@ export const getQuickObservations = cache(
           potentialHarms: { include: LATEST_VERSION_INCLUDE },
           reviewer: { include: { roles: true } },
           deleter: { include: { roles: true } },
+          attachments: true,
         },
         orderBy: [
           {
@@ -96,6 +97,7 @@ export const getQuickObservation = cache(
           potentialHarms: { include: LATEST_VERSION_INCLUDE },
           reviewer: { include: { roles: true } },
           deleter: { include: { roles: true } },
+          attachments: true,
         },
       });
     } catch (error) {

@@ -17,6 +17,7 @@ export const quickObservationFormSchema = z
       .array(z.coerce.number().int().positive())
       .min(1, "Debe seleccionar al menos un daño potencial"),
     description: z.string().trim().min(1, "La descripción es obligatoria"),
+    attachmentsIds: z.array(z.coerce.number().int().positive()).default([]),
   })
   .refine((data) => data.departmentId !== undefined || Boolean(data.newDepartment), {
     message: "El departamento es obligatorio",
@@ -33,6 +34,7 @@ export type QuickObservationWithDetails = Prisma.QuickObservationGetPayload<{
     creator: { include: { roles: true } };
     reviewer: { include: { roles: true } };
     deleter: { include: { roles: true } };
+    attachments: true;
   };
 }> & {
   department: Department;

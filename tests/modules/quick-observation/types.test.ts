@@ -16,6 +16,7 @@ describe("quickObservationFormSchema", () => {
       area: "Line 2",
       potentialHarmsIds: [1, 2],
       description: "Exposed electrical cable",
+      attachmentsIds: [],
     });
 
     expect(() =>

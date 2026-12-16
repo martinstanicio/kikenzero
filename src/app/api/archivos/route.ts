@@ -10,6 +10,7 @@ async function hasAnyWritePermission(userId: string, role?: UserRole | null) {
   const checks: Permissions[] = [
     { incident: ["create"] },
     { incident: ["update"] },
+    { "quick-observation": ["create"] },
     { action: ["create"] },
     { action: ["update"] },
     { action: ["submit"] },

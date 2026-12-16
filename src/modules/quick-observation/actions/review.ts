@@ -52,6 +52,7 @@ export const reviewQuickObservation = async (
             potentialHarms: { include: LATEST_VERSION_INCLUDE },
             reviewer: { include: { roles: true } },
             deleter: { include: { roles: true } },
+            attachments: true,
           },
         });
 

@@ -6,6 +6,7 @@ import { forbidden, notFound } from "next/navigation";
 import { ActionRelatedActions } from "@/components/action/action-related-actions";
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { QuickObservationActions } from "@/components/quick-observation/quick-observation-actions";
+import { QuickObservationAttachments } from "@/components/quick-observation/quick-observation-attachments";
 import { QuickObservationIntroduction } from "@/components/quick-observation/quick-observation-introduction";
 import { QuickObservationPeople } from "@/components/quick-observation/quick-observation-people";
 import { Button } from "@/components/ui/button";
@@ -86,6 +87,10 @@ export default async function QuickObservationPage({
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <QuickObservationIntroduction className="flex-1" observation={quickObservation} />
         <QuickObservationPeople className="flex-1" observation={quickObservation} />
+        <QuickObservationAttachments
+          className="lg:col-span-2"
+          attachments={quickObservation.attachments}
+        />
         {quickObservation.status === "aprobado" && (
           <ActionRelatedActions
             canCreateForSource={!quickObservation.deletedAt}

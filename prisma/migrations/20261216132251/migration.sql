@@ -587,6 +587,13 @@ CREATE TABLE [dbo].[_FileToIncidentVersion] (
 );
 
 -- CreateTable
+CREATE TABLE [dbo].[_FileToQuickObservation] (
+    [A] INT NOT NULL,
+    [B] INT NOT NULL,
+    CONSTRAINT [_FileToQuickObservation_AB_unique] UNIQUE NONCLUSTERED ([A],[B])
+);
+
+-- CreateTable
 CREATE TABLE [dbo].[_ActionVersionResponsibles] (
     [A] INT NOT NULL,
     [B] INT NOT NULL,
@@ -831,6 +838,9 @@ CREATE NONCLUSTERED INDEX [_IncidentVersionWitnessExternalPeople_B_index] ON [db
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [_FileToIncidentVersion_B_index] ON [dbo].[_FileToIncidentVersion]([B]);
+
+-- CreateIndex
+CREATE NONCLUSTERED INDEX [_FileToQuickObservation_B_index] ON [dbo].[_FileToQuickObservation]([B]);
 
 -- CreateIndex
 CREATE NONCLUSTERED INDEX [_ActionVersionResponsibles_B_index] ON [dbo].[_ActionVersionResponsibles]([B]);
@@ -1104,6 +1114,12 @@ ALTER TABLE [dbo].[_FileToIncidentVersion] ADD CONSTRAINT [_FileToIncidentVersio
 
 -- AddForeignKey
 ALTER TABLE [dbo].[_FileToIncidentVersion] ADD CONSTRAINT [_FileToIncidentVersion_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[INCIDENTE_VERSION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[_FileToQuickObservation] ADD CONSTRAINT [_FileToQuickObservation_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[ARCHIVO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE [dbo].[_FileToQuickObservation] ADD CONSTRAINT [_FileToQuickObservation_B_fkey] FOREIGN KEY ([B]) REFERENCES [dbo].[OBSERVACION_RAPIDA]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE [dbo].[_ActionVersionResponsibles] ADD CONSTRAINT [_ActionVersionResponsibles_A_fkey] FOREIGN KEY ([A]) REFERENCES [dbo].[ACCION_VERSION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;

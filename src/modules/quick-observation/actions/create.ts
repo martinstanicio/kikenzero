@@ -28,7 +28,8 @@ export const createQuickObservation = async (
       forbidden();
     }
 
-    const { potentialHarmsIds, departmentId, newDepartment, ...observationData } = validated;
+    const { potentialHarmsIds, departmentId, newDepartment, attachmentsIds, ...observationData } =
+      validated;
 
     let createdDepartment = false;
 
@@ -52,6 +53,9 @@ export const createQuickObservation = async (
               potentialHarms: {
                 connect: potentialHarmsIds.map((id) => ({ id })),
               },
+              attachments: {
+                connect: attachmentsIds.map((id) => ({ id })),
+              },
             },
           });
         })
@@ -62,6 +66,9 @@ export const createQuickObservation = async (
             createdBy: Number(user.id),
             potentialHarms: {
               connect: potentialHarmsIds.map((id) => ({ id })),
+            },
+            attachments: {
+              connect: attachmentsIds.map((id) => ({ id })),
             },
           },
         });

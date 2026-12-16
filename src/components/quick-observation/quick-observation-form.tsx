@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { FileUpload } from "@/components/file-upload";
 import { MultiCombobox } from "@/components/multi-combobox";
 import { SingleCombobox } from "@/components/single-combobox";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,11 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Department } from "@/modules/department/types";
+import {
+  appendUniquePendingFiles,
+  cleanupUploadedFiles,
+  uploadPendingFiles,
+} from "@/modules/file/client";
 import { createQuickObservation } from "@/modules/quick-observation/actions/create";
 import {
   type QuickObservationFormData,
@@ -31,12 +37,14 @@ type FormState = {
   description: string;
   potentialHarmsIds: number[];
   area: string;
+  attachmentsIds: number[];
 };
 
 export function QuickObservationForm({ data }: QuickObservationFormProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [createdDepartments, setCreatedDepartments] = useState<Department[]>([]);
+  const [pendingFiles, setPendingFiles] = useState<globalThis.File[]>([]);
   const nextTempIdRef = useRef(-1);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -50,6 +58,7 @@ export function QuickObservationForm({ data }: QuickObservationFormProps) {
     area: "",
     potentialHarmsIds: [],
     description: "",
+    attachmentsIds: [],
   });
 
   const setFieldValue = <K extends keyof FormState>(field: K, value: FormState[K]) => {
@@ -85,6 +94,14 @@ export function QuickObservationForm({ data }: QuickObservationFormProps) {
     return created;
   };
 
+  const handleAddFiles = (files: globalThis.File[]) => {
+    setPendingFiles((prev) => appendUniquePendingFiles(prev, files));
+  };
+
+  const handleRemovePendingFile = (index: number) => {
+    setPendingFiles((prev) => prev.filter((_, i) => i !== index));
+  };
+
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -118,11 +135,18 @@ export function QuickObservationForm({ data }: QuickObservationFormProps) {
     }
 
     setIsSubmitting(true);
+    let uploadedIds: number[] = [];
 
     try {
-      const response = await createQuickObservation(result.data as QuickObservationFormType);
+      uploadedIds = await uploadPendingFiles(pendingFiles);
+      const parsedData = result.data as QuickObservationFormType;
+      const response = await createQuickObservation({
+        ...parsedData,
+        attachmentsIds: [...parsedData.attachmentsIds, ...uploadedIds],
+      });
 
       if (!response.success) {
+        await cleanupUploadedFiles(uploadedIds);
         toast.error(response.data.message || "Error al crear la observación rápida.");
         setIsSubmitting(false);
 
@@ -132,8 +156,11 @@ export function QuickObservationForm({ data }: QuickObservationFormProps) {
       toast.success("Observación rápida registrada exitosamente.");
       router.push("/observaciones-rapidas");
       router.refresh();
-    } catch {
-      toast.error("Error inesperado al crear la observación rápida.");
+    } catch (error) {
+      await cleanupUploadedFiles(uploadedIds);
+      toast.error(
+        error instanceof Error ? error.message : "Error inesperado al crear la observación rápida.",
+      );
       setIsSubmitting(false);
     }
   };
@@ -215,6 +242,25 @@ export function QuickObservationForm({ data }: QuickObservationFormProps) {
               {errors.description && <FieldError>{errors.description}</FieldError>}
             </Field>
           </FieldGroup>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Archivos adjuntos</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Field data-invalid={!!errors.attachmentsIds}>
+            <FileUpload
+              disabled={isSubmitting}
+              existingFiles={[]}
+              onAddFiles={handleAddFiles}
+              onRemoveExistingFile={() => {}}
+              onRemovePendingFile={handleRemovePendingFile}
+              pendingFiles={pendingFiles}
+            />
+            {errors.attachmentsIds && <FieldError>{errors.attachmentsIds}</FieldError>}
+          </Field>
         </CardContent>
       </Card>
 

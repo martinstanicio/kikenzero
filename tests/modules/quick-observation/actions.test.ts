@@ -136,6 +136,7 @@ describe("quick-observation actions", () => {
           area: "Line 2",
           potentialHarmsIds: [1],
           description: "Exposed cable",
+          attachmentsIds: [],
         }),
       ).rejects.toThrow(NEXT_FORBIDDEN_ERROR);
     });
@@ -146,6 +147,7 @@ describe("quick-observation actions", () => {
         area: "",
         potentialHarmsIds: [1],
         description: "Exposed cable",
+        attachmentsIds: [],
       });
 
       expect(result.success).toBe(false);
@@ -162,6 +164,7 @@ describe("quick-observation actions", () => {
         area: "Line 2",
         potentialHarmsIds: [1],
         description: "Exposed cable",
+        attachmentsIds: [],
       });
 
       expect(result.success).toBe(true);
@@ -177,6 +180,7 @@ describe("quick-observation actions", () => {
         area: "Line 2",
         potentialHarmsIds: [1],
         description: "Exposed cable",
+        attachmentsIds: [],
       });
 
       expect(result).toEqual({
