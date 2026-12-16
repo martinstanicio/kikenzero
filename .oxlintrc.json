@@ -730,6 +730,21 @@
           {
             "allow": ["layout"],
             "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^HoverCard$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^HoverCardContent$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
+            "pattern": "^HoverCardTrigger$"
+          },
+          {
+            "allow": ["layout"],
+            "deny": ["h", "min-h", "max-h", "size"],
             "pattern": "^IconStack$"
           },
           {

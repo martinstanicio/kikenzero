@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { EmployeeItem } from "@/components/employee/employee-item";
+import { ExternalPersonHoverCard } from "@/components/external-person/external-person-hover-card";
 import { ExternalPersonItem } from "@/components/external-person/external-person-item";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -60,7 +61,12 @@ export function IncidentPeople({ incident, ...props }: IncidentPeopleProps) {
             ))}
 
             {incident.involvedExternalPeople.map((externalPerson) => (
-              <ExternalPersonItem key={externalPerson.id} externalPerson={externalPerson} />
+              <ExternalPersonHoverCard externalPerson={externalPerson} key={externalPerson.id}>
+                <ExternalPersonItem
+                  externalPerson={externalPerson}
+                  render={<Link href={`/personas-externas/${externalPerson.id}`} />}
+                />
+              </ExternalPersonHoverCard>
             ))}
           </div>
         </div>
@@ -88,7 +94,12 @@ export function IncidentPeople({ incident, ...props }: IncidentPeopleProps) {
             ))}
 
             {incident.witnessExternalPeople.map((externalPerson) => (
-              <ExternalPersonItem key={externalPerson.id} externalPerson={externalPerson} />
+              <ExternalPersonHoverCard externalPerson={externalPerson} key={externalPerson.id}>
+                <ExternalPersonItem
+                  externalPerson={externalPerson}
+                  render={<Link href={`/personas-externas/${externalPerson.id}`} />}
+                />
+              </ExternalPersonHoverCard>
             ))}
           </div>
         </div>

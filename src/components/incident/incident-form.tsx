@@ -1,6 +1,7 @@
 "use client";
 
 import { IconAlertCircle, IconLoader, IconPencil } from "@tabler/icons-react";
+import { cn } from "cn";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
@@ -61,7 +62,7 @@ import {
   incidentFormSchema,
 } from "@/modules/incident/types";
 
-export type IncidentFormProps = {
+export type IncidentFormProps = React.ComponentProps<"form"> & {
   data: IncidentFormData;
   incident?: IncidentWithDetails;
 };
@@ -111,7 +112,7 @@ function mergeWithSelected<T extends { id: number }>(
   return extras.length > 0 ? [...items, ...extras] : items;
 }
 
-export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
+export function IncidentForm({ className, data: rawData, incident, ...props }: IncidentFormProps) {
   const router = useRouter();
   const isEditing = Boolean(incident);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -407,7 +408,7 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
   };
 
   return (
-    <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
+    <form className={cn("flex flex-col gap-6", className)} onSubmit={handleSubmit} {...props}>
       <Card>
         <CardHeader>
           <CardTitle>Información general</CardTitle>
@@ -811,18 +812,10 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
                 onChange={(vals) => setFieldValue("involvedExternalPeopleIds", vals)}
                 placeholder="Buscar personas externas involucradas..."
                 renderOption={(externalPerson) => (
-                  <ExternalPersonItem
-                    externalPerson={externalPerson}
-                    showActions={false}
-                    variant="default"
-                  />
+                  <ExternalPersonItem externalPerson={externalPerson} variant="default" />
                 )}
                 renderValue={(externalPerson) => (
-                  <ExternalPersonItem
-                    externalPerson={externalPerson}
-                    showActions={false}
-                    variant="default"
-                  />
+                  <ExternalPersonItem externalPerson={externalPerson} variant="default" />
                 )}
                 values={formData.involvedExternalPeopleIds}
               />
@@ -840,18 +833,10 @@ export function IncidentForm({ data: rawData, incident }: IncidentFormProps) {
                 onChange={(vals) => setFieldValue("witnessExternalPeopleIds", vals)}
                 placeholder="Buscar personas externas testigos..."
                 renderOption={(externalPerson) => (
-                  <ExternalPersonItem
-                    externalPerson={externalPerson}
-                    showActions={false}
-                    variant="default"
-                  />
+                  <ExternalPersonItem externalPerson={externalPerson} variant="default" />
                 )}
                 renderValue={(externalPerson) => (
-                  <ExternalPersonItem
-                    externalPerson={externalPerson}
-                    showActions={false}
-                    variant="default"
-                  />
+                  <ExternalPersonItem externalPerson={externalPerson} variant="default" />
                 )}
                 values={formData.witnessExternalPeopleIds}
               />

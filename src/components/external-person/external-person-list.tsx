@@ -1,11 +1,14 @@
 "use client";
 
 import { IconPlus, IconSearch, IconTrash, IconUserShare } from "@tabler/icons-react";
+import { cn } from "cn";
 import Fuse from "fuse.js";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 import { ExternalPersonDrawer } from "@/components/external-person/external-person-drawer";
+import { ExternalPersonHoverCard } from "@/components/external-person/external-person-hover-card";
 import { ExternalPersonItem } from "@/components/external-person/external-person-item";
 import { IconStack } from "@/components/reui/icon-stack";
 import { Button } from "@/components/ui/button";
@@ -25,12 +28,17 @@ import type { ExternalPerson } from "@/modules/external-person/types";
 
 const ITEMS_PER_PAGE = 15;
 
-type ExternalPersonListProps = {
+type ExternalPersonListProps = React.ComponentProps<"div"> & {
   canCreate: boolean;
   externalPeople: ExternalPerson[];
 };
 
-export function ExternalPersonList({ canCreate, externalPeople }: ExternalPersonListProps) {
+export function ExternalPersonList({
+  canCreate,
+  className,
+  externalPeople,
+  ...props
+}: ExternalPersonListProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -122,7 +130,7 @@ export function ExternalPersonList({ canCreate, externalPeople }: ExternalPerson
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className={cn("flex flex-col gap-6", className)} {...props}>
       <div className="flex justify-between gap-4 max-sm:flex-col">
         <div className="flex w-full gap-4 max-sm:flex-col">
           <InputGroup className="sm:max-w-sm">
@@ -194,11 +202,13 @@ export function ExternalPersonList({ canCreate, externalPeople }: ExternalPerson
         <>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
             {paginatedExternalPeople.map((externalPerson) => (
-              <ExternalPersonItem
-                externalPerson={externalPerson}
-                key={externalPerson.id}
-                size="default"
-              />
+              <ExternalPersonHoverCard externalPerson={externalPerson} key={externalPerson.id}>
+                <ExternalPersonItem
+                  externalPerson={externalPerson}
+                  render={<Link href={`/personas-externas/${externalPerson.id}`} />}
+                  size="default"
+                />
+              </ExternalPersonHoverCard>
             ))}
           </div>
 
