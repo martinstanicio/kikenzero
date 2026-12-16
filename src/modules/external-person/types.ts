@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { IncidentItemData } from "@/components/incident/incident-item";
 import type {
   ExternalPerson as ExternalPersonModel,
   ExternalPersonVersion as ExternalPersonVersionModel,
@@ -36,4 +37,9 @@ export type ExternalPersonWithCount = ExternalPerson & {
     involvedIncidents: number;
     witnessIncidents: number;
   };
+};
+
+export type ExternalPersonParticipation = {
+  involvedIncidents: IncidentItemData[];
+  witnessIncidents: IncidentItemData[];
 };

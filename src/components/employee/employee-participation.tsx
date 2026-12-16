@@ -5,46 +5,9 @@ import { Fragment, type ReactElement, type ReactNode } from "react";
 import { ActionItem } from "@/components/action/action-item";
 import { BosEvaluationItem } from "@/components/bos/bos-evaluation-item";
 import { IncidentItem } from "@/components/incident/incident-item";
+import { ParticipationCard } from "@/components/participation-card";
 import { QuickObservationItem } from "@/components/quick-observation/quick-observation-item";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ItemGroup } from "@/components/ui/item";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { EmployeeParticipation as EmployeeParticipationData } from "@/modules/employee/types";
-
-type ParticipationCardProps<T extends { id: number }> = {
-  title: string;
-  icon: ReactElement;
-  tooltip: string;
-  items: T[];
-  renderItem: (item: T) => ReactElement;
-};
-
-function ParticipationCard<T extends { id: number }>({
-  title,
-  icon,
-  tooltip,
-  items,
-  renderItem,
-}: ParticipationCardProps<T>) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardAction>{icon}</CardAction>
-      </CardHeader>
-      <CardContent>
-        <ItemGroup>
-          {items.map((item) => (
-            <Tooltip key={item.id}>
-              <TooltipTrigger render={renderItem(item)} />
-              <TooltipContent>{tooltip}</TooltipContent>
-            </Tooltip>
-          ))}
-        </ItemGroup>
-      </CardContent>
-    </Card>
-  );
-}
 
 type EmployeeParticipationProps = {
   participation: EmployeeParticipationData;

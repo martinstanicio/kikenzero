@@ -1,5 +1,4 @@
 import { IconArrowLeft } from "@tabler/icons-react";
-import { cn } from "cn";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { forbidden, notFound } from "next/navigation";
@@ -8,11 +7,13 @@ import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { ExternalPersonActions } from "@/components/external-person/external-person-actions";
 import { ExternalPersonHistory } from "@/components/external-person/external-person-history";
 import { ExternalPersonIntroduction } from "@/components/external-person/external-person-introduction";
+import { ExternalPersonParticipation } from "@/components/external-person/external-person-participation";
 import { Button } from "@/components/ui/button";
 import { hasPermissions } from "@/lib/permissions";
 import { getExternalPersonVersions } from "@/modules/external-person/actions/history";
 import {
   getExternalPerson,
+  getExternalPersonParticipation,
   getExternalPersonUsageCount,
 } from "@/modules/external-person/actions/read";
 
@@ -49,6 +50,7 @@ export default async function ExternalPersonPage({ params }: PageProps<"/persona
   const [
     personResponse,
     usageCountResponse,
+    participationResponse,
     canUpdate,
     canDeactivate,
     canReactivate,
@@ -57,6 +59,7 @@ export default async function ExternalPersonPage({ params }: PageProps<"/persona
   ] = await Promise.all([
     getExternalPerson(personId),
     getExternalPersonUsageCount(personId),
+    getExternalPersonParticipation(personId),
     hasPermissions({ "external-person": ["update"] }),
     hasPermissions({ "external-person": ["deactivate"] }),
     hasPermissions({ "external-person": ["reactivate"] }),
@@ -66,6 +69,7 @@ export default async function ExternalPersonPage({ params }: PageProps<"/persona
 
   if (!personResponse.success) throw new Error(personResponse.data.message);
   if (!usageCountResponse.success) throw new Error(usageCountResponse.data.message);
+  if (!participationResponse.success) throw new Error(participationResponse.data.message);
 
   const person = personResponse.data;
   const usageCount = usageCountResponse.data;
@@ -102,9 +106,13 @@ export default async function ExternalPersonPage({ params }: PageProps<"/persona
         />
       </div>
 
-      <div className={cn("grid grid-cols-1 items-start gap-6", canViewHistory && "lg:grid-cols-2")}>
-        <ExternalPersonIntroduction active={person.active} className="flex-1" person={person} />
-        {canViewHistory && <ExternalPersonHistory className="flex-1" versions={versions} />}
+      <div className="flex gap-6 max-lg:flex-col lg:items-start">
+        <div className="flex flex-1 flex-col gap-6">
+          <ExternalPersonIntroduction active={person.active} person={person} />
+          {canViewHistory && <ExternalPersonHistory versions={versions} />}
+        </div>
+
+        <ExternalPersonParticipation participation={participationResponse.data} />
       </div>
     </>
   );
