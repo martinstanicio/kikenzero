@@ -132,30 +132,6 @@ export function AppSidebarUser(props: React.ComponentProps<typeof SidebarMenu>) 
             <DropdownMenuGroup>
               <DropdownMenuItem
                 className="cursor-pointer"
-                render={
-                  <Link href={`/empleados/${employee.username}`}>
-                    <IconUser />
-                    <span>Perfil</span>
-                  </Link>
-                }
-              />
-
-              <DropdownMenuItem
-                className="cursor-pointer"
-                render={
-                  <Link href="/config">
-                    <IconSettings />
-                    <span>Configuración</span>
-                  </Link>
-                }
-              />
-            </DropdownMenuGroup>
-
-            <DropdownMenuSeparator />
-
-            <DropdownMenuGroup>
-              <DropdownMenuItem
-                className="cursor-pointer"
                 onClick={handleSignOut}
                 variant="destructive"
               >
