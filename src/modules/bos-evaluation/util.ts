@@ -1,5 +1,4 @@
 import { hasPermissions } from "@/lib/permissions";
-import { prisma } from "@/lib/prisma";
 import type {
   BosEvaluationListItem,
   BosEvaluationPayload,
@@ -14,51 +13,10 @@ export class BosEvaluationRuleError extends Error {
   }
 }
 
+export { getSubordinateIds } from "@/modules/employee/util";
+
 export async function canAccessAllBosEvaluations(): Promise<boolean> {
   return hasPermissions({ "bos-evaluation": ["delete"] });
-}
-
-export async function getSubordinateIds(
-  supervisorId: number,
-  options: { onlyActive?: boolean } = {},
-): Promise<Set<number>> {
-  const { onlyActive = false } = options;
-  const employees = await prisma.employee.findMany({
-    select: { id: true, supervisorId: true, active: true },
-  });
-
-  const childrenBySupervisor = new Map<number, { id: number; active: boolean }[]>();
-
-  for (const employee of employees) {
-    if (employee.supervisorId === employee.id) continue;
-
-    const list = childrenBySupervisor.get(employee.supervisorId) ?? [];
-    list.push({ id: employee.id, active: employee.active });
-    childrenBySupervisor.set(employee.supervisorId, list);
-  }
-
-  const subordinates = new Set<number>();
-  const visited = new Set<number>([supervisorId]);
-  const queue: number[] = [supervisorId];
-
-  while (queue.length > 0) {
-    const currentId = queue.shift()!;
-    const children = childrenBySupervisor.get(currentId) ?? [];
-
-    for (const child of children) {
-      if (visited.has(child.id)) continue;
-
-      visited.add(child.id);
-
-      if (!onlyActive || child.active) {
-        subordinates.add(child.id);
-      }
-
-      queue.push(child.id);
-    }
-  }
-
-  return subordinates;
 }
 
 export function canReadBosEvaluation(

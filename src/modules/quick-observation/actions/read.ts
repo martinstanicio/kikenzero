@@ -16,6 +16,15 @@ import type {
   QuickObservationWithDetails,
 } from "@/modules/quick-observation/types";
 
+const quickObservationDetailInclude = {
+  creator: { include: { roles: true } },
+  department: { include: LATEST_VERSION_INCLUDE },
+  potentialHarms: { include: LATEST_VERSION_INCLUDE },
+  reviewer: { include: { roles: true } },
+  deleter: { include: { roles: true } },
+  attachments: true,
+} as const;
+
 export const getQuickObservations = cache(
   async (): Promise<ActionResponse<QuickObservationWithDetails[]>> => {
     if (!(await hasPermissions({ "quick-observation": ["read"] }))) forbidden();
@@ -28,14 +37,7 @@ export const getQuickObservations = cache(
           deletedAt: null,
           ...(canReview ? {} : { status: "aprobado" }),
         },
-        include: {
-          creator: { include: { roles: true } },
-          department: { include: LATEST_VERSION_INCLUDE },
-          potentialHarms: { include: LATEST_VERSION_INCLUDE },
-          reviewer: { include: { roles: true } },
-          deleter: { include: { roles: true } },
-          attachments: true,
-        },
+        include: quickObservationDetailInclude,
         orderBy: [
           {
             reviewedAt: "asc",
@@ -44,6 +46,54 @@ export const getQuickObservations = cache(
             createdAt: "desc",
           },
         ],
+      });
+
+      const mappedObservations: QuickObservationWithDetails[] = observations.map((observation) => {
+        const latestDepartmentVersion = observation.department.versions[0];
+
+        return {
+          ...observation,
+          department: latestDepartmentVersion
+            ? toDepartment(observation.department.id, latestDepartmentVersion)
+            : { id: observation.department.id, code: "", name: "" },
+          potentialHarms: observation.potentialHarms.flatMap((harm) => {
+            const latestVersion = harm.versions[0];
+            if (!latestVersion) return [];
+
+            return [toPotentialHarm(harm.id, latestVersion)];
+          }),
+        };
+      });
+
+      return { success: true, data: mappedObservations };
+    } catch (error) {
+      return {
+        success: false,
+        data: {
+          message: "Error al obtener las observaciones rápidas",
+          errors: [error],
+        },
+      };
+    }
+  },
+);
+
+export const getProfileQuickObservations = cache(
+  async (creatorIds?: number[]): Promise<ActionResponse<QuickObservationWithDetails[]>> => {
+    if (!(await hasPermissions({ "quick-observation": ["read"] }))) forbidden();
+
+    if (creatorIds && creatorIds.length === 0) {
+      return { success: true, data: [] };
+    }
+
+    try {
+      const observations = await prisma.quickObservation.findMany({
+        where: {
+          deletedAt: null,
+          ...(creatorIds ? { createdBy: { in: creatorIds } } : {}),
+        },
+        include: quickObservationDetailInclude,
+        orderBy: [{ createdAt: "desc" }],
       });
 
       const mappedObservations: QuickObservationWithDetails[] = observations.map((observation) => {

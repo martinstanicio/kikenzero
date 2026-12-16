@@ -1276,7 +1276,7 @@
           },
           {
             "pattern": "^Tabs$",
-            "allow": ["layout"],
+            "allow": ["layout", "gap"],
             "deny": ["h", "min-h", "max-h", "size"]
           },
           {
