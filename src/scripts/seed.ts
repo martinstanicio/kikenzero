@@ -457,7 +457,7 @@ async function main() {
     data: { versions: { create: { name: "Mantenimiento", active: true, updatedBy: hse1.id } } },
   });
 
-  // Degree of injury (sin lesión, lesión leve, lesión crónica, lesión inhabilidate)
+  // Degree of injury (sin lesión, lesión leve, lesión crónica, lesión inhabilitante)
   const injuryNone = await prisma.degreeOfInjury.create({
     data: { versions: { create: { name: "Sin lesión", active: true, updatedBy: hse1.id } } },
   });
@@ -469,7 +469,7 @@ async function main() {
   });
   const injuryDisabling = await prisma.degreeOfInjury.create({
     data: {
-      versions: { create: { name: "Lesión inhabilidate", active: true, updatedBy: hse1.id } },
+      versions: { create: { name: "Lesión inhabilitante", active: true, updatedBy: hse1.id } },
     },
   });
 
