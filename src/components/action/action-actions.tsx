@@ -12,7 +12,7 @@ import {
 import { cn } from "cn";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { FileUpload } from "@/components/file-upload";
@@ -71,6 +71,7 @@ export function ActionActions({
   ...props
 }: ActionActionsProps) {
   const router = useRouter();
+  const [, startTransition] = useTransition();
   const [submitDialogOpen, setSubmitDialogOpen] = useState(false);
   const [submitNotes, setSubmitNotes] = useState("");
   const [submitPendingFiles, setSubmitPendingFiles] = useState<globalThis.File[]>([]);
@@ -135,8 +136,10 @@ export function ActionActions({
       }
 
       toast.success("Acción enviada a revisión exitosamente.");
-      setSubmitDialogOpen(false);
-      router.refresh();
+      startTransition(() => {
+        setSubmitDialogOpen(false);
+        router.refresh();
+      });
     } catch (error) {
       await cleanupUploadedFiles(uploadedIds);
       toast.error(
@@ -188,8 +191,10 @@ export function ActionActions({
           ? "Acción aprobada exitosamente."
           : "Acción rechazada exitosamente.",
       );
-      setReviewDialogOpen(false);
-      router.refresh();
+      startTransition(() => {
+        setReviewDialogOpen(false);
+        router.refresh();
+      });
     } catch (error) {
       await cleanupUploadedFiles(uploadedIds);
       toast.error(
