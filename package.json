@@ -6,7 +6,7 @@
   "scripts": {
     "build": "next build",
     "check": "oxlint && oxfmt --check && tsc --noEmit",
-    "dev": "next dev",
+    "dev": "next dev -p 11700",
     "fix": "oxlint --fix && oxfmt --write",
     "format:check": "oxfmt --check",
     "format": "oxfmt --write",
@@ -19,7 +19,7 @@
     "prisma:seed": "tsx src/scripts/seed.ts",
     "prisma:typegen": "prisma generate",
     "prisma:validate": "prisma validate",
-    "start": "next start",
+    "start": "next start -p 11700",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

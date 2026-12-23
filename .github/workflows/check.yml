@@ -21,9 +21,9 @@ jobs:
 
     env:
       BETTER_AUTH_SECRET: ci-placeholder-secret-at-least-32-characters-long
-      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_URL: http://localhost:11700
       DATABASE_URL: sqlserver://localhost:1433;database=ci;user=sa;password=ci;encrypt=true;trustServerCertificate=true
-      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:11700
       NEXT_TELEMETRY_DISABLED: "1"
 
     steps:
