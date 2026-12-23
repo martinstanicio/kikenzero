@@ -1,14 +1,25 @@
 "use client";
 
 import { IconChecklist, IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
+import Fuse from "fuse.js";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 
 import { ActionCard } from "@/components/action/action-card";
 import { IconStack } from "@/components/reui/icon-stack";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
@@ -17,6 +28,8 @@ import {
   isActionOverdue,
 } from "@/modules/action/presentation";
 import type { ActionListItem } from "@/modules/action/types";
+
+const ITEMS_PER_PAGE = 9;
 
 const filters = [
   { value: "abierta", label: "Abiertas", variant: actionStatusVariants.abierta },
@@ -34,11 +47,27 @@ type ActionListProps = {
 };
 
 export function ActionList({ actions, canCreate, currentUserId }: ActionListProps) {
-  const [search, setSearch] = useState("");
-  const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
-  const filteredActions = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase();
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
+  const search = searchQuery.trim();
+
+  const [selectedFilters, setSelectedFilters] = useState<string[]>(() => {
+    const filterParam = searchParams.get("filters");
+
+    return filterParam ? filterParam.split(",").filter(Boolean) : [];
+  });
+
+  useEffect(() => {
+    setSearchQuery(searchParams.get("search") || "");
+
+    const filterParam = searchParams.get("filters");
+    setSelectedFilters(filterParam ? filterParam.split(",").filter(Boolean) : []);
+  }, [searchParams]);
+
+  const statusAndOwnerFilteredActions = useMemo(() => {
     const states = selectedFilters.filter(
       (filter) => filter !== "mis_acciones" && filter !== "vencida",
     );
@@ -57,19 +86,104 @@ export function ActionList({ actions, canCreate, currentUserId }: ActionListProp
         return false;
       }
 
-      if (!query) return true;
-
-      return [formatActionCode(action.id), action.description]
-        .concat(action.responsibles.map((responsible) => responsible.name))
-        .some((value) => value.toLocaleLowerCase().includes(query));
+      return true;
     });
-  }, [actions, currentUserId, search, selectedFilters]);
+  }, [actions, currentUserId, selectedFilters]);
 
-  const hasActiveFilters = Boolean(search.trim()) || selectedFilters.length > 0;
+  const fuse = useMemo(
+    () =>
+      new Fuse(statusAndOwnerFilteredActions, {
+        keys: [
+          { name: "code", getFn: (action) => formatActionCode(action.id) },
+          "description",
+          "responsibles.name",
+        ],
+        ignoreLocation: true,
+        threshold: 0.2,
+      }),
+    [statusAndOwnerFilteredActions],
+  );
+
+  const filteredActions = useMemo(() => {
+    if (!search) return statusAndOwnerFilteredActions;
+
+    return fuse.search(search).map((result) => result.item);
+  }, [fuse, search, statusAndOwnerFilteredActions]);
+
+  const page = Number(searchParams.get("page") || "1");
+  const totalPages = Math.ceil(filteredActions.length / ITEMS_PER_PAGE);
+  const currentPage = isNaN(page) || totalPages === 0 ? 1 : Math.min(Math.max(1, page), totalPages);
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const paginatedActions = filteredActions.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+
+  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
+    setSearchQuery(value);
+
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (value.trim()) params.set("search", value);
+    else params.delete("search");
+
+    params.delete("page");
+
+    const queryString = params.toString();
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
+  };
+
+  const handleFilterChange = (values: string[]) => {
+    setSelectedFilters(values);
+
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (values.length > 0) params.set("filters", values.join(","));
+    else params.delete("filters");
+
+    params.delete("page");
+
+    const queryString = params.toString();
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
+  };
+
+  const hasActiveFilters = Boolean(search) || selectedFilters.length > 0;
 
   const clearFilters = () => {
-    setSearch("");
+    setSearchQuery("");
     setSelectedFilters([]);
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("search");
+    params.delete("filters");
+    params.delete("page");
+
+    const queryString = params.toString();
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
+  };
+
+  const getPageUrl = (pageNumber: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", pageNumber.toString());
+
+    return `?${params.toString()}`;
+  };
+
+  const getPageNumbers = (): (number | "ellipsis")[] => {
+    if (totalPages <= 5) return Array.from({ length: totalPages }, (_, i) => i + 1);
+
+    const pages: (number | "ellipsis")[] = [1];
+
+    if (currentPage > 3) pages.push("ellipsis");
+
+    const start = Math.max(2, currentPage - 1);
+    const end = Math.min(totalPages - 1, currentPage + 1);
+
+    for (let i = start; i <= end; i++) pages.push(i);
+
+    if (currentPage < totalPages - 2) pages.push("ellipsis");
+
+    pages.push(totalPages);
+
+    return pages;
   };
 
   return (
@@ -79,10 +193,10 @@ export function ActionList({ actions, canCreate, currentUserId }: ActionListProp
           <InputGroup className="sm:max-w-sm">
             <InputGroupInput
               aria-label="Buscar acciones"
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={handleSearchChange}
               placeholder="Buscar acciones..."
               type="search"
-              value={search}
+              value={searchQuery}
             />
             <InputGroupAddon>
               <IconSearch />
@@ -92,7 +206,7 @@ export function ActionList({ actions, canCreate, currentUserId }: ActionListProp
           <ToggleGroup
             className="flex-wrap"
             multiple
-            onValueChange={setSelectedFilters}
+            onValueChange={handleFilterChange}
             value={selectedFilters}
           >
             {filters.map((filter) => (
@@ -155,11 +269,54 @@ export function ActionList({ actions, canCreate, currentUserId }: ActionListProp
           </EmptyHeader>
         </Empty>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredActions.map((action) => (
-            <ActionCard action={action} key={action.id} />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {paginatedActions.map((action) => (
+              <ActionCard action={action} key={action.id} />
+            ))}
+          </div>
+
+          {totalPages > 1 && (
+            <Pagination>
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    aria-disabled={currentPage <= 1}
+                    className={currentPage <= 1 ? "pointer-events-none opacity-50" : undefined}
+                    href={getPageUrl(currentPage - 1)}
+                    tabIndex={currentPage <= 1 ? -1 : undefined}
+                  />
+                </PaginationItem>
+
+                {getPageNumbers().map((pageNumber, index) => (
+                  <PaginationItem key={pageNumber === "ellipsis" ? `ellipsis-${index}` : pageNumber}>
+                    {pageNumber === "ellipsis" ? (
+                      <PaginationEllipsis />
+                    ) : (
+                      <PaginationLink
+                        href={getPageUrl(pageNumber)}
+                        isActive={currentPage === pageNumber}
+                      >
+                        {pageNumber}
+                      </PaginationLink>
+                    )}
+                  </PaginationItem>
+                ))}
+
+                <PaginationItem>
+                  <PaginationNext
+                    aria-disabled={currentPage >= totalPages}
+                    className={
+                      currentPage >= totalPages ? "pointer-events-none opacity-50" : undefined
+                    }
+                    href={getPageUrl(currentPage + 1)}
+                    tabIndex={currentPage >= totalPages ? -1 : undefined}
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          )}
+        </>
       )}
     </div>
   );
