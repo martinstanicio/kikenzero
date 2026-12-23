@@ -26,28 +26,40 @@ export type SeverityColor = (typeof SEVERITY_COLORS)[number];
 
 export const severityColorSchema = z.enum(SEVERITY_COLORS);
 
+const requiredId = (message: string) =>
+  z.preprocess(
+    (value) => {
+      if (value === "" || value === null || value === undefined) return undefined;
+
+      const parsed = Number(value);
+
+      return Number.isNaN(parsed) ? undefined : parsed;
+    },
+    z.number({ message }).int(message).positive(message),
+  );
+
 export const incidentFormSchema = z
   .object({
-    type: z.enum(["T", "E"]),
+    type: z.enum(["T", "E"], { message: "El tipo de incidente es obligatorio" }),
     description: z.string().trim().min(1, "La descripción es obligatoria"),
-    incidentDateTime: z.coerce.date(),
+    incidentDateTime: z.coerce.date({ message: "La fecha y hora del incidente es obligatoria" }),
     location: z.string().trim().min(1, "La ubicación es obligatoria"),
     area: z.string().trim().optional(),
     departmentId: z.coerce.number().int().positive("El departamento es obligatorio").optional(),
     newDepartment: z.string().trim().min(1).max(255).optional(),
-    managerId: z.coerce.number().int().positive("El gerente es obligatorio"),
-    machineEquipment: z.string().trim().min(1, "Máquina/Equipo es obligatorio"),
-    workstationName: z.string().trim().min(1, "Workstation es obligatorio"),
-    severityId: z.coerce.number().int().positive("Severidad es obligatoria"),
+    managerId: requiredId("El gerente responsable es obligatorio"),
+    machineEquipment: z.string().trim().min(1, "La máquina o equipo es obligatorio"),
+    workstationName: z.string().trim().min(1, "El puesto de trabajo es obligatorio"),
+    severityId: requiredId("La severidad es obligatoria"),
 
-    shopAxisId: z.coerce.number().int().positive(),
-    operationProcedureId: z.coerce.number().int().positive(),
-    workClassificationId: z.coerce.number().int().positive(),
-    degreeOfInjuryId: z.coerce.number().int().positive(),
-    yokotenRankId: z.coerce.number().int().positive(),
-    employmentTypeId: z.coerce.number().int().positive(),
-    workFrequencyId: z.coerce.number().int().positive(),
-    jobTypeId: z.coerce.number().int().positive(),
+    shopAxisId: requiredId("El eje de taller (Shop Axis) es obligatorio"),
+    operationProcedureId: requiredId("El procedimiento de operación es obligatorio"),
+    workClassificationId: requiredId("La clasificación de trabajo es obligatoria"),
+    degreeOfInjuryId: requiredId("El grado de lesión es obligatorio"),
+    yokotenRankId: requiredId("El rango Yokoten es obligatorio"),
+    employmentTypeId: requiredId("El tipo de empleo es obligatorio"),
+    workFrequencyId: requiredId("La frecuencia de trabajo es obligatoria"),
+    jobTypeId: requiredId("El tipo de trabajo es obligatorio"),
 
     isGrabable: z.boolean(),
     isPrivacyCase: z.boolean(),
