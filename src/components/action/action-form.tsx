@@ -200,7 +200,7 @@ export function ActionForm({
   };
 
   return (
-    <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
+    <form className="flex flex-col gap-6" noValidate onSubmit={handleSubmit}>
       <Card>
         <CardHeader>
           <CardTitle>{action ? "Modificar acción" : "Información general"}</CardTitle>
