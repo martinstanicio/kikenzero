@@ -27,16 +27,13 @@ export type SeverityColor = (typeof SEVERITY_COLORS)[number];
 export const severityColorSchema = z.enum(SEVERITY_COLORS);
 
 const requiredId = (message: string) =>
-  z.preprocess(
-    (value) => {
-      if (value === "" || value === null || value === undefined) return undefined;
+  z.preprocess((value) => {
+    if (value === "" || value === null || value === undefined) return undefined;
 
-      const parsed = Number(value);
+    const parsed = Number(value);
 
-      return Number.isNaN(parsed) ? undefined : parsed;
-    },
-    z.number({ message }).int(message).positive(message),
-  );
+    return Number.isNaN(parsed) ? undefined : parsed;
+  }, z.number({ message }).int(message).positive(message));
 
 export const incidentFormSchema = z
   .object({
