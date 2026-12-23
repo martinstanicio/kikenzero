@@ -282,14 +282,16 @@ export function ActionList({ actions, canCreate, currentUserId }: ActionListProp
                 <PaginationItem>
                   <PaginationPrevious
                     aria-disabled={currentPage <= 1}
-                    className={currentPage <= 1 ? "pointer-events-none opacity-50" : undefined}
+                    className={currentPage <= 1 ? "pointer-events-none" : undefined}
                     href={getPageUrl(currentPage - 1)}
                     tabIndex={currentPage <= 1 ? -1 : undefined}
                   />
                 </PaginationItem>
 
                 {getPageNumbers().map((pageNumber, index) => (
-                  <PaginationItem key={pageNumber === "ellipsis" ? `ellipsis-${index}` : pageNumber}>
+                  <PaginationItem
+                    key={pageNumber === "ellipsis" ? `ellipsis-${index}` : pageNumber}
+                  >
                     {pageNumber === "ellipsis" ? (
                       <PaginationEllipsis />
                     ) : (
@@ -306,9 +308,7 @@ export function ActionList({ actions, canCreate, currentUserId }: ActionListProp
                 <PaginationItem>
                   <PaginationNext
                     aria-disabled={currentPage >= totalPages}
-                    className={
-                      currentPage >= totalPages ? "pointer-events-none opacity-50" : undefined
-                    }
+                    className={currentPage >= totalPages ? "pointer-events-none" : undefined}
                     href={getPageUrl(currentPage + 1)}
                     tabIndex={currentPage >= totalPages ? -1 : undefined}
                   />
