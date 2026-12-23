@@ -25,7 +25,7 @@ export function ActionOrigins({ action, ...props }: ActionOriginsProps) {
       <CardHeader>
         <CardTitle>Eventos de origen</CardTitle>
         <CardDescription>
-          Incidentes y observaciones rápidas vinculados a esta acción.
+          Incidentes, observaciones rápidas y evaluaciones BOS vinculados a esta acción.
         </CardDescription>
       </CardHeader>
 
