@@ -289,7 +289,7 @@ describe("action server actions", () => {
     });
 
     it("ACT-CREATE-05: persists dueDate in ActionVersion when creating an action", async () => {
-      const dueDate = new Date("2026-12-20T12:00:00-03:00");
+      const dueDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
       txMock.action.create.mockResolvedValueOnce(makeActionRow());
 
       const result = await createAction({
