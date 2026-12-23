@@ -1,8 +1,7 @@
 "use client";
 
-import { IconLogout2, IconSelector, IconSettings, IconUser } from "@tabler/icons-react";
+import { IconLogout2, IconSelector } from "@tabler/icons-react";
 import { cn } from "cn";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
