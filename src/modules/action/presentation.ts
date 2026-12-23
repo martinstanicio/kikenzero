@@ -46,7 +46,7 @@ export function isActionOverdue(
   dueDate: Date,
   referenceDate: Date = new Date(),
 ): boolean {
-  if (state !== "abierta" && state !== "rechazada") {
+  if (state === "aprobada") {
     return false;
   }
 
@@ -59,7 +59,7 @@ export function isActionDueSoon(
   days: number = 7,
   referenceDate: Date = new Date(),
 ): boolean {
-  if (state !== "abierta" && state !== "rechazada") {
+  if (state === "aprobada") {
     return false;
   }
 
