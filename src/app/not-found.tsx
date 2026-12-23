@@ -20,9 +20,7 @@ export default function NotFound() {
             <IconFileUnknown />
           </IconStack>
           <EmptyTitle>Página no encontrada (404)</EmptyTitle>
-          <EmptyDescription>
-            La página que estás buscando no existe o fue movida.
-          </EmptyDescription>
+          <EmptyDescription>La página que estás buscando no existe o fue movida.</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button nativeButton={false} render={<Link href="/" />}>
