@@ -85,6 +85,7 @@ export function IncidentList({ canCreate, incidents, severities }: IncidentListP
           "updater.name",
         ],
         ignoreLocation: true,
+        threshold: 0.2,
       }),
     [severityFilteredIncidents],
   );
