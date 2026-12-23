@@ -4,7 +4,7 @@ import { IconAlertCircle, IconLoader, IconPencil } from "@tabler/icons-react";
 import { cn } from "cn";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { DateTimePicker } from "@/components/datetime-picker";
@@ -192,7 +192,7 @@ export function IncidentForm({ className, data: rawData, incident, ...props }: I
       : {
           type: "T",
           description: "",
-          incidentDateTime: new Date(),
+          incidentDateTime: undefined,
           location: "",
           area: "",
           departmentId: undefined,
@@ -219,6 +219,14 @@ export function IncidentForm({ className, data: rawData, incident, ...props }: I
           attachmentsIds: [],
         },
   );
+
+  useEffect(() => {
+    if (!incident) {
+      setFormData((prev) =>
+        prev.incidentDateTime ? prev : { ...prev, incidentDateTime: new Date() },
+      );
+    }
+  }, [incident]);
 
   const setFieldValue = <K extends keyof FormState>(field: K, value: FormState[K]) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
