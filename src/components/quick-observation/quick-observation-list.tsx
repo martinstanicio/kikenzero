@@ -84,6 +84,7 @@ export function QuickObservationList({
           "potentialHarms.description",
         ],
         ignoreLocation: true,
+        threshold: 0.2,
       }),
     [statusFilteredObservations],
   );

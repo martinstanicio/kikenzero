@@ -73,6 +73,7 @@ export function BosTemplateList({ canCreate, canManage, templates }: BosTemplate
           "updater.name",
         ],
         ignoreLocation: true,
+        threshold: 0.2,
       }),
     [statusFiltered],
   );

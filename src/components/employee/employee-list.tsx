@@ -65,6 +65,7 @@ export function EmployeeList({ className, employees, ...props }: EmployeeListPro
       new Fuse(roleFilteredEmployees, {
         keys: ["name", "email", "username", "position", "organizationalUnit"],
         ignoreLocation: true,
+        threshold: 0.2,
       }),
     [roleFilteredEmployees],
   );

@@ -56,6 +56,7 @@ export function ExternalPersonList({
       new Fuse(externalPeople, {
         keys: ["name", "phone", "email", "notes"],
         ignoreLocation: true,
+        threshold: 0.2,
       }),
     [externalPeople],
   );
