@@ -2,6 +2,7 @@
 
 import { IconCalendar, IconClock } from "@tabler/icons-react";
 import React from "react";
+import { es } from "react-day-picker/locale";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -78,7 +79,13 @@ export function DateTimePicker({
         }
       />
       <PopoverContent align="start" className="w-auto">
-        <Calendar className="p-0" mode="single" onSelect={handleDateSelect} selected={value} />
+        <Calendar
+          className="p-0"
+          locale={es}
+          mode="single"
+          onSelect={handleDateSelect}
+          selected={value}
+        />
         <FieldGroup>
           <Field>
             <FieldLabel htmlFor={timeInputId}>Hora</FieldLabel>
