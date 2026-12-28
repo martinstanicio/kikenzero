@@ -75,7 +75,7 @@ type FormState = {
   departmentId: number | undefined;
   description: string;
   employmentTypeId: number | undefined;
-  incidentDateTime: Date;
+  incidentDateTime: Date | undefined;
   involvedEmployeesIds: number[];
   involvedExternalPeopleIds: number[];
   isGrabable: boolean;
