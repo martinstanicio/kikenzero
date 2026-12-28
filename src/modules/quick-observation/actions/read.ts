@@ -3,12 +3,14 @@
 import { forbidden, notFound } from "next/navigation";
 import { cache } from "react";
 
+import { getCurrentUser } from "@/auth";
 import { hasPermissions } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import type { ActionResponse } from "@/lib/types";
 import { LATEST_VERSION_INCLUDE } from "@/lib/util";
 import { getDepartments } from "@/modules/department/actions/read";
 import { toDepartment } from "@/modules/department/util";
+import { getProfileScope } from "@/modules/employee/util";
 import { getPotentialHarms } from "@/modules/potential-harm/actions/read";
 import { toPotentialHarm } from "@/modules/potential-harm/util";
 import type {
@@ -130,7 +132,12 @@ export const getQuickObservation = cache(
   async (id: number): Promise<ActionResponse<QuickObservationWithDetails>> => {
     if (!(await hasPermissions({ "quick-observation": ["read"] }))) forbidden();
 
-    const canReview = await hasPermissions({ "quick-observation": ["review"] });
+    const [user, canReview] = await Promise.all([
+      getCurrentUser(),
+      hasPermissions({ "quick-observation": ["review"] }),
+    ]);
+    const userId = Number(user.id);
+    const scope = canReview ? { mode: "all" as const } : await getProfileScope(userId, user.role);
 
     let observation;
 
@@ -139,7 +146,11 @@ export const getQuickObservation = cache(
         where: {
           id,
           deletedAt: null,
-          ...(canReview ? {} : { status: "aprobado" }),
+          ...(canReview || scope.mode === "all"
+            ? {}
+            : {
+                OR: [{ status: "aprobado" }, { createdBy: { in: [...scope.memberIds] } }],
+              }),
         },
         include: {
           creator: { include: { roles: true } },
