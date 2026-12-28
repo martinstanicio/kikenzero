@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "next build",
+    "build": "next build --webpack",
     "check": "oxlint && oxfmt --check && tsc --noEmit",
-    "dev": "next dev -p 11700",
+    "dev": "next dev --webpack -p 11700",
     "fix": "oxlint --fix && oxfmt --write",
     "format:check": "oxfmt --check",
     "format": "oxfmt --write",
