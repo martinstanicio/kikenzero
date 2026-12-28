@@ -92,6 +92,15 @@ export function QuickObservationList({
   const filteredQuickObservations = useMemo(() => {
     if (!search) return statusFilteredObservations;
 
+    if (/^obs-?\d+$/i.test(search)) {
+      const normalizedCode = search.toLowerCase().replace(/^obs(\d+)$/, "obs-$1");
+
+      return statusFilteredObservations.filter(
+        (observation) =>
+          formatQuickObservationCode(observation.id).toLowerCase() === normalizedCode,
+      );
+    }
+
     return fuse.search(search).map((result) => result.item);
   }, [fuse, search, statusFilteredObservations]);
 
