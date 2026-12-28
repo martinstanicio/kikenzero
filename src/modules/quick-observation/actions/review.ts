@@ -19,8 +19,21 @@ import type {
 export const reviewQuickObservation = async (
   id: number,
   status: QuickObservationStatus,
+  reviewNotes?: string | null,
 ): Promise<ActionResponse<QuickObservationWithDetails>> => {
   if (!(await hasPermissions({ "quick-observation": ["review"] }))) forbidden();
+
+  const trimmedNotes = reviewNotes?.trim() || null;
+
+  if (status === "rechazado" && !trimmedNotes) {
+    return {
+      success: false,
+      data: {
+        message: "Debe indicar el motivo del rechazo.",
+        errors: [],
+      },
+    };
+  }
 
   try {
     const user = await getCurrentUser();
@@ -45,6 +58,7 @@ export const reviewQuickObservation = async (
             status,
             reviewedAt: new Date(),
             reviewedBy: Number(user.id),
+            reviewNotes: trimmedNotes,
           },
           include: {
             creator: { include: { roles: true } },
@@ -109,6 +123,8 @@ export const reviewQuickObservation = async (
     };
 
     revalidatePath("/observaciones-rapidas");
+    revalidatePath(`/observaciones-rapidas/${id}`);
+    revalidatePath("/");
 
     return { success: true, data: mappedObservation };
   } catch (error) {
@@ -124,12 +140,14 @@ export const reviewQuickObservation = async (
 
 export const approveQuickObservation = async (
   id: number,
+  reviewNotes?: string | null,
 ): Promise<ActionResponse<QuickObservationWithDetails>> => {
-  return reviewQuickObservation(id, "aprobado");
+  return reviewQuickObservation(id, "aprobado", reviewNotes);
 };
 
 export const rejectQuickObservation = async (
   id: number,
+  reviewNotes?: string | null,
 ): Promise<ActionResponse<QuickObservationWithDetails>> => {
-  return reviewQuickObservation(id, "rechazado");
+  return reviewQuickObservation(id, "rechazado", reviewNotes);
 };

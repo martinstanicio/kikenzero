@@ -76,6 +76,11 @@ export function QuickObservationPeople({ observation, ...props }: QuickObservati
                 />
                 <TooltipContent>Ver empleado</TooltipContent>
               </Tooltip>
+              {observation.reviewNotes && (
+                <p className="text-xs whitespace-pre-wrap text-muted-foreground">
+                  Observaciones: <span className="text-foreground">{observation.reviewNotes}</span>
+                </p>
+              )}
             </div>
           )}
 

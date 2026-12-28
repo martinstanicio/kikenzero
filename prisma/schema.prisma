@@ -367,6 +367,7 @@ model QuickObservation {
   createdBy    Int       @map("creado_por_id")
   reviewedAt   DateTime? @map("revisado_en")
   reviewedBy   Int?      @map("revisado_por_id")
+  reviewNotes  String?   @map("observaciones_revision") @db.NVarChar(Max)
   deletedAt    DateTime? @map("eliminado_en")
   deletedBy    Int?      @map("eliminado_por_id")
 
