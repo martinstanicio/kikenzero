@@ -54,6 +54,8 @@ export const getEmployee = cache(
   async (username: number): Promise<ActionResponse<EmployeeWithHierarchy>> => {
     if (!(await hasPermissions({ employee: ["read"] }))) forbidden();
 
+    if (!Number.isSafeInteger(username) || username <= 0) notFound();
+
     let employee;
 
     try {

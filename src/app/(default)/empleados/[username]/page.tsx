@@ -1,7 +1,7 @@
 import { IconArrowLeft } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { forbidden } from "next/navigation";
+import { forbidden, notFound } from "next/navigation";
 
 import { BreadcrumbTitle } from "@/components/breadcrumb-provider";
 import { EmployeeHierarchy } from "@/components/employee/employee-hierarchy";
@@ -17,8 +17,11 @@ export async function generateMetadata({
   if (!(await hasPermissions({ employee: ["read"] }))) forbidden();
 
   const { username } = await params;
+  const employeeUsername = Number(username);
 
-  const response = await getEmployee(Number(username));
+  if (!Number.isSafeInteger(employeeUsername) || employeeUsername <= 0) notFound();
+
+  const response = await getEmployee(employeeUsername);
 
   if (!response.success) throw new Error(response.data.message);
 
@@ -34,7 +37,11 @@ export default async function EmployeePage({ params }: PageProps<"/empleados/[us
   if (!(await hasPermissions({ employee: ["read"] }))) forbidden();
 
   const { username } = await params;
-  const response = await getEmployee(Number(username));
+  const employeeUsername = Number(username);
+
+  if (!Number.isSafeInteger(employeeUsername) || employeeUsername <= 0) notFound();
+
+  const response = await getEmployee(employeeUsername);
 
   if (!response.success) throw new Error(response.data.message);
 
