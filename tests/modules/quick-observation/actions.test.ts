@@ -277,7 +277,7 @@ describe("quick-observation actions", () => {
       txMock.quickObservation.findUnique.mockResolvedValue(makeQuickObservationRow());
       hasCurrentActionOriginMock.mockResolvedValue(true);
 
-      const result = await rejectQuickObservation(1);
+      const result = await rejectQuickObservation(1, "Motivo de rechazo");
 
       expect(result).toEqual({
         success: false,
@@ -298,14 +298,28 @@ describe("quick-observation actions", () => {
 
       expect(approved.success).toBe(true);
       expect(revalidatePathMock).toHaveBeenCalledWith("/observaciones-rapidas");
+      expect(revalidatePathMock).toHaveBeenCalledWith("/observaciones-rapidas/1");
+      expect(revalidatePathMock).toHaveBeenCalledWith("/");
 
       txMock.quickObservation.update.mockResolvedValueOnce(
         makeQuickObservationRow({ status: "rechazado" }),
       );
 
-      const rejected = await rejectQuickObservation(1);
+      const rejected = await rejectQuickObservation(1, "Motivo de rechazo");
 
       expect(rejected.success).toBe(true);
+    });
+
+    it("QO-REVIEW-06: rejectQuickObservation requires non-empty review notes", async () => {
+      const result = await rejectQuickObservation(1, "   ");
+
+      expect(result).toEqual({
+        success: false,
+        data: {
+          message: "Debe indicar el motivo del rechazo.",
+          errors: [],
+        },
+      });
     });
   });
 
