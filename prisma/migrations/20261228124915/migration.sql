@@ -242,6 +242,7 @@ CREATE TABLE [dbo].[OBSERVACION_RAPIDA] (
     [creado_por_id] INT NOT NULL,
     [revisado_en] DATETIME2,
     [revisado_por_id] INT,
+    [observaciones_revision] NVARCHAR(max),
     [eliminado_en] DATETIME2,
     [eliminado_por_id] INT,
     CONSTRAINT [OBSERVACION_RAPIDA_pkey] PRIMARY KEY CLUSTERED ([id])
