@@ -87,7 +87,11 @@ export default async function DashboardPage() {
               </CardAction>
             </CardHeader>
             <CardContent className="items-center">
-              <BirdPyramid incidents={incidents} quickObservations={quickObservations} />
+              <BirdPyramid
+                incidents={incidents}
+                quickObservations={quickObservations}
+                severities={severities}
+              />
             </CardContent>
           </Card>
         </div>

@@ -1,65 +1,87 @@
 import { cn } from "cn";
 
-import type { IncidentWithSeverity } from "@/modules/incident/types";
+import {
+  type IncidentWithSeverity,
+  SEVERITY_COLORS,
+  type Severity,
+  type SeverityColor,
+} from "@/modules/incident/types";
 import type { QuickObservation } from "@/modules/quick-observation/types";
 
 export type BirdPyramidProps = React.ComponentProps<"div"> & {
   incidents: IncidentWithSeverity[];
   quickObservations: QuickObservation[];
+  severities?: Severity[];
 };
 
-const LEVELS = [
-  {
-    key: "catastrophic",
-    label: "Catastrófico",
-    className: "bg-catastrophic text-catastrophic-foreground",
-  },
-  {
-    key: "critical",
-    label: "Crítico",
-    className: "bg-critical text-critical-foreground",
-  },
-  {
-    key: "moderate",
-    label: "Moderado",
-    className: "bg-moderate text-moderate-foreground",
-  },
-  {
-    key: "warning",
-    label: "Advertencia",
-    className: "bg-warning text-warning-foreground",
-  },
-  {
-    key: "info",
-    label: "Observaciones rápidas",
-    className: "bg-info text-info-foreground",
-  },
-] as const;
+const COLOR_STYLES: Record<SeverityColor, string> = {
+  catastrophic: "bg-catastrophic text-catastrophic-foreground",
+  critical: "bg-critical text-critical-foreground",
+  moderate: "bg-moderate text-moderate-foreground",
+  warning: "bg-warning text-warning-foreground",
+  info: "bg-info text-info-foreground",
+};
+
+const UNCLASSIFIED_STYLE = "bg-foreground text-background";
+
+function getNormalizedColor(rawColor: string | null | undefined): SeverityColor | null {
+  const normalized = typeof rawColor === "string" ? rawColor.toLowerCase().trim() : "";
+
+  return (SEVERITY_COLORS as readonly string[]).includes(normalized)
+    ? (normalized as SeverityColor)
+    : null;
+}
+
+function getColorOrder(color: SeverityColor | null): number {
+  return color ? SEVERITY_COLORS.indexOf(color) : -1;
+}
 
 export function BirdPyramid({
   className,
   incidents,
   quickObservations,
+  severities = [],
   ...props
 }: BirdPyramidProps) {
-  const counts: Record<(typeof LEVELS)[number]["key"], number> = {
-    catastrophic: 0,
-    critical: 0,
-    moderate: 0,
-    warning: 0,
-    info: quickObservations?.length ?? 0,
-  };
+  const severityLevels = new Map<
+    number,
+    { severity: Severity; color: SeverityColor | null; count: number }
+  >();
+
+  for (const severity of severities) {
+    severityLevels.set(severity.id, {
+      severity,
+      color: getNormalizedColor(severity.color),
+      count: 0,
+    });
+  }
 
   let unclassifiedCount = 0;
 
   for (const incident of incidents) {
-    const rawColor = incident.severity?.color;
-    const color = typeof rawColor === "string" ? rawColor.toLowerCase().trim() : null;
+    const severity = incident.severity;
 
-    if (color && color in counts && color !== "info") {
-      counts[color as (typeof LEVELS)[number]["key"]]++;
-    } else unclassifiedCount++;
+    if (!severity) {
+      unclassifiedCount++;
+      continue;
+    }
+
+    const existing = severityLevels.get(severity.id);
+
+    if (existing) {
+      existing.count++;
+    } else {
+      severityLevels.set(severity.id, {
+        severity,
+        color: getNormalizedColor(severity.color),
+        count: 1,
+      });
+    }
   }
+
+  const orderedSeverityLevels = Array.from(severityLevels.values()).sort(
+    (a, b) => getColorOrder(a.color) - getColorOrder(b.color),
+  );
 
   const activeLevels = [];
 
@@ -67,12 +89,26 @@ export function BirdPyramid({
     activeLevels.push({
       key: "unclassified",
       label: "No clasificado",
-      className: "bg-foreground text-background",
+      className: UNCLASSIFIED_STYLE,
       count: unclassifiedCount,
     });
   }
 
-  for (const level of LEVELS) activeLevels.push({ ...level, count: counts[level.key] });
+  for (const entry of orderedSeverityLevels) {
+    activeLevels.push({
+      key: `severity-${entry.severity.id}`,
+      label: entry.severity.name,
+      className: entry.color ? COLOR_STYLES[entry.color] : UNCLASSIFIED_STYLE,
+      count: entry.count,
+    });
+  }
+
+  activeLevels.push({
+    key: "quick-observations",
+    label: "Observaciones rápidas",
+    className: COLOR_STYLES.info,
+    count: quickObservations?.length ?? 0,
+  });
 
   const gap = 4;
   const topLevelHeight = 96;
