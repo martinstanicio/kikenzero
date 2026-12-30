@@ -22,7 +22,7 @@ const fontSans = localFont({
   variable: "--font-sans",
 });
 
-export { metadata } from "@/lib/metadata";
+export { metadata, viewport } from "@/lib/metadata";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
